@@ -185,6 +185,7 @@ body:not(.pc) .overlay{background:rgba(0,0,0,.45)}body:not(.pc) .overlay .panel{
 #bigmap .panel{width:auto;max-width:96vw}#mapC{max-width:none!important;flex:none}
 body.pc #inv .panel{width:min(820px,100%)}body.pc .invWrap{display:flex;gap:10px;align-items:stretch}body.pc .invL{flex:none}body.pc #itemInfo{flex:1;height:auto;min-height:420px;max-height:calc(100vh - 140px);margin-top:0}
 body:not(.pc) #bRotL,body:not(.pc) #bRotR,body:not(.pc) #bTiltU,body:not(.pc) #bTiltD,body:not(.pc) #bDodge{display:none!important}#joy.sprint{box-shadow:0 0 0 3px #ffd54a,0 0 16px #ffb300}.slotCard{border:2px solid #8b6a3a;border-radius:8px;padding:8px 10px;margin:8px 0;background:rgba(255,248,230,.6)}.slotCard.cur{border-color:#c8901f;box-shadow:0 0 0 2px #ffd77a}.slotCard .sh{font:bold 15px Georgia;color:#5a3d1e}.slotCard .si{font-size:13px;margin:4px 0}.slotCard .sb{display:flex;gap:6px;flex-wrap:wrap}.dsug{padding:5px 6px;border-bottom:1px solid #2a2620;cursor:pointer;font-size:13px}.dsug:hover{background:#2a2418}.dsug b{color:#ffd54a}.dsug small{color:#aaa}#devC{z-index:200}.mlList{display:flex;flex-direction:column;gap:5px}.mlR{display:flex;gap:8px;align-items:center;padding:7px 9px;border:1px solid #a88a5a;border-radius:8px;background:rgba(255,245,215,.55);cursor:pointer;color:#3b2410}.mlR.un{background:#fff3cf;border-color:#c89020;box-shadow:0 0 0 1px rgba(200,144,32,.35)}.mlR.un .mlRs{font-weight:bold}.mlDot{flex:none;width:9px;height:9px;border-radius:50%;background:transparent}.mlR.un .mlDot{background:#d0402a}.mlRt{flex:1;min-width:0}.mlRf{display:flex;justify-content:space-between;gap:6px;font-size:12px;color:#6b5233}.mlRf span{flex:none;font-size:11px}.mlRs{font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mlRs em{color:#8a5a00;font-size:11.5px}.mlE{padding:20px;text-align:center;color:#6b5233}.mlL{background:linear-gradient(#fbf1d8,#f1e0b6);border:1px solid #b89a62;border-radius:6px;padding:12px 14px;color:#2b1a0a;box-shadow:inset 0 0 18px rgba(140,100,40,.18)}.mlH{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:#6b5233;border-bottom:1px solid rgba(120,90,40,.3);padding-bottom:4px}.mlS{font-weight:bold;font-size:15px;margin:8px 0 6px;color:#5a3d1e}.mlT{white-space:pre-wrap;font-size:14px;line-height:1.5}.mlG{margin-top:10px;padding:7px 9px;border:1px dashed #b8902a;border-radius:6px;background:rgba(255,213,74,.15);font-size:13px}.mlB{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
+.stabs{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 10px;position:sticky;top:-2px;z-index:2;padding:4px 0;background:inherit}.stabs button{font-family:inherit;font-size:13px;font-weight:bold;padding:7px 10px;min-height:34px;border-radius:16px;border:2px solid #8a6a3a;background:#efe0bc;color:#5a3d1e}.stabs button.on{background:linear-gradient(#7a4a18,#4a2a0a);color:#ffe6a8;border-color:#3a200a}.stab{display:none}.stab.on{display:block}.sbtns{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.sbtns .btn{font-size:13px;padding:8px 12px}#fpsBox{position:fixed;left:calc(6px + env(safe-area-inset-left));top:calc(4px + env(safe-area-inset-top));z-index:60;font:bold 11px monospace;color:#bfff9a;background:rgba(0,0,0,.55);padding:2px 6px;border-radius:4px;pointer-events:none;display:none}body.noClock #skyclock{display:none!important}body.noQbox #quests{display:none!important}body.noMini #mini{display:none!important}#joy{transform:scale(var(--joyS,1))}
 </style>
 <!-- PWA: App-Infos & Icons -->
 <link rel="manifest" href="manifest.json">
@@ -355,45 +356,66 @@ body:not(.pc) #bRotL,body:not(.pc) #bRotR,body:not(.pc) #bTiltU,body:not(.pc) #b
 <div id="settings" class="overlay">
  <div class="panel parch">
   <div class="ph"><span>⚙ Einstellungen</span><button class="x" id="setClose">✕</button></div>
-  <div class="slabel">Ansicht</div>
+  <div class="stabs"><button data-st="gfx">Grafik</button><button data-st="cam">Kamera</button><button data-st="disp">Oberfläche</button><button data-st="ctrl">Steuerung</button><button data-st="aud">Audio</button><button data-st="game">Spiel</button><button data-st="acc">Barrierefreiheit</button></div>
+  <div class="stab" data-tab="gfx">
+<div class="slabel">Ansicht</div>
   <div class="seg" data-k="mode"><button data-v="2d">2D Klassisch</button><button data-v="3d">3D</button></div>
   <div class="slabel">Grafikqualität</div>
   <div class="seg" data-k="quality"><button data-v="low">Niedrig</button><button data-v="mid">Mittel</button><button data-v="high">Hoch</button></div>
   <div class="snote">„Hoch“ zeigt mehr Sichtweite und schärfere Kanten. Wenn das Spiel ruckelt, nimm „Niedrig“.</div>
-  <div class="slabel">Kamera</div>
-  <div class="seg" data-k="zoom"><button data-v="near">Nah</button><button data-v="normal">Normal</button><button data-v="far">Weit</button></div>
-  <div class="slabel">Perspektive (nur 3D)</div>
-  <div class="seg" data-k="cam"><button data-v="top">Von oben</button><button data-v="fp">Ego-Sicht</button></div>
-  <div class="snote">Ego-Sicht: am PC mit der Maus umsehen (ins Bild klicken), am Handy die rechte Bildschirmhälfte ziehen. Taste V oder 👁 wechselt schnell.</div>
-  <div class="slabel">👁 Sichtweite (Render-Distanz)</div>
+    <div class="slabel">🖼 Render-Auflösung</div>
+  <div class="seg" data-k="rscale"><button data-v="0.5">50 %</button><button data-v="0.75">75 %</button><button data-v="1">100 %</button><button data-v="1.25">125 %</button><button data-v="1.5">150 %</button></div>
+  <div class="snote">Wie scharf das Bild berechnet wird. Weniger = flüssiger und schont den Akku, mehr = schärfer (braucht starke Grafik). Die Fenstergröße bestimmt der Browser bzw. dein Bildschirm.</div>
+  <div class="slabel">Dynamische Auflösung</div>
+  <div class="seg" data-k="dynres"><button data-v="1">An</button><button data-v="0">Aus</button></div>
+  <div class="snote">Senkt die Auflösung kurz automatisch, wenn das Spiel ruckelt.</div>
+<div class="slabel">👁 Sichtweite (Render-Distanz)</div>
   <div class="seg" data-k="rd"><button data-v="auto">Auto</button><button data-v="25">25 m</button><button data-v="50">50 m</button><button data-v="100">100 m</button><button data-v="0">Unbegrenzt</button></div>
   <div class="snote">Alles außerhalb wird nicht gezeichnet und Gegner dort ruhen im Energiesparmodus. Weniger Sichtweite = flüssiger. „Auto“ richtet sich nach der Grafikqualität.</div>
   <div class="slabel">⏱ Bildrate (FPS-Limit)</div>
   <div class="seg" data-k="fps"><button data-v="30">30</button><button data-v="60">60</button><button data-v="120">120</button><button data-v="0">Unbegrenzt</button></div>
   <div class="snote">60 reicht für flüssiges Spielen und schont Grafikkarte und Akku. Höher nur bei 120/144-Hz-Monitoren und starker Grafikkarte.</div>
-  <div class="slabel">🖥 Anzeigemodus (PC)</div>
+    <div class="slabel">✨ Partikel & Effekte</div>
+  <div class="seg" data-k="parts"><button data-v="1">Hoch</button><button data-v="0.6">Mittel</button><button data-v="0.3">Niedrig</button></div>
+  <div class="snote">Funken, Staub, Blut, Magie-Effekte. Weniger = flüssiger bei großen Kämpfen.</div>
+  <div class="slabel">🌗 Bild</div>
+  <div class="vol"><span>Helligkeit</span><input type="range" min="50" max="150" data-v="bright"><b></b></div>
+  <div class="vol"><span>Kontrast</span><input type="range" min="50" max="150" data-v="contrast"><b></b></div>
+  <div class="vol"><span>Sättigung</span><input type="range" min="0" max="200" data-v="sat"><b></b></div>
+  <div class="snote">100 = Standard. <button class="btn sreset" data-reset="img" style="padding:3px 10px;font-size:12px">Zurücksetzen</button></div>
+  </div>
+  <div class="stab" data-tab="cam">
+<div class="slabel">Kamera</div>
+  <div class="seg" data-k="zoom"><button data-v="near">Nah</button><button data-v="normal">Normal</button><button data-v="far">Weit</button></div>
+  <div class="slabel">Perspektive (nur 3D)</div>
+  <div class="seg" data-k="cam"><button data-v="top">Von oben</button><button data-v="fp">Ego-Sicht</button></div>
+  <div class="snote">Ego-Sicht: am PC mit der Maus umsehen (ins Bild klicken), am Handy die rechte Bildschirmhälfte ziehen. Taste V oder 👁 wechselt schnell.</div>
+    <div class="slabel">🔭 Sichtfeld (Ego-Sicht)</div>
+  <div class="seg" data-k="fov"><button data-v="50">50°</button><button data-v="60">60°</button><button data-v="75">75°</button><button data-v="90">90°</button></div>
+  <div class="snote">Wie weit du in der Ego-Sicht zur Seite siehst. Mehr = mehr Überblick, wirkt aber verzerrter.</div>
+  </div>
+  <div class="stab" data-tab="disp">
+<div class="slabel">🖥 Anzeigemodus (PC)</div>
   <div class="seg" data-k="win"><button data-v="full">Vollbild</button><button data-v="borderless">Randlos</button><button data-v="window">Fenster</button></div>
   <div class="snote">Vollbild fängt auch Esc und die Windows-Taste ab (Esc gedrückt halten zum Verlassen). Randlos: Vollbild, das du mit Esc/Alt+Tab normal verlässt. Falls der Browser Vollbild blockiert, öffne das Spiel in einem eigenen Tab.</div>
-  <div class="slabel pcOnly">⌨ Tastenbelegung (PC)</div>
-  <div id="keyBind" class="pcOnly"></div>
-  <div class="snote pcOnly">Auf eine Taste klicken, dann die neue Taste drücken. Ist die Taste schon belegt, werden die beiden getauscht. Esc bricht ab.</div>
   <div class="slabel">GUI-Größe (Hotbar, Inventar, Knöpfe)</div>
   <div class="seg" data-k="gui"><button data-v="95">Klein</button><button data-v="112">Normal</button><button data-v="128">Groß</button><button data-v="145">Sehr groß</button><button data-v="165">Riesig</button></div>
   <div class="slabel">Minimap-Größe</div>
-  <div class="seg" data-k="mini"><button data-v="96">Klein</button><button data-v="140">Mittel</button><button data-v="190">Groß</button><button data-v="240">Riesig</button></div>
-  <div class="slabel">Schwierigkeit</div>
-  <div class="seg" data-k="diff"><button data-v="leicht">Leicht</button><button data-v="normal">Normal</button><button data-v="schwer">Schwer</button></div>
-  <div class="snote" id="diffNote"></div>
-  <div class="slabel">🔊 Lautstärke</div>
-  <div class="vol"><span>Gesamt</span><input type="range" min="0" max="100" data-v="vMaster"><b></b></div>
-  <div class="vol"><span>Spielsound</span><input type="range" min="0" max="100" data-v="vSfx"><b></b></div>
-  <div class="vol"><span>Musik</span><input type="range" min="0" max="100" data-v="vMusic"><b></b></div>
-  <div class="vol"><span>Stimmen</span><input type="range" min="0" max="100" data-v="vVoice"><b></b></div>
-  <div class="slabel">NPC-Stimmen</div>
-  <div class="seg" data-k="voices"><button data-v="speech">Sprache</button><button data-v="babble">Gebrabbel</button><button data-v="off">Aus</button></div>
-  <div class="snote">„Sprache“ liest die Texte mit einer eigenen Stimme pro Figur vor. Wenn dein Gerät keine deutsche Stimme hat, hörst du automatisch das Gebrabbel.</div>
+  <div class="seg" data-k="mini"><button data-v="96">Klein</button><button data-v="140">Mittel</button><button data-v="190">Groß</button><button data-v="240">Riesig</button><button data-v="0">Aus</button></div>
   <div class="slabel">Schadenszahlen</div>
   <div class="seg" data-k="dmgNums"><button data-v="1">An</button><button data-v="0">Aus</button></div>
+    <div class="slabel">🕐 Uhr & Himmelsanzeige</div>
+  <div class="seg" data-k="clock"><button data-v="1">An</button><button data-v="0">Aus</button></div>
+  <div class="slabel">📜 Quest-Kasten</div>
+  <div class="seg" data-k="qbox"><button data-v="1">An</button><button data-v="0">Aus</button></div>
+  <div class="slabel">📈 FPS-Anzeige</div>
+  <div class="seg" data-k="showFps"><button data-v="0">Aus</button><button data-v="1">An</button></div>
+  <div class="snote">Zeigt oben links die aktuellen Bilder pro Sekunde.</div>
+  </div>
+  <div class="stab" data-tab="ctrl">
+<div class="slabel pcOnly">⌨ Tastenbelegung (PC)</div>
+  <div id="keyBind" class="pcOnly"></div>
+  <div class="snote pcOnly">Auf eine Taste klicken, dann die neue Taste drücken. Ist die Taste schon belegt, werden die beiden getauscht. Esc bricht ab.</div>
   <div class="slabel">🎮 Kamera links/rechts</div>
   <div class="seg" data-k="invX"><button data-v="0">Normal</button><button data-v="1">Invertiert</button></div>
   <div class="slabel">🎮 Kamera hoch/runter</div>
@@ -401,9 +423,50 @@ body:not(.pc) #bRotL,body:not(.pc) #bRotR,body:not(.pc) #bTiltU,body:not(.pc) #b
   <div class="slabel">Kamera-Empfindlichkeit</div>
   <div class="seg" data-k="sens"><button data-v="0.5">Langsam</button><button data-v="1">Normal</button><button data-v="1.7">Schnell</button></div>
   <div class="snote">Gilt für Maus, Touch-Wischen in der Ego-Sicht, Mausrad und Rechtsklick-Ziehen.</div>
+  <div class="slabel">🕹 Joystick-Größe (Handy)</div>
+  <div class="seg" data-k="joy"><button data-v="0.8">Klein</button><button data-v="1">Normal</button><button data-v="1.25">Groß</button><button data-v="1.5">Sehr groß</button></div>
+  <div class="slabel">📳 Vibration (Handy)</div>
+  <div class="seg" data-k="vib"><button data-v="1">An</button><button data-v="0">Aus</button></div>
+  <div class="snote">Kurzes Vibrieren beim Gedrückthalten und wenn du getroffen wirst (falls dein Gerät es kann).</div>
+  </div>
+  <div class="stab" data-tab="aud">
+<div class="slabel">🔊 Lautstärke</div>
+  <div class="vol"><span>Gesamt</span><input type="range" min="0" max="100" data-v="vMaster"><b></b></div>
+  <div class="vol"><span>Spielsound</span><input type="range" min="0" max="100" data-v="vSfx"><b></b></div>
+  <div class="vol"><span>Musik</span><input type="range" min="0" max="100" data-v="vMusic"><b></b></div>
+  <div class="vol"><span>Stimmen</span><input type="range" min="0" max="100" data-v="vVoice"><b></b></div>
+  <div class="slabel">NPC-Stimmen</div>
+  <div class="seg" data-k="voices"><button data-v="speech">Sprache</button><button data-v="babble">Gebrabbel</button><button data-v="off">Aus</button></div>
+  <div class="snote">„Sprache“ liest die Texte mit einer eigenen Stimme pro Figur vor. Wenn dein Gerät keine deutsche Stimme hat, hörst du automatisch das Gebrabbel.</div>
+    <div class="slabel">🔇 Im Hintergrund stumm</div>
+  <div class="seg" data-k="muteBg"><button data-v="1">An</button><button data-v="0">Aus</button></div>
+  <div class="snote">Schaltet den Ton aus, wenn du die App wechselst oder den Tab verlässt.</div>
+  </div>
+  <div class="stab" data-tab="game">
+<div class="slabel">Schwierigkeit</div>
+  <div class="seg" data-k="diff"><button data-v="leicht">Leicht</button><button data-v="normal">Normal</button><button data-v="schwer">Schwer</button></div>
+  <div class="snote" id="diffNote"></div>
+    <div class="slabel">💾 Automatisch speichern</div>
+  <div class="seg" data-k="autosave"><button data-v="10">10 s</button><button data-v="30">30 s</button><button data-v="60">1 Min</button><button data-v="180">3 Min</button></div>
+  <div class="snote">Zusätzlich wird bei wichtigen Ereignissen (Quests, Schlafen, Reisen) immer gespeichert.</div>
+  <div class="slabel">📦 Spielstände</div>
+  <div class="sbtns"><button class="btn" id="sExport">Spielstand exportieren</button><button class="btn" id="sImport">Spielstand importieren</button><input type="file" id="sImportF" accept=".json,application/json" style="display:none"></div>
+  <div class="snote">Exportieren lädt eine Datei mit allen Spielständen herunter – als Sicherung oder für ein anderes Gerät. Importieren ersetzt die Spielstände auf diesem Gerät.</div>
+  <div class="slabel">♻ Zurücksetzen</div>
+  <div class="sbtns"><button class="btn" id="sReset">Alle Einstellungen zurücksetzen</button></div>
+  <div class="snote">Setzt nur die Einstellungen zurück, nicht deine Spielstände.</div>
+  </div>
+  <div class="stab" data-tab="acc">
+  <div class="slabel">🎨 Farbsehschwäche</div>
+  <div class="seg" data-k="cb"><button data-v="none">Aus</button><button data-v="prot">Protanopie (Rot)</button><button data-v="deut">Deuteranopie (Grün)</button><button data-v="trit">Tritanopie (Blau)</button></div>
+  <div class="snote">Passt die Farben des Spielbilds an, damit sich Rot/Grün bzw. Blau/Gelb besser unterscheiden lassen.</div>
+  <div class="slabel">⚡ Blitze & Aufleuchten</div>
+  <div class="seg" data-k="flash"><button data-v="1">Normal</button><button data-v="0">Reduziert</button></div>
+  <div class="snote">Dämpft grelles Aufblitzen bei Treffern und Zaubern.</div>
+  </div>
  </div>
 </div>
-
+<svg width="0" height="0" style="position:absolute"><defs><filter id="cb-prot"><feColorMatrix type="matrix" values="1.000 0.000 0.000 0 0  -0.255 1.255 0.000 0 0  0.303 -0.545 1.242 0 0  0 0 0 1 0"/></filter><filter id="cb-deut"><feColorMatrix type="matrix" values="0.885 0.115 0.000 0 0  0.000 1.000 0.000 0 0  -0.490 0.190 1.300 0 0  0 0 0 1 0"/></filter><filter id="cb-trit"><feColorMatrix type="matrix" values="1.050 -0.382 0.332 0 0  0.000 1.234 -0.234 0 0  0.000 0.000 1.000 0 0  0 0 0 1 0"/></filter></defs></svg><div id="fpsBox"></div>
 <div id="death" class="overlay">
  <div class="panel parch" style="text-align:center">
   <div class="ph" style="justify-content:center"><span>☠ Du bist gefallen ☠</span></div>
@@ -449,12 +512,12 @@ body:not(.pc) #bRotL,body:not(.pc) #bRotR,body:not(.pc) #bTiltU,body:not(.pc) #b
 </div>
 <div id="cs"><div id="csText"></div><button id="csSkip">Überspringen ⏭</button><div id="csTap">▶ Tippen / Klicken zum Weiterlesen</div></div>
 
-<script src="icons.js?v=34"></script>
-<script src="core.js?v=34"></script>
-<script src="sound.js?v=34"></script>
-<script src="r2d.js?v=34"></script>
-<script src="r3d.js?v=34"></script>
-<script src="ui.js?v=34"></script>
+<script src="icons.js?v=35"></script>
+<script src="core.js?v=35"></script>
+<script src="sound.js?v=35"></script>
+<script src="r2d.js?v=35"></script>
+<script src="r3d.js?v=35"></script>
+<script src="ui.js?v=35"></script>
 <!-- PWA: Service Worker starten (für Offline-Betrieb) -->
 <script>
 if ('serviceWorker' in navigator) {

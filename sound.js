@@ -9,7 +9,7 @@ function init(){if(ac)return;try{ac=new (window.AudioContext||window.webkitAudio
  noiseBuf=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;applyVol();}
 const unlock=()=>{init();if(ac&&ac.state==='suspended')ac.resume().catch(()=>{});};
 ['pointerdown','keydown','touchstart'].forEach(ev=>addEventListener(ev,unlock,{passive:true,capture:true}));
-function applyVol(){if(!ac)return;const m=vol('vMaster');master.gain.value=.9*m*m;sfxG.gain.value=.85*Math.pow(vol('vSfx'),1.6);voxG.gain.value=.9*Math.pow(vol('vVoice'),1.6);musG.gain.value=.55*Math.pow(vol('vMusic'),1.6);}
+function applyVol(){if(!ac)return;const m=G._bgMute?0:vol('vMaster');master.gain.value=.9*m*m;sfxG.gain.value=.85*Math.pow(vol('vSfx'),1.6);voxG.gain.value=.9*Math.pow(vol('vVoice'),1.6);musG.gain.value=.55*Math.pow(vol('vMusic'),1.6);}
 G.applyVol=applyVol;
 // ---------- Bausteine ----------
 function env(g,t,a,peak,dec){g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,peak),t+a);g.gain.exponentialRampToValueAtTime(0.0001,t+a+dec);}
