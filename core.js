@@ -304,11 +304,12 @@ let BIGN=0;function makeRoom(b,w,h,floor,wall){const si=ROOMS.length;let ox=WW+8
  if(r.dungeon)r.lvl=Math.max(2,zoneLevel(b.door.tx,b.door.ty+2)+1);ROOMS.push(r);b.room=r;return r;}
 const F=(r,x,y,t)=>{map[(r.y0+y)*W+r.x0+x]=t;};
 const CH_=(r,x,y,loot)=>{F(r,x,y,T.CHEST);r.chests.push({tx:r.x0+x,ty:r.y0+y,loot,opened:false,at:0});};
-const LAYOUT={"cbarr": ["B.B.B.B.RR", "B.B.B.B..M", "..........", "TTTT....D.", "..........", "C........M", "bc...._.Rc"], "guard": ["B.B..RRM", "B.B.....", "........", "..TT..D.", "S.......", "SC....bc"], "gkeep": ["M.SPS..M", "........", ".TT...R.", ".TT...R.", "_......B", "C..._..B"], "gforge": ["HH.RR.bb", "........", ".A..G.t.", "........", "B......c", "B.....Cc"], "gbarr": ["B.B.B.SS", "B.B.B...", "........", "K....T.B", ".....T.B", "c.....C."], "smith": ["SHHH.RRb", "S.......", "S..A..G.", ".......t", "B......c", "B.....Cb"], "bakery": ["OHO..kkS", ".......S", ".TT.....", "........", "BNNN.NNc", "B....C.b"], "healer": ["SSK.SB", ".....B", ".TT...", ".....B", "C..._B"], "tavern": ["bbbNNNN.HS", "..........", "B.TT..TT.B", "B........B", "B.TT..TT.B", "B........B", "bc..._...C"], "jarl": ["S.H.Y..F.S", "I...._...I", ".TTT._.TTT", "....._....", ".TTT._.TTT", "B...._...B", "B..bc_cb.B"], "h1": ["BB..H.Lb", "BB......", "....TT..", "Z...TT..", ".......S", "c...._CS"], "h2": ["B.B..H.b", "B.B.....", ".....TT.", ".....TT.", "S......c", "S..._..C"], "h3": [".HK.SS.B", ".......B", ".TT.....", ".TT....b", "c......L", "C..._..b"], "h5": ["B..H..cc", "B.......", "..TT..W.", "..TT....", "S......F", "S..._.Cb"], "h6": ["SS.H..BB", "......BB", ".TT.....", ".TT..Z..", "b.......", "bc.._..C"], "h9": ["B.K.H.SS", "B.......", "...TT...", "...TT..L", "c.......", "C..._.bb"], "farm": ["B..H.kkk", "B......h", ".TT....h", ".TT.....", "b.......", "bc.._.Cc"], "h7": ["SS.H.ccc", "B.......", "B.WW..T.", "......T.", "c.......", "cC.._.W."], "h8": ["SSS.KPSB", ".......B", ".TT.....", ".TT..K..", "S.......", "SC.._..b"], "f1": ["B..H.bbb", "B.......", ".TT...F.", ".TT.....", "c.......", "C..._.bc"], "f2": ["B.RR.H.M", "B.......", "..F..WW.", ".TT.....", ".TT....c", "S..._.Cb"], "f3": ["SSPS.H.B", ".......B", ".TT..F..", ".TT.....", "A.......", "c..._.Cb"], "sven": ["SS.H.ccB", ".......B", "NNN..kkc", "........", "bb......", "cbc._..C"], "mhall": ["S.PSP.HB", ".......B", ".TTTT...", "._____..", ".TTTT...", "S..._..C"], "m1": ["B..HK..S", "B......S", "..TT....", "..TT..Z.", "b.......", "bc.._.Cc"], "m2": ["SSK.H..B", ".......B", ".TT..K..", ".TT.....", "S.......", "S..._.Cc"], "whall": ["RR..H.MB", ".......B", ".TTTT...", "...F....", ".TTTT..B", "c..._.CB"], "w1": ["B..H..SS", "B.......", ".F.TT...", "...TT..L", "c.......", "C..._.bb"], "w2": ["RRR.H..B", ".......B", ".WW..cc.", "........", ".TT....R", ".TT._.CR"], "spal": ["I.VY_.VI", "...___..", "I..___.I", ".V.___V.", "I..___.B", "C..___.B"], "s1": ["B..VV.SS", "B.......", "..___...", "..___.T.", "b.....T.", "bc.._..C"], "s2": ["kkkc.V.B", ".......B", ".NNN..k.", ".___....", ".___..V.", "c..._.Cb"]};
+const LAYOUT={"cbarr": ["B.B.B.B.RR", "B.B.B.B..M", "..........", "TTTT....D.", "..........", "C........M", "bc...._.Rc"], "guard": ["B.B..RRM", "B.B.....", "........", "..TT..D.", "S.......", "SC....bc"], "gkeep": ["M.SPS..M", "........", ".TT...R.", ".TT...R.", "_......B", "C..._..B"], "gforge": ["HH.RR.bb", "........", ".A..G.t.", "........", "B......c", "B.....Cc"], "gbarr": ["B.B.B.SS", "B.B.B...", "........", "K....T.B", ".....T.B", "c.....C."], "smith": ["SHHH.RRb", "S.......", "S..A..G.", ".......t", "B......c", "B.....Cb"], "bakery": ["OHO..kkS", ".......S", ".TT.....", "........", "BNNN.NNc", "B....C.b"], "healer": ["SSK.SB", ".....B", ".TT...", ".....B", "C..._B"], "tavern": ["bbbNNNN.HS", "..........", "B.TT..TT.B", "B........B", "B.TT..TT.B", "B........B", "bc..._...C"], "jarl": ["S.H.Y..F.S", "I...._...I", ".TTT._.TTT", "....._....", ".TTT._.TTT", "B...._...B", "B..bc_cb.B"], "h1": ["M.R.._.M", "S......B", "........", ".TT..NN.", ".TT....F", "c..._.Cb"], "h2": ["B.B..H.b", "B.B.....", ".....TT.", ".....TT.", "S......c", "S..._..C"], "h3": [".HK.SS.B", ".......B", ".TT.....", ".TT....b", "c......L", "C..._..b"], "h5": ["B..H..cc", "B.......", "..TT..W.", "..TT....", "S......F", "S..._.Cb"], "h6": ["SS.H..BB", "......BB", ".TT.....", ".TT..Z..", "b.......", "bc.._..C"], "h9": ["B.K.H.SS", "B.......", "...TT...", "...TT..L", "c.......", "C..._.bb"], "farm": ["B..H.kkk", "B......h", ".TT....h", ".TT.....", "b.......", "bc.._.Cc"], "h7": ["SS.H.ccc", "B.......", "B.WW..T.", "......T.", "c.......", "cC.._.W."], "h8": ["SSS.KPSB", ".......B", ".TT.....", ".TT..K..", "S.......", "SC.._..b"], "f1": ["B..H.bbb", "B.......", ".TT...F.", ".TT.....", "c.......", "C..._.bc"], "f2": ["B.RR.H.M", "B.......", "..F..WW.", ".TT.....", ".TT....c", "S..._.Cb"], "f3": ["SSPS.H.B", ".......B", ".TT..F..", ".TT.....", "A.......", "c..._.Cb"], "sven": ["SS.H.ccB", ".......B", "NNN..kkc", "........", "bb......", "cbc._..C"], "mhall": ["S.PSP.HB", ".......B", ".TTTT...", "._____..", ".TTTT...", "S..._..C"], "m1": ["B..HK..S", "B......S", "..TT....", "..TT..Z.", "b.......", "bc.._.Cc"], "m2": ["SSK.H..B", ".......B", ".TT..K..", ".TT.....", "S.......", "S..._.Cc"], "whall": ["RR..H.MB", ".......B", ".TTTT...", "...F....", ".TTTT..B", "c..._.CB"], "w1": ["B..H..SS", "B.......", ".F.TT...", "...TT..L", "c.......", "C..._.bb"], "w2": ["RRR.H..B", ".......B", ".WW..cc.", "........", ".TT....R", ".TT._.CR"], "spal": ["I.VY_.VI", "...___..", "I..___.I", ".V.___V.", "I..___.B", "C..___.B"], "s1": ["B..VV.SS", "B.......", "..___...", "..___.T.", "b.....T.", "bc.._..C"], "s2": ["kkkc.V.B", ".......B", ".NNN..k.", ".___....", ".___..V.", "c..._.Cb"]};
+const THEMES={"fisher": ["B.R.H.bb", "B......b", "..TT...t", "..TT....", "c.....F.", "ck.._.Cb"], "wood": ["B..H.ccc", "B......c", ".WW..G..", "........", "R.TT...k", "R.TT_.Cc"], "weave": ["L.L.H.SB", ".......B", "........", ".TT..kk.", ".TT....Z", "c..._.Ck"], "hunt": ["B.RR.H.M", "B.......", "..F..WW.", ".TT.....", ".TT....c", "S..._.Cb"], "barr": ["B.B.B.RM", "B.B.B...", "........", "..TT..D.", "S.TT....", "S..._.Cc"], "store": ["ccc.kkkB", ".......B", "NNN.....", "....bbb.", "cc......", "kc.._.Cc"], "hall": ["S.PYP.HB", ".......B", ".TTT.TT.", "._______", ".TTT.TT.", "M..._..C"], "rune": ["S.X.X.SB", "I......B", "..____..", "..____..", "I......I", "S..._.CS"], "water": ["B..H.bbb", "B......b", "..TT..tt", "..TT....", "k......b", "kb.._.Cb"], "peat": ["B..H.kkk", "B......k", "..TT....", "..TT...c", "hh......", "h...._Cc"], "home0": ["B..S.H.b", "B.......", "..TT....", "..TT..V.", "c.......", "S..._.Cb"], "home1": ["BB.H..SS", "........", ".TT...L.", ".TT.....", "........", "c..._.C."], "home2": ["B.S..H.B", "B......B", "...TT...", "...TT...", "_......k", "c..._.Cb"]};
 const LEG={'B':T.BED,'T':T.TABLE,'b':T.BARREL,'S':T.SHELF,'H':T.HEARTH,'A':T.ANVIL,'c':T.CRATE,'k':T.SACK,'h':T.HAY,'O':T.OVEN,'R':T.RACK,'D':T.DUMMY,'N':T.COUNTER,'L':T.LOOM,'K':T.CAULDRON,'W':T.BENCH,'M':T.ARMOR,'P':T.DESK,'G':T.GRIND,'Z':T.WHEEL,'V':T.DIVAN,'F':T.FUR,'_':T.CARPET,'I':T.PILLAR,'X':T.ALTAR,'Y':T.THRONE,'t':T.TROUGH,'$':T.SLOTM,'J':T.FELT};
 const LOOTOF={smith:'smith',gforge:'smith',bakery:'bakery',healer:'healer',gbarr:'healer',h8:'healer',m2:'healer',tavern:'tavern',jarl:'tavern',guard:'guard',cbarr:'guard',gkeep:'guard'};
 const STONEB={cbarr:1,gkeep:1,spal:1,gforge:1};
-const LAY22={"casino": ["$.$.$.$.$.$.#S.P...S_C", "............#.......__", "............#V.......F", "____........#V....T...", "____........####.#####", "....JJJ............bbb", "....JJJ........N....bb", "...................NNN", "..JJJ..........T..T...", "..JJJ..........T..T...", ".....................b", "M..I...........I.....M", "M....................M"], "werk": ["SWW...S#M......M#SP...PS", "......c#........#.......", "c.....c#..I..I..#..TT...", "W......#........#..TT...", "W......#........#.......", "cc....b#b......b#S.....S", "###.########.#####.#####", "________................", "________................", "________..........T....b", "________..............bb"], "tavern": ["B.c#B.c#B.c#B.c#BB.T", "B..#B..#B..#B..#BB._", "...#...#...#...#...S", "S..#S..#S..#S..#....", "#.###.###.###.###.##", "bbbbb..............H", ".TTTTT..............", "............TT......", ".TT.................", "...........TT.......", "b.................TT", "b.................C."], "tav": ["B.c#B.c#BB.T", "B..#B..#BB._", "##.###.###.#", "bbb........H", ".......TT...", ".TT.........", ".......TT...", "b..........b", "b..........c"], "potion": ["SKS..SSS", "........", "..NNNN..", "........", "B......b", "B.....Cb"], "keep2": ["S..I...Y...I..S", "_______________", "..I.........I..", "..........#####", "..TT......#B..S", "..TT......#B...", "..........#.._.", "M.........+....", "M.........#..C.", "C.........#####"]};
+const LAY22={"casino": ["$.$.$.$.$.$.#S.P...S_C", "............#....V..__", ".__________.#V.......F", "____........#V....T...", "____........####.#####", "S...JJJI.........SSbbb", "S...JJJ........N....bb", "...............W.W.NNN", "V.JJJ..........T..T...", "V.JJJ..........T..T...", "..........___......TTb", "M..I...I..___..I.....M", "M.........___........M"], "werk": ["SWW...S#M......M#SP...PS", "......c#........#.......", "c.....c#..I..I..#..TT...", "W......#........#..TT...", "W......#........#.......", "cc....b#b......b#S.....S", "###.########.#####.#####", "________................", "________................", "________..........T....b", "________..............bb"], "tavern": ["B.c#B.c#B.c#B.c#BB.T", "B..#B..#B..#B..#BB._", "...#...#...#...#...S", "S..#S..#S..#S..#....", "#.###.###.###.###.##", "bbbbb..............H", ".TTTTT..............", "............TT......", ".TT.................", "...........TT.......", "b.................TT", "b.................C."], "tav": ["B.c#B.c#BB.T", "B..#B..#BB._", "##.###.###.#", "bbb........H", ".......TT...", ".TT.........", ".......TT...", "b..........b", "b..........c"], "potion": ["SKS..SSS", "........", "..NNNN..", "........", "B......b", "B.....Cb"], "keep2": ["S..I...Y...I..S", "_______________", "..I.........I..", "..........#####", "..TT......#B..S", "..TT......#B...", "..........#.._.", "M.........+....", "M.........#..C.", "C.........#####"]};
 // v22: Räume aus ASCII-Plänen bauen ('#' Innenwand, '+' Durchgang)
 function layRoom(b,L,floor,wall,loot){const r=makeRoom(b,L[0].length,L.length,floor,wall);for(let y=0;y<L.length;y++)for(let x=0;x<L[0].length;x++){const ch=L[y][x];if(ch==='#')F(r,x,y,wall);else if(ch==='C')CH_(r,x,y,loot||'home');else if(LEG[ch]!=null)F(r,x,y,LEG[ch]);}return r;}
 function bigKeep(b){const r=makeRoom(b,36,24,T.STONEF,T.SWALL),S=(x,y,t)=>F(r,x,y,t),wall=(x0,y0,x1,y1)=>{for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)S(x,y,T.SWALL);};
@@ -330,6 +331,7 @@ function bigKeep(b){const r=makeRoom(b,36,24,T.STONEF,T.SWALL),S=(x,y,t)=>F(r,x,
  // Bibliothek
  for(const x of [23,24,25,26,28,29,31,32,33,34,35])S(x,19,T.SHELF);for(const x of [23,24,25,26,27,28,29,31,32,33,34,35])S(x,23,T.SHELF);S(28,21,T.DESK);S(32,21,T.DESK);S(25,21,T.CARPET);S(26,21,T.CARPET);
  r.name='Schloss Eichenhain';r.zones=[[9,0,26,10,'Thronsaal'],[0,0,7,10,'Schlossküche'],[28,0,35,10,'Waffenkammer'],[0,12,12,23,'Festsaal'],[14,12,21,23,'Schlossflur'],[23,12,35,17,'Gemach des Fürsten'],[23,19,35,23,'Bibliothek']];return r;}
+function themeOf(b){const n=b.name||'';if(/_farm$/.test(b.id))return null;if(/Fischer|Flößer/.test(n))return'fisher';if(/Holzhauer|Holzfäller|Köhler|Schnitzer|Bogenmacher/.test(n))return'wood';if(/Web/.test(n))return'weave';if(/Jäger/.test(n))return'hunt';if(/Kräuter/.test(n))return null;if(/Mannschaft|Wach|Kerker|Späher|Gesinde/.test(n))return'barr';if(/Quartier|Lager|Hehler/.test(n))return'store';if(/Halle|Horst|Vogt|Feste/.test(n))return'hall';if(/Runen/.test(n))return'rune';if(/Wasser/.test(n))return'water';if(/Torf/.test(n))return'peat';if(/Schildschmiede/.test(n))return null;if(/Lehm|Reet|Kate|Haus/.test(n)&&!/Handelshaus|Pfarrhaus|Dein Haus|Holgers/.test(n))return'home'+Math.floor(h2(b.x,b.y,57)*3);return null;}
 function furnish(b){let r;const k=b.id;
  if(k==='keep'){bigKeep(b);return;}
  if(k==='h4'){r=makeRoom(b,24,13,T.WOOD,T.IWALL);return;}
@@ -339,7 +341,9 @@ function furnish(b){let r;const k=b.id;
  if(b.tx22==='tav'){r=layRoom(b,LAY22.tav,T.WOOD,T.IWALL,'tavern');r.guest=[r.x0+8,r.y0,r.x0+11,r.y0+1];r.zones=[[8,0,11,1,'Gästezimmer']];return;}
  if(b.tx22==='potion'||k==='trank'){r=layRoom(b,LAY22.potion,T.WOOD,T.IWALL,'healer');return;}
  if(b.tx22==='smith'){r=layRoom(b,LAYOUT.smith,T.STONEF,T.IWALL,'smith');return;}
+ if(/Kräuter/.test(b.name||'')&&!LAYOUT[k]){r=layRoom(b,LAYOUT.m2,T.WOOD,T.IWALL,'healer');return;}if(/Schildschmiede/.test(b.name||'')&&!LAYOUT[k]){r=layRoom(b,LAYOUT.smith,T.STONEF,T.IWALL,'smith');return;}
  if(b.tx22==='keep'){r=layRoom(b,LAY22.keep2,T.STONEF,T.SWALL,'keep');return;}
+ {const th=!LAYOUT[k]&&b.kind==='house'&&!b.wild&&themeOf(b);if(th){r=layRoom(b,THEMES[th],/barr|hall|rune|store/.test(th)&&/Kerker|Wach|Feste|Halle|Runen/.test(b.name||'')?T.STONEF:T.WOOD,/rune|hall/.test(th)&&/Runen|Nebel|Feste/.test(b.name||'')?T.SWALL:T.IWALL,th==='barr'?'guard':'home');return;}}
  if(b.kind==='house'&&!b.wild&&!LAYOUT[k]&&b.status!==1&&b.status!=null){const st=b.status;
   if(st===0){r=makeRoom(b,7,5,T.STRAW,T.IWALL);F(r,0,0,T.HAY);F(r,0,1,T.BED);F(r,5,0,T.HEARTH);F(r,6,0,T.SACK);F(r,6,1,T.BARREL);F(r,3,2,T.TABLE);F(r,6,3,T.CRATE);CH_(r,0,4,'home');return;}
   if(st===2){r=makeRoom(b,9,6,T.WOOD,T.IWALL);F(r,0,0,T.BED);F(r,1,0,T.BED);F(r,0,1,T.BED);F(r,1,1,T.BED);F(r,7,0,T.HEARTH);F(r,8,0,T.SHELF);F(r,4,0,T.SHELF);F(r,4,2,T.TABLE);F(r,5,2,T.TABLE);F(r,8,3,T.BARREL);for(let x=3;x<=6;x++)F(r,x,4,T.CARPET);F(r,0,4,T.DESK);CH_(r,8,5,'home');return;}
@@ -361,6 +365,22 @@ function furnish(b){let r;const k=b.id;
  r=makeRoom(b,8,6,T.WOOD,T.IWALL);F(r,0,0,T.BED);F(r,0,1,T.BED);F(r,6,0,T.HEARTH);F(r,7,0,T.BARREL);F(r,3,2,T.TABLE);F(r,4,2,T.TABLE);F(r,7,3,T.SHELF);F(r,3,4,T.CARPET);F(r,4,4,T.CARPET);CH_(r,0,5,'home');}
 for(const b of BUILD){if(b.wild||b.status!=null)continue;const nm=b.name||'';b.status=/_farm$|^farm$/.test(b.id)||/Kate|Hütte|Bau\b|Torf/.test(nm)?0:/Handelshaus|Halle|Palast|Villa|Vogtshaus|Bäckerei|Schmiede|Alchemist|Basar|Feste|Jarl/.test(nm)||b.kind==='keep'?2:1;}
 for(const b of BUILD)if(b.kind!=='mill'&&b.kind!=='stall')furnish(b);
+{const gb=BUILD.find(b=>b.id==='h1');if(gb&&gb.room)gb.room.board={x:gb.room.x0+3,y:gb.room.y0};}
+// v38: jedes Haus bekommt eigenen Boden, eigene Wände und eigenes Licht
+const WOODV=[[[1,1,1],null],[[1.18,1.1,.96],'rgba(255,235,190,.16)'],[[.72,.66,.64],'rgba(25,12,4,.32)'],[[1.06,.82,.72],'rgba(150,45,20,.16)'],[[.94,.94,.9],'rgba(120,120,110,.12)']];
+const STONEV=[[[1,1,1],null],[[1.1,1.0,.86],'rgba(230,200,140,.18)'],[[.8,.86,.94],'rgba(40,60,90,.2)']];
+function roomStyle(r){if(r.sty)return r.sty;const h=h2(r.x0,r.y0,321),h3=h2(r.x0,r.y0,322),h4=h2(r.x0,r.y0,323);const n=(r.name||'')+' '+(r.b&&r.b.id||'');
+ let lc,amb;const V=Math.floor(h*4);
+ if(/Alchem|Trank|Kräuter|Heiler|healer|Lazarett|\bh8\b|\bm2\b|trank/.test(n)){lc=[.9,2.1,.9];amb=[[.5,.6,.48],[.24,.3,.22]];}
+ else if(/Runen|Nebel/.test(n)){lc=[.8,1.6,2.5];amb=[[.46,.52,.68],[.2,.22,.32]];}
+ else if(/Casino|Villa Fortunato/.test(n)){lc=[2.5,.9,.6];amb=[[.72,.48,.42],[.34,.2,.18]];}
+ else if(/Kapelle|Pfarr|chapel/.test(n)){lc=[2.4,2.0,1.1];amb=[[.68,.62,.52],[.3,.28,.22]];}
+ else if(/Wach|Kaserne|Kerker|Feste|Mannschaft|guard|cbarr/.test(n)){lc=[2.0,1.3,.6];amb=[[.52,.52,.58],[.24,.24,.28]];}
+ else{lc=[[2.2,1.1,.35],[2.4,1.6,.6],[2.0,.9,.3],[2.3,1.4,.8]][V];amb=[[[.62,.5,.38],[.32,.24,.16]],[[.68,.58,.46],[.34,.28,.2]],[[.56,.44,.34],[.28,.2,.13]],[[.64,.55,.48],[.3,.26,.2]]][V];}
+ const stone=r.floor===T.STONEF,fv=stone?STONEV[Math.floor(h3*STONEV.length)]:WOODV[Math.floor(h3*WOODV.length)];
+ const pl=!r.dungeon&&!stone&&r.floor!==T.STRAW&&!r.player&&h4<.4;const wv=WOODV[Math.floor(h4*7)%WOODV.length];
+ return r.sty={lc,amb,ft:fv[0],f2:fv[1],wt:pl?[1,1,1]:wv[0],w2:pl?'rgba(232,218,188,.6)':wv[1],pl};}
+G.roomStyle=roomStyle;
 const roomAt=(tx,ty)=>ROOMS.find(r=>tx>=r.x0-1&&tx<=r.x0+r.w&&ty>=r.y0-1&&ty<=r.y0+r.h);
 G.ROOMS=ROOMS;G.roomAt=roomAt;G.room=null;
 function hgt(x,y){if(x>WW+1)return 0;let h=0;{const sd=Math.hypot(x-G.SUMMIT.x-.5,y-G.SUMMIT.y-.5);if(sd<6.5)h+=7.2;else if(sd<11)h+=7.2*(.5+.5*Math.cos(Math.PI*(sd-6.5)/4.5));}const dc=Math.hypot(x-HILL.x,y-HILL.y);{const cdx=Math.max(CASTLE.x0-.5-x,0,x-CASTLE.x1-1.5),cdy=Math.max(CASTLE.y0-.5-y,0,y-CASTLE.y1-1.5),cd=Math.hypot(cdx,cdy);if(cd<10){const k=cd<=.6?1:.5*(1+Math.cos(Math.PI*Math.min(1,(cd-.6)/9.4)));h+=HILL.h*k;}}
@@ -409,7 +429,7 @@ function sheepTick(dt){if(!G.sheep)sheepInit();const h=hourOf((P.dayT||0)%DAYLEN
    if(sh.st==='walk'||!penBlock(nx,ny,6)){sh.x=nx;sh.y=ny;sh.mv=1;}else{sh.tx=sh.x;sh.ty=sh.y;sh.w=.5;}if(Math.abs(dx)>1)sh.face=dx>0?1:-1;}}}
 G.sheepTick=sheepTick;
 const vDist=(px,py)=>Math.hypot(px/TILE-VCX-.5,py/TILE-VCY-.5);
-const inSafe=(px,py)=>{if(px>=WW*TILE)return !(G.room&&G.room.dungeon);const tx=px/TILE,ty=py/TILE;if(vDist(px,py)<RV-.4||inCastle(Math.floor(tx),Math.floor(ty)))return true;return TOWNS.some(t=>!townHostile(t)&&Math.hypot(tx-t.x-.5,ty-t.y-.5)<t.r-.4);};
+const inSafe=(px,py)=>{if(px>=WW*TILE)return !(G.room&&G.room.dungeon);const tx=px/TILE,ty=py/TILE;if(vDist(px,py)<RV-.4||inCastle(Math.floor(tx),Math.floor(ty)))return true;if(G.runeSafe&&G.runeSafe(px,py))return true;return TOWNS.some(t=>!townHostile(t)&&Math.hypot(tx-t.x-.5,ty-t.y-.5)<t.r-.4);};
 const monBlocked=(px,py)=>{const tx=px/TILE,ty=py/TILE;if(vDist(px,py)<RV+.6||inCastle(Math.floor(tx),Math.floor(ty)))return true;return TOWNS.some(t=>!townHostile(t)&&Math.hypot(tx-t.x-.5,ty-t.y-.5)<t.r+1.2);};
 Object.assign(G,{TILE,WW,W,H,VCX,VCY,RV,CH,T,map,biome,BL,zoneLevel,dV,hgt,CASTLE,inCastle,HILL,CAMP,CRYPT,LAIR,BANDITS,ASHVALE,RAUB,LEGION,CITADEL,HUNT,SCHWC,CANYON,ZN,GC,BUILD,TOWNS,WAYS,tileAt,isSolidT,walkTile,solidPx,canMove,vDist,inSafe,townAt,SOLIDS});
 
@@ -451,7 +471,7 @@ const SETS={
 const MAT={metal:['Kupfer','Bronze','Eisen','Stahl','Mithril','Adamant','Drachen'],wood:['Kiefern','Eschen','Eiben','Ulmen','Elfen','Weltbaum','Drachenknochen'],leather:['Leder','Wildleder','Wolfsleder','Bärenleder','Wyvernleder','Greifenleder','Drachenleder'],cloth:['Leinen','Woll','Seiden','Mondseiden','Sternen','Himmels','Götter'],gem:['Kupfer','Silber','Gold','Saphir','Rubin','Smaragd','Sternen'],tome:['Abgegriffenes','Altes','Gelehrtes','Arkanes','Uraltes','Verbotenes','Göttliches']};
 const band=l=>clamp(Math.floor((l-1)/4.4),0,6);
 const SLM={helm:.6,chest:1,legs:.8,boots:.5};
-const STACK={beer:{name:'Bier',type:'food',heal:5,beer:1,desc:'Frisch gezapftes Bier aus der Taverne. Prost! Ab 3 Bier bist du betrunken, ab 10 kippst du um.',price:6,sell:2},met:{name:'Honigmet',type:'food',heal:10,beer:2,desc:'Starker Honigmet – zählt wie 2 Bier.',price:14,sell:5},bread:{name:'Brot',type:'food',heal:40,desc:'Heilt 40 LP. Tippen zum Essen.',price:8,sell:3},carrot:{name:'Karotte',type:'food',heal:25,plant:'carrot',desc:'Heilt 25 LP. Kann auch nahe Wasser gepflanzt werden.',price:4,sell:2},
+const STACK={beere:{name:'Waldbeeren',type:'food',heal:6,ic:'🍒',desc:'Eine Handvoll wilder Beeren von einem Busch. Schmecken säuerlich und heilen 6 LP.',price:2,sell:1},beer:{name:'Bier',type:'food',heal:5,beer:1,desc:'Frisch gezapftes Bier aus der Taverne. Prost! Ab 3 Bier bist du betrunken, ab 10 kippst du um.',price:6,sell:2},met:{name:'Honigmet',type:'food',heal:10,beer:2,desc:'Starker Honigmet – zählt wie 2 Bier.',price:14,sell:5},bread:{name:'Brot',type:'food',heal:40,desc:'Heilt 40 LP. Tippen zum Essen.',price:8,sell:3},carrot:{name:'Karotte',type:'food',heal:25,plant:'carrot',desc:'Heilt 25 LP. Kann auch nahe Wasser gepflanzt werden.',price:4,sell:2},
  potion:{name:'Heiltrank',type:'food',pct:.5,desc:'Heilt 50 % deiner LP und heilt Gift. Tippen zum Trinken.',price:30,sell:10},potion2:{name:'Großer Heiltrank',type:'food',pct:1,desc:'Heilt alle LP und alle Zustände.',price:90,sell:30},
  seed:{name:'Weizensaat',type:'seed',plant:'wheat',desc:'Pflanzen: auf Gras/Erde nahe Wasser (max. 4 Felder) oder auf Ackerfeldern.',price:2,sell:1},hseed:{name:'Heilkrautsamen',type:'seed',plant:'herb',desc:'Pflanzen nahe Wasser. Heilkraut wird bei Mara zu Heiltränken.',price:6,sell:2},
  arrow:{name:'Pfeile',type:'ammo',desc:'Munition für Bogen und Langbogen. Jeder Schuss verbraucht einen Pfeil.',price:1,pack:20,sell:0},bolt:{name:'Armbrustbolzen',type:'ammo',desc:'Munition für die Armbrust. Jeder Schuss verbraucht einen Bolzen.',price:2,pack:12,sell:0},
@@ -574,7 +594,7 @@ G.goldIt={type:'gold',rarity:0};
 // ===================== Monster =====================
 const MT={
  rabbit:{n:'Feldhase',c:'#a0805a',r:8,spd:100,hp:.45,dmg:.5,xp:.6,lv:[1,3],shape:'rabbit',b:'m',lg:'beast',passive:1},
- rat:{n:'Riesenratte',c:'#8a7a6a',r:10,spd:85,hp:.6,dmg:.8,xp:.8,lv:[1,5],shape:'rat',b:'m',lg:'beast'},
+ rat:{n:'Riesenratte',c:'#8a7a6a',r:15,spd:85,hp:.6,dmg:.8,xp:.8,lv:[1,5],shape:'rat',b:'m',lg:'beast'},
  boar:{n:'Wildschwein',c:'#6b4a33',r:13,spd:70,hp:1,dmg:1.1,xp:1.1,lv:[2,8],shape:'boar',ai:'charge',b:'m',lg:'beast'},
  fox:{n:'Rotfuchs',c:'#d2691e',r:10,spd:150,sk:['leap'],hp:.7,dmg:.85,xp:.9,lv:[3,8],shape:'wolf',scale:.8,b:'m',lg:'beast'},
  wolf:{n:'Wolf',c:'#8d8d99',r:12,spd:140,sk:['leap','howl'],hp:.85,dmg:.95,xp:1,lv:[4,12],shape:'wolf',pack:2,b:'mf',lg:'beast'},
@@ -1052,7 +1072,7 @@ function spawnTick(dt){spawnT-=dt;if(spawnT>0)return;spawnT=1.8;
  const ptx=P.x/TILE,pty=P.y/TILE;
  for(let i=0;i<10;i++){const a=Math.random()*6.283,d=rnd(13,26);const tx=Math.floor(ptx+Math.cos(a)*d),ty=Math.floor(pty+Math.sin(a)*d);
   if(G.mons.some(m=>!m.dead&&Math.hypot(m.x-(tx+.5)*TILE,m.y-(ty+.5)*TILE)<TILE*7))continue;
-  if(tx<2||ty<2||tx>=WW-2||ty>=H-2||!walkTile(tx,ty)||dV(tx,ty)<RV+9||townAt(tx,ty)||TOWNS.some(t=>Math.hypot(tx-t.x,ty-t.y)<t.r+6)||Math.hypot(tx-LAIR.x,ty-LAIR.y)<15||TOWNS.some(t=>Math.hypot(tx-t.x,ty-t.y)<t.r+4)||BUILD.some(b=>b.wild&&Math.abs(tx-b.x-2)<5&&Math.abs(ty-b.y-1)<5))continue;
+  if(tx<2||ty<2||tx>=WW-2||ty>=H-2||!walkTile(tx,ty)||dV(tx,ty)<RV+9||townAt(tx,ty)||TOWNS.some(t=>Math.hypot(tx-t.x,ty-t.y)<t.r+6)||Math.hypot(tx-LAIR.x,ty-LAIR.y)<15||RUNES.some(r=>r.r&&Math.hypot(tx-r.x,ty-r.y)<r.r+6)||TOWNS.some(t=>Math.hypot(tx-t.x,ty-t.y)<t.r+4)||BUILD.some(b=>b.wild&&Math.abs(tx-b.x-2)<5&&Math.abs(ty-b.y-1)<5))continue;
   const lvl=Math.max(1,zoneLevel(tx,ty)+rint(-1,1));const di=G.dayInfo();let key;if(di.night&&Math.random()<.55){const NL=['zombie','zombie','skeleton','spider','bat','shadowhound','wisp','banshee'];if(lvl>=8)NL.push('reaper','necro');if(lvl>=10)NL.push('vampire');if(di.full)NL.push('werewolf','werewolf','werewolf');key=pick(NL);}else key=pickType(tx,ty,lvl);const t=MT[key];const L=t.night?lvl:(t.rare?Math.max(t.lv[0],lvl):clamp(lvl,t.lv[0],40));const n=1+(t.pack&&Math.random()<.5?rint(1,Math.min(2,t.pack)):0);
   for(let k=0;k<n;k++){const x=(tx+.5)*TILE+(k?rnd(-30,30):0),y=(ty+.5)*TILE+(k?rnd(-30,30):0);if(k&&!canMove(x,y,10))continue;G.mons.push(mkMonster(key,L,x,y));}break;}}
 function spawnBoss(){const ptx=P.x/TILE,pty=P.y/TILE,zl=zoneLevel(Math.floor(ptx),Math.floor(pty));if(zl<1)return false;const bl=BL[biome(ptx,pty)];
@@ -1080,7 +1100,7 @@ function fixedTick(dt){campTick(dt);realmTick(dt);G.mistTick&&G.mistTick(dt);G.w
  const m=mkBoss(f.key,f.lv(),px,f.key==='dragon'?py-TILE*1:py+TILE*1.5);G.mons.push(m);if(BOSSES[f.key].herald)G.toast(`☠ ${m.name} erwartet dich! (Stufe ${m.lvl})`,'#ff8a65',true);if(f.key==='dragon')sfx('aggro',{type:'dragon'});else{for(let i=0;i<3;i++){const FM={grukk:['goblin','goblin','shaman'],eldtree:['pilzling','treant','thornvine'],sandking:['mummy','scorpion'],knut:['bandit','bandit','archer'],severin:['legion','legarch','blackknight'],grimmholt:['legion','legarch'],morwenna:['legion','blackknight','legarch'],valdrik:['nebelgarde','runenwirker','nebelgarde']};const k=mkMonster(pick(FM[f.key]||['skeleton','skarcher']),Math.max(1,m.lvl-2),m.x+rnd(-90,90),m.y+rnd(-90,90));if(canMove(k.x,k.y,k.cr))G.mons.push(k);}}}}
 
 // ===================== Quests & Story =====================
-const npcById=id=>NPCS.find(n=>n.id===id);G.npcById=npcById;
+const npcById=id=>NPCS.find(n=>n.id===id);G.npcById=npcById;const npcPt=n=>n?(n.loc&&G.room!==n.loc&&n.loc.ent?{x:n.loc.ent.x,y:n.loc.ent.y-10}:{x:n.x,y:n.y}):null;G.npcPt=npcPt;
 const CHAP=['Kapitel 1: Erwachen','Kapitel 1: Audienz','Kapitel 1: Bewährung','','','Kapitel 19: Die drei Herolde','Kapitel 20: Ignarok','Kapitel 20: Die Prinzessin','Kapitel 21: Heimkehr','','Epilog'];
 // ===== Hauptquest-Schritte (P.main 3, 4 und 9; Unterschritt P.ms) =====
 // kind: fix (Boss im Freien) | dungeon (Boss im Dungeon) | kill (Gegner zählen) | camp (Lager stürmen, dann Boss) | talk (zu jemandem reisen)
@@ -1089,14 +1109,14 @@ const MSQ={3:[
  {id:'vorrat',qitem:'Saatbeutel vom Fürsten',qic:'🌾',ch:'Kapitel 2: Nach dem Feuer',gate:'lvV',kind:'bring',item:'wheat',n:5,turnin:'bernd',
   low:L=>'Komm erst wieder zu Kräften.',
   give:'Bevor wir uns um das Reich kümmern: Unser Dorf hungert. Vor drei Tagen hat Ignarok die Kornspeicher niedergebrannt, und Bäcker Bernd hat kein Mehl mehr. Geh zu Gärtnerin Linde in der Gärtnerei – sie gibt dir in meinem Namen Saat, Harke und Gießkanne. Bring Bernd fünf Bündel Weizen.',
-  acc:'Ich kümmere mich um Weizen',goal:()=>`Baue Weizen an und bring Bäcker Bernd 5 Weizen (${countItem('wheat')}/5) – Saat & Werkzeug bei Gärtnerin Linde`,to:()=>{const n=npcById(P.q.lindeKit?'bernd':'linde');return n?{x:n.x,y:n.y}:null;},
+  acc:'Ich kümmere mich um Weizen',goal:()=>`Baue Weizen an und bring Bäcker Bernd 5 Weizen (${countItem('wheat')}/5) – Saat & Werkzeug bei Gärtnerin Linde`,to:()=>{const n=npcById(P.q.lindeKit?'bernd':'linde');return npcPt(n);},
   wait:'Gärtnerin Linde in der Gärtnerei hilft dir mit Saat und Werkzeug. Bernd wartet in der Bäckerei.',ret:'Bring Bäcker Bernd 5 Weizen',
   done:'Fünf Bündel! Den Göttern sei Dank – heute riecht Eichenhain wieder nach Brot. Komm mit Zutaten von deinen Feldern zu mir: Ich backe dir Gerichte, die dich stärker, schneller oder zäher machen. Und Ritter – Fürst Aldric hat nach dir gefragt.',
   btn:'Weizen übergeben',gold:30,items:()=>[mkStack('bread',4)],lore:'Der Spieler hat Bäcker Bernd nach dem Drachenangriff mit Weizen versorgt.',after:()=>{P.q.bread='done';}},
  {id:'gilde',ch:'Kapitel 3: Die Abenteurergilde',gate:'lvV',kind:'talk',turnin:'isolde',
   low:L=>'Ruh dich aus.',
   give:'Gut, dass du da bist. Die Abenteurergilde hat endlich wieder eine Meisterin: Isolde, eine alte Söldnerin. Melde dich bei ihr – sie hat ein Kopfgeld, das uns alle betrifft.',
-  acc:'Ich gehe zur Gilde',goal:()=>'Melde dich bei Gildenmeisterin Isolde in der Abenteurergilde',to:()=>{const n=npcById('isolde');return n?{x:n.x,y:n.y}:null;},
+  acc:'Ich gehe zur Gilde',goal:()=>'Melde dich bei Gildenmeisterin Isolde in der Abenteurergilde',to:()=>{const n=npcById('isolde');return npcPt(n);},
   wait:'Die Abenteurergilde liegt im Westen des Dorfes.',ret:'Sprich mit Gildenmeisterin Isolde',
   done:'Du bist also der Ritter, über den alle reden. Ich trage dich ein. Hier ist dein erster Aushang: Heute Nacht sind Räuber in die Burg eingestiegen und haben die Karte des Reiches gestohlen. Kopfgeld auf ihren Hauptmann Knut! Und merk dir: Bei der Gilde gibt es alle drei Tage neue Aufträge – und ich kaufe dir Jagdbeute ab.',
   btn:'Eingetragen!',gold:20,items:()=>[mkStack('potion',1)],lore:'Der Spieler ist der Abenteurergilde von Eichenhain beigetreten.'},
@@ -1110,40 +1130,40 @@ const MSQ={3:[
   btn:'Karte zum Entziffern geben',gold:40,items:()=>[mkStack('potion',2)],lore:'Der Spieler hat die gestohlene Karte von Räuberhauptmann Knut zurückgeholt und Kartograph Edwin hat sie entziffert.',after:()=>{P.mapMarks=1;G.ui&&G.ui.revealTowns&&G.ui.revealTowns();}},
  {id:'karte',qitem:'Entzifferte Karte des Reiches',qic:'🗺️',ch:'Kapitel 5: Die entzifferte Karte',gate:'lvV',kind:'talk',giver:'edwin',where:'Kartograph Edwin in der Kartenstube',turnin:'aldric',
   low:L=>'…',give:'Die Räuber haben eine Geheimschrift benutzt – und zwar eine, die ich vom Siegel der Schwarzen Legion kenne. Da steht: „Die Ware zur Hütte des Einsiedlers“. Bring dem Fürsten die Karte, schnell!',
-  acc:'Ich bringe sie dem Fürsten',goal:()=>'Bring die entzifferte Karte zu Fürst Aldric',to:()=>{const n=npcById('aldric');return n?{x:n.x,y:n.y}:null;},wait:'Fürst Aldric wartet auf der Burg.',ret:'Bring die entzifferte Karte zu Fürst Aldric',
-  done:'Meine Karte – und entziffert! Gut gemacht. Aber diese Geheimschrift … ein schwarzes Siegel mit einer eisernen Krone. Das Zeichen der Schwarzen Legion aus dem Süden! „Die Ware zur Hütte des Einsiedlers“. Was haben Räuber mit dem alten Bertolt zu schaffen?',
+  acc:'Ich bringe sie dem Fürsten',goal:()=>'Bring die entzifferte Karte zu Fürst Aldric',to:()=>{const n=npcById('aldric');return npcPt(n);},wait:'Fürst Aldric wartet auf der Burg.',ret:'Bring die entzifferte Karte zu Fürst Aldric',
+  done:'Meine Karte – und entziffert! Gut gemacht. Aber diese Geheimschrift … ein schwarzes Siegel mit einer eisernen Krone. Das Zeichen der Schwarzen Legion aus dem Süden! „Die Ware zur Hütte des Einsiedlers“. Bruder Anselm hat sich schon nach dem alten Bertolt erkundigt. Sprich mit ihm an der Kapelle.',
   btn:'Karte übergeben',gold:20,items:()=>[],lore:'Fürst Aldric hat die entzifferte Karte erhalten.'},
- {id:'hut',qitem:'Tagebuch des Einsiedlers',qic:'📓',ch:'Kapitel 3: Die Hütte des Einsiedlers',gate:'lvE',kind:'dungeon',room:'hut',base:'ghoul',add:'spider',lv:'hermit',name:'Der verfluchte Einsiedler',
+ {id:'hut',qitem:'Tagebuch des Einsiedlers',qic:'📓',ch:'Kapitel 3: Die Hütte des Einsiedlers',gate:'lvE',kind:'dungeon',room:'hut',giver:'anselm',turnin:'aldric',where:'Bruder Anselm an der Kapelle',base:'ghoul',add:'spider',lv:'hermit',name:'Der verfluchte Einsiedler',
   enter:'☠ Ein fauliger Gestank … Etwas Untotes haust in der Hütte!',
   low:L=>`Die Hütte des Einsiedlers liegt weit draußen in den Wiesen. Komm mit Stufe ${qd('lvE')} wieder. Du bist Stufe ${L}.`,
-  give:'Der alte Einsiedler Bertolt lebt allein in seiner Hütte südwestlich von hier, am Rand der Wiesen. Seit Wochen hat ihn niemand gesehen. Geh hin und finde heraus, was dort vor sich geht.',
+  give:'Ritter, auf ein Wort. Der alte Einsiedler Bertolt kam jeden siebten Tag zur Andacht, bei Regen und bei Schnee. Seit Wochen nicht mehr. Und gestern hat Bauer Jorg grünes Licht über seiner Hütte gesehen, südwestlich am Rand der Wiesen. Der Fürst weiß Bescheid und bittet dich, nachzusehen. Ich bete für euch beide.',
   acc:'Ich sehe nach',goal:()=>'Erkunde die Hütte des Einsiedlers (Wiesen, Südwesten)',to:()=>roomTo('hut'),
   wait:'Die Hütte liegt südwestlich in den Wiesen. Folge dem goldenen ★.',ret:'Bring Bertolts Zeichnungen zu Fürst Aldric',
   found:'📜 Du findest beim Einsiedler Zeichnungen von Soldaten mit schwarzen Bannern – und von Wölfen in Käfigen!',
-  done:'Bertolt … verflucht und untot. Möge er Frieden finden. Diese Zeichnungen: Legionäre, die Wölfe in Käfigen halten und mit Asche füttern! Das erklärt, warum die Wölfe im Nordwesten so rasend sind. Ihr Bau liegt dort draußen.',
+  done:'Bertolt … verflucht und untot. Möge er Frieden finden. Diese Zeichnungen: Legionäre, die Wölfe in Käfigen halten und mit Asche füttern! Das erklärt, warum die Wölfe so rasend sind. Stallmeister Matthes klagt seit Tagen über gerissene Schafe – geh zu ihm.',
   btn:'Zeichnungen übergeben',gold:60,items:L=>[genItem('chest',Math.max(3,L),1)],lore:'Der Einsiedler Bertolt wurde verflucht aufgefunden; die Legion füttert Wölfe mit Asche.'},
- {id:'wolf',qitem:'Graumähnes Reißzahn',qic:'🦷',ch:'Kapitel 4: Die Wolfsmutter',gate:'lvWo',kind:'dungeon',room:'wolfden',base:'wolf',add:'wolf',lv:'wolfmom',name:'Graumähne, die Wolfsmutter',
+ {id:'wolf',qitem:'Graumähnes Reißzahn',qic:'🦷',ch:'Kapitel 4: Die Wolfsmutter',gate:'lvWo',kind:'dungeon',room:'wolfden',giver:'matthes',turnin:'isolde',where:'Stallmeister Matthes am Stall',base:'wolf',add:'wolf',lv:'wolfmom',name:'Graumähne, die Wolfsmutter',
   enter:'🐺 Ein tiefes Knurren hallt durch den Bau … Augen glühen wie Kohlen.',
   low:L=>`Die Wölfe im Nordwesten zerreißen jeden Anfänger. Werde mindestens Stufe ${qd('lvWo')}. Du bist Stufe ${L}.`,
-  give:'Die Wölfe aus dem Bau im Nordwesten reißen Hildas Schafe und greifen sogar Reisende an. Ihre Mutter, Graumähne, ist von der Asche wahnsinnig geworden. Erlöse sie – und finde heraus, wer ihr das angetan hat.',
+  give:'Ritter! Heute Nacht haben die Wölfe wieder zwei meiner Schafe gerissen und den Zaun der Koppel niedergetrampelt. Das sind keine normalen Wölfe – ihre Augen glühen wie Kohlen. Isolde hat ein Kopfgeld auf ihre Mutter ausgesetzt, Graumähne. Ihr Bau liegt im Nordwesten. Bitte, sonst habe ich bald keine Herde mehr.',
   acc:'Ich gehe zum Wolfsbau',goal:()=>'Erlöse Graumähne im Wolfsbau (Wiesen, Nordwesten)',to:()=>roomTo('wolfden'),
-  wait:'Der Wolfsbau liegt nordwestlich in den Wiesen. Folge dem goldenen ★.',ret:'Bring das Aschenamulett zu Fürst Aldric',
+  wait:'Der Wolfsbau liegt nordwestlich in den Wiesen. Folge dem goldenen ★.',ret:'Bring das Aschenamulett zu Gildenmeisterin Isolde',
   found:'🐺 Graumähne ist erlöst. An ihrem Hals hing ein glühendes Aschenamulett mit dem Zeichen eines Brandstifters.',
-  done:'Ein Aschenamulett … Dieses Zeichen kenne ich: Es wurde in den Ruinen von Aschental an die Wände geschmiert. Vielleicht hat nicht nur der Drache Aschental verbrannt. Im verkohlten Keller dort soll sich jemand verstecken.',
+  done:'Graumähne ist erlöst? Dann zahlt die Gilde gern. Zeig mal das Amulett … Dieses Zeichen kenne ich: Es wurde in den Ruinen von Aschental an die Wände geschmiert. Vielleicht hat nicht nur der Drache Aschental verbrannt. Ich schicke dem Fürsten einen Boten und sage Matthes, dass seine Schafe wieder sicher sind. Burgwache Konrad weiß mehr über Aschental – geh zu ihm.',
   btn:'Amulett übergeben',gold:80,items:L=>[genItem('helm',Math.max(4,L),1)],lore:'Graumähne, die Wolfsmutter, wurde mit einem Aschenamulett der Legion wahnsinnig gemacht.'},
- {id:'ash',qitem:'Malriks Brandbrief',qic:'✉️',ch:'Kapitel 5: Asche über Aschental',gate:'lvA',kind:'dungeon',room:'cellar',base:'shaman',add:'ghoul',lv:'malrik',name:'Brandstifter Malrik',
+ {id:'ash',qitem:'Malriks Brandbrief',qic:'✉️',ch:'Kapitel 5: Asche über Aschental',gate:'lvA',kind:'dungeon',giver:'konrad',turnin:'aldric',where:'Burgwache Konrad an der Burg',room:'cellar',base:'shaman',add:'ghoul',lv:'malrik',name:'Brandstifter Malrik',
   enter:'🔥 „Noch ein Held, der verbrennen will? Wie schön!“',
   low:L=>`Aschental ist gefährlich geworden. Komm mit Stufe ${qd('lvA')} wieder. Du bist Stufe ${L}.`,
-  give:'Aschental liegt im Norden, an der Straße nach Glutwacht. Im verkohlten Keller unter den Ruinen haust ein Brandstifter. Finde ihn und finde heraus, für wen er arbeitet.',
+  give:'Isoldes Bote war beim Fürsten. Ein Aschenamulett … Hör zu: Mein Vater ist in Aschental gestorben, in der Nacht des Feuers. Überlebende sagen, sie hätten einen Mann mit Fackel gesehen, BEVOR der Drache kam. Er soll sich im verkohlten Keller unter den Ruinen verstecken – im Norden, an der Straße nach Glutwacht. Finde ihn und bring seine Papiere dem Fürsten.',
   acc:'Auf nach Aschental',goal:()=>'Besiege den Brandstifter im verkohlten Keller (Ruinen von Aschental)',to:()=>roomTo('cellar'),
   wait:'Die Ruinen von Aschental liegen nördlich an der Straße. Folge dem goldenen ★.',ret:'Bring Malriks Notizen zu Fürst Aldric',
   found:'📜 Brandstifter Malrik ist besiegt. Seine Notizen sprechen von Waffenlieferungen ins Räubernest.',
-  done:'Malrik hat Aschental angezündet, BEVOR der Drache kam – im Auftrag der Legion! Und die Waffen dafür kamen aus dem Räubernest, der Höhle von Räuberfürst Falk östlich der Ruinen.',
+  done:'Malrik hat Aschental angezündet, BEVOR der Drache kam – im Auftrag der Legion! Und die Waffen dafür kamen aus dem Räubernest, der Höhle von Räuberfürst Falk östlich der Ruinen. Händlerin Greta hat gerade wieder einen Wagen verloren. Sie weiß, wo die Räuber zuschlagen.',
   btn:'Notizen übergeben',gold:90,items:L=>[genItem('weapon',Math.max(5,L),2)],lore:'Brandstifter Malrik hat Aschental im Auftrag der Legion angezündet.'},
- {id:'nest',qitem:'Falks Beuteliste',qic:'📃',ch:'Kapitel 6: Das Räubernest',gate:'lvN',kind:'dungeon',room:'banditcave',base:'bandit',add:'archer',lv:'falk',name:'Räuberfürst Falk',
+ {id:'nest',qitem:'Falks Beuteliste',qic:'📃',ch:'Kapitel 6: Das Räubernest',gate:'lvN',kind:'dungeon',giver:'greta',turnin:'aldric',where:'Händlerin Greta am Markt',room:'banditcave',base:'bandit',add:'archer',lv:'falk',name:'Räuberfürst Falk',
   enter:'⚔ „Wer wagt es, in mein Nest einzudringen?!“',
   low:L=>`Im Räubernest hausen Dutzende Halsabschneider. Werde stärker, mindestens Stufe ${qd('lvN')}. Du bist Stufe ${L}.`,
-  give:'Das Räubernest ist eine Höhle östlich der Ruinen von Aschental. Dort sitzt Räuberfürst Falk. Bring mir Beweise, für wen er arbeitet!',
+  give:'Schon wieder! Die Räuber haben meinen Wagen mit Schwertern für die Burg geplündert, mitten auf der Straße. Der Fürst sagt, die Spur führt ins Räubernest, eine Höhle östlich der Ruinen von Aschental. Dort sitzt Räuberfürst Falk. Bring Beweise, für wen er arbeitet – die gehören zum Fürsten. Und wenn dir unterwegs Wegelagerer begegnen … ich wäre dir dankbar.',
   acc:'Auf ins Räubernest',goal:()=>'Besiege Räuberfürst Falk im Räubernest',to:()=>roomTo('banditcave'),
   wait:'Das Räubernest liegt östlich von Aschental. Folge dem goldenen ★.',ret:'Bring Falks Sold-Brief zu Fürst Aldric',
   found:'📜 Falk trug einen Sold-Brief der Schwarzen Legion bei sich!',
@@ -1152,13 +1172,13 @@ const MSQ={3:[
  {id:'gift',qitem:'Bündel Heilkraut',qic:'🌿',ch:'Kapitel: Das Moorgift',gate:'lvW',kind:'bring',item:'herb',n:3,turnin:'mara',
   low:L=>`Das Moor ist tödlich. Komm mit Stufe ${qd('lvW')} wieder. Du bist Stufe ${L}.`,
   give:'Bevor du ins Nebelmoor gehst: Die Hexe dort vergiftet Brunnen und Pfeile. Heilerin Mara kann ein Gegengift brauen – aber ihr fehlt Heilkraut. Gärtnerin Linde verkauft Heilkrautsamen; sie wachsen am Wasser. Bring Mara drei Heilkraut.',
-  acc:'Ich besorge Heilkraut',goal:()=>`Bring Heilerin Mara 3 Heilkraut (${countItem('herb')}/3) – Samen bei Gärtnerin Linde`,to:()=>{const n=npcById('mara');return n?{x:n.x,y:n.y}:null;},
+  acc:'Ich besorge Heilkraut',goal:()=>`Bring Heilerin Mara 3 Heilkraut (${countItem('herb')}/3) – Samen bei Gärtnerin Linde`,to:()=>{const n=npcById('mara');return npcPt(n);},
   wait:'Heilkrautsamen gibt es bei Gärtnerin Linde. Sie wachsen nur nahe am Wasser.',ret:'Bring Heilerin Mara 3 Heilkraut',
   done:'Genau richtig! *Sie zerstößt das Kraut und murmelt etwas.* Hier – drei Fläschchen Gegengift. Das Moor wird dir nichts anhaben.',
   btn:'Kraut übergeben',gold:40,items:()=>[mkStack('potion2',2)],lore:'Heilerin Mara hat dem Spieler Gegengift gebraut.'},
  {id:'schmied',ch:'Kapitel: Hildas Meisterstück',gate:'lvW',kind:'talk',turnin:'hilda',
   low:L=>'…',give:'Schmiedin Hilda hat die ganze Nacht an der Esse gestanden. Sie sagt, sie habe etwas für dich – gegen das, was im Moor lauert. Geh zu ihr.',
-  acc:'Ich gehe zu Hilda',goal:()=>'Sprich mit Schmiedin Hilda in der Schmiede',to:()=>{const n=npcById('hilda');return n?{x:n.x,y:n.y}:null;},wait:'Die Schmiede liegt im Norden des Dorfes.',ret:'Sprich mit Schmiedin Hilda',
+  acc:'Ich gehe zu Hilda',goal:()=>'Sprich mit Schmiedin Hilda in der Schmiede',to:()=>{const n=npcById('hilda');return npcPt(n);},wait:'Die Schmiede liegt im Norden des Dorfes.',ret:'Sprich mit Schmiedin Hilda',
   done:'Da bist du ja! Für dich, Ritter – geschmiedet aus dem Eisen der alten Kornspeicher, die der Drache zerstört hat. Möge es Eichenhain rächen. Und denk dran: Ausrüstung, die du nicht brauchst, kauf ich dir ab – aber nur Ausrüstung, keine Rüben!',
   btn:'Danke, Hilda',gold:0,items:L=>[genItem('weapon',L+1,2,{name:'Hildas Meisterstück'})],lore:'Schmiedin Hilda hat dem Spieler eine Waffe geschmiedet.'},
  {id:'turm',qitem:'Grimeldas Hexenbuch',qic:'📕',ch:'Kapitel 7: Der Wachturm im Moor',gate:'lvW',kind:'dungeon',room:'wtower',base:'witch',add:'ghoul',lv:'grimelda',name:'Moorhexe Grimelda',
@@ -1168,12 +1188,12 @@ const MSQ={3:[
   acc:'Auf zum Wachturm',goal:()=>'Besiege Moorhexe Grimelda im alten Wachturm (Nebelmoor)',to:()=>roomTo('wtower'),
   wait:'Der alte Wachturm steht am Rand des Nebelmoors im Westen. Folge dem goldenen ★.',ret:'Bring den Kryptaschlüssel zu Fürst Aldric',
   found:'🗝 Du hast den Kryptaschlüssel – und einen Brief an die Orks in der Schlucht!',
-  done:'Der Kryptaschlüssel! Gut. Aber dieser Brief ist noch schlimmer: Orks in der Schluchtgrotte im Süden sollen Eichenhain angreifen, sobald die Legion das Zeichen gibt.',
+  done:'Der Kryptaschlüssel! Gut. Aber dieser Brief ist noch schlimmer: Orks in der Schluchtgrotte im Süden sollen Eichenhain angreifen, sobald die Legion das Zeichen gibt. Wache Otto schwört, er habe Ork-Späher gesehen. Sprich mit ihm am Dorftor.',
   btn:'Schlüssel übergeben',gold:140,items:()=>[mkStack('potion2',1)],lore:'Moorhexe Grimelda ist besiegt, der Kryptaschlüssel gefunden.'},
- {id:'grotte',qitem:'Brakkas Kriegshorn',qic:'📯',ch:'Kapitel 8: Die Orks der Schlucht',gate:'lvO',kind:'dungeon',room:'grotto',base:'orc',add:'orc',lv:'brakka',name:'Orkhäuptling Brakka',
+ {id:'grotte',qitem:'Brakkas Kriegshorn',qic:'📯',ch:'Kapitel 8: Die Orks der Schlucht',gate:'lvO',kind:'dungeon',giver:'otto',turnin:'aldric',where:'Wache Otto am Dorftor',room:'grotto',base:'orc',add:'orc',lv:'brakka',name:'Orkhäuptling Brakka',
   enter:'🪓 „Menschling! Brakka zerquetscht dich!“',
   low:L=>`Orks sind keine Räuber. Werde stärker, mindestens Stufe ${qd('lvO')}. Du bist Stufe ${L}.`,
-  give:'Die Schluchtgrotte liegt in der Steinöde, im Süden, tief in der großen Schlucht. Dort sammelt Orkhäuptling Brakka seine Krieger. Schlag zu, bevor sie es tun!',
+  give:'Psst, Ritter! Der Fürst hat mir den Brief der Hexe gezeigt. Und ich … ich hab sie gesehen. Orks! Drei Späher, letzte Nacht, unten an der Schlucht. Die Schluchtgrotte liegt in der Steinöde im Süden, tief in der großen Schlucht. Dort sammelt Orkhäuptling Brakka seine Krieger. Schlag zu, bevor sie es tun, und bring seine Kriegskarte dem Fürsten.',
   acc:'Ich stelle mich den Orks',goal:()=>'Besiege Orkhäuptling Brakka in der Schluchtgrotte (Steinöde, Süden)',to:()=>roomTo('grotto'),
   wait:'Die Schluchtgrotte liegt in der Schlucht der Steinöde im Süden. Folge dem goldenen ★.',ret:'Bring Brakkas Kriegskarte zu Fürst Aldric',
   found:'🗺 Brakka ist gefallen! Seine Kriegskarte zeigt die Wege der Legion durchs Moor und den Finsterwald.',
@@ -1191,7 +1211,7 @@ const MSQ={3:[
  {id:'forst',qitem:'Bündel für die Palisade',qic:'🪵',ch:'Kapitel: Holz für Waldheim',gate:'lvWa',kind:'bring',item:'holz',n:10,turnin:'liv',
   low:L=>`Der Finsterwald ist gefährlich. Komm mit Stufe ${qd('lvWa')} wieder. Du bist Stufe ${L}.`,
   give:'Waldheim im Finsterwald ruft um Hilfe: Goblins haben die Palisade niedergebrannt, und Försterin Liv hat niemanden mehr, der Holz schlägt. Reise nach Waldheim – Liv gibt dir eine Axt. Schlag zehn Holz und bring es ihr.',
-  acc:'Ich helfe Waldheim',goal:()=>`Schlag Holz und bring Försterin Liv 10 Holz (${countItem('holz')}/10) – die Axt gibt dir Liv`,to:()=>{const n=npcById('liv');return n?{x:n.x,y:n.y}:null;},
+  acc:'Ich helfe Waldheim',goal:()=>`Schlag Holz und bring Försterin Liv 10 Holz (${countItem('holz')}/10) – die Axt gibt dir Liv`,to:()=>{const n=npcById('liv');return npcPt(n);},
   wait:'Waldheim liegt im Finsterwald im Osten.',ret:'Bring Försterin Liv 10 Holz',
   done:'Zehn Stämme! Damit flicken wir die Palisade noch heute. Behalte die Axt – Holz kauf ich dir immer ab, und Setzlinge gibt es bei mir auch. Aber die Goblins kommen wieder …',
   btn:'Holz übergeben',gold:80,items:()=>[mkStack('potion',2)],lore:'Der Spieler hat Waldheim mit Holz für die Palisade geholfen.'},
@@ -1239,7 +1259,7 @@ const MSQ={3:[
  {id:'fell',ch:'Kapitel 15: Das Fellvolk',gate:'lvF1',kind:'talk',turnin:'sirka',
   low:L=>`Ruh dich aus, Ritter. Mit Stufe ${qd('lvF1')} habe ich einen heiklen Auftrag für dich. Du bist Stufe ${L}.`,
   give:'Durin hat den Siegelstein neu geschmiedet – Gunnar wird ihn brauchen. Doch bevor wir uns dem Drachen stellen, brauchen wir Verbündete. In Severins Kriegsplänen stand etwas, das ich nur aus Ammenmärchen kenne: das Fellvolk. Menschen mit den Ohren und Schweifen von Fuchs, Katze, Hund und Wolf. Sie leben verborgen in Rotfellhain, südlich des Finsterwalds – und die Legion macht Jagd auf sie. Reise hin und biete ihnen unser Bündnis an.',
-  acc:'Ich suche das Fellvolk',goal:()=>'Reise nach Rotfellhain (südlich des Finsterwalds) und sprich mit Häuptlingin Sirka',to:()=>{const n=npcById('sirka');return n?{x:n.x,y:n.y}:null;},
+  acc:'Ich suche das Fellvolk',goal:()=>'Reise nach Rotfellhain (südlich des Finsterwalds) und sprich mit Häuptlingin Sirka',to:()=>{const n=npcById('sirka');return npcPt(n);},
   wait:'Rotfellhain liegt südlich des Finsterwalds, zwischen Wald und Dünen.',ret:'Sprich mit Häuptlingin Sirka in Rotfellhain',qitem:'Bündnisbrief des Fürsten',qic:'📜',
   done:'Ein Mensch, der nicht mit Ketten kommt? Das ist selten. *Sie liest den Brief und schnuppert daran.* Ich bin Sirka Rotfell, Häuptlingin des Fellvolks. Unsere Nasen riechen den Aschenfluch, deshalb meiden wir eure Städte. Doch die Schwarze Legion fängt unsere Jungen und verkauft sie als Spürhunde. Hilf uns – dann steht Rotfellhain an Eichenhains Seite.',
   btn:'Ich helfe euch',gold:350,items:()=>[mkStack('potion2',2)],lore:'Der Spieler hat das Fellvolk in Rotfellhain gefunden und ein Bündnis angeboten.'},
@@ -1254,7 +1274,7 @@ const MSQ={3:[
  {id:'walk',ch:'Kapitel 17: Der Ruf der Walküren',gate:'lvWk',kind:'talk',giver:'sirka',where:'Häuptlingin Sirka in Rotfellhain',turnin:'svanhild',
   low:L=>`Der Weg zum Schildhorst ist eisig und gefährlich. Komm mit Stufe ${qd('lvWk')} wieder.`,
   give:'Der Walkürenhorst Schildhorst liegt auf den Gipfeln des Graukamms, nördlich der Zwergenbinge. Nimm Morwennas Brief mit. Wenn jemand weiß, wie man die Fluchweberin besiegt, dann die Töchter Valhallas.',
-  acc:'Auf zum Schildhorst',goal:()=>'Reise zum Schildhorst (Graukamm-Gipfel, Norden) und sprich mit Walküre Svanhild',to:()=>{const n=npcById('svanhild');return n?{x:n.x,y:n.y}:null;},
+  acc:'Auf zum Schildhorst',goal:()=>'Reise zum Schildhorst (Graukamm-Gipfel, Norden) und sprich mit Walküre Svanhild',to:()=>{const n=npcById('svanhild');return npcPt(n);},
   wait:'Schildhorst liegt hoch im Graukamm, nördlich der Zwergenbinge.',ret:'Bring Morwennas Brief zu Walküre Svanhild',qitem:'Morwennas Brief mit Dornensiegel',qic:'✉️',
   done:'Ich kenne dich, Ritter. Wir waren es, die dich zurückschickten, als du am Aschenpass fielst. *Sie liest den Brief.* Morwenna … Sie webt den Fluch, der die Tiere zornig macht und die Toten nicht ruhen lässt. Solange sie lebt, nährt sie die Aschenkrone ihres Bruders. Wir Walküren dürfen keine Burg der Lebenden betreten – in Schwarzwall musst du allein gehen. Ihre Dornenwachen greifen jeden an, den sie sehen. Die Bürger aber sind Gefangene, keine Feinde. Verschone sie.',
   btn:'Ich gehe nach Schwarzwall',gold:400,items:L=>[genItem('amulet',L+1,3,{name:'Feder der Walküren'})],lore:'Die Walküren unterstützen den Spieler gegen Königin Morwenna.'},
@@ -1270,7 +1290,7 @@ const MSQ={3:[
  {id:'n1',qitem:'Brief der Prinzessin',qic:'✉️',ch:'Kapitel 22: Die Nebellande',gate:'lvN1',kind:'talk',turnin:'runa',
   low:L=>`Ruh dich aus, Held. Wenn du Stufe ${qd('lvN1')} erreichst, habe ich eine letzte Bitte.`,
   give:'Elara hat mir etwas erzählt, das mir das Blut gefrieren lässt: Kaiser Valdrik hat einen Pakt mit etwas Uraltem in den Nebellanden geschlossen, ganz im Osten hinter dem Finsterwald. Reise nach Nebelwacht und sprich mit Wächterin Runa.',
-  acc:'Ich reise in die Nebellande',goal:()=>'Reise nach Nebelwacht (Nebellande, ganz im Osten) und sprich mit Wächterin Runa',to:()=>{const n=npcById('runa');return n?{x:n.x,y:n.y}:null;},
+  acc:'Ich reise in die Nebellande',goal:()=>'Reise nach Nebelwacht (Nebellande, ganz im Osten) und sprich mit Wächterin Runa',to:()=>{const n=npcById('runa');return npcPt(n);},
   wait:'Nebelwacht liegt ganz im Osten, hinter Waldheim.',ret:'Sprich mit Wächterin Runa',
   done:'Ein Ritter aus Eichenhain? Endlich. Valdrik ist hier. Er hat die Sucher geweckt – Wesen aus dem Nebel – und baut seine Zitadelle im Süden der Nebellande. Wir halten kaum noch stand.',
   btn:'Ich helfe euch',gold:300,items:()=>[mkStack('potion2',2)],lore:'Der Spieler ist in Nebelwacht in den Nebellanden angekommen.'},
@@ -1320,7 +1340,7 @@ function finishStep(st){const L=P.level;gainXP(stepXP(st));P.gold+=Math.round((s
  qTake(st);const last=P.ms>=MSQ[P.main].length-1;P.macc=false;P.mflag=0;P.lgN=0;if(last){P.main=P.main===4?5:P.main+1;P.ms=0;}else P.ms++;
  if(P.main===10){G.ui&&G.ui.cutscene&&G.ui.cutscene('outro');}else G.toast(`📜 Weiter: ${G.chapter()}`,'#ffd54a',true);G.save();}
 function mainDialog(n){const st=curStep();if(!st)return null;const L=P.level,B=(l,f,c)=>({l,f,c}),gv=stepGiver(st),tn=stepTurn(st);
- if(!P.macc&&n.id===gv){if(L<qd(st.gate))return{t:st.low(L),b:[]};return{t:st.give,b:[B(st.acc,()=>{P.macc=true;P.mflag=0;P.lgN=0;G.toast(`📜 ${st.ch}`,'#ffd54a',true);if(st.kind==='talk'||st.kind==='bring')qGive(st);},1)]};}
+ if(!P.macc&&n.id===gv){if(L<qd(st.gate))return{t:st.low(L),b:[]};return{t:st.give,b:[B(st.acc,()=>{P.macc=true;P.mflag=0;P.lgN=0;G.toast(`📜 ${st.ch}`,'#ffd54a',true);{const hk={hut:'anselm_s',wolf:'lukas',ash:'konrad',nest:'greta',grotte:'otto_o'}[st.id];const hq=hk&&SQ[hk];if(hq&&!sqState(hk)){const nm=npcById(hq.npc);if(nm)setTimeout(()=>G.toast(`💬 Nebenbei: ${nm.short||nm.name} hat auch ein Anliegen – „${hq.n}“. Ein Abstecher lohnt sich.`,'#ffe0a0',true),2600);}}if(st.kind==='talk'||st.kind==='bring')qGive(st);},1)]};}
  if(P.macc&&n.id===tn&&st.kind==='bring'){if(countItem(st.item)>=st.n)return{t:st.done,b:[B(st.btn,()=>{removeItem(st.item,st.n);finishStep(st);},1)]};return{t:`Du hast ${countItem(st.item)}/${st.n} ${STACK[st.item].name}. ${st.wait}`,b:[]};}
  if(P.macc&&n.id===tn&&(P.mflag||st.kind==='talk'))return{t:st.done,b:[B(st.btn,()=>finishStep(st),1)]};
  if(P.macc&&n.id===gv)return{t:st.wait,b:[]};
@@ -1345,7 +1365,7 @@ function mainKill0(m){const st=curStep();if(!st||!P.macc||P.mflag)return;
 // Lager-Schritte: Soldaten nachrücken lassen
 function campTick(dt){const st=curStep();if(!st||st.kind!=='camp'||!P.macc||P.mflag||G.room)return;const C=st.at(),cx=(C.x+.5)*TILE,cy=(C.y+.5)*TILE;if(Math.hypot(P.x-cx,P.y-cy)>TILE*34)return;G._lgT=(G._lgT||0)-dt;if(G._lgT>0)return;G._lgT=5;if((P.lgN||0)>=qd(st.cnt))return;
  const alive=G.mons.filter(m=>m.camp&&!m.dead).length;if(alive>=6)return;for(let n=alive;n<Math.min(6,alive+3);n++){for(let i=0;i<12;i++){const a=Math.random()*6.283,d=rnd(2,9);const tx=Math.floor(C.x+Math.cos(a)*d),ty=Math.floor(C.y+Math.sin(a)*d);if(!walkTile(tx,ty)||SOLIDS[tileAt(tx,ty)])continue;const x=(tx+.5)*TILE,y=(ty+.5)*TILE;if(Math.hypot(P.x-x,P.y-y)<TILE*6)continue;const m=mkMonster(pick(st.types),qd(st.lv)-rint(1,2),x,y);m.camp=1;m.legion=1;m.passive=false;m.home={x,y};G.mons.push(m);break;}}}
-G.objective=function(){const L=P.level;const tp=(x,y)=>({x:(x+.5)*TILE,y:(y+.5)*TILE});const N=id=>{const n=npcById(id);if(n.loc&&G.room!==n.loc)return{x:n.loc.ent.x,y:n.loc.ent.y-10};return{x:n.x,y:n.y};};
+G.objective=function(){const L=P.level;const tp=(x,y)=>({x:(x+.5)*TILE,y:(y+.5)*TILE});const N=id=>npcPt(npcById(id));
  switch(P.main){
  case 0:return{t:'Sprich mit Heilerin Mara',to:N('mara')};
  case 1:return{t:'Geh zur Burg und sprich mit Fürst Aldric',to:N('aldric')};
@@ -1417,10 +1437,12 @@ const SQ={
  sven:{npc:'sven',n:'Die Bernsteinkette',lv:33,fetch:'icecave',item:'Svens Bernsteinkette',give:'Ich hab die Bernsteinkette meiner Frau in der Eishöhle verloren, ganz im Norden. Da drin ist es bitterkalt und voller Biester. Holst du sie mir?',done:'Bei Odin, du hast sie! Meine Frau wird weinen vor Glück.',rw:{gold:600,xp:12000,it:['amulet',3,'Bernsteinamulett']}},
  ylva:{npc:'ylva',n:'Das Lied der Harpyien',lv:30,kill:'harpy',cnt:8,give:'Die Harpyien im Graukamm singen ein falsches Lied, das meine Skalden verwirrt. Bring sie zum Schweigen – acht sollten reichen.',done:'Stille … und dann mein Lied. Nimm diesen Umhang aus Rabenfedern.',rw:{gold:500,xp:10500,it:['waldlaeufer',3,'Rabenfeder-Rüstung']}},
  runa:{npc:'runa',n:'Feuer im Nebel',lv:37,kill:'gjall',cnt:5,give:'Die Gjall spucken Feuer auf unsere Palisaden. Hol fünf von ihnen vom Himmel.',done:'Die Palisaden stehen. Nebelwacht dankt dir.',rw:{gold:800,xp:20000,it:['ritter',4,'Rüstung der Nebelwacht']}},
+ anselm_s:{npc:'anselm',n:'Spinnen im Gebälk',lv:6,kill:'spider',cnt:5,req:()=>stepIs('hut')||pastStep('hut'),give:'Noch etwas, Ritter: Seit Bertolt fort ist, kriechen Spinnen aus seiner Hütte bis in mein Kapellendach. Wenn du ohnehin dort bist – erlege fünf von ihnen. Die Gemeinde wird es dir danken.',done:'Fünf weniger! Endlich kann ich wieder predigen, ohne dass mir etwas in den Kragen fällt. Nimm diesen Segen – und diese Tränke.',rw:{gold:60,xp:600,stack:['potion',3]}},
+ otto_o:{npc:'otto',n:'Ork-Späher',lv:16,kill:'orc',cnt:8,req:()=>stepIs('grotte')||pastStep('grotte'),give:'Und noch was: Bevor du zu Brakka gehst – die Späher! Wenn acht weniger durch die Steinöde schleichen, schlafe ich wieder ruhig. Ich gebe dir auch meinen Ersatzschild. Na ja, einen Teil meines Solds.',done:'Acht Orks! Ich werde allen erzählen, dass ich dabei war. Hier, mein Sold – hast du dir verdient.',rw:{gold:260,xp:3200,it:['ring',2,'Ottos Wachring']}},
  odo:{npc:'odo',n:'Nebelbernstein',lv:38,fetch:'mistgate',item:'Nebelbernstein',give:'Im Wurzeltor wächst Nebelbernstein, so groß wie eine Faust. Bring mir einen – ich zahle fürstlich.',done:'Prachtvoll! Fürstlich, wie versprochen.',rw:{gold:1500,xp:22000,stack:['potion2',5]}}};
 G.SQ=SQ;
 function sqState(k){return (P.side&&P.side[k])||null;}
-function sqDialog(n,d){for(const k in SQ){const q=SQ[k];if(q.npc!==n.id)continue;const st=sqState(k),B=(l,f,c)=>({l,f,c});
+function sqDialog(n,d){for(const k in SQ){const q=SQ[k];if(q.npc!==n.id)continue;if(q.req&&!sqState(k)&&!q.req())continue;const st=sqState(k),B=(l,f,c)=>({l,f,c});
   if(!st){if(P.level<q.lv-2){d.b.push(B(`📜 ${q.n} (ab Stufe ${q.lv-2})`,()=>G.toast(`${n.short}: Komm wieder, wenn du stärker bist (Stufe ${q.lv-2}).`,'#ccc')));continue;}
    d.b.unshift(B(`📜 Auftrag: ${q.n}`,()=>{G.ui&&G.ui.showText&&G.ui.showText(n,q.give,[{l:'Ich übernehme das',f:()=>{P.side[k]={st:'active',c:0};QT(q.n);},c:1},{l:'Später',f:()=>{},c:1}]);},0));}
   else if(st.st==='active'){const ok=q.kill?st.c>=q.cnt:st.got;if(ok)d.b.unshift(B(`✔ ${q.n} abschließen`,()=>{st.st='done';DONE(q.n);G.ui&&G.ui.showText&&G.ui.showText(n,q.done,[]);P.gold+=Math.round(q.rw.gold*G.D().gold);gainXP(q.rw.xp);if(q.rw.it)give(lootItem(q.rw.it[0],Math.max(P.level,q.lv)+1,q.rw.it[1],{name:q.rw.it[2],src:n.name}));if(q.rw.stack)give(mkStack(q.rw.stack[0],q.rw.stack[1]));},0));
@@ -1428,7 +1450,8 @@ function sqDialog(n,d){for(const k in SQ){const q=SQ[k];if(q.npc!==n.id)continue
 G.sideList=()=>{const L=[];for(const k in SQ){const st=sqState(k);if(!st||st.st!=='active')continue;const q=SQ[k];L.push(q.kill?`📜 ${q.n}: ${st.c}/${q.cnt}`:(st.got?`📜 ${q.n}: zurück zu ${npcById(q.npc).short}`:`📜 ${q.n}: finde „${q.item}“`));}return L;};
 // Questbuch: strukturierte Liste (Haupt- + Nebenquests) mit Zielen
 G.questLog=function(){const out={main:null,side:[],done:[]};const ob=G.objective();out.main={ch:G.chapter(),t:ob.t,to:ob.to};
- const q=P.q,bp=b=>b?{x:(b.door?b.door.tx+.5:b.x+b.w/2)*TILE,y:(b.door?b.door.ty+1:b.y+b.h)*TILE}:null;const nTo=id=>{const n=npcById(id);if(!n)return null;if(n.loc)return{x:n.loc.ent.x,y:n.loc.ent.y-10};return{x:n.x,y:n.y};};
+ const q=P.q,bp=b=>b?{x:(b.door?b.door.tx+.5:b.x+b.w/2)*TILE,y:(b.door?b.door.ty+1:b.y+b.h)*TILE}:null;const nTo=id=>npcPt(npcById(id));
+ if(G.gActive)for(const c of G.gActive()){const pr=G.gProg(c);out.side.push({n:'Gildenauftrag · '+G.GRANK[c.tier][0],t:`${c.t} – ${Math.min(pr,c.n)}/${c.n}${pr>=c.n?' – Lohn am Gildenbrett abholen':''}`,to:pr>=c.n?nTo('isolde'):null,giver:'Auftragsbrett der Gilde'});}
  if(q.bread==='active')out.side.push({n:'Brot für den Bäcker',t:`Weizen ${G.countItem('wheat')}/5 – ernte oder kaufe Weizen`,to:G.countItem('wheat')>=5?nTo('bernd'):null,giver:'Bäcker Bernd'});
  if(q.wolves==='active')out.side.push({n:'Wolfsplage',t:`Wölfe erlegt: ${q.wolfN}/${G.qd('wolves')} – im Wald nördlich des Dorfes`,to:null,giver:'Jäger'});
  if(q.ears==='active')out.side.push({n:'Goblin-Ohren',t:`Ohren: ${G.countItem('ear')}/${G.qd('ears')} – Goblins hausen im Finsterwald im Osten (Goblinlager)`,to:{x:(CAMP.x-14.5)*TILE,y:(CAMP.y+.5)*TILE},giver:'Hauptmann'});
@@ -1438,7 +1461,7 @@ G.questLog=function(){const out={main:null,side:[],done:[]};const ob=G.objective
   out.side.push({n:sq.n,t,to,giver:gv?gv.name:'',info:sq.give});}
  return out;};
 G.dirTo=function(to){if(!to)return '';const dx=to.x-P.x,dy=to.y-P.y,d=Math.hypot(dx,dy)/TILE;if(d<3)return 'hier';const a=(Math.atan2(dx,-dy)*180/Math.PI+360)%360;const D=['N','NO','O','SO','S','SW','W','NW'][Math.round(a/45)%8];const ar=['↑','↗','→','↘','↓','↙','←','↖'][Math.round(a/45)%8];return `${ar} ${D} · ${Math.round(d)} m`;};
-G.sqMark=n=>{for(const k in SQ){const q=SQ[k];if(q.npc!==n.id)continue;const st=sqState(k);if(!st&&P.level>=q.lv-2)return '!';if(st&&st.st==='active'&&(q.kill?st.c>=q.cnt:st.got))return '?';}return '';};
+G.sqMark=n=>{for(const k in SQ){const q=SQ[k];if(q.npc!==n.id)continue;if(q.req&&!sqState(k)&&!q.req())continue;const st=sqState(k);if(!st&&P.level>=q.lv-2)return '!';if(st&&st.st==='active'&&(q.kill?st.c>=q.cnt:st.got))return '?';}return '';};
 const QT=t=>{sfx('quest');G.toast('📜 Neue Quest: '+t,'#ffd54a',true);},DONE=t=>{sfx('quest');G.toast('✔ Quest abgeschlossen: '+t,'#ffd54a',true);G.mailQuest&&G.mailQuest(t);};
 const npcDialog0=function(n){const q=P.q,L=P.level,B=(l,f,c)=>({l,f,c});
  switch(n.id){
@@ -1467,10 +1490,9 @@ const npcDialog0=function(n){const q=P.q,L=P.level,B=(l,f,c)=>({l,f,c});
  case'bernd':{const w=countItem('wheat');
   if(!q.bread)return{t:'Grüß dich! Seit der Drache da war, ist mein Weizen verbrannt, und ohne Mehl gibt es kein Brot! Hier hast du 5 Weizensaat. Pflanze sie auf den Äckern vor meiner Backstube oder auf Gras nahe am Wasser – höchstens vier Schritte entfernt, wie es die Alten lehrten. Ernte die goldenen Ähren und bring mir 5 Weizen.',b:[B('Ich helfe dir!',()=>{q.bread='active';give(mkStack('seed',5));QT('Brot für den Bäcker');},1)]};
   if(q.bread==='active'){if(w>=5)return{t:'Was für prächtiger Weizen! Gib her, dann backe ich dir etwas Feines.',b:[B('5 Weizen abgeben',()=>{removeItem('wheat',5);q.bread='done';gainXP(150);give(mkStack('bread',5));give(genItem(pick(['ring','amulet','boots']),Math.max(2,L),1));DONE('Brot für den Bäcker');})]};
-   let grow=0;for(const f of G.farm.values())if(f.c==='wheat')grow++;const have=countItem('seed')+grow+w;const bb=[];if(have<5)bb.push(B('Mehr Saat, bitte',()=>give(mkStack('seed',5-have))));
-   return{t:`Du hast ${w}/5 Weizen. Stell dich mit Saat vor ein Ackerfeld oder auf Gras nahe Wasser und drück ✋. Weizen wächst langsam in vier Stufen. Ist er golden, erntest du ihn mit ✋ und bekommst auch neue Saat.`,b:bb};}
-  const bb=[];if(w>=3)bb.push(B('3 Weizen → 2 Brot',()=>{removeItem('wheat',3);give(mkStack('bread',2));}));bb.push(B('Saat holen',()=>give(mkStack('seed',5))));
-  return{t:'Dein Weizen war der beste im ganzen Land! Bring mir jederzeit 3 Weizen, dann backe ich dir 2 frische Brote.',b:bb};}
+   let grow=0;for(const f of G.farm.values())if(f.c==='wheat')grow++;const have=countItem('seed')+grow+w;const bb=[];
+   return{t:`Du hast ${w}/5 Weizen. Saat gibt es bei Greta oder Linde. Stell dich mit Saat vor ein Ackerfeld oder auf Gras nahe Wasser und drück ✋. Weizen wächst langsam in vier Stufen. Ist er golden, erntest du ihn mit ✋ und bekommst auch neue Saat.`,b:bb};}
+  return{t:'Dein Weizen war der beste im ganzen Land! Wenn du Brot, Gebäck oder Weizen handeln willst, schau in meinen Laden.',b:[]};}
  case'hilda':{const need=qd('wolves');
   if(!q.wolves){if(L<4)return{t:`Ich bin Hilda, die Schmiedin. Arbeit hätte ich, aber du bist noch grün hinter den Ohren. Komm ab Stufe 4 wieder. (Du bist Stufe ${L}.)`,b:[]};
    return{t:`Wölfe reißen jede Nacht unsere Schafe! Draußen in den Sonnenwiesen jagen sie im Rudel. Erlege ${need} Wölfe, und ich schmiede dir eine seltene Waffe.`,b:[B('Ich jage sie!',()=>{q.wolves='active';q.wolfN=0;QT('Wolfsplage');},1)]};}
@@ -1494,7 +1516,7 @@ const npcDialog0=function(n){const q=P.q,L=P.level,B=(l,f,c)=>({l,f,c});
  case'greta':return{t:`Willkommen an meinem Stand! Du hast ${P.gold} Gold. Was darf es sein?`,b:[]};
  }
  return{t:pick(n.greet||['Sei gegrüßt.']),b:[]};};
-G.npcDialog=function(n){(P.met||(P.met={}))[n.id]=1;G._talkN=n;const d=(G.extraDialog&&G.extraDialog(n))||mainDialog(n)||npcDialog0(n);d.b=d.b||[];sqDialog(n,d);if(G.services)G.services(n,d);const sh=SHOPS[n.id];if(sh&&G.shopOpen&&!G.shopOpen(n.id)&&!(isGuard(n)&&P.bounty>0)){d.b.push({l:`🔒 Laden geschlossen – geöffnet ${G.shopHoursTxt(n.id)}`,f:()=>G.toast(`🕰 Es ist ${WDAY[wday()]}, ${clockStr(G.dayInfo().t)} Uhr. ${n.short||n.name} verkauft ${G.shopHoursTxt(n.id)}.`,'#ffcc80',true),c:0});return d;}if(sh){d.b=d.b||[];if(sh.smith){d.b.unshift({l:'⚒ Schmiede: Umschmieden',f:()=>G.ui&&G.ui.openShop(n.id,'forge'),c:1});d.b.unshift({l:'⚔ Ausrüstung kaufen',f:()=>G.ui&&G.ui.openShop(n.id,'gear'),c:1});}d.b.unshift({l:'🛒 Handeln (Kaufen & Verkaufen)',f:()=>G.ui&&G.ui.openShop(n.id,'buy'),c:1});}return d;};
+G.npcDialog=function(n){(P.met||(P.met={}))[n.id]=1;G._talkN=n;const st0=curStep();const d=(st0&&n.id!=='aldric'&&(n.id===stepGiver(st0)||n.id===stepTurn(st0))&&!(isGuard(n)&&P.bounty>0)&&mainDialog(n))||(G.extraDialog&&G.extraDialog(n))||mainDialog(n)||npcDialog0(n);d.b=d.b||[];sqDialog(n,d);if(G.services)G.services(n,d);const sh=SHOPS[n.id];if(sh&&G.shopOpen&&!G.shopOpen(n.id)&&!(isGuard(n)&&P.bounty>0)){d.b.push({l:`🔒 Laden geschlossen – geöffnet ${G.shopHoursTxt(n.id)}`,f:()=>G.toast(`🕰 Es ist ${WDAY[wday()]}, ${clockStr(G.dayInfo().t)} Uhr. ${n.short||n.name} verkauft ${G.shopHoursTxt(n.id)}.`,'#ffcc80',true),c:0});return d;}if(sh){d.b=d.b||[];if(sh.smith){d.b.unshift({l:'⚒ Schmiede: Umschmieden',f:()=>G.ui&&G.ui.openShop(n.id,'forge'),c:1});d.b.unshift({l:'⚔ Ausrüstung kaufen',f:()=>G.ui&&G.ui.openShop(n.id,'gear'),c:1});}d.b.unshift({l:'🛒 Handeln (Kaufen & Verkaufen)',f:()=>G.ui&&G.ui.openShop(n.id,'buy'),c:1});}return d;};
 
 
 // ===================== Update =====================
@@ -1613,12 +1635,16 @@ G.tileUse=tileUse;
 // 1 hohes Gras (schlagbar, Samen) · 2 Gestrüpp (durchquerbar, bremst leicht) · 3 Riesenbusch (durchquerbar, Versteck) · 4 große Blume
 let DECO=null;const DECOP={meadow:[.17,.012,.004,.018],forest:[.08,.075,.022,.01],dark:[.05,.085,.025,0],swamp:[.13,.04,.006,0],village:[.05,0,0,.01],mist:[.03,.035,.01,0],peaks:[.02,0,0,0]};
 function buildDeco(){DECO=new Uint8Array(WW*H);for(let ty=1;ty<H-1;ty++)for(let tx=1;tx<WW-1;tx++){const t=map[ty*W+tx];if(t!==T.GRASS&&t!==T.GRASS2&&t!==T.DGRASS&&t!==T.FLOWER)continue;const pr=DECOP[biome(tx,ty)];if(!pr)continue;
-  const cl=.55+G.noise(tx*.09,ty*.09,31)*.9,r=G.h2(tx,ty,301);let nearT=0;if(pr[1]>.03)for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]])if(map[(ty+dy)*W+tx+dx]===T.TREE)nearT++;
+  const cl=.55+G.noise(tx*.09+WSO*.13,ty*.09,31)*.9,r=G.h2(tx,ty,301+WSO);let nearT=0;if(pr[1]>.03)for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]])if(map[(ty+dy)*W+tx+dx]===T.TREE)nearT++;
   let v=0,acc=pr[2]*cl;if(r<acc)v=3;else if(r<(acc+=pr[1]*cl*(1+nearT*.6)))v=2;else if(r<(acc+=pr[3]*cl))v=4;else if(r<(acc+=pr[0]*cl*1.2))v=1;if(!v)continue;
   if(vDist((tx+.5)*TILE,(ty+.5)*TILE)<RV+1.5||townAt(tx,ty)||inCastle(tx,ty))continue;let road=false;for(let q4=0;q4<4;q4++){const dx=DX4[q4],dy=DY4[q4];const q=map[(ty+dy)*W+tx+dx];if(q===T.PATH||q===T.COBBLE||q===T.BRIDGE||q===T.DOOR)road=true;}if(road&&v!==1)continue;DECO[ty*WW+tx]=v;}}
 const decoCut=new Map();
 function decoAt(tx,ty){if(tx<0||ty<0||tx>=WW||ty>=H)return 0;if(!DECO)buildDeco();const v=DECO[ty*WW+tx];if(!v)return 0;if(decoCut.size&&decoCut.has(fk(tx,ty)))return 0;if(G.farm.has(fk(tx,ty)))return 0;return v;}
 G.decoAt=decoAt;
+// v38: Beerensträucher (außerhalb der Mauern), pflückbar, wachsen nach 2 Tagen nach
+const berryBush=(tx,ty)=>decoAt(tx,ty)===3&&h2(tx,ty,480)<.4;
+G.berryAt=(tx,ty)=>{if(!berryBush(tx,ty))return 0;const b=P&&P.berry;const k=fk(tx,ty);if(b&&b[k]&&b[k]>P.dayT)return 1;return 2;};
+function pickBerry(t){const b=P.berry||(P.berry={});const k=fk(t.x,t.y);b[k]=P.dayT+DAYLEN*2;for(const q in b)if(b[q]<P.dayT)delete b[q];const n=rint(2,4);give(mkStack('beere',n));sfx('swish');G.toast(`🍒 ${n} Waldbeeren gepflückt`,'#ffb0b8');G.dirtyTile(t.x,t.y);for(let i=0;i<5;i++)G.parts.push({x:(t.x+.5)*TILE+rnd(-10,10),y:(t.y+.5)*TILE,z:14,vx:rnd(-40,40),vy:rnd(-40,10),life:.5,c:i%2?'#d8304a':'#5a9a3a'});}
 // Gras schlagen: Chance auf Samen (wie in Minecraft)
 function cutGrass(){const cx=P.x+P.fx*TILE*.8,cy=P.y+P.fy*TILE*.8;const tx0=Math.floor(cx/TILE),ty0=Math.floor(cy/TILE);let n=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const tx=tx0+dx,ty=ty0+dy;if(decoAt(tx,ty)!==1)continue;const wx=(tx+.5)*TILE,wy=(ty+.5)*TILE;if(Math.hypot(wx-cx,wy-cy)>TILE*1.25)continue;
   decoCut.set(fk(tx,ty),P.dayT+DAYLEN*2);n++;G.dirtyTile(tx,ty);for(let i=0;i<5;i++)G.parts.push({x:wx+rnd(-10,10),y:wy,z:10,vx:rnd(-50,50),vy:rnd(-50,20),life:.5,c:i%2?'#7cbf4a':'#a6d86a'});
@@ -1626,16 +1652,16 @@ function cutGrass(){const cx=P.x+P.fx*TILE*.8,cy=P.y+P.fy*TILE*.8;const tx0=Math
  if(n)sfx('swish');}
 G.cutGrass=cutGrass;
 // nachwachsendes Gras (selten geprüft, billig)
-G.decoTick=()=>{if(!decoCut.size)return;for(const [k,t] of decoCut)if(t<P.dayT){decoCut.delete(k);const tx=Math.floor(k/2048),ty=k%2048;G.dirtyTile(tx,ty);}};
+G.decoTick=()=>{if(P.berry){for(const k in P.berry)if(P.berry[k]<P.dayT){delete P.berry[k];const q=+k;G.dirtyTile(Math.floor(q/2048),q%2048);}}if(!decoCut.size)return;for(const [k,t] of decoCut)if(t<P.dayT){decoCut.delete(k);const tx=Math.floor(k/2048),ty=k%2048;G.dirtyTile(tx,ty);}};
 // ===== v21: Baumarten (nicht immer derselbe Baum) & Holzfällen =====
 const ptree=new Map(),MODS=new Map();
 G.dirtyTile=(tx,ty)=>{for(const r of [G.R2D,G.R3D])if(r&&r.dirtyTile)try{r.dirtyTile(tx,ty);}catch(e){}};
 const setTileMod=(tx,ty,t)=>{const k=ty*W+tx;if(!MODS.has(k))MODS.set(k,map[k]);map[k]=t;G.dirtyTile(tx,ty);};
-G.treeKind=(tx,ty)=>{const k=ptree.get(fk(tx,ty));if(k)return k;const b=biome(tx,ty),r=G.h2(tx,ty,11),r2=G.h2(tx,ty,77);
- if(b==='winter'||b==='peaks')return 'pine';if(b==='swamp')return r2<.22?'birch':'willow';if(b==='dark')return r>.45?'pine':'dark';if(b==='ash'||b==='waste')return 'dry';
- if(b==='forest')return r>.4?'pine':r2<.18?'birch':r2<.3?'maple':r2<.36?'giant':'oak';
- return r2<.14?'birch':r2<.2?'cherry':r2<.27?'maple':r2<.31?'giant':'oak';};
-const TREEFROM={oak:'eiche',giant:'eiche',birch:'birke',pine:'kiefer',willow:'weide',maple:'ahorn',cherry:'kirsche',dark:'kiefer',dry:'eiche'};
+G.treeKind=(tx,ty)=>{const k=ptree.get(fk(tx,ty));if(k)return k;const b=biome(tx,ty),r=G.h2(tx,ty,11+WSO),r2=G.h2(tx,ty,77+WSO);
+ if(b==='winter'||b==='peaks')return r2<.35?'spruce':'pine';if(b==='swamp')return r2<.18?'birch':r2<.42?'alder':'willow';if(b==='dark')return r>.45?(r2<.5?'spruce':'pine'):'dark';if(b==='ash'||b==='waste')return 'dry';
+ if(b==='forest')return r>.4?(r2<.45?'spruce':'pine'):r2<.16?'birch':r2<.26?'maple':r2<.32?'giant':r2<.5?'beech':r2<.6?'linden':'oak';
+ return r2<.13?'birch':r2<.19?'cherry':r2<.25?'maple':r2<.29?'giant':r2<.44?'beech':r2<.54?'linden':'oak';};
+const TREEFROM={beech:'eiche',linden:'eiche',spruce:'kiefer',alder:'birke',oak:'eiche',giant:'eiche',birch:'birke',pine:'kiefer',willow:'weide',maple:'ahorn',cherry:'kirsche',dark:'kiefer',dry:'eiche'};
 function chopTree(tx,ty){if(tx>=WW)return false;const k=fk(tx,ty);P.chopHits=P.chopHits&&P.chopHits.k===k?P.chopHits:{k,n:0};P.chopHits.n++;sfx('hit');P.sta=Math.max(0,P.sta-4);
  for(let i=0;i<5;i++)G.parts.push({x:(tx+.5)*TILE+rnd(-6,6),y:(ty+.6)*TILE,z:18,vx:rnd(-50,50),vy:rnd(-40,10),life:.5,c:'#8a6a3a'});
  const need=G.treeKind(tx,ty)==='giant'?5:3;if(P.chopHits.n<need){G.floats.push({x:(tx+.5)*TILE,y:ty*TILE-10,t:'🪓 '+P.chopHits.n+'/'+need,c:'#e8d0a0',life:.6});return true;}
@@ -1644,7 +1670,29 @@ function chopTree(tx,ty){if(tx>=WW)return false;const k=fk(tx,ty);P.chopHits=P.c
  P.woodN=(P.woodN||0)+1;return true;}
 function growTree(f){G.farm.delete(fk(f.tx,f.ty));const kind=CROPS[f.c].tree;setTileMod(f.tx,f.ty,T.TREE);ptree.set(fk(f.tx,f.ty),kind);P.ptrees=P.ptrees||{};P.ptrees[fk(f.tx,f.ty)]=kind;G.dirtyTile(f.tx,f.ty);G.toast(`🌳 Dein ${CROPS[f.c].n.replace('-Setzling','')} ist ausgewachsen!`,'#a5d6a7');}
 // gefällte Bäume wachsen nach; gepflanzte Bäume bleiben (gespeichert in P)
-function applyTrees(reset){if(reset){for(const [k,t] of MODS){map[k]=t;G.dirtyTile(k%W,Math.floor(k/W));}MODS.clear();ptree.clear();}const ch=P.chopped||{},pt=P.ptrees||{};
+// v38: Natur wird je Spielstand neu verteilt (Bäume, Blumen, Büsche) – Dörfer, Wege und Orte bleiben fest
+let WSB=null,WSO=0;G._ws=0;
+function wsPrep(){const t0=performance.now();const prot=new Uint8Array(W*H);const NAT=new Set([T.GRASS,T.GRASS2,T.TREE,T.FLOWER,T.DGRASS,T.SNOW,T.SWAMP,T.WATER,T.ROCK,T.SAND,T.MUSH,T.DEAD,T.ASH,T.BURNT,T.CACTUS,T.HERBS,T.STUMP,T.DIRT,T.LAVA,T.CLIFF,T.BONES]);
+ const mark=(cx,cy,r)=>{for(let y=Math.max(0,cy-r);y<=Math.min(H-1,cy+r);y++){const o=y*W;for(let x=Math.max(0,cx-r);x<=Math.min(WW-1,cx+r);x++)prot[o+x]=1;}};
+ for(let y=0;y<H;y++){const o=y*W;for(let x=0;x<WW;x++){if(!NAT.has(map[o+x]))mark(x,y,2);}}
+ for(const b of BUILD)mark(Math.round(b.x+b.w/2),Math.round(b.y+b.h/2),Math.max(b.w,b.h)+3);
+ for(const w of WAYS)mark(w.tx,w.ty,4);for(const c of OCH)mark(c.tx,c.ty,4);for(const p of POI)mark(p.tx,p.ty,4);for(const r of RUNES||[])mark(r.x,r.y,4);
+ for(const o of [CAMP,RAUB,LEGION,BANDITS,CITADEL,HUNT,SCHWC,ASHVALE,LAIR,CRYPT,G.SUMMIT])if(o&&o.x!=null)mark(Math.round(o.x),Math.round(o.y),12);
+ for(const t of TOWNS)mark(t.x,t.y,t.r+5);mark(VCX,VCY,RV+6);mark(Math.round((CASTLE.x0+CASTLE.x1)/2),Math.round((CASTLE.y0+CASTLE.y1)/2),Math.max(CASTLE.x1-CASTLE.x0,CASTLE.y1-CASTLE.y0)+8);
+ for(const n of NPCS)mark(Math.floor(n.hx/TILE),Math.floor(n.hy/TILE),3);
+ const FL=new Set([T.GRASS,T.GRASS2,T.TREE,T.FLOWER,T.DGRASS]);const idx=[];for(let y=1;y<H-1;y++){const o=y*W;for(let x=1;x<WW-1;x++){const k=o+x;if(!prot[k]&&FL.has(map[k]))idx.push(k);}}
+ const n=idx.length,orig=new Uint8Array(n),dT=new Uint8Array(n),dF=new Uint8Array(n),gnd=new Uint8Array(n);
+ const isT=new Uint8Array(W*H),isF=new Uint8Array(W*H);for(let y=0;y<H;y++){const o=y*W;for(let x=0;x<WW;x++){const t=map[o+x];if(t===T.TREE)isT[o+x]=1;else if(t===T.FLOWER)isF[o+x]=1;}}
+ const R=3,A=(2*R+1)*(2*R+1);const sat=(arr)=>{const S=new Int32Array((WW+1)*(H+1));for(let y=0;y<H;y++){let row=0;const o=y*W;for(let x=0;x<WW;x++){row+=arr[o+x];S[(y+1)*(WW+1)+x+1]=S[y*(WW+1)+x+1]+row;}}return S;};const ST=sat(isT),SF=sat(isF);
+ const box=(S,x,y)=>{const x0=Math.max(0,x-R),y0=Math.max(0,y-R),x1=Math.min(WW,x+R+1),y1=Math.min(H,y+R+1);return (S[y1*(WW+1)+x1]-S[y0*(WW+1)+x1]-S[y1*(WW+1)+x0]+S[y0*(WW+1)+x0])/A;};
+ for(let i=0;i<n;i++){const k=idx[i],x=k%W,y=(k-x)/W;orig[i]=map[k];dT[i]=Math.round(box(ST,x,y)*255);dF[i]=Math.round(box(SF,x,y)*255);const t=map[k];gnd[i]=t===T.TREE||t===T.FLOWER?(biome(x,y)==='swamp'||biome(x,y)==='dark'?T.DGRASS:(h2(x,y,9)<.5?T.GRASS:T.GRASS2)):t;}
+ WSB={idx,orig,dT,dF,gnd};G._wsPrepMs=Math.round(performance.now()-t0);}
+function applyWS(seed){if(!seed&&!WSB&&!G._ws)return;if(!WSB)wsPrep();const {idx,orig,dT,dF,gnd}=WSB,n=idx.length;
+ if(!seed){for(let i=0;i<n;i++)map[idx[i]]=orig[i];}
+ else{const so=(seed%9973)+1;for(let i=0;i<n;i++){const k=idx[i],x=k%W,y=(k-x)/W;const dt=dT[i]/255,df=dF[i]/255;const cl=noise(x/5+so*.37,y/5-so*.21,so)*.9+.55;let t=gnd[i];if(h2(x+so,y,1301)<dt*cl)t=T.TREE;else if(h2(x,y+so,1302)<df*(.5+cl*.7))t=T.FLOWER;map[k]=t;}}
+ WSO=seed?(seed%9973)+1:0;G._ws=seed||0;DECO=null;decoCut.clear();try{G.R2D&&G.R2D.flush&&G.R2D.flush();}catch(e){}try{G.R3D&&G.R3D.dispose&&G.R3D.dispose();}catch(e){}try{G.ui&&G.ui.mmRepaint&&G.ui.mmRepaint();}catch(e){}}
+G.applyWS=applyWS;
+function applyTrees(reset){if(reset){for(const [k,t] of MODS){map[k]=t;G.dirtyTile(k%W,Math.floor(k/W));}MODS.clear();ptree.clear();if((P.wseed||0)!==(G._ws||0))applyWS(P.wseed||0);}const ch=P.chopped||{},pt=P.ptrees||{};
  for(const k in pt){const tx=Math.floor(k/2048),ty=k%2048;if(map[ty*W+tx]!==T.TREE&&!SOLIDS[map[ty*W+tx]])setTileMod(tx,ty,T.TREE);ptree.set(+k,pt[k]);}
  for(const k in ch){const tx=Math.floor(k/2048),ty=k%2048;if(ch[k][0]<P.dayT){delete ch[k];if(map[ty*W+tx]===T.GRASS)setTileMod(tx,ty,T.TREE);}else if(map[ty*W+tx]===T.TREE)setTileMod(tx,ty,T.GRASS);}}
 G.applyTrees=applyTrees;
@@ -1707,7 +1755,7 @@ G.update=function(dt){if(P&&!P.dead){const st=P.stats||(P.stats={});st.time=(st.
  const SLEEPR=G.simR();for(const m of G.mons){if(m.dead)continue;if(!m.boss&&!m.aggro&&!m.room&&Math.abs(m.x-P.x)+Math.abs(m.y-P.y)>SLEEPR){m.mvg=0;continue;}m.atkCd-=dt;m.hitT-=dt;m.swing-=dt;{const _d=Math.hypot(m.x-(m._lx==null?m.x:m._lx),m.y-(m._ly==null?m.y:m._ly));m._lx=m.x;m._ly=m.y;m.mvg=(m.mvg||0)*.82+(_d>dt*6?.18:0);if(m.mvg>.3)m.anim+=dt*Math.min(1.6,Math.max(.5,_d/dt/55));}
   if(m.burn){m.burn.t-=dt;m.hp-=m.burn.dps*dt;if(Math.random()<.3)G.parts.push({x:m.x+rnd(-8,8),y:m.y,z:14,vx:0,vy:-40,life:.4,c:'#ff8a2a'});if(m.burn.t<=0)m.burn=null;if(m.hp<=0){killMonster(m);continue;}}
   m.slowT=(m.slowT||0)-dt;if(m.stunT>0){m.stunT-=dt;m.wind=0;if(Math.random()<.15)G.parts.push({x:m.x+rnd(-8,8),y:m.y,z:m.r*2+8,vx:0,vy:0,life:.3,c:'#fff59d'});continue;}
-  if(!m.room&&!m.boss&&!m.realm&&!m.camp&&(dV(m.x/TILE,m.y/TILE)<RV+.5||townAt(m.x/TILE,m.y/TILE))){m.dead=true;continue;}
+  if(!m.room&&!m.boss&&!m.realm&&!m.camp&&!m.evade&&(dV(m.x/TILE,m.y/TILE)<RV-.3||townAt(m.x/TILE,m.y/TILE)||(G.runeSafe&&G.runeSafe(m.x,m.y)))){if(!m.home||dV(m.home.x/TILE,m.home.y/TILE)<RV+.5||townAt(m.home.x/TILE,m.home.y/TILE)){m.dead=true;continue;}m.aggro=false;m.provoked=false;m.evade=true;m.evT=0;m.st=null;}
   if(m.t.night&&!m.boss&&!m.room){const di=G.dayInfo();if(!di.night&&!di.dusk){m.hp-=m.maxhp*.2*dt;if(Math.random()<.4)G.parts.push({x:m.x+rnd(-8,8),y:m.y,z:12,vx:0,vy:-50,life:.6,c:'#555',smoke:1});if(m.hp<=0){m.dead=true;continue;}}}
   if(m.t.human&&m.aggro&&!m.wereCk&&!m.room){m.wereCk=1;const di=G.dayInfo();if(di.night&&di.full&&Math.random()<.4){const w=mkMonster('werewolf',m.lvl+1,m.x,m.y);w.aggro=true;Object.assign(m,{dead:true});G.mons.push(w);sfx('aggro',{type:'wolf',x:m.x,y:m.y});G.toast(`🌕 ${m.name} verwandelt sich in einen Werwolf!`,'#ffab91',true);for(let i=0;i<16;i++)G.parts.push({x:w.x,y:w.y,z:16,vx:rnd(-120,120),vy:rnd(-120,120),life:.6,c:'#5a4a3a'});continue;}}
   if(m.cor&&Math.random()<.12)G.parts.push({x:m.x+rnd(-m.r,m.r),y:m.y+rnd(-4,4),z:m.r*1.4,vx:rnd(-10,10),vy:-rnd(20,45),life:.7,c:Math.random()<.5?'#ff6a1a':'#3a2a22'});
@@ -1788,7 +1836,7 @@ function migrateWorld(){const tx=P.x/TILE,ty=P.y/TILE;if(tx<576){const q=oldToNe
 // ===================== v8: Zuhause, Möbel, Angeln, Katzen, Schätze, Tagesablauf =====================
 const HOMEB=BUILD.find(b=>b.id==='h4'),HR=HOMEB.room;HOMEB.name='Dein Haus';HOMEB.sign='🏠';HOMEB.player=1;HR.name='Dein Haus';HR.player=true;HR.chests=[];
 const CARPB=BUILD.find(b=>b.id==='h7');
-{const ab=BUILD.find(b=>b.id==='angler');if(ab&&ab.room){const r=ab.room;r.dungeon=false;r.name='Anglerhütte';for(let y=0;y<r.h;y++)for(let x=0;x<r.w;x++)F(r,x,y,T.WOOD);r.chests=[];F(r,0,0,T.BED);F(r,0,1,T.BED);F(r,r.w-1,0,T.HEARTH);F(r,4,3,T.TABLE);F(r,5,3,T.TABLE);F(r,r.w-1,3,T.BARREL);F(r,r.w-1,4,T.BARREL);F(r,2,0,T.SHELF);F(r,r.w-1,r.h-1,T.CRATE);CH_(r,1,r.h-1,'home');}}
+{const ab=BUILD.find(b=>b.id==='angler');if(ab&&ab.room){const r=ab.room;r.dungeon=false;r.name='Anglerhütte';for(let y=0;y<r.h;y++)for(let x=0;x<r.w;x++)F(r,x,y,T.WOOD);r.chests=[];F(r,0,0,T.BED);F(r,0,1,T.BED);F(r,r.w-1,0,T.HEARTH);F(r,4,3,T.TABLE);F(r,5,3,T.TABLE);F(r,r.w-1,3,T.BARREL);F(r,r.w-1,4,T.BARREL);F(r,2,0,T.SHELF);F(r,r.w-1,r.h-1,T.CRATE);CH_(r,1,r.h-1,'home');for(const [x,y,t] of [[4,0,T.RACK],[5,0,T.RACK],[7,0,T.SHELF],[9,0,T.RACK],[r.w-2,0,T.BARREL],[r.w-1,1,T.BARREL],[0,4,T.TROUGH],[0,5,T.TROUGH],[0,8,T.SACK],[0,9,T.CRATE],[r.w-1,7,T.CRATE],[r.w-2,r.h-1,T.BARREL],[3,6,T.FUR],[10,6,T.DIVAN],[10,7,T.DIVAN],[2,r.h-1,T.SACK],[r.w-1,5,T.HAY],[8,3,T.BENCH],[3,3,T.BENCH]])if(tileAt(r.x0+x,r.y0+y)===T.WOOD)F(r,x,y,t);for(let y=5;y<=7;y++)for(let x=5;x<=8;x++)if(tileAt(r.x0+x,r.y0+y)===T.WOOD)F(r,x,y,T.CARPET);}}
 G.HOME={b:HOMEB,r:HR};
 // v22: das alte Stufen-Möbelsystem wurde durch Einzelstücke ersetzt (siehe „Möbel & Deko“ weiter unten)
 function applyHome(){}
@@ -1799,7 +1847,7 @@ G.HR=HR;
 const hasHammerHeld=()=>{const h=P.inv[P.sel];return h&&h.id==='hammer';};G.hasHammer=()=>hasHammerHeld();
 function furnAt(){return null;}
 G.sleepNow=()=>sleep();
-function sleep(){const di=G.dayInfo();if(!(di.t>=430||di.t<40)){G.toast('😴 Du bist noch nicht müde. Ab dem Abend kannst du schlafen.','#ccc');return;}if(G.reviveNPCs)G.reviveNPCs();const n=Math.floor(P.dayT/DAYLEN);P.dayT=(di.t>=430?(n+1):n)*DAYLEN+28;const S=calc();P.hp=S.maxhp;P.sta=S.maxSta;P.mp=S.maxMp;P.poison=null;P.burn=null;const c=G.room&&G.room!==HR&&G.rentedHere&&G.rentedHere()?12:comfort();if(G.room!==HR)P.rent=null;P.rested={until:P.dayT+680,b:Math.min(30,c)};G.sleepFx=2.6;G.mons=G.mons.filter(m=>m.room===undefined&&false);sfx('quest');if(P.mount){const wasDead=P.mount.dead;P.mount.dead=0;P.mount.hp=mountMax();if(wasDead)setTimeout(()=>G.toast(`🐎 ${P.mount.name} ist im Stall wieder auf den Beinen!`,'#a5d6a7',true),1800);}
+function sleep(){const di=G.dayInfo();if(!(di.t>=450||di.t<20)){const hh=Math.floor((6+di.t/DAYLEN*24)%24);G.toast(`😴 Du bist noch nicht müde (${hh} Uhr). Schlafen kannst du ab 21 Uhr.`,'#ccc');return;}if(G.reviveNPCs)G.reviveNPCs();const n=Math.floor(P.dayT/DAYLEN);P.dayT=(di.t>=450?(n+1):n)*DAYLEN+28;const S=calc();P.hp=S.maxhp;P.sta=S.maxSta;P.mp=S.maxMp;P.poison=null;P.burn=null;const c=G.room&&G.room!==HR&&G.rentedHere&&G.rentedHere()?12:comfort();if(G.room!==HR)P.rent=null;P.rested={until:P.dayT+680,b:Math.min(30,c)};G.sleepFx=2.6;G.mons=G.mons.filter(m=>m.room===undefined&&false);sfx('quest');if(P.mount){const wasDead=P.mount.dead;P.mount.dead=0;P.mount.hp=mountMax();if(wasDead)setTimeout(()=>G.toast(`🐎 ${P.mount.name} ist im Stall wieder auf den Beinen!`,'#a5d6a7',true),1800);}
  setTimeout(()=>{G.toast(`☀ Guten Morgen! Ausgeruht: +${Math.min(30,c)} % Leben & Regeneration (Gemütlichkeit ${c})`,'#ffe9a0',true);if(P.pet&&G.homeBed()&&G.FDECO[G.homeBed().i].sh==='bedk')G.toast(`😺 ${P.pet.name} hat sich die ganze Nacht neben dich gekuschelt.`,'#ffd0e0');else if(P.pet)G.toast(`🐱 ${P.pet.name} hat im ${G.homeItems().some(it=>G.FDECO[it.i].sh==='basket')?'Körbchen':'Eck'} geschlafen.`,'#ffd0e0');},900);G.save();}
 // Schreiner & Angler
 const mkN=(o)=>{o.x=o.hx=(o.tx+.5)*TILE;o.y=o.hy=(o.ty+.5)*TILE;o.fx=0;o.fy=1;o.wt=0;o.vx=0;o.vy=0;o.anim=0;NPCS.push(o);return o;};
@@ -1955,6 +2003,7 @@ function guardDialog(n){const b=P.bounty,B=(l,f,c)=>({l,f,c}),st=wanted();if(G.b
 // Ziel-Erweiterung: Truhen, Gipfel, Bett, Katzen
 G.extraTarget=(best,bd)=>{if(G.room){if(G.room===HR&&hasHammerHeld()){const f=furnAt();if(f)return f;return{k:'furnbox'};}if(G.room===HR&&!hasHammerHeld()){for(const [x,y] of G.homeFoot('bed')){const d=Math.hypot((x+.5)*TILE-P.x,(y+.5)*TILE-P.y);if(d<Math.min(bd,50)){bd=d;best={k:'bed',x,y};}}}
   {const r=G.room;if(r.guest&&G.rentedHere()){for(let y=r.guest[1];y<=r.guest[3];y++)for(let x=r.guest[0];x<=r.guest[2];x++){if(tileAt(x,y)!==T.BED)continue;const d=Math.hypot((x+.5)*TILE-P.x,(y+.5)*TILE-P.y);if(d<Math.min(bd,50)){bd=d;best={k:'bed',x,y};}}}
+   if(r.board){const x=r.board.x+1,y=r.board.y+.7;const d=Math.hypot(x*TILE-P.x,y*TILE-P.y);if(d<Math.min(bd,62)){bd=d;best={k:'gboard',x:x-.5,y:y-.5};}}
    if(r.roul){const x=r.roul.x+1.5,y=r.roul.y+1;const d=Math.hypot(x*TILE-P.x,y*TILE-P.y);if(d<Math.min(bd,70)){bd=d;best={k:'roul',x:x-.5,y:y-.5};}}
    if(r.id==='casino'){const ptx=Math.floor(P.x/TILE),pty=Math.floor(P.y/TILE);for(let yy=pty-1;yy<=pty+1;yy++)for(let xx=ptx-1;xx<=ptx+1;xx++){if(tileAt(xx,yy)!==T.SLOTM)continue;const d=Math.hypot((xx+.5)*TILE-P.x,(yy+.5)*TILE-P.y);if(d<Math.min(bd,46)){bd=d;best={k:'slot',x:xx,y:yy};}}}
    if(r.show){for(const s0 of r.show){const x=r.x0+s0[0]+.5,y=r.y0+s0[1]+.5;const d=Math.hypot(x*TILE-P.x,y*TILE-P.y);if(d<Math.min(bd,62)){bd=d;best={k:'show',x:x-.5,y:y-.5};}}}}
@@ -1962,31 +2011,48 @@ G.extraTarget=(best,bd)=>{if(G.room){if(G.room===HR&&hasHammerHeld()){const f=fu
   {const r=G.room;if(r&&!r.player&&!r.dungeon&&r.b&&r.kind!=='stall'){const ptx=Math.floor(P.x/TILE),pty=Math.floor(P.y/TILE),dn=dayNo();for(let yy=pty-1;yy<=pty+1;yy++)for(let xx=ptx-1;xx<=ptx+1;xx++){if(!STEALT.has(tileAt(xx,yy)))continue;if(P.searched&&P.searched[r.id+':'+xx+','+yy]===dn)continue;const d=Math.hypot((xx+.5)*TILE-P.x,(yy+.5)*TILE-P.y);if(d<Math.min(bd,44)){bd=d;best={k:'steal',rid:r.id,x:xx,y:yy};}}}}for(const h of G.HORSES||[]){if(h.room!==G.room)continue;const d=Math.hypot(h.x+h.fx*28-P.x,h.y+h.fy*28-P.y);if(d<Math.min(bd,46)){bd=d;best={k:'horse',h};}}if(G.PET&&G.PET.room===G.room){}return best;}
  if(hasHammerHeld()&&G.townIdAt(Math.floor(P.x/TILE),Math.floor(P.y/TILE)))return{k:'vdeco'};
  if(G.mailboxes)for(const mb of G.mailboxes()){const d=Math.hypot(mb.x*TILE-P.x,mb.y*TILE-P.y);if(d<Math.min(bd,44)){bd=d;best={k:'mail',mb};}}
+ {const ptx=Math.floor(P.x/TILE),pty=Math.floor(P.y/TILE);for(let yy=pty-1;yy<=pty+1;yy++)for(let xx=ptx-1;xx<=ptx+1;xx++){if(G.berryAt(xx,yy)!==2)continue;const d=Math.hypot((xx+.5)*TILE-P.x,(yy+.5)*TILE-P.y);if(d<Math.min(bd,46)){bd=d;best={k:'berry',x:xx,y:yy};}}}
  for(const c of OCH){if(P.och&&P.och[c.id])continue;const d=Math.hypot((c.tx+.5)*TILE-P.x,(c.ty+.5)*TILE-P.y);if(d<Math.min(bd,48)){bd=d;best={k:'och',c};}}
  {const d=Math.hypot((G.SUMMIT.x+.5)*TILE-P.x,(G.SUMMIT.y+.5)*TILE-P.y);if(d<Math.min(bd,60)){bd=d;best={k:'frost'};}}
  for(const c of G.CATS||[]){const d=Math.hypot(c.x-P.x,c.y-P.y);if(d<Math.min(bd,44)){bd=d;best={k:'cat',c};}}for(const h of G.HORSES||[]){if(h.room)continue;const d=Math.hypot(h.x+h.fx*20-P.x,h.y+h.fy*20-P.y);if(d<Math.min(bd,52)){bd=d;best={k:'horse',h};}}return best;};
-G.extraAct=t=>{if(t.k==='mail'){if(t.mb.own){G.ui&&G.ui.openMail&&G.ui.openMail();}else G.toast('Das ist nicht dein Briefkasten. Fremde Post ist tabu!','#ffcc80');return true;}if(t.k==='roul'){G.ui&&G.ui.openCasino('roulette');return true;}if(t.k==='vdeco'){G.ui&&G.ui.openBuild('town');return true;}if(t.k==='slot'){G.ui&&G.ui.openCasino('slots');return true;}if(t.k==='show'){G.ui&&G.ui.openShowcase();return true;}if(t.k==='steal'){stealAt(t);return true;}if(t.k==='furnbox'){G.ui&&G.ui.openFurnBox&&G.ui.openFurnBox();return true;}if(t.k==='bed'){sleep();return true;}if(t.k==='och'){openOCH(t.c);return true;}if(t.k==='frost'){takeFrost();return true;}if(t.k==='cat'){feedCat(t.c);return true;}if(t.k==='horse'){feedHorse(t.h);return true;}return false;};
-G.extraPos=t=>t.k==='mail'?{x:t.mb.x*TILE,y:t.mb.y*TILE}:t.k==='roul'?{x:(t.x+.5)*TILE,y:(t.y+.5)*TILE}:t.k==='vdeco'?{x:P.x,y:P.y}:t.k==='slot'||t.k==='show'||(t.k==='bed'&&t.x!=null)?{x:(t.x+.5)*TILE,y:(t.y+.5)*TILE}:t.k==='steal'?{x:(t.x+.5)*TILE,y:(t.y+.5)*TILE}:t.k==='furnbox'?{x:P.x,y:P.y}:t.k==='furnpick'?{x:(t.x+.5)*TILE,y:(t.y+.5)*TILE}:t.k==='och'?{x:(t.c.tx+.5)*TILE,y:(t.c.ty+.5)*TILE}:t.k==='frost'?{x:(G.SUMMIT.x+.5)*TILE,y:(G.SUMMIT.y+.5)*TILE}:t.k==='cat'?{x:t.c.x,y:t.c.y}:t.k==='horse'?{x:t.h.x+t.h.fx*20,y:t.h.y+t.h.fy*20}:t.k==='bed'?(()=>{const b=G.homeFoot('bed')[0];return{x:(b[0]+.5)*TILE,y:(b[1]+.5)*TILE};})():null;
-G.extraLabel=t=>t.k==='mail'?['✉',t.mb.own?(G.mailUnread()?'Briefkasten ('+G.mailUnread()+' neu)':'Briefkasten'):'Fremder Briefkasten']:t.k==='roul'?['🎡','Roulette']:t.k==='vdeco'?['🏡','Dorf dekorieren']:t.k==='slot'?['🎰','Spielautomat']:t.k==='show'?['🪟','Schaufenster']:t.k==='steal'?['🖐','Stehlen']:t.k==='furnbox'?['📦','Möbellager']:t.k==='horse'?(countItem('carrot')>0&&(!P.mount||G.HORSES.indexOf(t.h)===P.mount.idx)?['🥕','Füttern']:['🐴','Streicheln']):t.k==='bed'?['🛏','Schlafen']:t.k==='och'?['🧰','Öffnen']:t.k==='frost'?['❄','Frostherz']:t.k==='cat'?(['trout','carp','salmon','pike','cfish','goldfish'].some(id=>countItem(id)>0)?['🐟','Füttern']:['🐱','Streicheln']):null;
+G.extraAct=t=>{if(t.k==='gboard'){G.ui&&G.ui.openBoard&&G.ui.openBoard();return true;}if(t.k==='berry'){pickBerry(t);return true;}if(t.k==='mail'){if(t.mb.own){G.ui&&G.ui.openMail&&G.ui.openMail();}else G.toast('Das ist nicht dein Briefkasten. Fremde Post ist tabu!','#ffcc80');return true;}if(t.k==='roul'){G.ui&&G.ui.openCasino('roulette');return true;}if(t.k==='vdeco'){G.ui&&G.ui.openBuild('town');return true;}if(t.k==='slot'){G.ui&&G.ui.openCasino('slots');return true;}if(t.k==='show'){G.ui&&G.ui.openShowcase();return true;}if(t.k==='steal'){stealAt(t);return true;}if(t.k==='furnbox'){G.ui&&G.ui.openFurnBox&&G.ui.openFurnBox();return true;}if(t.k==='bed'){sleep();return true;}if(t.k==='och'){openOCH(t.c);return true;}if(t.k==='frost'){takeFrost();return true;}if(t.k==='cat'){feedCat(t.c);return true;}if(t.k==='horse'){feedHorse(t.h);return true;}return false;};
+G.extraPos=t=>t.k==='gboard'?{x:(t.x+.5)*TILE,y:(t.y+.3)*TILE}:t.k==='berry'?{x:(t.x+.5)*TILE,y:(t.y+.5)*TILE}:t.k==='mail'?{x:t.mb.x*TILE,y:t.mb.y*TILE}:t.k==='roul'?{x:(t.x+.5)*TILE,y:(t.y+.5)*TILE}:t.k==='vdeco'?{x:P.x,y:P.y}:t.k==='slot'||t.k==='show'||(t.k==='bed'&&t.x!=null)?{x:(t.x+.5)*TILE,y:(t.y+.5)*TILE}:t.k==='steal'?{x:(t.x+.5)*TILE,y:(t.y+.5)*TILE}:t.k==='furnbox'?{x:P.x,y:P.y}:t.k==='furnpick'?{x:(t.x+.5)*TILE,y:(t.y+.5)*TILE}:t.k==='och'?{x:(t.c.tx+.5)*TILE,y:(t.c.ty+.5)*TILE}:t.k==='frost'?{x:(G.SUMMIT.x+.5)*TILE,y:(G.SUMMIT.y+.5)*TILE}:t.k==='cat'?{x:t.c.x,y:t.c.y}:t.k==='horse'?{x:t.h.x+t.h.fx*20,y:t.h.y+t.h.fy*20}:t.k==='bed'?(()=>{const b=G.homeFoot('bed')[0];return{x:(b[0]+.5)*TILE,y:(b[1]+.5)*TILE};})():null;
+G.extraLabel=t=>t.k==='gboard'?['📋','Auftragsbrett']:t.k==='berry'?['🍒','Beeren pflücken']:t.k==='mail'?['✉',t.mb.own?(G.mailUnread()?'Briefkasten ('+G.mailUnread()+' neu)':'Briefkasten'):'Fremder Briefkasten']:t.k==='roul'?['🎡','Roulette']:t.k==='vdeco'?['🏡','Dorf dekorieren']:t.k==='slot'?['🎰','Spielautomat']:t.k==='show'?['🪟','Schaufenster']:t.k==='steal'?['🖐','Stehlen']:t.k==='furnbox'?['📦','Möbellager']:t.k==='horse'?(countItem('carrot')>0&&(!P.mount||G.HORSES.indexOf(t.h)===P.mount.idx)?['🥕','Füttern']:['🐴','Streicheln']):t.k==='bed'?['🛏','Schlafen']:t.k==='och'?['🧰','Öffnen']:t.k==='frost'?['❄','Frostherz']:t.k==='cat'?(['trout','carp','salmon','pike','cfish','goldfish'].some(id=>countItem(id)>0)?['🐟','Füttern']:['🐱','Streicheln']):null;
 // Dialoge
 // ===== v21: Abenteurergilde – Aufträge rotieren alle 3 Tage und skalieren mit der Spielerstufe =====
 const GTYPES=['rabbit','boar','fox','wolf','slime','spider','goblin','bandit','skeleton','ghoul','bear','centaur','orc','zombie','wasp','jackal','scorpion','icewolf','draugr','imp','salamander','troll','wraith','minotaur','golem','harpy','mummy','frostgiant','vampire','reaper','sucher','nebelgarde','legion','blackknight','shadowhound','banshee'];
-function mkContract(){const L=P.level;const fit=GTYPES.filter(k=>MT[k]&&MT[k].lv&&MT[k].lv[0]<=L+2&&MT[k].lv[1]>=L-3);const pool=fit.length?fit:['wolf','boar'];const k=pick(pool),mn=MT[k].n,r=Math.random();
- const gold=Math.round((40+L*16)*G.D().gold),xp=Math.round(xpNeed(L)*.3),it=Math.random()<.4;
- if(L>=8&&r<.2)return{k:'boss',n:1,t:'Erschlage einen Boss oder Dungeon-Boss',gold:gold*2,xp:xp*2,it:1};
- if(r<.5&&STACK['m_'+k])return{k:'trophy',id:'m_'+k,n:L<10?1:2,t:`Bring ${L<10?'eine Trophäe':'zwei Trophäen'}: ${STACK['m_'+k].name} (${mn})`,gold:Math.round(gold*1.2),xp,it};
- const n=Math.round(6+L*.35);return{k:'kill',type:k,n,t:`Erlege ${n}× ${mn}`,gold,xp,it};}
-function guildState(){const cyc=Math.floor(Math.floor(P.dayT/DAYLEN)/3);if(!P.guild||P.guild.cyc!==cyc)P.guild={cyc,acc:0,done:0,base:0,ct:mkContract()};return P.guild;}
-const guildBase=c=>c.k==='kill'?killsOf(c.type):c.k==='boss'?(P.bossK||0):0;
-const guildProg=g=>{const c=g.ct;if(!g.acc)return 0;return c.k==='kill'?killsOf(c.type)-g.base:c.k==='boss'?(P.bossK||0)-g.base:countItem(c.id);};
-G.guildState=guildState;G.guildProg=guildProg;
+// ===== v38: Gilden-Auftragsbrett mit Rängen (Bronze → Adamantit) =====
+const GRANK=[['Bronze','#c8844a'],['Silber','#cfd6de'],['Gold','#ffd54a'],['Platin','#a8ece6'],['Mithril','#8ac4ff'],['Adamantit','#d08aff']];G.GRANK=GRANK;
+const GRPTS=[0,6,16,32,56,90];G.GRPTS=GRPTS;
+const GTL=[[1,10],[6,17],[13,25],[20,33],[28,42],[36,70]];
+function mkContract(tier){const [a,b]=GTL[tier],Lt=clamp(Math.max(P.level,a),a,b);const fit=GTYPES.filter(k=>MT[k]&&MT[k].lv&&MT[k].lv[0]<=Lt+2&&MT[k].lv[1]>=Lt-3);const pool=fit.length?fit:['wolf','boar'];const k=pick(pool),mn=MT[k].n,r=Math.random();
+ const gold=Math.round((40+Lt*16)*(1+tier*.3)*G.D().gold),xp=Math.round(xpNeed(Math.min(Lt,P.level+2))*(.22+tier*.03)),it=Math.random()<.3+tier*.08;
+ if(tier>=2&&r<.18)return{k:'boss',n:1+(tier>=4?1:0),t:tier>=4?'Erschlage zwei Bosse oder Dungeon-Bosse':'Erschlage einen Boss oder Dungeon-Boss',gold:gold*2,xp:xp*2,it:1};
+ if(r<.45&&STACK['m_'+k]){const n=1+Math.floor(tier/2);return{k:'trophy',id:'m_'+k,n,t:`Bring ${n}× ${STACK['m_'+k].name} (${mn})`,gold:Math.round(gold*1.15),xp,it};}
+ const n=Math.round(5+tier*2+Lt*.25);return{k:'kill',type:k,n,t:`Erlege ${n}× ${mn}`,gold,xp,it};}
+const gRank=()=>P.gRank||0;
+function guildBoard(){const cyc=Math.floor(Math.floor(P.dayT/DAYLEN)/3);if(P.gv!==1){P.gv=1;P.gRank=0;P.gPts=Math.min(5,(P.guildN||0)*2);}
+ let g=P.gb;if(!g||g.cyc!==cyc){const keep=g?g.list.filter(c=>c.st===1||c.st===2):[];const list=keep.slice();const top=Math.min(5,gRank()+1);for(let t=0;t<=top;t++){const have=list.filter(c=>c.tier===t).length;for(let i=have;i<(t===gRank()?4:3);i++){let c=mkContract(t);for(let k=0;k<8&&list.some(q=>q.tier===t&&q.t===c.t);k++)c=mkContract(t);c.tier=t;c.st=0;c.uid=Math.random().toString(36).slice(2,8);list.push(c);}}g=P.gb={cyc,list};}
+ return g;}
+const gBase=c=>c.k==='kill'?killsOf(c.type):c.k==='boss'?(P.bossK||0):0;
+const gProg=c=>{if(c.st!==1)return c.st===2?c.n:0;return c.k==='kill'?killsOf(c.type)-c.base:c.k==='boss'?(P.bossK||0)-c.base:countItem(c.id);};
+const gPtsOf=c=>Math.max(1,2+(c.tier-gRank()));
+G.guildBoard=guildBoard;G.gProg=gProg;G.gPtsOf=gPtsOf;G.gRank=gRank;
+G.gNext=()=>{const r=gRank();return r>=5?null:GRPTS[r+1];};
+G.gCanPromote=()=>{const nx=G.gNext();return nx!=null&&(P.gPts||0)>=nx;};
+G.gAccept=uid=>{const g=guildBoard(),c=g.list.find(q=>q.uid===uid);if(!c||c.st)return false;if(c.tier>gRank()+1){G.toast('Dafür ist dein Gildenrang zu niedrig.','#ff8a80');return false;}if(g.list.filter(q=>q.st===1).length>=3){G.toast('Du kannst höchstens 3 Aufträge gleichzeitig annehmen.','#ff8a80');return false;}c.st=1;c.base=gBase(c);QT('Gildenauftrag: '+c.t);sfx('quest');return true;};
+G.gDrop=uid=>{const g=guildBoard(),c=g.list.find(q=>q.uid===uid);if(!c||c.st!==1)return false;c.st=0;return true;};
+G.gClaim=uid=>{const g=guildBoard(),c=g.list.find(q=>q.uid===uid);if(!c||c.st!==1||gProg(c)<c.n)return false;if(c.k==='trophy')removeItem(c.id,c.n);c.st=3;P.gold+=c.gold;gainXP(c.xp);if(c.it)give(genItem(pick(['ring','amulet','boots','helm','legs']),Math.max(2,Math.min(P.level+1,GTL[c.tier][1])),Math.min(4,1+Math.floor(c.tier/2)+(Math.random()<.25?1:0))));const pts=gPtsOf(c);P.gPts=(P.gPts||0)+pts;P.guildN=(P.guildN||0)+1;DONE('Gildenauftrag: '+c.t);G.toast(`🏅 +${pts} Gildenpunkte`,GRANK[gRank()][1]);if(G.gCanPromote())setTimeout(()=>G.toast('🎖 Du kannst befördert werden! Sprich mit Gildenmeisterin Isolde.','#ffd54a',true),900);return true;};
+G.gPromote=()=>{if(!G.gCanPromote())return false;P.gRank=gRank()+1;const R=GRANK[P.gRank];const bonus=[0,300,900,2200,5000,12000][P.gRank];P.gold+=bonus;sfx('quest');G.toast(`🎖 Beförderung: Gildenrang ${R[0]}! (+${bonus} Gold)`,R[1],true);const g=guildBoard(),t=Math.min(5,gRank()+1);if(!g.list.some(c=>c.tier===t&&c.st!==3))for(let i=0;i<3;i++){const c=mkContract(t);c.tier=t;c.st=0;c.uid=Math.random().toString(36).slice(2,8);g.list.push(c);}return true;};
+G.gActive=()=>{if(!P.gb)return[];return P.gb.list.filter(c=>c.st===1);};
+// alt (für ältere Spielstände/Anzeigen)
+function guildState(){return{done:0,acc:0,ct:{n:1}};}const guildProg=()=>0;G.guildState=guildState;G.guildProg=guildProg;
 G.extraDialog=n=>{const q=P.q,B=(l,f,c)=>({l,f,c});
  if(isGuard(n)&&P.bounty>0)return guardDialog(n);
- if(n.id==='isolde'){{const md=mainDialog(n);if(md)return md;}const g=guildState(),c=g.ct,L=P.level;const prog=guildProg(g),left=3-(Math.floor(P.dayT/DAYLEN)%3);
-  if(g.done)return{t:`Auftrag erledigt – gute Arbeit. Der nächste Aushang kommt in ${left} ${left===1?'Tag':'Tagen'}. Bis dahin kaufe ich dir gern Jagdbeute ab: Felle, Hauer, Hasenpfoten – alles, was Monster so fallen lassen.`,b:[]};
-  if(!g.acc)return{t:`📋 Aushang der Gilde (gilt noch ${left} ${left===1?'Tag':'Tage'}): „${c.t}“ – Belohnung: ${c.gold} Gold und Erfahrung${c.it?' + Ausrüstung':''}.`,b:[B('Auftrag annehmen',()=>{g.acc=1;g.base=guildBase(c);QT('Gildenauftrag: '+c.t);},1)]};
-  if(prog>=c.n)return{t:`Ausgezeichnet! „${c.t}“ – erledigt. Hier ist dein Lohn.`,b:[B('Belohnung',()=>{if(c.k==='trophy')removeItem(c.id,c.n);g.done=1;P.gold+=c.gold;gainXP(c.xp);if(c.it)give(genItem(pick(['ring','amulet','boots','gloves','helm']),Math.max(2,L),2));P.guildN=(P.guildN||0)+1;DONE('Gildenauftrag: '+c.t);},1)]};
-  return{t:`„${c.t}“ – Fortschritt: ${Math.min(prog,c.n)}/${c.n}. Der Aushang gilt noch ${left} ${left===1?'Tag':'Tage'}.`,b:[]};}
+ if(n.id==='isolde'){{const md=mainDialog(n);if(md)return md;}guildBoard();const R=GRANK[gRank()],nx=G.gNext();
+  if(G.gCanPromote()){const R2=GRANK[gRank()+1];return{t:`Ich hab deine Akte gelesen. ${P.gPts} Punkte, keine Beschwerden, nur ein paar Verletzte – auf deiner Seite jedenfalls nicht. Ab heute trägst du das Abzeichen ${R2[0]}. Damit hängen am Brett auch die härteren Aufträge für dich.`,b:[B(`🎖 Zum Rang ${R2[0]} befördern`,()=>{G.gPromote();},1)]};}
+  const act=G.gActive(),rdy=act.filter(c=>gProg(c)>=c.n).length;
+  return{t:`Du bist Gildenmitglied im Rang ${R[0]}${nx!=null?` (${P.gPts||0}/${nx} Punkte bis ${GRANK[gRank()+1][0]})`:' – höher geht es nicht'}. Aufträge hängen am Brett an der Wand – nimm dir dort bis zu drei auf einmal, und dort holst du dir auch den Lohn ab.${rdy?` Du hast ${rdy} erledigte${rdy>1?'':'n'} Auftrag${rdy>1?'e':''} – ab zum Brett!`:''} Jagdbeute kaufe ich dir gern ab.`,b:[B('📋 Zum Auftragsbrett',()=>{G.ui&&G.ui.openBoard&&G.ui.openBoard();})]};}
  if(n.id==='edwin'){{const md=mainDialog(n);if(md)return md;}const lv=P.mapR||0;return{t:`Willkommen in meiner Kartenstube. Ich verkaufe Ortsmarker für alle Städte und verbessere deine Karte, damit du beim Erkunden mehr siehst.${lv>=3?' Deine Karte ist so gut, wie Karten nur sein können.':''} Und wenn du alte oder beschädigte Karten findest – bring sie mir, ich entziffere sie.`,b:[]};}
  if(n.id==='linde'){const st=curStep();if(st&&st.id==='vorrat'&&P.macc&&!P.q.lindeKit){return{t:'Aldric schickt dich? Dann bekommst du das hier umsonst: eine Harke, eine Gießkanne und Weizensaat. So geht’s: Mit der Harke den Boden nahe am Wasser lockern (höchstens 3 Felder entfernt), dann säen und mit der Gießkanne gießen. Die Ackerfelder im Dorf sind schon gelockert und bewässert – da reicht säen.',b:[B('Danke, Linde!',()=>{P.q.lindeKit=1;give(mkStack('harke',1));give(mkStack('kanne',1));give(mkStack('seed',6));},1)]};}
   return{t:'Lebensmittel: Boden mit der Harke lockern, max. 3 Felder vom Wasser entfernt säen, dann gießen – ein Guss hält einen Tag. Blumen wachsen überall ohne Gießen, Setzlinge werden in zwei Tagen zu Bäumen – auch draußen vor den Mauern, nur nicht auf Wasser, Lava oder Wegen. Bei der Ernte springt manchmal Saat zurück.',b:[]};}
@@ -2006,14 +2072,14 @@ G.extraDialog=n=>{const q=P.q,B=(l,f,c)=>({l,f,c});
   return{t:pick([`${q.fishN||0} Fische hast du schon rausgezogen. ${(q.fishN||0)>30?'Respekt!':'Weiter so.'}`,'Nachts beißen die großen Hechte.','In der Schlucht schwimmen Forellen, die es sonst nirgends gibt.','Goldfische bringen ein Vermögen beim Händler.']),b:[]};}
  if(n.lie)return{t:pick(['Zzz … *gähn* … Was ist denn? Es ist mitten in der Nacht!','Hm? … Komm morgen wieder, ich schlafe.','*schnarch* … oh! Du hast mich erschreckt.']),b:[],keep:1};
  return null;};
-G.extraMark=n=>{const q=P.q;if(n.id==='isolde'){const mm=mainMark(n);if(mm)return mm;const g=guildState();return g.done?'':!g.acc?'!':guildProg(g)>=g.ct.n?'?':'';}if(n.id==='linde'){const st=curStep();return st&&st.id==='vorrat'&&P.macc&&!q.lindeKit?'!':'';}if(n.id==='liv'){const st=curStep();if(st&&st.id==='forst'&&P.macc&&!q.livAxe&&countItem('holz')<10&&countItem('axt')<1)return '!';}if(n.id==='matthes')return !q.stall?(P.level>=3?'!':'.'):q.stall==='active'&&killsOf('wolf')-(q.stallW0||0)>=6?'?':(P.mount&&!P.mount.saddle?'?':'');if(n.id==='fiete')return !q.angler?'!':q.angler==='spiders'&&killsOf('spider')-q.anglerK>=6?'?':q.angler==='bait'&&q.anglerBait?'?':'';if(n.id==='holger')return '';return null;};
+G.extraMark=n=>{const q=P.q;if(n.id==='isolde'){const mm=mainMark(n);if(mm)return mm;return P.gb&&G.gCanPromote()?'?':'';}if(n.id==='linde'){const st=curStep();return st&&st.id==='vorrat'&&P.macc&&!q.lindeKit?'!':'';}if(n.id==='liv'){const st=curStep();if(st&&st.id==='forst'&&P.macc&&!q.livAxe&&countItem('holz')<10&&countItem('axt')<1)return '!';}if(n.id==='matthes')return !q.stall?(P.level>=3?'!':'.'):q.stall==='active'&&killsOf('wolf')-(q.stallW0||0)>=6?'?':(P.mount&&!P.mount.saddle?'?':'');if(n.id==='fiete')return !q.angler?'!':q.angler==='spiders'&&killsOf('spider')-q.anglerK>=6?'?':q.angler==='bait'&&q.anglerBait?'?':'';if(n.id==='holger')return '';return null;};
 // ===== v9: Pferde & Koppel =====
 const PEN={x0:309,y0:316,x1:316,y1:320};{const sb=BUILD.find(b=>b.id==='stable');if(sb){PEN.x0=sb.x-1;PEN.x1=sb.x+sb.w+1;PEN.y0=sb.y+sb.h+1;PEN.y1=PEN.y0+4;}
  let ok=true;for(let y=PEN.y0;y<=PEN.y1;y++)for(let x=PEN.x0;x<=PEN.x1;x++){const t=tileAt(x,y);if(SOLIDS[t]&&t!==T.TREE||t===T.WATER||t===T.DOOR)ok=false;}
  if(ok){for(let y=PEN.y0;y<=PEN.y1;y++)for(let x=PEN.x0;x<=PEN.x1;x++){const ring=x===PEN.x0||x===PEN.x1||y===PEN.y0||y===PEN.y1;map[y*W+x]=ring?T.PFENCE:(h2(x,y,5)<.15?T.FLOWER:T.GRASS);}}else PEN.none=1;}
 G.PEN=PEN;
 // v21: Gärtnerin, Abenteurergilde, Kartograph – in bisher namenlose Häuser von Eichenhain
-{const place=(bid,name,sign)=>{const b=BUILD.find(q=>q.id===bid);if(!b)return {x:VCX,y:VCY+3};b.name=name;b.sign=sign;let x=b.door?b.door.tx+1:b.x+b.w,y=b.y+b.h+1;for(let k=0;k<20&&!walkTile(x,y);k++){x=b.x+(k%(b.w+2))-1;y=b.y+b.h+1+Math.floor(k/(b.w+2));}return{x,y};};
+{const place=(bid,name,sign)=>{const b=BUILD.find(q=>q.id===bid);if(!b)return {x:VCX,y:VCY+3};b.name=name;b.sign=sign;if(b.room)b.room.name=name;let x=b.door?b.door.tx+1:b.x+b.w,y=b.y+b.h+1;for(let k=0;k<20&&!walkTile(x,y);k++){x=b.x+(k%(b.w+2))-1;y=b.y+b.h+1+Math.floor(k/(b.w+2));}return{x,y};};
  const pl=place('h9','Gärtnerei','🌻'),pg=place('h1','Abenteurergilde','⚔'),pk=place('h3','Kartenstube','🗺');
  mkN({id:'linde',name:'Gärtnerin Linde',short:'Linde',abs:1,tx:pl.x,ty:pl.y,look:{body:'#4a7a3a',skin:'#f0d0b0',hair:'#b86a2a',hat:'#c9a64a',dress:1},persona:'Gärtnerin von Eichenhain. Liebt Pflanzen, redet mit ihren Blumen, verkauft Saatgut, Setzlinge, Harken und Gießkannen. Erklärt geduldig: Lebensmittel brauchen gelockerten Boden, Wasser in max. 3 Feldern Nähe und die Gießkanne; Blumen und Bäume wachsen fast überall.',greet:['Erde unter den Fingernägeln ist ein gutes Zeichen.','Gieß deine Beete, sonst wächst nichts!','Blumen sind die Freude, Gemüse das Brot.']});
  mkN({id:'isolde',name:'Gildenmeisterin Isolde',short:'Isolde',abs:1,tx:pg.x,ty:pg.y,look:{body:'#5a3a2a',skin:'#e8c4a0',hair:'#2a2a2a',cape:'#7a2a2a'},persona:'Meisterin der Abenteurergilde von Eichenhain, ehemalige Söldnerin mit Narbe über dem Auge. Vergibt Kopfgelder und Jagdaufträge, die alle drei Tage wechseln, und kauft Jagdbeute wie Wolfsfelle und Wildschweinhauer zu guten Preisen.',greet:['Neue Aufträge alle drei Tage. Wer zögert, verliert.','Bring mir Felle und Hauer – ich zahl besser als jeder Krämer.','Die Gilde vergisst keinen, der liefert.']});
@@ -2257,7 +2323,7 @@ function itemFits(id,x,y,skip,mode){const d=FDECO[id];if(!d)return false;const S
   for(const it of homeItems()){if(it===skip)continue;const S2=SHP[FDECO[it.i].sh],l2=S2.l||'n';if(l2!==lay)continue;if(decoFoot(it.i,it.x,it.y).some(([a,b])=>fp.some(([c,e])=>a===c&&b===e)))return false;}return true;}
  // Dorf
  if(!S.o)return false;const tw=G.townIdAt(x,y);if(!tw)return false;
- for(const [a,b] of fp){if(G.townIdAt(a,b)!==tw)return false;const t=tileAt(a,b);if(SOLIDS[t]||t===T.WATER||t===T.FIELD||t===T.CROP||t===T.WELL||t===T.WAYSTONE)return false;if(S.s&&(t===T.COBBLE||t===T.PATH||t===T.BRIDGE))return false;
+ for(const [a,b] of fp){if(G.townIdAt(a,b)!==tw)return false;if(G.RUNES&&G.RUNES.some(r=>r.x===a&&r.y===b))return false;const t=tileAt(a,b);if(SOLIDS[t]||t===T.WATER||t===T.FIELD||t===T.CROP||t===T.WELL||t===T.WAYSTONE)return false;if(S.s&&(t===T.COBBLE||t===T.PATH||t===T.BRIDGE))return false;
   if(S.s)for(const bb of BUILD)if(!bb.wild&&a>=bb.door.tx-1&&a<=bb.door.tx+1&&b>=bb.y+bb.h&&b<=bb.y+bb.h+1)return false;}
  for(const it of townItems(tw)){if(it===skip)continue;const S2=SHP[FDECO[it.i].sh],l2=S2.l||'n';if(l2!==lay&&!(S.s&&S2.s))continue;if(decoFoot(it.i,it.x,it.y).some(([a,b])=>fp.some(([c,e])=>a===c&&b===e)))return false;}
  if(S.s){const px=Math.floor(P.x/TILE),py=Math.floor(P.y/TILE);if(fp.some(([a,b])=>a===px&&b===py))return false;}return true;}
@@ -2266,6 +2332,12 @@ G.itemFits=itemFits;
 comfort=()=>{let c=0;for(const it of homeItems()){const d=FDECO[it.i];if(d)c+=(SHP[d.sh].c||0)*(d.ex?2:1);}return Math.min(60,c);};G.comfort=comfort;
 // ===== Briefkasten & Post (v29) =====
 const MAILH=['h1','h2','h3','h4','h5','h6','h7','h8','h9','h10','h11','h12','farm'];let MBX=null;
+// v38: Runensteine – in jedem Dorf und bei Fiete; halten den Aschenfluch fern
+const RUNES=[];{const used=new Set();const ok=(x,y,strict)=>{const t=tileAt(x,y);if(!walkTile(x,y)||t===T.DOOR||t===T.WELL||t===T.WAYSTONE||t===T.BRIDGE||t===T.WATER)return false;if(strict&&(t===T.PATH||t===T.COBBLE))return false;for(const [dx,dy] of [[0,1],[0,-1],[1,0],[-1,0],[1,1],[-1,-1],[1,-1],[-1,1]]){const q=tileAt(x+dx,y+dy);if(q===T.DOOR||q===T.WELL||q===T.WAYSTONE)return false;if(dx===0||dy===0){if(!walkTile(x+dx,y+dy)&&!(dx===0&&dy===-1))return false;}}for(const b of BUILD)if(b.door&&Math.abs(x-b.door.tx)<=1&&y>=b.y+b.h&&y<=b.y+b.h+2)return false;return true;};
+ const add=(cx,cy,nm,r)=>{for(const strict of [true,false])for(let k=0;k<90;k++){const a=k*2.399,d=k?1+k*.09:0;const x=Math.round(cx+Math.cos(a)*d),y=Math.round(cy+Math.sin(a)*d);if(used.has(x+','+y)||!ok(x,y,strict))continue;used.add(x+','+y);RUNES.push({x,y,n:nm,r:r||0});return;}};
+ add(VCX+4,VCY+3,'Eichenhain');for(const t of TOWNS)add(t.x+2,t.y+2,t.name);const A=BUILD.find(b=>b.id==='angler');if(A)add(A.door.tx+3,A.door.ty+3,'Fietes Weiher',7);}
+G.RUNES=RUNES;G.GATEP=[[VCX-RV,VCY,Math.PI],[VCX+RV,VCY,0],[VCX,VCY+RV,Math.PI/2]].map(([x,y,a])=>({x,y,a}));TOWNS.forEach(t=>(t.gates||[]).forEach(g=>G.GATEP.push({x:Math.round(t.x+Math.cos(g)*t.r),y:Math.round(t.y+Math.sin(g)*t.r),a:g})));G.markRunes=()=>{for(const r of RUNES)VDS[r.y*W+r.x]=1;};G.markRunes();
+G.runeSafe=(px,py)=>{for(const r of RUNES)if(r.r&&Math.hypot(px/TILE-r.x-.5,py/TILE-r.y-.5)<r.r)return r;return null;};
 G.mailboxes=()=>{if(MBX)return MBX;MBX=[];for(const id of MAILH){const b=BUILD.find(q=>q.id===id);if(!b||!b.door)continue;const x=b.door.tx+1.55,y=b.door.ty+1.18;MBX.push({id,x,y,own:b===HOMEB});}return MBX;};
 const PST=()=>{const p=P.post||(P.post={l:[],q:[],sent:{},ti:{},n:0});if(p.nn==null){const d=dayNo();p.nn=d+1+Math.floor(Math.random()*2);p.nh=d+7+Math.floor(Math.random()*8);p.nv=d+21;}return p;};
 const hourNow=()=>(6+((P.dayT||0)%DAYLEN)/DAYLEN*24)%24;
@@ -2425,7 +2497,7 @@ function townItems(tid){const v=P.vdeco||(P.vdeco={});return v[tid]||(v[tid]=[])
 G.townItems=townItems;
 const VIDX=new Map();G.VIDX=VIDX;// Chunk-Schlüssel → Liste für Renderer
 const vchunk=(x,y)=>Math.floor(x/CH)+','+Math.floor(y/CH);
-function rebuildVillage(){VIDX.clear();VDS.fill(0);markItems(homeItems(),HR.x0,HR.y0,1);if(G.showMark)G.showMark();
+function rebuildVillage(){VIDX.clear();VDS.fill(0);if(G.markRunes)G.markRunes();markItems(homeItems(),HR.x0,HR.y0,1);if(G.showMark)G.showMark();
  for(const tid in (P.vdeco||{}))for(const it of P.vdeco[tid]){const k=vchunk(it.x,it.y);if(!VIDX.has(k))VIDX.set(k,[]);VIDX.get(k).push(it);markItems([it],0,0,1);}G.vdecoV=(G.vdecoV||0)+1;}
 G.rebuildVillage=rebuildVillage;
 const dirtyFoot=(id,x,y)=>{for(const [a,b] of decoFoot(id,x,y))G.dirtyTile&&G.dirtyTile(a,b);};
@@ -2540,7 +2612,7 @@ G.offers=id=>{const lv=P.mapR||0,out=[];
  if(id==='greta'){const x=P.invX||0;[['Lederne Gürteltasche','Eine feste Gürteltasche aus Rindsleder.',9000],['Reiserucksack','Ein großer Rucksack mit Fächern für lange Reisen.',28000],['Abenteurer-Packtasche','Meisterstück des Sattlers aus Glutwacht – Platz für fast alles.',70000]].forEach(([n,d,pr],i)=>out.push({ic:'🎒',n,d:d+' Erweitert dein Inventar dauerhaft um eine ganze Reihe (9 Plätze).',st:[`Inventar ${36+i*9} → ${45+i*9} Plätze`,i?`Benötigt Stufe ${i}`:'Erste Stufe'],price:pr,own:x>=(i+1)*9,lock:x<i*9,buy:()=>{P.invX=(i+1)*9;while(P.inv.length<36+P.invX)P.inv.push(null);G.invDirty=true;G.toast('🎒 Dein Inventar hat jetzt '+P.inv.length+' Plätze!','#ffd54a',true);}}));}
  if(id==='holger')out.push({ic:'🔨',n:'Schreinerhammer',d:'Werkzeug zum Einrichten. Halte ihn im eigenen Haus in der Hand und öffne mit ✋ / Rechtsklick den Einrichtungsplan.',st:['Werkzeug','Unbegrenzt haltbar'],price:60,own:countItem('hammer')>0,buy:()=>give(mkStack('hammer',1))});
  if(id==='baldur'){const L=P.home.lvl||0;HUPG.forEach((u,i)=>{if(!u)return;out.push({ic:'🏗',n:u.n,d:u.d,st:[`Ausbaustufe ${i}`,`Räume danach: ${HZ.filter(z=>z[4]<=i).length}`,`Neue Fläche: ${HZ.filter(z=>z[4]===i).reduce((a,z)=>a+(z[2]-z[0]+1)*(z[3]-z[1]+1),0)} Felder`],price:u.p,own:L>=i,lock:L<i-1,plan:i,buy:()=>{P.home.lvl=i;applyHome();sfx('quest');G.toast(`🏗 ${u.n} fertig! Dein Haus hat jetzt ${HZ.filter(z=>z[4]<=i).length} Räume.`,'#ffd54a',true);}});});}
- if(RENT[id]){const n=npcById(id),b=n&&n._house;out.push({ic:'🛏',n:'Gästezimmer für eine Nacht',d:'Ein eigenes Zimmer mit Bett in dieser Taverne. Ab dem Abend kannst du dort schlafen – mit vollem Ausruh-Bonus wie zu Hause.',st:['Gilt bis morgen 09:00 Uhr','Leben, Ausdauer & Mana voll',`Ausgeruht-Bonus +12 %`],price:RENT[id],own:!!(P.rent&&b&&b.room&&P.rent.r===b.room.id&&(P.dayT||0)<P.rent.until),buy:()=>G.rentRoom(id,1)});}
+ if(RENT[id]){const n=npcById(id),b=n&&n._house;out.push({ic:'🛏',n:'Gästezimmer für eine Nacht',d:'Ein eigenes Zimmer mit Bett in dieser Taverne. Ab 21 Uhr kannst du dort schlafen – mit vollem Ausruh-Bonus wie zu Hause.',st:['Gilt bis morgen 09:00 Uhr','Leben, Ausdauer & Mana voll',`Ausgeruht-Bonus +12 %`],price:RENT[id],own:!!(P.rent&&b&&b.room&&P.rent.r===b.room.id&&(P.dayT||0)<P.rent.until),buy:()=>G.rentRoom(id,1)});}
  return out;};
 G.buyOffer=(id,k)=>{const o=G.offers(id)[k];if(!o||o.own||o.lock)return false;if(P.gold<o.price){G.toast(`Zu wenig Gold (${o.price} nötig)`,'#ff8a80');sfx('click');return false;}P.gold-=o.price;o.buy();sfx('coin');G.invDirty=true;G.save();return true;};
 G.services=(n,d)=>{const id=n.id,open=!G.shopOpen||G.shopOpen(id),U=G.ui;if(!U)return;const add=(l,f)=>d.b.unshift(OB(l,f));
@@ -2574,7 +2646,7 @@ const GUIDE_MECH=[
  ['🐱 Katzen zähmen','Streunende Katzen sind scheu. Wer geduldig ist und ihnen immer wieder etwas Leckeres anbietet, gewinnt vielleicht einen treuen Begleiter fürs eigene Haus.'],
  ['🐴 Pferde & Reiten','Am Stall gibt es Pferde und Zubehör. Mit der Reit-Taste (R bzw. 🐎) steigst du auf und ab. Pferde mögen Karotten. Ein gestürztes Pferd erholt sich erst, wenn du richtig geschlafen hast.'],
  ['🔍 Geheimnisse & Kisten','Eldmar ist voller versteckter Kisten, Höhlen und Orte, die man nicht gleich sieht. Schau hinter Felsen, in Ruinen, an Ufern und am Ende von Pfaden. Manche Wege öffnen sich erst später.'],
- ['🛏 Schlafen & Gemütlichkeit','Schlafen geht ab dem Abend im eigenen Bett oder in einem gemieteten Gästezimmer. Danach bist du „ausgeruht“. Je gemütlicher dein Haus eingerichtet ist, desto stärker wirkt das.'],
+ ['🛏 Schlafen & Gemütlichkeit','Schlafen geht ab 21 Uhr im eigenen Bett oder in einem gemieteten Gästezimmer. Danach bist du „ausgeruht“. Je gemütlicher dein Haus eingerichtet ist, desto stärker wirkt das.'],
  ['🏡 Einrichten & Dorf-Deko','Mit dem Schreinerhammer in der Hand öffnest du im eigenen Haus (oder in einem befreundeten Dorf) einen zoombaren Plan. Dort stellst du gekaufte Möbel bzw. Deko frei auf – so viele du willst.'],
  ['📅 Woche & Öffnungszeiten','Eine Woche hat sieben Tage. Händler haben Arbeitszeiten, manche einen Ruhetag. Die genauen Zeiten einer Person stehen hier im Buch, sobald du einmal mit ihr gesprochen hast.'],
  ['🍞 Kochen & Stärkungen','Bäcker backen aus Zutaten Gerichte, die dich für einige Minuten stärken (Tempo, Stärke, Glück …). Aktive Stärkungen siehst du oben neben deinem Gold.'],
@@ -2666,7 +2738,7 @@ G.guideQuests=()=>{const QL=G.questLog();const st=P.stats||{};return{main:QL.mai
 
 // ===================== v23: Einzigartige Menschen in 3D – Statur nach Stand/Beruf, Frisur, Gesichtsmerkmale, Händigkeit =====================
 const FAT=/Fürst|König|Jarl|Kaufmann|Händler|Wirt|Casinobesitzer|Bürgermeister|Vogt|Bäcker|Koch|Köchin|Graf|Sultan|Kämmerer/,MUSC=/Schmied|Wache|Hauptmann|Förster|Holzfäll|Bauer|Bäuerin|Knecht|Jäger|Söldner|Walküre|Krieger|Ritter|Waffenmeister|Stallmeister|Fischer|Zimmermann|Schreiner|Baumeister|Bergmann|Gladiator|Schlosswache|Torwache/,THIN=/Witwe|Heiler|Bettler|Gelehrt|Kartograph|Schreiber|Bruder|Mönch|Alchemist|Trank|Croupier|Kräuter|Prophet|Seher|Nonne|Weise|Bibliothek|Waise/,SCHOL=/Kartograph|Gelehrt|Schreiber|Baumeister|Bibliothek|Alchemist|Astrolog|Chronist/;
-const HSM=['short','messy','side','buzz','curly','wavy','short','side','bald'],HSF=['long','wavy','curly','bun','braid','long','side','bun'],BEARDS=['short','stubble','mustache','goatee','long','small','full'];
+const HSM=['short','messy','side','buzz','curly','wavy','short','side','bald','undercut','shoulder','topknot'],HSF=['long','wavy','curly','bun','braid','long','side','bun','shoulder','highpony','bob','tail'],BEARDS=['short','stubble','mustache','goatee','long','small','full','anchor','mutton','forked','braided','stubble'];
 G.look3=n=>{if(n._l3)return n._l3;const l=n.look||{},nm=n.name||'',id=n.id||'x';let h=0;for(let i=0;i<id.length;i++)h=(h*31+id.charCodeAt(i))>>>0;const r=k=>h2(h%9973,k,5101);const fem=!!(l.dress||l.fem);
  const o={};if(!n.child){if(FAT.test(nm)||r(1)<.08)o.fat=FAT.test(nm)?1:.6;else if(MUSC.test(nm)||r(2)<.1)o.musc=1;else if(THIN.test(nm)||r(3)<.12)o.thin=1;o.ht=.94+r(4)*.12+(o.musc?.03:0);}
  if(!l.hairStyle&&l.hair)o.hairStyle=fem?HSF[Math.floor(r(5)*HSF.length)]:HSM[Math.floor(r(5)*HSM.length)];
@@ -2675,6 +2747,6 @@ G.look3=n=>{if(n._l3)return n._l3;const l=n.look||{},nm=n.name||'',id=n.id||'x';
  o.eyeC=l.eyeC||['#4a3020','#2a4a7a','#3a6a3a','#6a5a3a','#3a3a3a'][Math.floor(r(10)*5)];if(fem&&!l.lips)o.lips=['#b0505a','#a04040','#c06070'][Math.floor(r(11)*3)];if(!fem&&r(12)<.3)o.brows='thick';
  return n._l3=o;};
 {const _tp=G.targetPos,_tl=G.targetLabel;G.targetPos=t=>G.extraPos(t)||_tp(t);G.targetLabel=t=>G.extraLabel(t)||_tl(t);}
-{const _ng=G.newGame;G.newGame=function(d){_ng(d);P.qv=22;P.home={lvl:0,items:[{i:'d_bed1_0',x:8,y:7}]};P.vdeco={};P.furn={};G.migrateHome();applyHome();G.rebuildVillage();G._wdN=null;try{G.applyTrees(true);}catch(e){}G.CATS=null;G.PET=null;G.room=HR;P.x=(HR.door.tx+.5)*TILE;P.y=(HR.y0+9.5)*TILE;P.fx=0;P.fy=1;for(const n of NPCS){n.loc=null;clearPose(n);}};}
+{const _ng=G.newGame;G.newGame=function(d){_ng(d);P.qv=22;P.home={lvl:0,items:[{i:'d_bed1_0',x:8,y:7}]};P.vdeco={};P.furn={};G.migrateHome();applyHome();G.rebuildVillage();G._wdN=null;if(!G._noWS)P.wseed=1+Math.floor(Math.random()*999999);try{G.applyTrees(true);}catch(e){}G.CATS=null;G.PET=null;G.room=HR;P.x=(HR.door.tx+.5)*TILE;P.y=(HR.y0+9.5)*TILE;P.fx=0;P.fy=1;for(const n of NPCS){n.loc=null;clearPose(n);}};}
 {const _ld=G.load;G.load=function(){const ok=_ld();if(ok){if(!P.home)P.home={bed:1};P.och=P.och||{};P.z=0;P.vz=0;G.migrateHome();applyHome();G.rebuildVillage();G._wdN=null;{const tx=Math.floor(P.x/TILE),ty=Math.floor(P.y/TILE);if(tx>=HR.x0-1&&tx<=HR.x0+HR.w&&ty>=HR.y0-1&&ty<=HR.y0+HR.h&&!walkTile(tx,ty)){P.x=(HR.door.tx+.5)*TILE;P.y=(HR.door.ty-1.5)*TILE;}}G.CATS=null;G.PET=null;}return ok;};}
 })();

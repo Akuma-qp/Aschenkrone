@@ -212,7 +212,7 @@ const M={};const def=(list,d,c,v)=>{for(const e of list)M[e]=[d,c,v];};
 def(['🧪','⚗'],'pot','#d04060');def(['🔮'],'orb','#9a5ad0');def(['💎'],'gem','#5ac8f0');def(['🔷'],'gem','#3a7ad8');def(['💠'],'gem','#5ab0e0');def(['💍'],'ring','#5ac8f0');
 def(['🪙'],'coin');def(['💸'],'cash');def(['💰'],'bag','#a06a30');def(['🎒'],'pack','#b04a2a');def(['🧺'],'basket');
 def(['❤','♥️'],'heart','#d82a3a');def(['💜'],'heart','#8a4ad0');def(['💚'],'heart','#3aa04a');def(['💗'],'heart','#f06aa0');
-def(['⭐','🌟'],'star','#f6c832');def(['✨','💫'],'spark','#ffe066');def(['🏵','🎖'],'medal','#e8b830');
+def(['⭐','🌟'],'star','#f6c832');def(['✨','💫'],'spark','#ffe066');def(['🏵','🎖','🏅'],'medal','#e8b830');
 def(['🔥','🜂'],'fire');def(['💥'],'boom');def(['💧','🚿'],'drop','#4a9ae0');def(['🩸'],'drop','#c02030');
 def(['🌿','🥬'],'leaf','#3aa04a');def(['🌱'],'sprout','#4ab04a');def(['🍀'],'clover','#3aa04a');
 def(['🌸'],'flower','#f4a0c0');def(['🌻'],'flower','#f6c020');def(['🌼'],'flower','#f8e070');def(['🌺'],'flower','#e04a6a');def(['🪻'],'flower','#9a6ad8');def(['🌷'],'tulip','#e04a6a');def(['🌹'],'rose','#c82030');def(['🥀'],'rose','#7a3040');
