@@ -592,7 +592,18 @@ function drawSkyClock(){const d=Math.min(window.devicePixelRatio||1,2);if(skc.wi
 const FG=4,FW=Math.ceil(G.WW/FG),FH=Math.ceil(G.H/FG);let fog=new Uint8Array(FW*FH),fogC=document.createElement('canvas'),fogX,fogDirty=true,fogSaveT=0;fogC.width=FW;fogC.height=FH;fogX=fogC.getContext('2d');
 function fogRedraw(){const im=fogX.createImageData(FW,FH);for(let i=0;i<fog.length;i++){const o=i*4;im.data[o]=26;im.data[o+1]=20;im.data[o+2]=14;im.data[o+3]=fog[i]?0:255;}fogX.putImageData(im,0,0);fogDirty=false;}
 ui.revealTown=t=>{fogReveal(t.x,t.y,t.r+6);fogDirty=true;};ui.revealTowns=()=>{for(const t of G.TOWNS)fogReveal(t.x,t.y,t.r+6);fogReveal(G.VCX,G.VCY,30);fogDirty=true;try{fogStore();}catch(e){}};
-function fogLoad(){fog=new Uint8Array(FW*FH);const P=G.P;let ok=false;if(P&&P.fog){try{const b=atob(P.fog);if(b.length===Math.ceil(fog.length/8)){for(let i=0;i<fog.length;i++)fog[i]=(b.charCodeAt(i>>3)>>(i&7))&1;ok=true;}}catch(e){}}if(!ok)fogReveal(G.VCX,G.VCY,26);if(P){fogReveal(P.x/TILE,P.y/TILE,9);if(P.ways)for(const w of G.WAYS)if(P.ways[w.id])fogReveal(w.tx,w.ty,10);if(P.mapMarks)for(const t of G.TOWNS)fogReveal(t.x,t.y,t.r+6);if(P.mapTown)for(const t of G.TOWNS)if(P.mapTown[t.id])fogReveal(t.x,t.y,t.r+6);}fogTick._x=null;fogDirty=true;}
+function fogLoad(){fog=new Uint8Array(FW*FH);const P=G.P;let ok=false;if(P&&P.fog){try{const b=atob(P.fog);if(b.length===Math.ceil(fog.length/8)){for(let i=0;i<fog.length;i++)fog[i]=(b.charCodeAt(i>>3)>>(i&7))&1;ok=true;}}catch(e){}}if(!ok)fogReveal(G.VCX,G.VCY,26);if(P){try{fogRebuild(P);}catch(e){}fogReveal(P.x/TILE,P.y/TILE,9);if(P.ways)for(const w of G.WAYS)if(P.ways[w.id])fogReveal(w.tx,w.ty,10);if(P.mapMarks)for(const t of G.TOWNS)fogReveal(t.x,t.y,t.r+6);if(P.mapTown)for(const t of G.TOWNS)if(P.mapTown[t.id])fogReveal(t.x,t.y,t.r+6);}fogTick._x=null;fogDirty=true;}
+// v44: Karte aus dem Spielfortschritt rekonstruieren (für ältere Spielstände / andere Geräte) – wird immer mit dem gespeicherten Nebel vereint
+function fogRebuild(P){const R=(x,y,r)=>fogReveal(x,y,r);
+ if((P.main||0)>=1)R(G.VCX,G.VCY,G.RV+10);
+ if(P.disc&&G.POI)for(const p of G.POI)if(P.disc[p.id])R(p.tx,p.ty,7);
+ if(P.och&&G.OCH)for(const c of G.OCH)if(P.och[c.id])R(c.tx,c.ty,8);
+ if(P.met)for(const n of G.NPCS)if(P.met[n.id]&&n.hx!=null&&n.hx<G.WW*G.TILE)R(n.hx/G.TILE,n.hy/G.TILE,9);
+ if(P.met)for(const t of G.TOWNS)if(G.NPCS.some(n=>P.met[n.id]&&n.town===t.id))R(t.x,t.y,t.r+6);
+ const bs=P.bossSeen||{};for(const b of G.BUILD){if(!b.wild||!b.room)continue;const id=b.id;if(bs['d_'+id])R(b.door.tx,b.door.ty,10);}
+try{const rooms={hut:'hut',wolf:'wolfden',ash:'cellar',nest:'banditcave',turm:'wtower',grotte:'grotto',zwerg:'dwarf',n3:'mistgate'};for(const k in rooms)if(G.pastStep&&G.pastStep(k)){const b=G.BUILD.find(q=>q.id===rooms[k]);if(b)R(b.door.tx,b.door.ty,12);}}catch(e){}
+ if(P.ptrees)for(const k in P.ptrees)R(Math.floor(k/2048),k%2048,4);if(P.chopped)for(const k in P.chopped)R(Math.floor(k/2048),k%2048,4);
+ if(G.farm)for(const f of G.farm.values())R(f.tx,f.ty,4);}
 function fogStore(){const by=new Uint8Array(Math.ceil(fog.length/8));for(let i=0;i<fog.length;i++)if(fog[i])by[i>>3]|=1<<(i&7);let s='';for(let i=0;i<by.length;i++)s+=String.fromCharCode(by[i]);G.P.fog=btoa(s);}
 function fogReveal(tx,ty,r){const c0=Math.floor((tx-r)/FG),c1=Math.floor((tx+r)/FG),r0=Math.floor((ty-r)/FG),r1=Math.floor((ty+r)/FG);for(let cy=Math.max(0,r0);cy<=Math.min(FH-1,r1);cy++)for(let cx=Math.max(0,c0);cx<=Math.min(FW-1,c1);cx++){const dx=(cx+.5)*FG-tx,dy=(cy+.5)*FG-ty;if(dx*dx+dy*dy<=r*r&&!fog[cy*FW+cx]){fog[cy*FW+cx]=1;fogDirty=true;}}}
 const fogSeen=(tx,ty)=>G.devReveal||fog[Math.floor(ty/FG)*FW+Math.floor(tx/FG)]===1;
@@ -850,21 +861,24 @@ resize();toMenu();requestAnimationFrame(loop);
 let mapOpen=false;const mapEl=document.createElement('div');mapEl.className='overlay';mapEl.id='bigmap';mapEl.innerHTML='<div class="panel parch mapP"><div class="ph"><span>🗺 Karte von Eldmar</span><button class="x">✕</button></div><canvas id="mapC"></canvas><div class="hint" style="text-align:center">Ziehen = verschieben · Mausrad / zwei Finger / +− = zoomen · ✨ Wegschrein · ⚔ Dungeon</div></div>';document.body.appendChild(mapEl);
 mapEl.querySelector('.x').onclick=()=>closeMap();mapEl.addEventListener('click',e=>{if(e.target===mapEl&&performance.now()-(ui._ovT||0)>500)closeMap();});$('mini').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(state==='game'&&!G.paused())openMap();});
 let mz=1,mcx=0,mcy=0;const mptr=new Map();let mpinch=null;
+addEventListener('resize',()=>{try{if(mapOpen)drawBig();}catch(e){}});
 function openMap(){if(state!=='game')return;ui._ovT=performance.now();mapOpen=true;G.attackHeld=false;mapEl.classList.add('show');const P=G.P,pp=G.room?G.room.ent:P;mz=Math.max(mz,2.5);mcx=pp.x/TILE;mcy=pp.y/TILE;drawBig();}
 function closeMap(){mapOpen=false;mapEl.classList.remove('show');}
 const MV=()=>Math.max(G.WW,G.H)/mz;
-function mClamp(){const V=MV();mcx=Math.max(V/2-40,Math.min(G.WW-V/2+40,mcx));mcy=Math.max(V/2-40,Math.min(G.H-V/2+40,mcy));if(mz<=1.01){mcx=G.WW/2;mcy=G.H/2;}}
-function mZoom(f,sx,sy){const c=$('mapC'),sz=parseFloat(c.style.width)||600,V=MV(),k=sz/V;const wx=mcx-V/2+(sx==null?sz/2:sx)/k,wy=mcy-V/2+(sy==null?sz/2:sy)/k;mz=Math.max(1,Math.min(12,mz*f));const V2=MV(),k2=sz/V2;mcx=wx-(sx==null?sz/2:sx)/k2+V2/2;mcy=wy-(sy==null?sz/2:sy)/k2+V2/2;mClamp();drawBig();}
+function mClamp(){const V=MV();if(V>=G.WW)mcx=G.WW/2;else mcx=Math.max(V/2-30,Math.min(G.WW-V/2+30,mcx));if(V>=G.H)mcy=G.H/2;else mcy=Math.max(V/2-30,Math.min(G.H-V/2+30,mcy));}
+function mZoom(f,sx,sy){const c=$('mapC'),sz=parseFloat(c.style.width)||600,V=MV(),k=sz/V;const wx=mcx-V/2+(sx==null?sz/2:sx)/k,wy=mcy-V/2+(sy==null?sz/2:sy)/k;mz=Math.max(1,Math.min(14,mz*f));const V2=MV(),k2=sz/V2;mcx=wx-(sx==null?sz/2:sx)/k2+V2/2;mcy=wy-(sy==null?sz/2:sy)/k2+V2/2;mClamp();drawBig();}
 {const bar=document.createElement('div');bar.className='mapBar';bar.innerHTML='<button class="btn" data-z="out">−</button><button class="btn" data-z="in">+</button><button class="btn" data-z="me">📍 Ich</button><button class="btn" data-z="all">🗺 Ganz</button>';mapEl.querySelector('.panel').insertBefore(bar,$('mapC'));
  bar.querySelectorAll('button').forEach(b=>b.onclick=()=>{const z=b.dataset.z;if(z==='in')mZoom(1.6);else if(z==='out')mZoom(1/1.6);else if(z==='me'){const P=G.P,pp=G.room?G.room.ent:P;mz=Math.max(mz,3);mcx=pp.x/TILE;mcy=pp.y/TILE;mClamp();drawBig();}else{mz=1;mClamp();drawBig();}});
  const c=$('mapC');c.style.touchAction='none';
- c.addEventListener('wheel',e=>{e.preventDefault();const r=c.getBoundingClientRect();mZoom(e.deltaY<0?1.25:1/1.25,e.clientX-r.left,e.clientY-r.top);},{passive:false});
- c.addEventListener('pointerdown',e=>{c.setPointerCapture(e.pointerId);mptr.set(e.pointerId,{x:e.clientX,y:e.clientY});if(mptr.size===2){const [a,b]=[...mptr.values()];mpinch={d:Math.hypot(a.x-b.x,a.y-b.y)};}});
- c.addEventListener('pointermove',e=>{if(!mptr.has(e.pointerId))return;const o=mptr.get(e.pointerId),n={x:e.clientX,y:e.clientY};mptr.set(e.pointerId,n);const r=c.getBoundingClientRect(),sz=r.width,k=sz/MV();
-  if(mptr.size===2&&mpinch){const [a,b]=[...mptr.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(d>10&&mpinch.d>10){mZoom(d/mpinch.d,(a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top);}mpinch.d=d;return;}
+ const cz=()=>{const r=c.getBoundingClientRect();return (r.width/(parseFloat(c.style.width)||r.width))||1;};c.addEventListener('wheel',e=>{e.preventDefault();const r=c.getBoundingClientRect(),z=cz();mZoom(e.deltaY<0?1.25:1/1.25,(e.clientX-r.left)/z,(e.clientY-r.top)/z);},{passive:false});
+ for(const ev of ['gesturestart','gesturechange','gestureend'])c.addEventListener(ev,e=>e.preventDefault(),{passive:false});c.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault();},{passive:false});
+ c.addEventListener('pointerdown',e=>{e.preventDefault();try{c.setPointerCapture(e.pointerId);}catch(_){}mptr.set(e.pointerId,{x:e.clientX,y:e.clientY});if(mptr.size===2){const [a,b]=[...mptr.values()];mpinch={d:Math.hypot(a.x-b.x,a.y-b.y)};}});
+ c.addEventListener('pointermove',e=>{if(!mptr.has(e.pointerId))return;const o=mptr.get(e.pointerId),n={x:e.clientX,y:e.clientY};mptr.set(e.pointerId,n);const r=c.getBoundingClientRect(),sz=r.width,k=sz/MV(),z=cz();
+  if(mptr.size>=2){const [a,b]=[...mptr.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(!mpinch)mpinch={d};else{if(d>10&&mpinch.d>10){mZoom(d/mpinch.d,((a.x+b.x)/2-r.left)/z,((a.y+b.y)/2-r.top)/z);}mpinch.d=d;}return;}
   if(mptr.size===1){mcx-=(n.x-o.x)/k;mcy-=(n.y-o.y)/k;mClamp();drawBig();}});
  const up=e=>{mptr.delete(e.pointerId);if(mptr.size<2)mpinch=null;};c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);}
-function drawBig(){const c=$('mapC'),P=G.P;const sz=Math.min(innerWidth-40,innerHeight-150,720);const d=Math.min(window.devicePixelRatio||1,2);c.style.width=c.style.height=sz+'px';if(c.width!==Math.round(sz*d)){c.width=c.height=Math.round(sz*d);}const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.fillStyle='#1a120a';g.fillRect(0,0,sz,sz);
+const guiK=()=>{const v=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--gui'));return v>0?v:1;};
+function drawBig(){const c=$('mapC'),P=G.P;const gk=guiK();let sz=Math.max(180,Math.min((innerWidth-30)/gk,(innerHeight-40)/gk-170,900));if(ui._mapSz&&Math.abs(ui._mapSz.w-innerWidth)<2&&Math.abs(ui._mapSz.h-innerHeight)<2&&ui._mapSz.g===gk)sz=ui._mapSz.sz;else{c.style.width=c.style.height=sz+'px';const rr=c.getBoundingClientRect(),over=Math.max(rr.bottom-(innerHeight-8),rr.right-(innerWidth-6),0);if(over>0)sz=Math.max(160,sz-over/(rr.width/sz)-4);ui._mapSz={w:innerWidth,h:innerHeight,g:gk,sz};}const d=Math.min(window.devicePixelRatio||1,2);c.style.width=c.style.height=sz+'px';if(c.width!==Math.round(sz*d)){c.width=c.height=Math.round(sz*d);}const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.fillStyle='#1a120a';g.fillRect(0,0,sz,sz);
  mClamp();const V=MV(),k=sz/V,ox=mcx-V/2,oy=mcy-V/2;
  g.save();g.translate(-ox*k,-oy*k);g.scale(k,k);g.imageSmoothingEnabled=mz<3;g.drawImage(mmBase,0,0);if(fogDirty)fogRedraw();if(!G.devReveal){g.imageSmoothingEnabled=true;g.drawImage(fogC,0,0,FW,FH,0,0,FW*FG,FH*FG);}g.restore();
  const X=x=>(x-ox)*k,Y=y=>(y-oy)*k;
