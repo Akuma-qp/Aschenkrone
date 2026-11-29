@@ -87,14 +87,14 @@ function statTable(it,other){const a=itemStats(it),b=other?itemStats(other):null
   h+=`<tr${v==null?' class="miss"':''}><td>${l}</td><td>${v==null?'–':v+u}${dd}</td></tr>`;}
  return h+'</table>';}
 function cmpFor(it,k){const P=G.P;if(!it||it.stack)return null;if(it.type==='weapon')return G.held()===it?null:G.held();if(k&&k[0]==='e')return null;return P.eq[it.type]||null;}
-function itemHTML(it,k){if(it.type==='barding'){const R=G.RAR[it.rarity||0],cur=G.P.mount&&G.P.mount.armor;return `<div class="ih" style="color:${R.c}">🐎 ${it.name}</div><div class="isub">${R.n} · Pferderüstung · Stufe ${it.ilvl}<br>🛡 Rüstung <b>${it.def}</b> · ❤ +${it.hp} Pferde-LP${cur?`<br><small>Dein Pferd trägt: ${cur.name} (Rüstung ${cur.def}, +${cur.hp} LP)</small>`:''}</div>`+(shopId?`<div class="isub">Verkaufswert: <b>${G.shopPrice(shopId,it)} Gold</b></div>`:'');}
+ui.itemHTML=(...a)=>itemHTML(...a);function itemHTML(it,k){if(it.type==='barding'){const R=G.RAR[it.rarity||0],cur=G.P.mount&&G.P.mount.armor;return `<div class="ih" style="color:${R.c}">🐎 ${it.name}</div><div class="isub">${R.n} · Pferderüstung · Stufe ${it.ilvl}<br>🛡 Rüstung <b>${it.def}</b> · ❤ +${it.hp} Pferde-LP${cur?`<br><small>Dein Pferd trägt: ${cur.name} (Rüstung ${cur.def}, +${cur.hp} LP)</small>`:''}</div>`+(shopId?`<div class="isub">Verkaufswert: <b>${G.shopPrice(shopId,it)} Gold</b></div>`:'');}
  if(it.stack){const s=G.STACK[it.id];return `<div class="ih">${s.name} ×${it.count}</div><div class="isub">${s.desc}</div>`+(it.id==='kanne'?`<div class="isub">💧 Füllstand: <b>${it.wc==null?25:it.wc}/25</b></div>`:'')+(s.qitem?'<div class="isub" style="color:#8a5a00;font-weight:bold">🔒 Quest-Gegenstand – kann nicht verkauft oder weggeworfen werden.</div>':'')+(shopId&&s.sell?`<div class="isub">Verkaufswert: ${G.shopPrice(shopId,it)} Gold</div>`:'');}
  const c=cmpFor(it,k);let h='<div class="cmp">';
  if(c)h+=`<div class="ccol cur"><div class="ctag">Angelegt</div>${head(c)}${statTable(c,null)}</div>`;
  h+=`<div class="ccol"><div class="ctag">${c?'Ausgewählt':'Gegenstand'}</div>${head(it)}${statTable(it,c)}</div></div>`;
  if(it.kind)h+=`<div class="isub">${G.WKIND[it.kind].sp}</div>`;
  if(it.set){const S=G.SETS[it.set],n=(G.S&&G.S.sets&&G.S.sets[it.set])||0;h+=`<div class="iset" style="border-color:${S.c}"><b>${S.n}-Rüstung</b> (${n}/4 angelegt) · 2 Teile: <span style="color:${n>=2?'#1b5e20':'#8a7a60'}">${S.b2}</span> · 4 Teile: <span style="color:${n>=4?'#1b5e20':'#8a7a60'}">${S.b4}</span></div>`;}
- if(it.uniq)h+=`<div class="uqTag">✦ EINZIGARTIG ✦</div>${it.ud?`<div class="isub uqTxt">${it.ud}</div>`:''}`;else if(it.ud)h+=`<div class="isub" style="color:#c25a00;font-weight:bold">⚜ Besondere Fähigkeit: ${it.ud}</div>`;
+ {const fx=it.ufx?G.UFXD(it.ufx):'',ud=it.ud||'';const main=fx&&ud.indexOf(fx)<0?(it.rarity>=4&&/verstärkt|Gabe/.test(ud)?ud.split(':')[0]+': ':'')+fx:(ud||fx),flav='';if(it.uniq)h+=`<div class="uqTag">✦ EINZIGARTIG ✦</div>${main?`<div class="isub uqTxt">⚜ ${main}</div>`:''}${flav?`<div class="isub" style="opacity:.75;font-style:italic">${flav}</div>`:''}`;else if(main)h+=`<div class="isub" style="color:#c25a00;font-weight:bold">⚜ Besondere Fähigkeit: ${main}</div>`;}
  if(it.boss&&G.BOSSES[it.boss])h+=`<div class="isub" style="color:#8b0000">☠ Boss-Beute: ${G.BOSSES[it.boss].n}</div>`;else if(it.src)h+=`<div class="isub">Herkunft: ${it.src}</div>`;
  if(shopId)h+=`<div class="isub">Verkaufswert: <b>${G.shopPrice(shopId,it)} Gold</b></div>`;return h;}
 // ---- Shop
@@ -202,7 +202,7 @@ function renderSkills_(){const P=G.P,pts=G.skillPts(),sp=G.skillSpent();let h=`<
  $('skBook').innerHTML=h;$('skBook').querySelectorAll('.skplus').forEach(b=>b.onclick=()=>{if(G.skillUp(b.dataset.k)){renderSkills();skBadge();G.invDirty=true;}});const rs=$('skReset');rs.onclick=()=>{if(rs.dataset.c!=='1'){rs.dataset.c='1';rs.textContent='Wirklich zurücksetzen?';return;}if(G.skillReset()){renderSkills();skBadge();}};}
 ui.openSkills=()=>{if(!invOpen)openInv();setInvTab('skill');};
 let invTab='inv';
-function renderQBook(){const QL=G.questLog(),m=QL.main;let h=`<div class="qbh">⭐ Hauptquest</div><div class="qbc"><div class="qbt">${m.ch}</div><div>➤ ${m.t}</div>${m.to?`<div class="qbd">Richtung: ${G.dirTo(m.to)} – der goldene ★ im Kompass oben zeigt den Weg.</div>`:''}</div>`;
+function renderQBook(){const QL=G.questLog(),m=QL.main;let h=`<div class="qbh">⭐ Hauptquest</div><div class="qbc"><div class="qbt">${m.ch}</div><div>➤ ${m.t}</div>${m.to?`<div class="qbd">Richtung: ${G.dirTo(m.to)} – der goldene ★ im Kompass oben zeigt den Weg.</div>`:''}${(()=>{const rg=G.regionOf(m.to);if(!rg)return '';const c=G.recC(rg.r[0]);return `<div class="qbd">Ziel-Region: ${rg.n} · Gegner Stufe ${rg.r[0]}–${rg.r[1]} <span class="rec rec${c}">${c==='g'?'passt':c==='y'?'knapp':'gefährlich'}</span></div>`;})()}</div>`;
  h+=`<div class="qbh">📜 Nebenquests (${QL.side.length})</div>`;if(!QL.side.length)h+=`<div class="qbc qbe">Keine aktiven Nebenquests. Achte auf <b style="color:#b8860b">!</b> über den Köpfen der Dorfbewohner.</div>`;
  for(const s of QL.side)h+=`<div class="qbc"><div class="qbt">${s.n}</div><div>➤ ${s.t}</div>${s.to?`<div class="qbd">Richtung: ${G.dirTo(s.to)}</div>`:''}${s.giver?`<div class="qbg">Auftraggeber: ${s.giver}</div>`:''}${s.info?`<div class="qbi">„${s.info}“</div>`:''}</div>`;
  if(QL.done.length)h+=`<div class="qbh">✔ Abgeschlossen</div><div class="qbc qbe">${QL.done.join(' · ')}</div>`;
@@ -240,12 +240,13 @@ function tipTick(dt){const P=G.P;if(!P||state!=='game'||G.paused()||ui.dlgNpc||P
 ui.tipTick=tipTick;
 ui.openDialog=openDialog;
 let lastSpoken='';
+function recEl(lv){const c=G.recC(lv),e=document.createElement('span');e.className='rec rec'+c;e.textContent=` (Stufe ${lv}${c==='g'?' – passt':c==='y'?' – knapp':' – gefährlich'})`;return e;}ui.recEl=recEl;
 ui.showText=(n,t,b)=>{ui.dlgNpc=n;ui._custom={t,b:b||[]};};
-function renderDialog(){const n=ui.dlgNpc;if(!n)return;G.S=G.calc();const cu=ui._custom;ui._custom=null;const d=cu||G.npcDialog(n),el=$('dialog');if(d.t!==lastSpoken){lastSpoken=d.t;G.voice&&G.voice.speak(n,d.t);}el.innerHTML=`<div class="dn">${n.name}</div><div class="dt"></div><div class="btns"></div>`;el.querySelector('.dt').textContent=d.t;const bb=el.querySelector('.btns');
- const add=(l,f,cls)=>{const e=document.createElement('button');e.className='btn'+(cls?' '+cls:'');e.textContent=l;e.addEventListener('click',f);bb.appendChild(e);};
+function renderDialog(){const n=ui.dlgNpc;if(!n)return;G.S=G.calc();const cu=ui._custom;ui._custom=null;const d=cu||G.npcDialog(n),el=$('dialog');if(d.t!==lastSpoken){lastSpoken=d.t;G.voice&&G.voice.speak(n,d.t);}el.innerHTML=`<div class="dn">${n.name}</div><div class="dt"></div><div class="btns"></div>`;el.querySelector('.dt').textContent=d.t;if(d.rec)el.querySelector('.dt').appendChild(recEl(d.rec));const bb=el.querySelector('.btns');
+ const add=(l,f,cls)=>{const e=document.createElement('button');e.className='btn'+(cls?' '+cls:'');e.textContent=l;e.addEventListener('click',f);bb.appendChild(e);return e;};
  const SERV=/Handeln|Ausrüstung|Schmiede|Heile mich|→|Gold|Hammer|Saat|Später|Geschenk|Kopfgeld|Gefängnis|Fliehen|Möbel|Werkzeug|Deko|ausbauen|Schaufenster|Kartenladen|Zimmer|spielen|Spielautomat|Geschlossen|Laden|Kerker/;const isQ=b=>b.q||!SERV.test(b.l);const qb=d.b.filter(isQ),sb=d.b.filter(b=>!isQ(b));
  if(qb.length){const h=document.createElement('div');h.className='dqh';h.textContent='❗ Quest';bb.appendChild(h);}
- qb.forEach(b=>add('❗ '+b.l.replace(/^📜\s*/,''),()=>{if(b.f)b.f();if(b.c)closeDialog();else renderDialog();G.save();},'qopt'));
+ qb.forEach(b=>{const e=add('❗ '+b.l.replace(/^📜\s*/,''),()=>{if(b.f)b.f();if(b.c)closeDialog();else renderDialog();G.save();},'qopt');if(b.r)e.appendChild(recEl(b.r));});
  if(qb.length&&sb.length){const h=document.createElement('div');h.className='dqh dqs';h.textContent='Sonstiges';bb.appendChild(h);}
  sb.forEach(b=>add(b.l,()=>{if(b.f)b.f();if(b.c)closeDialog();else renderDialog();G.save();}));
  if(!cu)add('💬 Unterhalten',()=>{closeDialog();openChat(n);},'blue');add(cu?'Weiter':'Tschüss',cu?renderDialog:closeDialog);el.style.display=pcMode?'block':'flex';}
@@ -884,7 +885,7 @@ function drawBig(){const c=$('mapC'),P=G.P;const gk=guiK();let sz=Math.max(180,M
  const X=x=>(x-ox)*k,Y=y=>(y-oy)*k;
  g.textAlign='center';g.font='bold 12px Georgia';g.lineWidth=3;
  const lab=(t,x,y,col)=>{if(!fogSeen(x,y))return;const sx=X(x),sy=Y(y);if(sx<-60||sy<-20||sx>sz+60||sy>sz+20)return;g.strokeStyle='rgba(0,0,0,.8)';g.strokeText(t,sx,sy);g.fillStyle=col||'#ffe9b0';g.fillText(t,sx,sy);};
- const bn={meadow:[430,760,'Sonnenwiesen'],forest:[1060,440,'Finsterwald'],swamp:[100,490,'Nebelmoor'],waste:[600,1050,'Steinöde'],winter:[160,50,'Frostlande'],ash:[900,60,'Aschenberge'],dark:[160,1090,'Schattenwald'],desert:[1020,900,'Sengende Dünen'],peaks:[536,90,'Graukamm'],mist:[1250,620,'Nebellande'],ashvale:[744,384,'Aschental (zerstört)']};g.font='italic '+Math.round(11+Math.min(4,mz))+'px Georgia';for(const kk in bn)lab(bn[kk][2],bn[kk][0],bn[kk][1],'rgba(255,240,200,.75)');
+ const bn={meadow:[430,760,'Sonnenwiesen'],forest:[1060,440,'Finsterwald'],swamp:[100,490,'Nebelmoor'],waste:[600,1050,'Steinöde'],winter:[160,50,'Frostlande'],ash:[900,60,'Aschenberge'],dark:[160,1090,'Schattenwald'],desert:[1020,900,'Sengende Dünen'],peaks:[536,90,'Graukamm'],mist:[1250,620,'Nebellande'],ashvale:[744,384,'Aschental (zerstört)']};g.font='italic '+Math.round(11+Math.min(4,mz))+'px Georgia';for(const kk in bn){lab(bn[kk][2],bn[kk][0],bn[kk][1],'rgba(255,240,200,.75)');const zr=G.biomeRange&&G.biomeRange(kk);if(zr){const L=P.level;g.save();g.font='bold '+Math.round(10+Math.min(3,mz))+'px Georgia';lab(`Stufe ${zr[0]}–${zr[1]}`,bn[kk][0],bn[kk][1]+14/Math.max(.01,X(1)-X(0)),L>=zr[0]?'#7be07f':L>=zr[0]-3?'#ffd54a':'#ff7a6a');g.restore();}}
  g.font='bold 12px Georgia';lab('Eichenhain',G.VCX,G.VCY-12);for(const t of G.TOWNS)lab(t.name,t.x,t.y-t.r-1);
  g.font=Math.round(13+Math.min(6,mz))+'px serif';for(const w of G.WAYS){if(!fogSeen(w.tx,w.ty))continue;g.fillText(P.ways[w.id]?'✨':'·',X(w.tx+.5),Y(w.ty+.5)+5);}
  if(mz>=3){g.font='bold 11px Georgia';for(const b of G.BUILD){if(!b.wild||!b.room||!fogSeen(b.x,b.y))continue;lab((b.room.dungeon?'⚔ ':'🏠 ')+(b.name||''),b.x+b.w/2,b.y-1,'#f4d08a');}}

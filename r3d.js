@@ -277,6 +277,15 @@ function decoGeo(mb,tx,ty,v){if(mb.far||(TQ===0&&v===1))return;const X=tx+.5,Z=t
  if(v===4){const cols=[[.97,.78,.1],[.9,.16,.12],[.6,.48,.88],[.94,.35,.54],[.96,.96,.96],[.23,.42,.9]],c=cols[Math.floor(h2(sd,1,15)*cols.length)];for(let i=0;i<2;i++){const ox=X+(h2(sd,i,16)-.5)*.6,oz=Z+(h2(sd,i,17)-.5)*.6,hh=.6+h2(sd,i,18)*.35;mb.limb(ox,y,oz,ox,y+hh,oz,.025,.02,3,[.28,.52,.22]);mb.sph(ox,y+hh,oz,.17,.04,.17,6,2,c);mb.sph(ox,y+hh+.02,oz,.06,.04,.06,4,2,[.45,.3,.1]);}}}
 const NOAUTO=new Set([T.TREE,T.FLOWER,T.CROP,T.HERBS,T.MUSH,T.CACTUS,T.GOLD,T.BONES]);
 function objGeo(mb,tx,ty,t){mb.auto=NOAUTO.has(t)?0:1;try{objGeo0(mb,tx,ty,t);}finally{mb.auto=0;mb.mat=0;}}
+// v46: Regionsdeko – Sumpf (Rohrkolben, Sumpfdotterblumen, Blutweiderich, Pilze), Frost (Raureif-Büsche, Eiskristalle), Asche (Glut, brennende Stellen)
+function swampDeco(mb,tx,ty,t,b,X,y,Z,r,r2,r3,sd){const q=h2(tx,ty,401);
+ if(t===T.SWAMP){if(q<.16){const n=3+Math.floor(r*4);for(let i=0;i<n;i++){const px=tx+.15+h2(tx,ty,410+i)*.7,pz=ty+.15+h2(tx,ty,420+i)*.7,hh=.55+h2(tx,ty,430+i)*.5;mb.limb(px,y-.02,pz,px+(r-.5)*.08,y+hh,pz,.018,.01,3,[.3,.42,.2]);if(i%2===0)mb.cyl(px+(r-.5)*.08,y+hh-.18,pz,.035,.035,.16,6,[.36,.22,.12],1);}}
+  else if(q<.24){for(let i=0;i<4;i++){const px=tx+.2+h2(tx,ty,440+i)*.6,pz=ty+.2+h2(tx,ty,450+i)*.6;mb.blob(px,y+.06,pz,.1,.06,.1,sd+i,[.2,.38,.16],5,3);mb.sph(px,y+.14,pz,.045,.03,.045,5,3,[.98,.82,.12]);}}
+  else if(q<.29){for(let i=0;i<3;i++){const px=tx+.25+h2(tx,ty,460+i)*.5,pz=ty+.25+h2(tx,ty,470+i)*.5,hh=.45+h2(tx,ty,480+i)*.3;mb.limb(px,y,pz,px,y+hh,pz,.015,.012,3,[.28,.4,.2]);for(let k=0;k<4;k++)mb.sph(px,y+hh-.04-k*.07,pz,.03,.035,.03,4,3,[.72,.25,.62]);}}
+  else if(q<.36)mb.mushC(tx+.3+r*.4,y,ty+.3+r2*.4,sd+7,'swamp');}
+ else if(t===T.SNOW){if(q<.05){mb.mat=3;mb.blob(X+(r-.5)*.4,y+.18,Z+(r2-.5)*.4,.32,.22,.3,sd,[.74,.8,.84],6,4);mb.mat=0;}else if(q<.075){for(let i=0;i<3;i++){const an=h2(tx,ty,490+i)*6.283;mb.limb(X,y,Z,X+Math.cos(an)*.15,y+.3+i*.08,Z+Math.sin(an)*.15,.05,.005,4,[.7,.86,.98]);}}else if(q<.09)mb.rock(X+(r-.5)*.4,y+.05,Z,.2,.12,.16,sd,[.86,.88,.92],5,3);}
+ else if(t===T.ASH){if(G.fireAt&&G.fireAt(tx,ty)){for(let i=0;i<3;i++){const an=i*2.1+r;mb.limb(X+Math.cos(an)*.4,y+.05,Z+Math.sin(an)*.4,X-Math.cos(an)*.2,y+.1,Z-Math.sin(an)*.2,.07,.06,5,[.1,.08,.07]);}mb.mat=4;for(let i=0;i<7;i++)mb.sph(X+(h2(tx,ty,500+i)-.5)*.8,y+.05,Z+(h2(tx,ty,510+i)-.5)*.8,.14,.07,.14,5,3,[1,.45,.1]);for(let i=0;i<4;i++){const ox=X+(h2(tx,ty,520+i)-.5)*.5,oz=Z+(h2(tx,ty,530+i)-.5)*.5,hh=.55+h2(tx,ty,540+i)*.5;mb.cyl(ox,y+.05,oz,.17,0,hh,6,i%2?[1,.75,.2]:[1,.42,.08]);}mb.mat=0;}
+  else if(q<.05){mb.rock(X+(r-.5)*.5,y+.03,Z+(r2-.5)*.5,.16,.08,.13,sd,[.13,.11,.1],5,3);mb.mat=4;mb.sph(X+(r-.5)*.5,y+.08,Z+(r2-.5)*.5,.05,.03,.05,4,3,[1,.4,.08]);mb.mat=0;}}}
 function objGeo0(mb,tx,ty,t){const b=G.biome(tx,ty),r=h2(tx,ty,11),r2=h2(tx,ty,12),r3=h2(tx,ty,13);
  const a=ht(tx,ty),bb=ht(tx+1,ty),c=ht(tx,ty+1),d=ht(tx+1,ty+1),hc=(a+bb+c+d)/4,X=tx+.5,Z=ty+.5;
  const y=hc,sd=tx*131+ty*7;
@@ -290,8 +299,9 @@ function objGeo0(mb,tx,ty,t){const b=G.biome(tx,ty),r=h2(tx,ty,11),r2=h2(tx,ty,1
  if((t===T.GRASS||t===T.GRASS2||t===T.DGRASS)&&h2(tx,ty,301)<(b==='forest'||b==='dark'?.045:.02)&&b!=='village'&&b!=='winter'&&b!=='desert'&&b!=='ash'){const bs=.42+h2(tx,ty,302)*.32,bx=X+(r-.5)*.5,bz=Z+(r3-.5)*.5,gc=b==='dark'?[.14,.22,.13]:b==='swamp'?[.22,.32,.16]:b==='forest'?[.16,.33,.13]:[.22,.42,.15];mb.mat=19.5;for(let i=0;i<4;i++){const an=i*1.7+r;mb.limb(bx,y-.02,bz,bx+Math.cos(an)*.22*bs,y+.32*bs,bz+Math.sin(an)*.22*bs,.025,.01,4,[.3,.22,.14]);}
   mb.mat=3;const n=TQ?6:4;for(let i=0;i<n;i++){const an=i/n*6.283+r*2,rr=(i?.24:0)*bs;mb.blob(bx+Math.cos(an)*rr,y+(.3+h2(tx+i,ty,303)*.2)*bs,bz+Math.sin(an)*rr,.3*bs,.26*bs,.3*bs,tx*13+ty+i,mulc(gc,.85+h2(i,tx,ty)*.35),TQ?6:5,4);}
   if(h2(tx,ty,304)<.3)for(let i=0;i<6;i++){const an=i*1.1+r*5;mb.sph(bx+Math.cos(an)*.26*bs,y+(.32+(i%3)*.08)*bs,bz+Math.sin(an)*.26*bs,.04,.04,.04,5,3,[.75,.08,.12]);}mb.mat=0;}
+ swampDeco(mb,tx,ty,t,b,X,y,Z,r,r2,r3,sd);
  switch(t){
- case T.TREE:{const s=.85+r2*.4,ox=X+(r3-.5)*.3,oz=Z+(r-.5)*.3;
+ case T.TREE:{const s=r2<.14?.58+r2*1.2:.8+(r2-.14)*.75,ox=X+(r3-.5)*.3,oz=Z+(r-.5)*.3;
   if(b==='winter'||b==='peaks'){const sp2=G.treeKind&&G.treeKind(tx,ty)==='spruce';treeConifer(mb,ox,y,oz,s*(sp2?1.2:1.1),sp2?[.1,.22,.18]:[.13,.27,.21],sd,true,sp2?1:0);break;}
   // v21: Baumart je Feld (Eiche, Birke, Kiefer, Weide, Ahorn, Kirsche, Riese, dunkle Tanne, dürrer Baum)
   const kd=G.treeKind?G.treeKind(tx,ty):'oak';{const fb=b==='forest'||b==='dark'||b==='swamp'||b==='meadow'||b==='mist';if(fb&&h2(tx,ty,77)<(b==='meadow'?.12:.3)){const a=h2(tx,ty,78)*6.283;mb.mushC(ox+Math.cos(a)*.35,y,oz+Math.sin(a)*.35,sd+5,b);}if(fb&&kd!=='pine'&&h2(tx,ty,79)<(b==='meadow'?.1:.25)){const a=h2(tx,ty,80)*6.283;mb.bracket(ox+Math.cos(a)*.13*s,y+.45*s+h2(tx,ty,81)*.3,oz+Math.sin(a)*.13*s,a,s,sd+9);}}
@@ -307,7 +317,8 @@ function objGeo0(mb,tx,ty,t){const b=G.biome(tx,ty),r=h2(tx,ty,11),r2=h2(tx,ty,1
   if(kd==='cherry'){treeDecid(mb,ox,y,oz,s,[.95,.62,.72],sd,false,[.3,.2,.16]);break;}
   if(kd==='giant'){treeDecid(mb,ox,y,oz,s*1.75,b==='forest'?[.13,.28,.1]:[.18,.36,.12],sd,false);break;}
   treeDecid(mb,ox,y,oz,s*(kd==='oak'?1.15:1),b==='forest'?[.15,.31,.12]:(b==='ash'||b==='waste'?[.28,.32,.19]:[.2,.39,.14]),sd,false);break;}
- case T.DEAD:{const tr=[.25,.21,.17];mb.mat=19.5;mb.limb(X,y-.08,Z,X+.05,y+1.25,Z,.12,.05,6,tr);for(let i=0;i<4;i++){const an=h2(sd,i,3)*6.283,hh=.5+i*.18;mb.limb(X,y+hh,Z,X+Math.cos(an)*.45,y+hh+.3,Z+Math.sin(an)*.45,.05,.015,4,tr);}break;}
+ case T.DEAD:{const tr=b==='swamp'?(r<.5?[.25,.21,.17]:[.3,.27,.22]):[.25,.21,.17];const hs=.7+r2*.9,lean=(r3-.5)*.5,la=r*6.283;mb.mat=19.5;const tx2=X+Math.cos(la)*lean,tz2=Z+Math.sin(la)*lean;mb.limb(X,y-.08,Z,tx2,y+1.25*hs,tz2,.13*hs,.05,6,tr);const nb=2+Math.floor(r*4);for(let i=0;i<nb;i++){const an=h2(sd,i,3)*6.283,hh=(.4+i*.2)*hs,f=hh/(1.25*hs),bx=X+(tx2-X)*f,bz=Z+(tz2-Z)*f;mb.limb(bx,y+hh,bz,bx+Math.cos(an)*.5*hs,y+hh+.3*hs,bz+Math.sin(an)*.5*hs,.05,.015,4,tr);}
+  mb.mat=0;if(b==='swamp'){if(r2>.4)for(let i=0;i<3;i++){const an=h2(sd,i,9)*6.283,hh=(.6+i*.22)*hs;mb.limb(X+Math.cos(an)*.25,y+hh,Z+Math.sin(an)*.25,X+Math.cos(an)*.28,y+hh-.45,Z+Math.sin(an)*.28,.03,.01,3,[.38,.45,.3]);}if(r<.45)mb.mushC(X+.3,y,Z+.25,sd+3,b);}break;}
  case T.ROCK:{const s=.8+r2*.45;const col=b==='ash'?[.22,.2,.2]:b==='desert'?[.66,.55,.4]:b==='peaks'?[.5,.5,.5]:b==='winter'?[.52,.53,.56]:[.47,.46,.43];const n=TQ?10:8,m=TQ?7:5;
   mb.rockMoss=(b==='meadow'||b==='forest'||b==='village'||b==='swamp')?[.3,.38,.19]:b==='dark'?[.18,.24,.15]:null;const kd=h2(tx,ty,14);
   if(kd<.4){mb.rock(X+(r3-.5)*.2,y+.04*s,Z,.56*s,.5*s,.5*s,sd,mulc(col,.92+r*.16),n,m);mb.rock(X+.32*s,y,Z+.3*s,.25*s,.2*s,.23*s,sd+3,mulc(col,1.04),7,4);}
