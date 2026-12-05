@@ -22,7 +22,8 @@ button{touch-action:manipulation;cursor:pointer}
 #lvl{pointer-events:auto;touch-action:manipulation;cursor:pointer;width:36px;height:36px;border-radius:50%;background:radial-gradient(#ffe08a,#b8860b);border:2px solid #5a3d1e;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:15px;color:#3b2612;flex:none;box-shadow:0 2px 5px #000}
 .bars{flex:1}
 .bar{height:15px;border:2px solid #3b2612;background:#2a1a0c;border-radius:4px;position:relative;overflow:hidden}
-.bar+.bar,.bar+.bar2{margin-top:3px}.bar2{display:flex;gap:3px}.bar2 .bar{flex:1;height:11px}.bar2 .bar span{font-size:8.5px;line-height:8px}#stf{background:linear-gradient(#c5e1a5,#558b2f)}#mpf{background:linear-gradient(#82b1ff,#2962ff)}#ammo{display:none;font-size:11px;color:#ffe9b0;text-shadow:0 0 3px #000;font-weight:bold}.mapP{width:auto;max-width:96vw}.mapBar{display:flex;gap:6px;justify-content:center;margin:2px 0 4px}.mapBar .btn{min-width:44px;padding:4px 10px;font-size:15px}
+.bar+.bar,.bar+.bar2{margin-top:3px}.bar2{display:flex;gap:3px}.bar2 .bar{flex:1;height:11px}.bar2 .bar span{font-size:8.5px;line-height:8px}#stf{background:linear-gradient(#c5e1a5,#558b2f)}#mpf{background:linear-gradient(#82b1ff,#2962ff)}
+#clf.cold{background:linear-gradient(#e1f5fe,#4fc3f7)}#clf.heat{background:linear-gradient(#ffe082,#ff6f00)}#ammo{display:none;font-size:11px;color:#ffe9b0;text-shadow:0 0 3px #000;font-weight:bold}.mapP{width:auto;max-width:96vw}.mapBar{display:flex;gap:6px;justify-content:center;margin:2px 0 4px}.mapBar .btn{min-width:44px;padding:4px 10px;font-size:15px}
 #mapC{display:block;margin:4px auto;border:2px solid #5a3d1e;border-radius:4px;image-rendering:pixelated}
 .bar i{position:absolute;left:0;top:0;bottom:0;width:0}
 #hpf{background:linear-gradient(#ef5350,#b71c1c)}#hpf.poison{background:linear-gradient(#9ccc65,#33691e)}
@@ -137,8 +138,8 @@ body:not(.pc) #quests.qc{padding-bottom:4px;min-height:30px}
 .msg.n{align-self:flex-start;background:#fffaf0;border:1px solid #c9a86a}
 .msg.p{align-self:flex-end;background:#5a3d1e;color:#f4e6c4}
 .msg.n b{display:block;font-size:11px;color:#7a2e0e}
-#chatRow{display:flex;gap:6px;margin-top:6px}
-#chatIn{flex:1;font-family:inherit;font-size:16px;padding:8px 10px;border:2px solid #5a3d1e;border-radius:6px;background:#fffaf0;min-width:0}
+#chatOpts{display:flex;flex-direction:column;gap:5px;margin-top:6px;max-height:42vh;overflow-y:auto}#chatOpts.busy{opacity:.5;pointer-events:none}#chatOpts .copt{text-align:left;font-size:14px;padding:7px 10px;white-space:normal;line-height:1.3}#chatOpts .copt small{opacity:.75;font-size:11px}#chatOpts .copt.tf{border-color:#6aa84f}#chatOpts .copt.tr{border-color:#c0504d}.affB{margin-left:8px;font-size:11px;padding:1px 7px;border-radius:8px;vertical-align:middle}.affB.ag{background:#d6f5d0;color:#2e6b24}.affB.ab{background:#f8d0cc;color:#8a1f16}.affB.an{background:#eee3c8;color:#6b5a32}#chatLog .msg.sys{font-size:12px;font-style:italic;opacity:.85;text-align:center}#chatLog .msg.sys.ag{color:#2e7d32}#chatLog .msg.sys.ab{color:#b3261e}
+
 #chatNote{font-size:10.5px;color:#6b5233;margin-top:3px}
 table.dr{width:100%;border-collapse:collapse;font-size:12px;margin:4px 0 8px}
 table.dr td,table.dr th{border-bottom:1px solid #c9a86a;padding:3px 4px;text-align:left}
@@ -173,7 +174,7 @@ table.dr td,table.dr th{border-bottom:1px solid #c9a86a;padding:3px 4px;text-ali
 @media (max-width:700px) and (orientation:landscape),(max-height:520px){#charCv{width:150px!important;height:192px!important}#charSel .cwrap>div:first-child>div{width:150px!important}}.ctabs{display:flex;gap:4px;margin:6px 0 4px;flex-wrap:wrap}.ctab{flex:1;min-width:60px;padding:5px 4px;border:2px solid #5a3d1e;border-radius:6px;background:#e8d5a8;font:bold 12px Georgia;color:#5a3d1e;cursor:pointer}.ctab.on{background:linear-gradient(#ffd77a,#c8901f)}.cop.none{background:#e8d5a8;color:#7a2a20;font:bold 13px Georgia}#charOpts{flex:1;min-width:220px}.crow{display:flex;align-items:center;gap:6px;margin:3px 0}.crow>span{width:74px;font-weight:bold;font-size:13px;color:#5a3d1e;flex:none}.cops{display:flex;flex-wrap:wrap;gap:4px}.krow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:3px 0;font-size:13px}.kbtn{min-width:110px;padding:4px 8px;border:2px solid #5a3d1e;border-radius:6px;background:#f4e6c4;font:bold 13px Georgia;color:#3b2612;cursor:pointer}.kbtn.cap{background:#ffd54a;animation:kb 1s infinite}@keyframes kb{50%{background:#fff3b0}}body:not(.pc) .pcOnly{display:none}
 #stBook{max-height:calc(100vh - 150px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;color:#3b2410;font-size:13.5px}.stT{width:100%;border-collapse:collapse}.stT td{padding:5px 6px;border-bottom:1px solid rgba(90,60,30,.25)}.stT td:last-child{text-align:right}.stH{font-weight:bold;margin:10px 0 2px;color:#5a3d1e}
 #skBook{max-height:calc(100vh - 150px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;color:#3b2410;font-size:13px}.skh{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;padding:4px 2px}.skc{display:flex;align-items:center;gap:8px;background:rgba(255,245,215,.55);border:1px solid #a88a5a;border-radius:8px;padding:6px 8px;margin-bottom:6px}.skc.max{border-color:#c9a227;background:rgba(255,230,150,.5)}.skc.lock{opacity:.6}.ski{font-size:24px;width:34px;text-align:center}.skt{flex:1;min-width:0}.skd{font-size:11.5px;line-height:1.35;margin-top:2px}.skbar{height:5px;background:#d8c49a;border-radius:3px;margin-top:3px;overflow:hidden}.skbar i{display:block;height:100%;background:linear-gradient(90deg,#c9a227,#ffd54a)}.skplus{min-width:42px;font-size:20px!important;padding:4px 10px!important}.skplus:disabled{opacity:.35}.skb{display:inline-block;background:#2e7d32;color:#fff;border-radius:10px;padding:0 6px;font-size:11px;margin-left:3px}#lvl.skp{box-shadow:0 0 0 3px #66bb6a,0 0 12px #66bb6a}#invTabs button{font-size:12px;padding:6px 3px}
-#dialog .btn.qopt{background:linear-gradient(#ffe082,#e0a826);border-color:#8a5a00;color:#3b2410;font-weight:bold;box-shadow:0 0 0 2px rgba(255,213,74,.45)}.rec{display:inline-block;font-weight:bold;white-space:nowrap;margin-left:5px;padding:0 6px;border-radius:7px;font-size:.85em;line-height:1.5;color:#10140f;vertical-align:middle}.recg{background:#5fd36a}.recy{background:#ffd54a;box-shadow:0 0 0 1px #8a6a00}.recr{background:#ff6a5a;color:#fff}.dqh{flex-basis:100%;font-size:11px;font-weight:bold;color:#8a5a00;letter-spacing:.5px;margin:2px 0 -2px}.dqh.dqs{color:#6b5233}
+#dialog .btn.qopt{background:linear-gradient(#ffe082,#e0a826);border-color:#8a5a00;color:#3b2410;font-weight:bold;box-shadow:0 0 0 2px rgba(255,213,74,.45)}.pdn{color:#2e8a3a}#realmCards{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:8px 0 12px}.rcard{position:relative;flex:1 1 200px;max-width:230px;border:2px solid #b89a62;border-radius:10px;padding:10px;text-align:center;background:rgba(255,248,230,.6);cursor:pointer}.rcard.on{border-color:#2e7d32;box-shadow:0 0 0 3px #a5d6a7}.rcard canvas{display:block;margin:0 auto 4px;width:96px;height:112px}.rcard b{display:block;font-size:15px}.rcard small{color:#7a5a2a}.rcard p{font-size:12px;margin:6px 0 0;line-height:1.35}.rcard.lock{cursor:default;opacity:.62}.rcard .rlock{position:absolute;top:44%;left:50%;transform:translate(-50%,-50%) rotate(-8deg);background:#5a3d1e;color:#ffe9b0;font-weight:bold;padding:4px 12px;border-radius:6px;font-size:13px;white-space:nowrap}.realmList .rrow{display:flex;align-items:center;gap:10px;margin:4px 0}.realmList canvas{width:36px;height:44px}.rst{font-size:12px;font-weight:bold;padding:1px 8px;border-radius:8px}.rstg{background:#d6f5d0;color:#2e6b24}.rstr{background:#f8d0cc;color:#8a1f16}.rstn{background:#eee3c8;color:#6b5a32}.pup{color:#b3261e}.shopI .btn s{opacity:.6;font-weight:normal;margin-right:3px}.rec{display:inline-block;font-weight:bold;white-space:nowrap;margin-left:5px;padding:0 6px;border-radius:7px;font-size:.85em;line-height:1.5;color:#10140f;vertical-align:middle}.recg{background:#5fd36a}.recy{background:#ffd54a;box-shadow:0 0 0 1px #8a6a00}.recr{background:#ff6a5a;color:#fff}.dqh{flex-basis:100%;font-size:11px;font-weight:bold;color:#8a5a00;letter-spacing:.5px;margin:2px 0 -2px}.dqh.dqs{color:#6b5233}
 body:not(.pc) #dialog{max-height:calc(52vh / var(--gui,1));padding:8px 10px;width:min(460px,94vw);flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain}body:not(.pc) #dialog .dt{flex:none;min-height:2.6em;white-space:pre-line}body:not(.pc) #dialog .btns{flex:none}body:not(.pc) #dialog .dn{flex:none}@media (max-aspect-ratio:1/1){body:not(.pc) #dialog{max-height:calc(44vh / var(--gui,1))}}body:not(.pc) #dialog .dt{font-size:13px;line-height:1.35}body:not(.pc) #dialog .btn{padding:5px 9px;font-size:12.5px}
 body:not(.pc) #toasts{width:min(72vw,420px)}body:not(.pc) .toast{font-size:11px;padding:2px 7px}body:not(.pc) .toast.big{font-size:12px;padding:4px 9px}
 body:not(.pc) .overlay{background:rgba(0,0,0,.45)}body:not(.pc) .overlay .panel{max-height:90%}
@@ -213,6 +214,7 @@ body:not(.pc) #bRotL,body:not(.pc) #bRotR,body:not(.pc) #bTiltU,body:not(.pc) #b
 <canvas id="c2d" class="full"></canvas>
 <div id="flash"></div>
 
+<div id="blindOv" style="position:fixed;inset:0;pointer-events:none;opacity:0;z-index:5;background:radial-gradient(ellipse at center,rgba(120,95,50,0) 18%,rgba(150,120,70,.85) 55%,rgba(90,70,40,.97) 100%)"></div>
 <div id="hud">
  <div id="hudTL">
   <div class="row"><div id="lvl">1</div>
@@ -220,6 +222,7 @@ body:not(.pc) #bRotL,body:not(.pc) #bRotR,body:not(.pc) #bTiltU,body:not(.pc) #b
     <div class="bar"><i id="hpf"></i><span id="hpt"></span></div>
     <div class="bar"><i id="xpf"></i><span id="xpt"></span></div>
     <div class="bar2"><div class="bar sm"><i id="stf"></i><span id="stt"></span></div><div class="bar sm"><i id="mpf"></i><span id="mpt"></span></div></div>
+    <div class="bar sm" id="clb" style="display:none;margin-top:3px"><i id="clf"></i><span id="clt"></span></div>
    </div>
   </div>
   <div id="gold"></div><div id="ammo"></div>
@@ -251,7 +254,7 @@ body:not(.pc) #bRotL,body:not(.pc) #bRotR,body:not(.pc) #bTiltU,body:not(.pc) #b
 <div id="chat" class="parch">
  <div class="ph" style="margin-bottom:4px"><span id="chatName">Gespräch</span><button class="x" id="chatClose">✕</button></div>
  <div id="chatLog"></div>
- <form id="chatRow" autocomplete="off"><input id="chatIn" maxlength="200" placeholder="Schreib etwas …" enterkeyhint="send"><button class="btn" id="chatSend" type="submit">Senden</button></form>
+ <div id="chatOpts"></div>
  <div id="chatNote"></div>
 </div>
 
@@ -412,6 +415,10 @@ body:not(.pc) #bRotL,body:not(.pc) #bRotR,body:not(.pc) #bTiltU,body:not(.pc) #b
   <div class="seg" data-k="mini"><button data-v="96">Klein</button><button data-v="140">Mittel</button><button data-v="190">Groß</button><button data-v="240">Riesig</button><button data-v="0">Aus</button></div>
   <div class="slabel">Schadenszahlen</div>
   <div class="seg" data-k="dmgNums"><button data-v="1">An</button><button data-v="0">Aus</button></div>
+  <div class="slabel">Bildschirmwackeln bei Treffern</div>
+  <div class="seg" data-k="shake"><button data-v="1">An</button><button data-v="0">Aus</button></div>
+  <div class="slabel">Umgebungsgeräusche</div>
+  <div class="seg" data-k="amb"><button data-v="1">An</button><button data-v="0">Aus</button></div>
     <div class="slabel">🕐 Uhr & Himmelsanzeige</div>
   <div class="seg" data-k="clock"><button data-v="1">An</button><button data-v="0">Aus</button></div>
   <div class="slabel">📜 Quest-Kasten</div>
@@ -471,6 +478,9 @@ body:not(.pc) #bRotL,body:not(.pc) #bRotR,body:not(.pc) #bTiltU,body:not(.pc) #b
   <div class="slabel">⚡ Blitze & Aufleuchten</div>
   <div class="seg" data-k="flash"><button data-v="1">Normal</button><button data-v="0">Reduziert</button></div>
   <div class="snote">Dämpft grelles Aufblitzen bei Treffern und Zaubern.</div>
+  <div class="slabel">🪲 Spinnenphobie</div>
+  <div class="seg" data-k="arach"><button data-v="0">Aus</button><button data-v="1">An</button></div>
+  <div class="snote">Spinnen und Taranteln werden als Käfer gezeigt. Sie bleiben gefährliche Gegner, sehen aber nicht mehr wie Spinnen aus.</div>
   </div>
  </div>
 </div>
@@ -502,6 +512,15 @@ body:not(.pc) #bRotL,body:not(.pc) #bRotR,body:not(.pc) #bTiltU,body:not(.pc) #b
  <div id="menuFoot">Ein mittelalterliches Abenteuer</div>
 </div>
 
+<div id="realmSel" class="overlay">
+ <div class="panel parch" style="width:min(760px,100%)">
+  <div class="ph"><span>⚜ Wähle deine Heimat ⚜</span><button class="x" id="realmClose">✕</button></div>
+  <div class="csub">In welchem Reich bist du aufgewachsen? Wem du später die Treue hältst, entscheidest du selbst.</div>
+  <div id="realmCards"></div>
+  <button class="btn big" id="realmGo">Weiter</button>
+ </div>
+</div>
+
 <div id="diffSel" class="overlay">
  <div class="panel parch">
   <div class="ph"><span>Wähle deinen Weg</span><button class="x" id="diffClose">✕</button></div>
@@ -521,17 +540,17 @@ body:not(.pc) #bRotL,body:not(.pc) #bRotR,body:not(.pc) #bTiltU,body:not(.pc) #b
 </div>
 <div id="cs"><div id="csText"></div><button id="csSkip">Überspringen ⏭</button><div id="csTap">▶ Tippen / Klicken zum Weiterlesen</div></div>
 
-<script src="icons.js?v=46"></script>
+<script src="icons.js?v=61"></script>
 <script>window.__boot&&__boot(18,"Erschaffe die Welt …")</script>
-<script src="core.js?v=46"></script>
+<script src="core.js?v=61"></script>
 <script>window.__boot&&__boot(62,"Stimme die Lauten …")</script>
-<script src="sound.js?v=46"></script>
+<script src="sound.js?v=61"></script>
 <script>window.__boot&&__boot(70,"Male die Karten …")</script>
-<script src="r2d.js?v=46"></script>
+<script src="r2d.js?v=61"></script>
 <script>window.__boot&&__boot(80,"Baue Burgen und Wälder …")</script>
-<script src="r3d.js?v=46"></script>
+<script src="r3d.js?v=61"></script>
 <script>window.__boot&&__boot(92,"Öffne die Tore …")</script>
-<script src="ui.js?v=46"></script>
+<script src="ui.js?v=61"></script>
 <script>(function(){window.__boot&&__boot(100,"Bereit!");setTimeout(function(){var b=document.getElementById("boot");if(b){b.style.opacity=0;b.style.pointerEvents="none";setTimeout(function(){b.remove();},650);}},450);})();</script>
 <!-- PWA: Service Worker starten (für Offline-Betrieb) -->
 <script>
