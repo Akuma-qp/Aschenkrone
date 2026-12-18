@@ -68,7 +68,7 @@ const SVS='attribute vec3 aP;attribute vec3 aN;attribute vec3 aC;attribute float
 const SFS='#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n'+'void main(){vec4 e=fract(gl_FragCoord.z*vec4(1.0,255.0,65025.0,16581375.0));e-=e.yzww*vec4(1.0/255.0,1.0/255.0,1.0/255.0,0.0);gl_FragColor=e;}';
 const SKVS='attribute vec3 aP;varying vec2 vQ;void main(){vQ=aP.xy;gl_Position=vec4(aP.xy,0.99999,1.0);}';
 const SKFS='#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n'+
- 'varying vec2 vQ;uniform vec3 uF;uniform vec3 uR;uniform vec3 uU;uniform vec3 uSun;uniform vec3 uHor;uniform vec3 uZen;uniform vec3 uSC;uniform float uTime;uniform float uNight;'+
+ 'varying vec2 vQ;uniform vec3 uF;uniform vec3 uR;uniform vec3 uU;uniform vec3 uSun;uniform vec3 uHor;uniform vec3 uZen;uniform vec3 uSC;uniform float uTime;uniform float uNight;uniform float uHalo;'+
  'float hs(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}'+
  'float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}'+
  'float fbm(vec2 p){return vn(p)*.5+vn(p*2.03+7.1)*.25+vn(p*4.1+3.3)*.15+vn(p*8.3+1.7)*.1;}'+
@@ -77,8 +77,8 @@ const SKFS='#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\npr
  ' float cs=dot(d,uSun),dn=1.0-uNight,hz=exp(-max(y,0.0)*7.0);c*=mix(1.0,0.75*(1.0+cs*cs),0.15*dn);'+
  ' vec2 dh=normalize(d.xz+vec2(1e-4)),sh=normalize(uSun.xz+vec2(1e-4));float side=max(dot(dh,sh),0.0),low=clamp(1.0-uSun.y*2.2,0.0,1.0);'+
  ' c+=min(uSC,vec3(1.4))*vec3(1.0,0.55,0.3)*hz*pow(side,3.0)*low*0.35*dn;c=mix(c,c*0.6+uHor*0.5,hz*0.35);'+
- ' float mie=0.19/pow(max(1.81-1.8*cs,1e-3),1.5);c+=min(uSC,vec3(1.4))*mie*0.0022*dn;'+
- ' float sd=max(cs,0.0);c+=uSC*(pow(sd,6.0)*0.16+pow(sd,48.0)*0.28)*(1.0-uNight);c=mix(c,vec3(1.0,0.97,0.88),smoothstep(0.9990,0.9996,sd)*(1.0-uNight));'+
+ ' float mie=0.19/pow(max(1.81-1.8*cs,1e-3),1.5);c+=min(uSC,vec3(1.4))*mie*0.0016*dn*uHalo;'+
+ ' float sd=max(cs,0.0);c+=min(uSC,vec3(1.1))*(pow(sd,8.0)*0.12+pow(sd,64.0)*0.22)*(1.0-uNight)*uHalo;c=mix(c,vec3(1.0,0.95,0.84),smoothstep(0.9991,0.9996,sd)*(1.0-uNight)*mix(0.7,1.0,uHalo));'+
  ' vec3 md=normalize(vec3(-uSun.x,abs(uSun.y)*0.7+0.25,-uSun.z));float mdd=dot(d,md);c+=vec3(0.22,0.27,0.42)*pow(max(mdd,0.0),30.0)*uNight*0.5;float mk=smoothstep(0.9985,0.999,mdd);c=mix(c,vec3(0.86,0.88,0.95)*(0.75+0.25*vn(d.xy*300.0)),mk*uNight);'+
  ' if(y>0.0){vec3 q=d*230.0;float st=step(0.9968,hs(floor(q.xz)+floor(q.y)*1.37));c+=vec3(st)*(0.55+0.45*sin(uTime*3.0+q.x))*uNight*smoothstep(0.0,0.25,y)*(1.0-mk);'+
  '  vec2 cp=d.xz/(y+0.12)*1.25+vec2(uTime*0.01,uTime*0.004);float cl=fbm(cp)*0.62+fbm(cp*2.7+3.1)*0.38;float cov=smoothstep(0.48,0.78,cl);float lit=0.72+0.4*fbm(cp*1.9+uSun.xz*0.6)-0.25*smoothstep(0.6,0.9,cl);'+
@@ -202,7 +202,7 @@ R.init=function(canvas){cv=canvas;if(!R._lh){R._lh=1;canvas.addEventListener('we
   gl.enable(gl.DEPTH_TEST);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
   const s=SUN;gl.uniform3f(L.uSun,s[0],s[1],s[2]);
   unitMeshes();buildHV();matTex=null;buildMatTex();
-  progSky=mk(SKVS,SKFS);LK={};for(const u of ['uF','uR','uU','uSun','uHor','uZen','uSC','uTime','uNight'])LK[u]=gl.getUniformLocation(progSky,u);{const mb=new MB();const z=[0,0,1];mb.triV([-1,-1,0],[3,-1,0],[-1,3,0],z,z,z,[1,1,1]);skyMesh=upload(mb);}
+  progSky=mk(SKVS,SKFS);LK={};for(const u of ['uF','uR','uU','uSun','uHor','uZen','uSC','uTime','uNight','uHalo'])LK[u]=gl.getUniformLocation(progSky,u);{const mb=new MB();const z=[0,0,1];mb.triV([-1,-1,0],[3,-1,0],[-1,3,0],z,z,z,[1,1,1]);skyMesh=upload(mb);}
   R.ok=true;return true;}catch(e){console.error(e);if(!R._safe&&G.settings.quality!=='low'){R._safe=1;G.settings.quality='low';try{G.saveSettings();}catch(_){}R._progs={};return R.init(canvas);}gl=null;return false;}};
 R.resize=function(vw,vh,pr){VW=vw;VH=vh;PR=pr;if(!gl)return;cv.width=Math.round(vw*pr);cv.height=Math.round(vh*pr);cv.style.width=vw+'px';cv.style.height=vh+'px';gl.viewport(0,0,cv.width,cv.height);};
 // ---------- Höhen & Gelände ----------
@@ -1462,7 +1462,7 @@ R.render=function(){if(!gl||R.lost)return;const P=G.P;{const np=getProg();if(np!
 function drawSky(di,LT){const nk=clamp01(1-(LT-.22)/.78),nt=clamp01((nk-.25)/.6);gl.useProgram(progSky);const t=Math.tan(R._fov/2),asp=VW/VH;const F=FPF,rl=Math.hypot(F[2],F[0])||1,Rv=[-F[2]/rl,0,F[0]/rl],Uv=[Rv[1]*F[2]-Rv[2]*F[1],Rv[2]*F[0]-Rv[0]*F[2],Rv[0]*F[1]-Rv[1]*F[0]];
  gl.uniform3f(LK.uF,F[0],F[1],F[2]);gl.uniform3f(LK.uR,Rv[0]*t*asp,Rv[1]*t*asp,Rv[2]*t*asp);gl.uniform3f(LK.uU,Uv[0]*t,Uv[1]*t,Uv[2]*t);gl.uniform3f(LK.uSun,SUN[0],SUN[1],SUN[2]);
  const bi=G.biome(Math.floor(G.P.x/TILE),Math.floor(G.P.y/TILE));let zen=bi==='ash'?[.36,.2,.16]:bi==='desert'?[.3,.5,.82]:bi==='winter'||bi==='peaks'?[.28,.46,.78]:[.2,.42,.8];if(di.dusk&&!di.night){const dk=clamp01(1-Math.abs(di.t-505)/60);zen=[zen[0]+.15*dk,zen[1]*(1-.3*dk),zen[2]*(1-.35*dk)];}
- zen=zen.map((v,i)=>v*(1-nk)+[.006,.01,.03][i]*nk);gl.uniform3f(LK.uZen,zen[0],zen[1],zen[2]);gl.uniform3f(LK.uHor,fogCol[0],fogCol[1],fogCol[2]);const sc=di.night?[.2,.25,.4]:di.dusk?[1.4,.7,.35]:bi==='ash'?[1.2,.6,.35]:[1.1,1,.88];gl.uniform3f(LK.uSC,sc[0],sc[1],sc[2]);gl.uniform1f(LK.uTime,G.time);gl.uniform1f(LK.uNight,nt);
+ zen=zen.map((v,i)=>v*(1-nk)+[.006,.01,.03][i]*nk);gl.uniform3f(LK.uZen,zen[0],zen[1],zen[2]);gl.uniform3f(LK.uHor,fogCol[0],fogCol[1],fogCol[2]);const sc=di.night?[.2,.25,.4]:di.dusk?[1.4,.7,.35]:bi==='ash'?[1.2,.6,.35]:[1.1,1,.88];gl.uniform3f(LK.uSC,sc[0],sc[1],sc[2]);gl.uniform1f(LK.uTime,G.time);gl.uniform1f(LK.uNight,nt);gl.uniform1f(LK.uHalo,di.dusk?.45:1);
  gl.disable(gl.DEPTH_TEST);gl.depthMask(false);bindMesh(skyMesh);gl.drawArrays(gl.TRIANGLES,0,skyMesh.n);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.useProgram(progM);}
 // ---------- v67: Nachbearbeitung (Bloom + FXAA) ----------
 // Nur auf Grafikstufe „Mittel“ und „Hoch“. Auf „Niedrig“ wird wie bisher direkt auf den Bildschirm gezeichnet.
