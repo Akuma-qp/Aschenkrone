@@ -58,10 +58,32 @@ def lowpoly():
     N.flame_mat = flame_mat
     import moebel as M
     # Laub und Blüten: weniger, dafür größere Blätter
-    fr, fo, bl = M.frond, M.foliage, M.blossom
+    fr, fo = M.frond, M.foliage
     M.frond = lambda p, a, L, H, m, n=15, w=.30, fall=1.5: fr(p, a, L, H, m, max(5, round(n * .45)), w * 1.25, fall)
     M.foliage = lambda c, r, m, n=420, L=.17, seed=1, dens=lambda d: True, core=True: fo(c, r, m, max(8, round(n * .32)), L * 1.6, seed, dens, core)
-    M.blossom = lambda p, r, m, n=6, out=(0, .4, 1), eye_m=None: bl(p, r * 1.1, m, min(n, 5), out, eye_m)
+
+    def blossom(p, r, m, n=6, out=(0, .4, 1), eye_m=None):
+        q, p = R.Vector(out).to_track_quat('Z', 'Y'), R.Vector(p)
+        vs, fs, n = [], [], min(n, 6)
+        for i in range(n):
+            a, w = i * math.tau / n, math.pi / n * 1.05
+            P = lambda b, k, z: tuple(p + q @ R.Vector((math.cos(b) * k * r, math.sin(b) * k * r, z * r)))
+            fs.append((len(vs), len(vs) + 1, len(vs) + 2, len(vs) + 3))
+            vs += [P(a, .08, .04), P(a - w, .72, .22), P(a, 1.08, .30), P(a + w, .72, .22)]
+        o = R.obj('bluete', vs, fs, m)
+        c = [tuple(p + q @ R.Vector((math.cos(k * math.tau / 5) * r * .26, math.sin(k * math.tau / 5) * r * .26, r * .16))) for k in range(5)]
+        R.obj('mitte', c + [tuple(p + q @ R.Vector((0, 0, r * .30)))], [(k, (k + 1) % 5, 5) for k in range(5)], eye_m or M.tri('mitte', (.62, .36, .04), rough=.8))
+        return o
+    M.blossom = blossom
+
+    def bluehecke():                              # blühende Hecke: gleiche Hecke mit Blüten in der Akzentfarbe
+        M.hedge()
+        q, c = np.random.default_rng(4), M.tone('c2_bluete', 1.12, scale=5, rough=.6, bump=.15)
+        for i in range(46):
+            a, b = q.uniform(-.9, .9, 2)
+            p, n = (((a * .96, .9 + b * .75, .66), (0, .3, 1)), ((a * .96, 1.76, b * .5), (0, 1, .3)), ((1.06, .9 + a * .75, b * .5), (1, .3, .2)), ((-1.06, .9 + a * .75, b * .5), (-1, .3, .2)))[i % 4]
+            blossom(p, .13, c, 5, n)
+    M.MOEBEL['m_hedge_2'] = bluehecke
     return R, N, M
 
 
@@ -104,6 +126,25 @@ def leinwand(o, me):
     nt.links.new(t.outputs[0], next(q for q in nt.nodes if q.type == 'BSDF_PRINCIPLED').inputs['Base Color'])
 
 
+def ausduennen(me, je, ziel):
+    """Laub mit sehr vielen Blättern (je Blatt `je` Punkte): nur einen Teil behalten, dafür größer"""
+    n = len(me.vertices) // je
+    k = math.ceil(n / ziel)
+    if k < 2:
+        return
+    m = list(me.materials)
+    co = np.empty(n * je * 3, np.float32)
+    me.vertices.foreach_get('co', co)
+    co = co.reshape(n, je, 3)[::k]
+    co = co[:, :1] + (co - co[:, :1]) * k ** .5 * .72
+    fs = [tuple(p.vertices) for p in me.polygons if p.vertices[0] < je]
+    me.clear_geometry()
+    me.from_pydata([tuple(p) for p in co.reshape(-1, 3)], [], [tuple(i * je + j for j in f) for i in range(len(co)) for f in fs])
+    if not me.materials:
+        me.materials.append(m[0])
+    me.shade_smooth()
+
+
 def bau(out, names):
     import bpy
     import bmesh
@@ -125,6 +166,10 @@ def bau(out, names):
             me = bpy.data.meshes.new_from_object(ev, depsgraph=dg)
             if not len(me.polygons):
                 continue
+            if o.name.startswith('nadeln'):
+                ausduennen(me, 4, 900)
+            if o.name.startswith('laub'):
+                ausduennen(me, 5 if name.startswith('hedge') else 6, 700 if name.startswith('hedge') else 520)
             if o.name.startswith('bild') and 'farbe' in me.attributes:
                 leinwand(o, me)
             elif 'bildUV' not in me.uv_layers:
@@ -153,7 +198,7 @@ def bau(out, names):
         o = bpy.context.object
         n = sum(len(p.vertices) - 2 for p in o.data.polygons)
         lim = LIM.get(name, 1900)
-        if n > lim and not name.startswith(('plant', 'vase', 'fbed', 'arch', 'hedge', 'cart')):
+        if n > lim and not name.startswith(('plant', 'vase', 'fbed', 'arch', 'hedge', 'cart', 'scarecrow')):
             d = o.modifiers.new('d', 'DECIMATE')
             d.ratio = lim / n
             bpy.ops.object.modifier_apply(modifier='d')
@@ -227,7 +272,11 @@ MASS = dict(
     lampf=(.58, 1.6, .58), candle=(.55, 1.2, .28), rug=(1.86, .03, 1.60, 'b'), rugs=(.94, .03, .74, 'b'), tapestry=(1.8, 1.15, .08, 'w', .75), banner=(.80, 1.25, .07, 'w', .70), mirror=(.74, 1.02, .08, 'w', .80),
     painting=(.94, .72, .07, 'w', 1.0), painting_1=(.68, .88, .07, 'w', .90), clock=(.52, 1.95, .38), statue=(.76, 1.75, .70), armor=(.76, 1.75, .50), barrel=(.76, .84, .76), crate=(.72, .68, .72),
     piano=(1.85, 1.35, .90), globe=(.78, 1.15, .78), aquarium=(1.9, 1.2, .72), bath=(1.9, .78, .94), basket=(.92, .34, .74), harp=(.80, 1.40, .26), vase=(.50, .76, .44), trophy=(.80, .90, .50, 'w', 1.0),
-    plant_0=(.84, .76, .78), plant_1=(.95, 1.35, .90), plant_2=(.50, .95, .36), plant_3=(.90, 1.35, .90), workbench=(1.9, 1.47, .94))
+    plant_0=(.84, .76, .78), plant_1=(.95, 1.35, .90), plant_2=(.50, .95, .36), plant_3=(.90, 1.35, .90), workbench=(1.9, 1.47, .94),
+    # draußen
+    obench=(1.85, .95, .64), lantern=(.62, 2.5, .62), fountain=(1.9, 1.75, 1.9), fbed=(1.9, .80, .92), ostatue=(.92, 2.3, .92), hedge=(1.0, 1.0, .94), arch=(1.0, 2.25, .62), sign=(.92, 1.75, .40), birdbath=(.78, .95, .72),
+    owell=(.96, 1.5, .90), pavilion=(1.96, 2.35, 1.96), flag=(1.9, 3.1, .60, 'o'), sundial=(.72, .95, .72), campfire=(.80, .95, .80), stonepath=(.98, .10, .96), cart=(1.9, 1.15, .92), hay=(.96, .66, .74), obelisk=(.86, 2.75, .86),
+    picnic=(1.9, 1.05, .98), swing=(1.9, 1.75, .92), planter=(.80, 1.25, .80), planter_1=(.62, 1.6, .62), planter_2=(.92, 1.35, .92), scarecrow=(.98, 1.5, .46), fence=(1.0, .85, .16), pond=(1.96, .72, 1.80))
 
 
 def anpassen(n, v):
@@ -238,8 +287,12 @@ def anpassen(n, v):
     if art == 'b':
         v[:, :6] = np.c_[v[:, 0], v[:, 2], -v[:, 1], v[:, 3], v[:, 5], -v[:, 4]]
     lo, hi = v[:, :3].min(0), v[:, :3].max(0)
+    if n.startswith(('arch', 'hedge', 'fbed', 'hay', 'scarecrow', 'pond', 'stonepath', 'plant', 'cart')):
+        lo[1] = 0                                      # Halme und Blätter dürfen in den Boden ragen
     k = np.array([w, h, d]) / (hi - lo)
     p = (v[:, :3] - lo) * k - np.array([w / 2, -y0 if art != 'b' else -.004, 0 if art == 'w' else d / 2])
+    if art == 'o':                                     # Mast genau in die Feldmitte
+        p[:, 0] = v[:, 0] * k[0]
     q = v[:, 3:6] / k
     v[:, :3], v[:, 3:6] = p, q / np.linalg.norm(q, axis=1, keepdims=True).clip(1e-6)
     return v
@@ -249,15 +302,13 @@ def pack(d):
     from PIL import Image
     fs = sorted(glob.glob(os.path.join(d, '*.npz')))
     D = [(os.path.basename(f)[:-4], np.load(f)) for f in fs]
-    P = D[0][1]['px'].shape[0]
-    sp = min(8, math.ceil(math.sqrt(len(D))))
-    W, H = sp * P, math.ceil(len(D) / sp) * P
-    pot = lambda x: 2 ** math.ceil(math.log2(x))        # Mipmaps brauchen Zweierpotenzen
-    A = np.zeros((pot(H), pot(W), 3), np.uint8)
+    sp = math.ceil(math.sqrt(len(D)))
+    P = 2048 // sp                                     # alle Bilder in einem Blatt mit 2048 Bildpunkten
+    A = np.zeros((2048, 2048, 3), np.uint8)
     vb, ib, rg, base = [], [], {}, 0
     for k, (n, z) in enumerate(D):
         x, y = k % sp * P, k // sp * P
-        A[y:y + P, x:x + P] = z['px']
+        A[y:y + P, x:x + P] = np.array(Image.fromarray(z['px']).resize((P, P), Image.LANCZOS))
         v = anpassen(n, z['v'])
         a = np.zeros(len(v), dtype=[('p', '<i2', 3), ('r', '<i2'), ('n', 'i1', 4), ('u', '<u2', 2)])
         s = float(np.abs(v[:, :3]).max())

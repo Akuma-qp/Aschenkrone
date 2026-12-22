@@ -732,7 +732,7 @@ function drawCat0(c){const x=c.x/TILE,z=c.y/TILE,col=C(c.c),dk=mulc(col,.7),lt=m
 // (v22: homeGeo durch furnGeo ersetzt)
 
 // ===== v22: Möbel & Deko (3D) – Formen aus dem Katalog, Farben je Material =====
-function furnGeo(mb,id,X0,Z0,Y){const d=G.FDECO[id];if(!d)return;if(FD&&FD.add(mb,id,X0,Y,Z0))return;const S=G.SHP[d.sh],w=S.w,h=S.h,cx=X0+w/2,cz=Z0+h/2,a=C(d.c1),b=C(d.c2),dk=mulc(a,.7),lt=mulc(a,1.15),gold=[1.1,.85,.3],y=Y;mb.auto=1;
+function furnGeo(mb,id,X0,Z0,Y){const d=G.FDECO[id];if(!d)return;const S=G.SHP[d.sh],w=S.w,h=S.h,cx=X0+w/2,cz=Z0+h/2;if(FD&&FD.add(mb,id,X0,Y,Z0)){if(d.ex)mb.sph(cx,Y+.03,cz,Math.min(w,h)*.45,.02,Math.min(w,h)*.45,10,2,[.9,.8,.4]);return;}const a=C(d.c1),b=C(d.c2),dk=mulc(a,.7),lt=mulc(a,1.15),gold=[1.1,.85,.3],y=Y;mb.auto=1;
  const leg4=(hh,ins,c)=>{for(const sx of [-1,1])for(const sz of [-1,1])mb.box(cx+sx*(w/2-ins),y+hh/2,cz+sz*(h/2-ins),.07,hh,.07,c||dk);};
  try{switch(d.sh){
  case'bed1':mb.blob(cx,y+.08,cz,.42,.12,.48,3,a,7,4);mb.box(cx,y+.17,cz+.1,.62,.04,.5,b);break;
@@ -782,6 +782,7 @@ function furnGeo(mb,id,X0,Z0,Y){const d=G.FDECO[id];if(!d)return;if(FD&&FD.add(m
  case'planter':mb.box(cx,y+.2,cz,.55,.4,.55,d.mat==='Zypresse'?b:[.62,.36,.22]);if(d.mat==='Zypresse')mb.cyl(cx,y+.4,cz,.22,0,1.6,7,a);else{mb.limb(cx,y+.4,cz,cx,y+1,cz,.05,.04,5,[.35,.25,.15]);mb.blob(cx,y+1.25,cz,.4,.38,.4,X0+Z0,a,7,5);if(d.mat==='Apfelbäumchen')for(let i=0;i<5;i++)mb.sph(cx+Math.cos(i*1.3)*.3,y+1.15+(i%2)*.2,cz+Math.sin(i*1.3)*.3,.05,.05,.05,5,3,[.9,.15,.1]);}break;
  case'scarecrow':mb.box(cx,y+.8,cz,.06,1.6,.06,[.4,.28,.15]);mb.box(cx,y+1.2,cz,.9,.06,.06,[.4,.28,.15]);mb.box(cx,y+1.05,cz,.4,.5,.2,b);mb.sph(cx,y+1.5,cz,.15,.16,.15,7,5,d.mat==='Kürbiskopf'?b:[.85,.72,.4]);mb.cyl(cx,y+1.6,cz,.25,.08,.12,8,[.6,.45,.2]);break;
  case'sundial':mb.cyl(cx,y,cz,.25,.2,.7,8,a,1);mb.cyl(cx,y+.7,cz,.35,.35,.05,12,lt,1);mb.box(cx+.08,y+.82,cz,.18,.16,.02,[.25,.25,.28]);break;
+ case'lantern':mb.cyl(cx,y,cz,.16,.12,.14,8,a,1);mb.cyl(cx,y+.14,cz,.05,.04,1.7,6,a);mb.box(cx,y+2,cz,.24,.32,.24,mulc(b,2));mb.cyl(cx,y+2.16,cz,.22,.03,.2,4,a,1,Math.PI/4);break;
  case'campfire':mb.cyl(cx,y,cz,.36,.3,.25,10,a,0);mb.cyl(cx,y+.2,cz,.3,.3,.03,10,[.15,.1,.08]);mb.cyl(cx,y+.22,cz,.18,0,.4,8,[2.2,.9,.25]);mb.cyl(cx,y+.22,cz,.09,0,.25,6,[2.6,1.9,.7]);break;
  case'fence':for(const sd of [-1,1])mb.box(cx+sd*.4,y+.4,cz,.08,.8,.08,a);for(const hh of [.3,.62])mb.box(cx,y+hh,cz,1,.06,.05,a);if(d.mat==='Schmiedeeisen')for(let i=0;i<5;i++)mb.box(cx-.3+i*.15,y+.45,cz,.025,.7,.025,a);break;
  case'stonepath':mb.box(cx-.15,y+.02,cz-.1,.42,.05,.36,a);mb.box(cx+.2,y+.02,cz+.22,.38,.05,.32,mulc(a,.9));mb.box(cx+.1,y+.02,cz-.3,.3,.05,.22,b);break;

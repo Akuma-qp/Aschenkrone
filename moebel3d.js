@@ -19,7 +19,7 @@ F.load=()=>lp||(lp=load().catch(e=>console.warn('Modell fehlt: moebel',e&&e.mess
 F.initGL=g=>{gl=g;ng=null;np={};Q=[];ix=g.getExtension('ANGLE_instanced_arrays');};
 F.on=()=>!!(nd&&gl&&ix&&api.q()>0);
 // Möbel einsammeln: false = kein Modell da, alte Form benutzen. x/z = linke obere Ecke des Felds
-F.add=(mb,id,x,y,z)=>{const d=G.FDECO[id];if(!d||!F.on())return false;const n=nd.h.r[d.sh]?d.sh:d.sh+'_'+id.split('_').pop(),r=nd.h.r[n];if(!r)return false;const S=G.SHP[d.sh],o=mb.furn||(mb.furn={}),a=C(d.c1),b=C(d.c2);
+F.add=(mb,id,x,y,z)=>{const d=G.FDECO[id];if(!d||!F.on())return false;const v=d.sh+'_'+id.split('_').pop(),n=nd.h.r[v]?v:d.sh,r=nd.h.r[n];if(!r)return false;const S=G.SHP[d.sh],o=mb.furn||(mb.furn={}),a=C(d.c1),b=C(d.c2);
  (o[n]||(o[n]=[])).push(x+S.w/2,y,r[4]?z+.03:z+S.h/2,a[0],a[1],a[2],b[0],b[1],b[2]);return true;};
 F.end=mb=>{if(!mb.furn)return null;const l=[];for(const k in mb.furn){const a=new Float32Array(mb.furn[k]),b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,a,gl.STATIC_DRAW);l.push({g:nd.h.r[k],b,n:a.length/9});}return l;};
 F.free=l=>{if(l&&gl)for(const e of l)gl.deleteBuffer(e.b);};
