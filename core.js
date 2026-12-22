@@ -746,7 +746,9 @@ const ARTM=[,,,'#9adcff','#ffcf5a','#ff6450'],ARTC={unsterblich:'#d09a52',rabenj
 const artTint=(it,a)=>{if(it.stack)return ARTIT[it.id]||[];const R0=it.rarity||0;if(it.type==='weapon')return R0>2&&!/^tome/.test(it.kind)?[ARTM[R0],.7]:[];if(!it.set||!SLM[it.type]||/^(krone|nemes|brustkragen|knochenkrone|diadem|sandalen)$/.test(a))return[];
  if(it.set==='ritter')return R0>2?[ARTM[R0],.7]:[];return[ARTC[it.set]||SETS[it.set].c,SETS[it.set].mat==='metal'?.6:.8];};
 const artOf=it=>it.type==='gold'?'muenze':it.type==='weapon'?(it.name==='Rostiges Schwert'?'schwert_rost':ARTW[it.kind]):it.stack?(/^s_|^f_/.test(it.id)&&(STACK[it.id]||{}).type==='seed'?'saatbeutel':ARTID[it.id]||ICONS.artName((STACK[it.id]||{}).ic)):artGear(it);
-function drawIcon(g,it,s){{const a=artOf(it),q=it.type==='quest',z=q?.86:/potion_s$/.test(it.id)?.72:/potion$/.test(it.id)?.88:1;
+// Möbel: eigenes Bild je Stück (bei manchen je Ausführung, z. B. Farn oder Kaktus), eingefärbt nach Material
+G.furnArt=id=>{const d=(G.FDECO||{})[id];if(!d)return null;const i=(/_(\d+)$/.exec(id)||[])[1];return ICONS.duo('m_'+d.sh+'_'+i,d.c1,d.c2)||ICONS.duo('m_'+d.sh,d.c1,d.c2);};
+function drawIcon(g,it,s){if(it.type==='furn'||it.id==='werkbank'){const f=G.furnArt(it.type==='furn'?it.id:'d_werkbank');if(f){g.imageSmoothingQuality='high';g.drawImage(f,0,0,s,s);return;}}{const a=artOf(it),q=it.type==='quest',z=q?.86:/potion_s$/.test(it.id)?.72:/potion$/.test(it.id)?.88:1;
   if(a&&q&&ICONS.art(g,a,0,0,0)){const gr=g.createRadialGradient(s/2,s/2,s/16,s/2,s/2,s/2);gr.addColorStop(0,'rgba(255,220,120,.55)');gr.addColorStop(1,'rgba(255,200,80,0)');g.fillStyle=gr;g.fillRect(0,0,s,s);}
   if(a&&ICONS.art(g,a,s*(1-z)/2,s*(1-z)/2,s*z,...artTint(it,a))){const p=a==='saatbeutel'&&seedArt(it.id);if(p)ICONS.art(g,p,s*.42,s*.42,s*.58);
    if(q){g.save();g.scale(s/32,s/32);g.textAlign='center';g.textBaseline='middle';g.font='bold 11px Georgia';g.lineWidth=2.5;g.strokeStyle='#2a1a08';g.strokeText('!',27,6);g.fillStyle='#ffd54a';g.fillText('!',27,6);g.restore();}return;}}

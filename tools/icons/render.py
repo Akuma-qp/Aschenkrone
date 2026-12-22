@@ -1155,6 +1155,10 @@ def main():
         ICONS[name]()
         bpy.context.scene.render.filepath = os.path.join(out, name + '.png')
         bpy.ops.render.render(write_still=True)
+        if name in MOEBEL:              # Farbmaske: welche Stellen Haupt- und Akzentfarbe bekommen
+            mask_scene()
+            bpy.context.scene.render.filepath = os.path.join(out, 'masken', name + '.png')
+            bpy.ops.render.render(write_still=True)
         print('fertig:', name)
 
 
@@ -1165,10 +1169,12 @@ if __name__ == '__main__':
     from trophaeen import TROPHAEEN    # Beute der Kreaturen
     from symbole import SYMBOLE        # Menüs, Orte, Wetter, Casino
     from tiere import TIERE
+    from moebel import MOEBEL, mask_scene  # Möbel und Dorf-Deko
     ICONS.update(EQUIP)
     ICONS.update(RUEST)
     ICONS.update(NATUR)
     ICONS.update(TROPHAEEN)
     ICONS.update(SYMBOLE)
     ICONS.update(TIERE)
+    ICONS.update(MOEBEL)
     main()

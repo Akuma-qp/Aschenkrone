@@ -1,4 +1,5 @@
 # Schneidet die gerenderten Bilder zu, schärft sie für kleine Größen und schreibt icons-art.js.
+# Liegt in RENDER_ORDNER/masken ein gleichnamiges Bild, kommt es als Farbmaske dazu (Möbel).
 # Aufruf: python3 tools/icons/pack.py RENDER_ORDNER
 import base64, io, os, sys
 from PIL import Image, ImageFilter
@@ -6,7 +7,15 @@ from PIL import Image, ImageFilter
 PX = 128
 src = sys.argv[1]
 dst = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'icons-art.js')
-out = []
+out, masks = [], []
+
+
+def uri(im, **kw):
+    b = io.BytesIO()
+    im.save(b, 'WEBP', method=6, **kw)
+    return f"data:image/webp;base64,{base64.b64encode(b.getvalue()).decode()}", len(b.getvalue())
+
+
 for f in sorted(os.listdir(src)):
     if not f.endswith('.png'):
         continue
@@ -22,11 +31,20 @@ for f in sorted(os.listdir(src)):
     im.putalpha(a)
     c = Image.new('RGBA', (PX, PX))
     c.paste(im, ((PX - im.width) // 2, (PX - im.height) // 2))
-    b = io.BytesIO()
-    c.save(b, 'WEBP', quality=86, method=6)
-    out.append(f" {f[:-4]}:'data:image/webp;base64,{base64.b64encode(b.getvalue()).decode()}'")
-    print(f, len(b.getvalue()))
+    u, n = uri(c, quality=86)
+    out.append(f" {f[:-4]}:'{u}'")
+    mp = os.path.join(src, 'masken', f)
+    if os.path.exists(mp):
+        k = Image.open(mp).convert('RGBA').crop(box).resize(im.size, Image.LANCZOS)
+        m = Image.new('RGB', (PX, PX))
+        m.paste(k.convert('RGB'), ((PX - im.width) // 2, (PX - im.height) // 2), k.getchannel('A'))
+        u, l = uri(m, quality=70)
+        masks.append(f" {f[:-4]}:'{u}'")
+        n += l
+    print(f, n)
 with open(dst, 'w', encoding='utf8') as h:
     h.write("'use strict';\n// Automatisch erzeugt von tools/icons/pack.py – nicht von Hand ändern.\n"
             "// In Blender gerenderte Icons (Modelle: tools/icons/render.py), eingebettet, damit das Spiel offline läuft.\n"
-            'window.ICON_ART={\n' + ',\n'.join(out) + '\n};\n')
+            'window.ICON_ART={\n' + ',\n'.join(out) + '\n};\n'
+            '// Farbmasken der Möbel: rot = Hauptfarbe, grün = Akzentfarbe\n'
+            'window.ICON_MASK={\n' + ',\n'.join(masks) + '\n};\n')

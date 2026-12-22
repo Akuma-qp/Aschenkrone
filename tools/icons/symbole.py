@@ -78,7 +78,7 @@ def seal_x():
 
 
 def sparkle():
-    m = mat('glanz', [(.3, (.95, .55, .10)), (.7, (1, .82, .36))], scale=3, rough=.2, metal=.6, bump=0, ao=0, Emission_Color=(1, .60, .14, 1), Emission_Strength=.75)
+    m = mat('glanz', [(.3, (.80, .30, .02)), (.7, (1, .58, .10))], scale=3, rough=.2, metal=.6, bump=0, ao=0, Emission_Color=(1, .42, .04, 1), Emission_Strength=.45)
     ob = []
     for x, y, r in ((-.25, -.15, 1.15), (.88, .88, .58), (.80, -.95, .42), (-1.05, 1.02, .36)):
         n = 8
