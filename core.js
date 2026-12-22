@@ -38,7 +38,7 @@ const qd=k=>QD[k][G.di()];G.qd=qd;
 // ===================== Welt =====================
 const WORLD=(()=>{try{const u=new URLSearchParams(location.search).get('world');if(u==='saharim'||u==='aldmark'||u==='morhaven')return u;const l=localStorage.getItem('aschen_world');return l==='saharim'||l==='morhaven'?l:'aldmark';}catch(e){return'aldmark';}})(),SAH=WORLD==='saharim',MOR=WORLD==='morhaven',CAPN=SAH?'Sandfeste':MOR?'Schwarzwall':'Eichenhain';G.WORLD=WORLD;G.CAPN=CAPN;G.SAH=SAH;G.MOR=MOR;
 const TILE=32,WW=1312,H=1152,W=WW+120,VCX=576,VCY=600,RV=48,CH=16,SEED=4242;
-const T={GRASS:0,GRASS2:1,PATH:2,WATER:3,TREE:4,ROCK:5,SAND:6,COBBLE:7,HOUSE:8,FIELD:9,ASH:10,WALL:11,FLOWER:12,DEAD:13,SWAMP:14,LAVA:15,DIRT:16,WELL:17,CWALL:18,TOWER:19,TENT:20,FIRE:21,RUIN:22,BARRIER:23,CRYPT:24,CROP:25,VOID:26,WOOD:27,STONEF:28,IWALL:29,SWALL:30,DOOR:31,TABLE:32,BED:33,BARREL:34,SHELF:35,HEARTH:36,ANVIL:37,ALTAR:38,PEW:39,CARPET:40,CHEST:41,PILLAR:42,CRATE:43,THRONE:44,SNOW:45,ICE:46,GOLD:47,FWALL:48,WAYSTONE:49,CLIFF:50,CACTUS:51,MUSH:52,DGRASS:53,BONES:54,BURNT:55,STUMP:56,HERBS:57,BRIDGE:58,LEDGE:59,CLIMB:60,PFURN:61,HAY:62,STALL:63,STRAW:64,TROUGH:65,CART:66,SACK:67,PFENCE:68,OVEN:69,RACK:70,DUMMY:71,COUNTER:72,LOOM:73,CAULDRON:74,BENCH:75,ARMOR:76,DESK:77,GRIND:78,WHEEL:79,DIVAN:80,FUR:81,SLOTM:82,FELT:83,MISTW:84};
+const T={GRASS:0,GRASS2:1,PATH:2,WATER:3,TREE:4,ROCK:5,SAND:6,COBBLE:7,HOUSE:8,FIELD:9,ASH:10,WALL:11,FLOWER:12,DEAD:13,SWAMP:14,LAVA:15,DIRT:16,WELL:17,CWALL:18,TOWER:19,TENT:20,FIRE:21,RUIN:22,BARRIER:23,CRYPT:24,CROP:25,VOID:26,WOOD:27,STONEF:28,IWALL:29,SWALL:30,DOOR:31,TABLE:32,BED:33,BARREL:34,SHELF:35,HEARTH:36,ANVIL:37,ALTAR:38,PEW:39,CARPET:40,CHEST:41,PILLAR:42,CRATE:43,THRONE:44,SNOW:45,ICE:46,GOLD:47,FWALL:48,WAYSTONE:49,CLIFF:50,CACTUS:51,MUSH:52,DGRASS:53,BONES:54,BURNT:55,STUMP:56,HERBS:57,BRIDGE:58,LEDGE:59,CLIMB:60,PFURN:61,HAY:62,STALL:63,STRAW:64,TROUGH:65,CART:66,SACK:67,PFENCE:68,OVEN:69,RACK:70,DUMMY:71,COUNTER:72,LOOM:73,CAULDRON:74,BENCH:75,ARMOR:76,DESK:77,GRIND:78,WHEEL:79,DIVAN:80,FUR:81,SLOTM:82,FELT:83,MISTW:84,STAIR:85};
 const SOLIDS=new Uint8Array(96);[T.WATER,T.TREE,T.ROCK,T.HOUSE,T.WALL,T.LAVA,T.WELL,T.CWALL,T.TOWER,T.TENT,T.FIRE,T.RUIN,T.CRYPT,T.VOID,T.IWALL,T.SWALL,T.TABLE,T.BED,T.BARREL,T.SHELF,T.HEARTH,T.ANVIL,T.ALTAR,T.PEW,T.CHEST,T.PILLAR,T.CRATE,T.THRONE,T.FWALL,T.WAYSTONE,T.CLIFF,T.CACTUS,T.MUSH,T.STUMP,T.CLIMB,T.PFURN,T.HAY,T.STALL,T.TROUGH,T.CART,T.SACK,T.PFENCE,T.OVEN,T.RACK,T.DUMMY,T.COUNTER,T.LOOM,T.CAULDRON,T.BENCH,T.ARMOR,T.DESK,T.GRIND,T.WHEEL,T.DIVAN,T.SLOTM,T.FELT].forEach(t=>SOLIDS[t]=1);
 const map=new Uint8Array(W*H),BIO=new Uint8Array(WW*H);
 const BNAMES=['village','meadow','forest','swamp','waste','winter','ash','dark','desert','peaks','mist','dune','heath'];
@@ -2167,7 +2167,7 @@ G.update=function(dt){G.shake=Math.max(0,(G.shake||0)-dt*2.4);if(G.cpT!=null){G.
  else if(len>.15&&!P.dead){const nx=mx/len,ny=my/len;if(G.fpDir){P.fx=G.fpDir.x;P.fy=G.fpDir.y;}else if(!G.aim||!G.attackHeld){P.fx=nx;P.fy=ny;}const dr=G.attackHeld&&S.kind&&WKIND[S.kind].draw?WKIND[S.kind].draw:1;const dco=!G.room?decoAt(Math.floor(P.x/TILE),Math.floor(P.y/TILE)):0;const sp=S.speed*Math.min(1,len)*dt*dr*(P.climb?.45:1)*(dco===2||dco===3?.82:1)*(P.sprint?1.6:1)*(G.devSpd||1)*(G.v57Spd?G.v57Spd():1);const ox0=P.x,oy0=P.y;if(G.noclip||canMoveP(P.x+nx*sp,P.y,10))P.x+=nx*sp;if(G.noclip||canMoveP(P.x,P.y+ny*sp,10))P.y+=ny*sp;if(!G.room&&!G.noclip&&Math.hypot(P.x-ox0,P.y-oy0)<sp*.3)treeSlide(nx,ny,sp);P.moving=true;P.anim+=dt;}
  {const rr=G.room;if(rr&&!P.dead&&(P.x<rr.x0*TILE||P.y<rr.y0*TILE||P.x>=(rr.x0+rr.w)*TILE||P.y>=(rr.y0+rr.h)*TILE)){if(rr.door){P.x=(rr.door.tx+.5)*TILE;P.y=(rr.door.ty-.5)*TILE;}}}
  G.enterT=(G.enterT||0)-dt;
- if(G.enterT<=0&&!P.dead){if(G.room){if(tileAt(Math.floor(P.x/TILE),Math.floor((P.y+6)/TILE))===T.DOOR){exitRoom();}}
+ if(G.enterT<=0&&!P.dead){if(G.room){const dt0=tileAt(Math.floor(P.x/TILE),Math.floor((P.y+6)/TILE));if(dt0===T.DOOR)exitRoom();else if(dt0===T.STAIR&&G.room.player)G.homeStairs();}
   else if(P.moving&&P.fy<-.5){for(const b of BUILD){if(!b.room)continue;const fx=(b.door.tx+.5)*TILE,fy=(b.y+b.h)*TILE;if(Math.abs(P.x-fx)<16&&P.y-fy>0&&P.y-fy<16){enterRoom(b.room);break;}}}}
  if(G.v8tick){if(!G.attackHeld)G._rodLatch=0;G.v8tick(dt);}P.atkCd-=dt;P.swing-=dt;P.hurtT-=dt;P.staT-=dt;if(P.staT<=0)P.sta=Math.min(S.maxSta,P.sta+50*dt*(S.staReg||1));P.mp=Math.min(S.maxMp,P.mp+S.mpRegen*dt);if(G.attackHeld)attack();
  const safe=inSafe(P.x,P.y);if(!P.dead){P.hp=Math.min(S.maxhp,P.hp+S.regen*(safe?5:1)*dt);P.slow=Math.max(0,(P.slow||0)-dt);if(P.burn){P.burn.t-=dt;P.hp-=P.burn.dps*dt;if(Math.random()<.4)G.parts.push({x:P.x+rnd(-8,8),y:P.y,z:16,vx:0,vy:-40,life:.4,c:'#ff8a2a'});if(P.burn.t<=0)P.burn=null;if(P.hp<=0){P.hp=0;die();}}if(P.poison){P.poison.t-=dt;P.hp-=P.poison.dps*dt;if(Math.random()<.3)G.parts.push({x:P.x+rnd(-8,8),y:P.y,z:20,vx:0,vy:-30,life:.4,c:'#7cff6b'});if(P.poison.t<=0)P.poison=null;if(P.hp<=0){P.hp=0;die();}}}
@@ -2260,7 +2260,7 @@ function migrateWorld(){const tx=P.x/TILE,ty=P.y/TILE;if(tx<576){const q=oldToNe
  if(tgt){const seq=[];for(const m of [3,4])MSQ[m].forEach((st,i)=>seq.push([m,i,st]));let idx=seq.findIndex(q=>q[0]===tgt[0]&&q[1]===tgt[1]);const cap=seq.findIndex(q=>qd(q[2].gate)>P.level+1);let keep=true;if(cap>=0&&cap<idx){idx=cap;keep=false;}P.main=seq[idx][0];P.ms=seq[idx][1];if(!keep||seq[idx][2].id!==(P.main===3?['raub','hut','nest','grukk'][0]:'')){}if(!keep){P.macc=false;P.mflag=0;}P.lgN=0;}
  setTimeout(()=>G.toast('🗺 Update 18: Die Welt ist doppelt so groß geworden! Deine Position und deine Quests wurden übernommen.','#ffd54a',true),1500);}
 // ===================== v8: Zuhause, Möbel, Angeln, Katzen, Schätze, Tagesablauf =====================
-const HOMEB=BUILD.find(b=>b.id==='h4'),HR=HOMEB.room;HOMEB.name='Dein Haus';HOMEB.sign='🏠';HOMEB.player=1;HR.name='Dein Haus';HR.player=true;HR.chests=[];
+const HOMEB=BUILD.find(b=>b.id==='h4'),HR=HOMEB.room;HOMEB.name='Dein Haus';HOMEB.sign='🏠';HOMEB.player=1;HR.name='Dein Haus';HR.player=true;HR.chests=[];HR.h=26; // Reihen 0–12 Erdgeschoss, 17–26 Keller (gleicher Kartenplatz, siehe homeBand)
 const CARPB=BUILD.find(b=>b.id==='h7');
 {const ab=BUILD.find(b=>b.id==='angler');if(ab&&ab.room){const r=ab.room;r.dungeon=false;r.name='Anglerhütte';for(let y=0;y<r.h;y++)for(let x=0;x<r.w;x++)F(r,x,y,T.WOOD);r.chests=[];F(r,0,0,T.BED);F(r,0,1,T.BED);F(r,r.w-1,0,T.HEARTH);F(r,4,3,T.TABLE);F(r,5,3,T.TABLE);F(r,r.w-1,3,T.BARREL);F(r,r.w-1,4,T.BARREL);F(r,2,0,T.SHELF);F(r,r.w-1,r.h-1,T.CRATE);CH_(r,1,r.h-1,'home');for(const [x,y,t] of [[4,0,T.RACK],[5,0,T.RACK],[7,0,T.SHELF],[9,0,T.RACK],[r.w-2,0,T.BARREL],[r.w-1,1,T.BARREL],[0,4,T.TROUGH],[0,5,T.TROUGH],[0,8,T.SACK],[0,9,T.CRATE],[r.w-1,7,T.CRATE],[r.w-2,r.h-1,T.BARREL],[3,6,T.FUR],[10,6,T.DIVAN],[10,7,T.DIVAN],[2,r.h-1,T.SACK],[r.w-1,5,T.HAY],[8,3,T.BENCH],[3,3,T.BENCH]])if(tileAt(r.x0+x,r.y0+y)===T.WOOD)F(r,x,y,t);for(let y=5;y<=7;y++)for(let x=5;x<=8;x++)if(tileAt(r.x0+x,r.y0+y)===T.WOOD)F(r,x,y,T.CARPET);}}
 G.HOME={b:HOMEB,r:HR};
@@ -2675,7 +2675,7 @@ let ambT=0,fireHT=0;function ambientTick(dt){if(G.room||P.dead)return;ambT-=dt;f
  else if(b==='meadow'&&!di.night&&Math.random()<.12)G.parts.push({x:P.x+rnd(-380,380),y:P.y+rnd(-280,280),z:rnd(10,40),vx:rnd(-25,25),vy:rnd(-25,25),vz:rnd(-5,5),life:rnd(1.5,2.5),c:pick(['#fff3a0','#ffd0f0','#ffffff'])});}
 let poiT=0;function poiTick(dt){poiT+=dt;if(poiT<.5||G.room)return;poiT=0;try{regionTick();}catch(e){}P.disc=P.disc||{};for(const p of POI){if(P.disc[p.id])continue;if(Math.hypot(P.x/TILE-p.tx,P.y/TILE-p.ty)<4.5){P.disc[p.id]=1;const n=Object.keys(P.disc).length;sfx('rare');gainXP(60+zoneLevel(p.tx,p.ty)*12);if(p.kind==='grove'){const S=G.calc();P.hp=S.maxhp;P.mp=S.maxMp;}G.toast(`✦ Entdeckt: ${p.name} (${n}/${POI.length})\n${p.text}`,'#ffe9a0',true);G.save();}}}
 // Hooks
-G.v8tick=dt=>{poiTick(dt);try{ambientTick(dt);}catch(e){}G._natT=(G._natT||0)-dt;if(G._natT<=0){G._natT=5;G.decoTick();if(P.buffs){let ch=false;for(const k in P.buffs)if(P.buffs[k]<=P.dayT){delete P.buffs[k];ch=true;}if(ch){G.S=calc();G.toast('⌛ Eine Stärkung ist abgeklungen.','#ccc');}}if(P.chopped&&Object.keys(P.chopped).length)applyTrees();}if(!G.HORSES)spawnHorses();if(P.riding){const mh=myHorse();if(mh&&!mh.ridden)mh.ridden=1;}G.mountTick(dt);for(const h of G.HORSES)if(h.ridden||(h.room?G.room===h.room:(!G.room&&Math.hypot(h.x-P.x,h.y-P.y)<TILE*40)))horseTick(h,dt);horsePush();G.fishTick(dt);if(!G.CATS)spawnCats();for(const c of G.CATS)if(!G.room&&Math.hypot(c.x-P.x,c.y-P.y)<TILE*30)catTick(c,dt,false);if(P.pet){if(!G.PET)G.PET={x:P.x,y:P.y+14,fx:0,fy:1,c:P.pet.c,anim:0,room:G.room,pet:1};catTick(G.PET,dt,true);}
+G.v8tick=dt=>{poiTick(dt);if(P.home&&P.home.build)G.homeBuildTick();try{ambientTick(dt);}catch(e){}G._natT=(G._natT||0)-dt;if(G._natT<=0){G._natT=5;G.decoTick();if(P.buffs){let ch=false;for(const k in P.buffs)if(P.buffs[k]<=P.dayT){delete P.buffs[k];ch=true;}if(ch){G.S=calc();G.toast('⌛ Eine Stärkung ist abgeklungen.','#ccc');}}if(P.chopped&&Object.keys(P.chopped).length)applyTrees();}if(!G.HORSES)spawnHorses();if(P.riding){const mh=myHorse();if(mh&&!mh.ridden)mh.ridden=1;}G.mountTick(dt);for(const h of G.HORSES)if(h.ridden||(h.room?G.room===h.room:(!G.room&&Math.hypot(h.x-P.x,h.y-P.y)<TILE*40)))horseTick(h,dt);horsePush();G.fishTick(dt);if(!G.CATS)spawnCats();for(const c of G.CATS)if(!G.room&&Math.hypot(c.x-P.x,c.y-P.y)<TILE*30)catTick(c,dt,false);if(P.pet){if(!G.PET)G.PET={x:P.x,y:P.y+14,fx:0,fy:1,c:P.pet.c,anim:0,room:G.room,pet:1};catTick(G.PET,dt,true);}
  if(P.main===6&&!P.frost&&!P.q.frostHint){P.q.frostHint=1;G.toast('❄ Gunnar: „Ohne das Frostherz vom Frostgipfel verbrennt dich Ignarok! Klettere hinauf, ganz im Nordwesten der Frostlande.“','#81d4fa',true);}
  if(G.sleepFx>0)G.sleepFx-=dt;};
 G.fishAct=fishAct;
@@ -2749,13 +2749,23 @@ for(const k in OLDF)OLDF[k].forEach((id,t)=>{if(id&&!STACK['f_'+k+t])STACK['f_'+
 const oldFid=id=>{const m=/^f_([a-z]+)(\d)$/.exec(id);return m&&OLDF[m[1]]?OLDF[m[1]][+m[2]]:null;};
 
 // ---- Haus: großer Grundriss, Ausbaustufen schalten Räume frei
-const HZ=[[8,7,15,12,0,'Stube'],[8,0,15,5,1,'Schlafzimmer'],[0,0,6,12,2,'Westflügel'],[17,0,23,12,2,'Ostflügel']];
-const HUPG=[null,{n:'Schlafzimmer-Anbau',p:8000,d:'Ein zweiter Raum im Norden – Platz für Betten, Schränke und mehr.'},{n:'Zwei Seitenflügel',p:30000,d:'Ost- und Westflügel: zwei große Räume für Bibliothek, Festsaal oder Bad.'}];
+const HZ=[[8,7,15,12,0,'Stube'],[8,0,15,5,1,'Schlafzimmer'],[0,0,6,12,2,'Westflügel'],[17,0,23,12,3,'Ostflügel'],[6,18,17,25,4,'Keller']];
+const HUPG=[null,{n:'Schlafzimmer-Anbau',p:8000,d:'Ein zweiter Raum im Norden – Platz für Betten, Schränke und mehr.'},{n:'Westflügel',p:15000,d:'Ein großer Raum im Westen, zum Beispiel für eine Bibliothek oder ein Bad.'},{n:'Ostflügel',p:15000,d:'Ein großer Raum im Osten, zum Beispiel als Festsaal oder Trophäenzimmer.'},{n:'Gewölbekeller',p:40000,d:'Eine Treppe in der Stube führt hinab in ein eigenes Untergeschoss aus Stein. Auch hier kannst du Möbel aufstellen.'}];
 G.HUPG=HUPG;G.HZ=HZ;
-function homeLayout(){const lv=(P.home&&P.home.lvl)||0,L=(x,y,t)=>F(HR,x,y,t);for(let y=0;y<HR.h;y++)for(let x=0;x<HR.w;x++)L(x,y,T.VOID);
- for(const z of HZ){if(z[4]>lv)continue;for(let y=z[1];y<=z[3];y++)for(let x=z[0];x<=z[2];x++)L(x,y,T.WOOD);}
- const wallH=(y,x0,x1)=>{for(let x=x0;x<=x1;x++)if(tileAt(HR.x0+x,HR.y0+y)===T.VOID)L(x,y,T.IWALL);},wallV=(x,y0,y1)=>{for(let y=y0;y<=y1;y++)if(tileAt(HR.x0+x,HR.y0+y)===T.VOID)L(x,y,T.IWALL);};
- wallH(6,7,16);wallV(7,0,12);wallV(16,0,12);if(lv>=1){L(11,6,T.WOOD);L(12,6,T.WOOD);}if(lv>=2){L(7,9,T.WOOD);L(7,10,T.WOOD);L(16,9,T.WOOD);L(16,10,T.WOOD);}}
+const HSTU=[[15,7],[15,8]],HSTD=[[15,24],[15,25]],HLAND=[[15,9],[15,23]]; // Treppe in der Stube, Treppe im Keller, Plätze davor
+const HDOORS={1:[[11,6],[12,6]],2:[[7,9],[7,10]],3:[[16,9],[16,10]]};
+// Nur gebaute Räume bekommen Boden und Wände, alles andere bleibt leer
+function homeLayout(){const lv=(P.home&&P.home.lvl)||0,L=(x,y,t)=>F(HR,x,y,t),A=(x,y)=>tileAt(HR.x0+x,HR.y0+y);
+ for(let y=-1;y<=HR.h;y++)for(let x=-1;x<=HR.w;x++)if(A(x,y)!==T.DOOR)L(x,y,T.VOID);
+ for(const z of HZ){if(z[4]>lv)continue;const t=z[4]===4?T.STONEF:T.WOOD;for(let y=z[1];y<=z[3];y++)for(let x=z[0];x<=z[2];x++)L(x,y,t);}
+ for(const z of HZ){if(z[4]>lv)continue;const t=z[4]===4?T.SWALL:T.IWALL;for(let y=z[1]-1;y<=z[3]+1;y++)for(let x=z[0]-1;x<=z[2]+1;x++)if(A(x,y)===T.VOID)L(x,y,t);}
+ for(const k in HDOORS)if(k<=lv)for(const [x,y] of HDOORS[k])L(x,y,T.WOOD);
+ if(lv>=4)for(const [x,y] of HSTU.concat(HSTD))L(x,y,T.STAIR);
+ if(G._homeLv!==lv){G._homeLv=lv;if(G.R2D&&G.R2D.flush)G.R2D.flush();}}
+// Etage, in der der Spieler steht, und die Kartenreihen, die davon gezeichnet werden
+G.homeFloor=()=>G.room===HR&&P.y>=(HR.y0+15)*TILE?1:0;
+G.homeBand=()=>G.homeFloor()?[17,26]:[-1,13];
+G.homeStairs=()=>{const dn=!G.homeFloor(),[x,y]=HLAND[dn?1:0];P.x=(HR.x0+x+.5)*TILE;P.y=(HR.y0+y+.5)*TILE;P.prevX=null;P.fx=0;P.fy=dn?-1:1;P.dodgeT=0;G.enterT=.7;sfx('creak');};
 G.homeLayout=homeLayout;
 // Feste Kollision für platzierte Stücke (Haus, Schaufenster, Dorf) – billige Lookup-Tabelle
 const markItems=(list,ox,oy,on)=>{for(const it of list){const S=SHP[(FDECO[it.i]||{}).sh];if(!S||!S.s)continue;for(const [x,y] of decoFoot(it.i,ox+it.x,oy+it.y))VDS[y*W+x]=on?1:0;}};
@@ -2764,7 +2774,8 @@ G.homeItems=homeItems;
 applyHome=function(){if(!P.home)P.home={};homeLayout();for(let y=HR.y0;y<HR.y0+HR.h;y++)for(let x=HR.x0;x<HR.x0+HR.w;x++)VDS[y*W+x]=0;markItems(homeItems(),HR.x0,HR.y0,1);G.homeV=(G.homeV||0)+1;};
 G.applyHome=applyHome;
 // Alte Spielstände: Stufen-Möbel → Einzelstücke, Lager-IDs umschreiben
-function migrateHome(){const h=P.home||(P.home={});if(h.items)return;h.items=[];h.lvl=h.lvl||0;
+function migrateHome(){const h=P.home||(P.home={});if(!h.v){h.v=2;if((h.lvl||0)>=2)h.lvl=3;} // früher waren beide Flügel eine Stufe
+ if(h.items)return;h.items=[];h.lvl=h.lvl||0;
  for(const k in OLDF){const t=h[k]||0;if(!t)continue;const id=OLDF[k][t];const pos=h.pos&&h.pos[k];let x,y;if(pos){x=pos[0]+8;y=pos[1]+7;}else{const d={bed:[8,7],table:[12,9],hearth:[14,7],shelf:[11,7],rug:[12,10],lamp:[10,7],deco:[13,7],basket:[14,12]}[k];x=d[0];y=d[1];}h.items.push({i:id,x,y});delete h[k];}
  delete h.pos;if(!h.items.some(it=>SHP[FDECO[it.i].sh].bed))h.items.push({i:'d_bed1_0',x:8,y:7});
  const f=P.furn||{},nf={};for(const id in f){const nid=FDECO[id]?id:oldFid(id);if(nid&&f[id]>0)nf[nid]=(nf[nid]||0)+f[id];}P.furn=nf;
@@ -2776,7 +2787,7 @@ const floorOK=t=>t===T.WOOD||t===T.STONEF||t===T.CARPET||t===T.STRAW;
 const wallT=t=>t===T.IWALL||t===T.SWALL;
 // Darf ein Stück hier stehen? mode 'home' (relativ zum Haus) oder 'town' (Weltkoordinaten)
 function itemFits(id,x,y,skip,mode){const d=FDECO[id];if(!d)return false;const S=SHP[d.sh],lay=S.l||'n';const fp=decoFoot(id,x,y);
- if(mode==='home'){if(S.o)return false;const dx=HR.door.tx-HR.x0,dy=HR.h-1;for(const [a,b] of fp){if(a<0||b<0||a>=HR.w||b>=HR.h)return false;if(!floorOK(tileAt(HR.x0+a,HR.y0+b)))return false;if(lay!=='f'&&lay!=='w'&&a===dx&&b>=dy-1)return false;if(lay==='w'&&!wallT(tileAt(HR.x0+a,HR.y0+b-1)))return false;}
+ if(mode==='home'){if(S.o)return false;const dx=HR.door.tx-HR.x0,dy=12;for(const [a,b] of fp){if(a<0||b<0||a>=HR.w||b>=HR.h)return false;if(!floorOK(tileAt(HR.x0+a,HR.y0+b)))return false;if(lay!=='f'&&lay!=='w'&&a===dx&&b>=dy-1&&b<=dy)return false;if(S.s&&P.home.lvl>=4&&HLAND.some(([c,e])=>c===a&&e===b))return false;if(lay==='w'&&!wallT(tileAt(HR.x0+a,HR.y0+b-1)))return false;}
   const px=Math.floor(P.x/TILE)-HR.x0,py=Math.floor(P.y/TILE)-HR.y0;if(G.room===HR&&S.s&&fp.some(([a,b])=>a===px&&b===py))return false;
   for(const it of homeItems()){if(it===skip)continue;const S2=SHP[FDECO[it.i].sh],l2=S2.l||'n';if(l2!==lay)continue;if(decoFoot(it.i,it.x,it.y).some(([a,b])=>fp.some(([c,e])=>a===c&&b===e)))return false;}return true;}
  // Dorf
@@ -3009,7 +3020,21 @@ G.showMark=()=>{if(!WERK)return;for(let y=WERK.y0+7;y<WERK.y0+WERK.h;y++)for(let
 G.buyShow=id=>{const s=showcase().find(q=>q.i===id);if(!s||s.sold)return false;if(!G.shopOpen('baldur')){G.toast('🔒 Der Laden ist gerade geschlossen.','#ffcc80');return false;}const d=FDECO[id];if(P.gold<d.price){G.toast(`Zu wenig Gold (${d.price} nötig)`,'#ff8a80');return false;}
  P.gold-=d.price;furnAdd(id);const dn=G.showDay();if(!P.showSold||P.showSold.d!==dn)P.showSold={d:dn,ids:[]};P.showSold.ids.push(id);G.showMark();G.showV=(G.showV||0)+1;sfx('coin');G.toast(`✨ ${d.n} gehört dir! Es liegt in deinem Möbellager.`,'#ffd54a',true);G.save();return true;};
 G.buyDeco=id=>{const d=FDECO[id];if(!d||d.ex)return false;if(P.gold<d.price){G.toast(`Zu wenig Gold (${d.price} nötig)`,'#ff8a80');sfx('click');return false;}P.gold-=d.price;furnAdd(id);sfx('coin');G.invDirty=true;G.save();return true;};
-G.buyUpgrade=()=>{const lv=(P.home.lvl||0)+1,u=HUPG[lv];if(!u)return false;if(P.gold<u.p){G.toast(`Zu wenig Gold (${u.p.toLocaleString('de-DE')} nötig)`,'#ff8a80');return false;}P.gold-=u.p;P.home.lvl=lv;applyHome();sfx('quest');G.toast(`🏗 ${u.n} fertig! Dein Haus hat jetzt ${HZ.filter(z=>z[4]<=lv).length} Räume.`,'#ffd54a',true);G.save();return true;};
+// v73: Ausbauten einzeln kaufen, danach baut Baldur. Fertig am Morgen (06:00) nach HBAUT Spieltagen
+const HBAUT=3;
+const buildWhen=t=>{const n=Math.max(1,Math.floor(t/DAYLEN)-Math.floor(P.dayT/DAYLEN));return n===1?'morgen früh':`in ${n} Tagen (${WDAY[Math.floor(t/DAYLEN)%7]} früh)`;};
+function startBuild(l){const u=HUPG[l];if(!u||P.home.build||(P.home.lvl||0)!==l-1)return false;P.home.build={l,t:(Math.floor(P.dayT/DAYLEN)+HBAUT)*DAYLEN};sfx('quest');G.toast(`🏗 ${u.n}: Baldur fängt an. Fertig ${buildWhen(P.home.build.t)}.`,'#ffd54a',true);return true;}
+G.buyUpgrade=()=>{const l=(P.home.lvl||0)+1,u=HUPG[l];if(!u||P.home.build)return false;if(P.gold<u.p){G.toast(`Zu wenig Gold (${u.p.toLocaleString('de-DE')} nötig)`,'#ff8a80');return false;}P.gold-=u.p;startBuild(l);G.save();return true;};
+// Möbel, die im neuen Durchgang oder auf der neuen Treppe stehen, rücken zur Seite oder kommen ins Möbellager
+const HCLEAR={1:[[11,7],[12,7]],2:[[8,9],[8,10]],3:[[15,9],[15,10]],4:[[15,7],[15,8],[15,9]]};
+function clearForBuild(l){const its=homeItems(),keep=[];for(const k in HCLEAR)if(k<=l)keep.push(...HCLEAR[k]);const hits=(id,x,y,cells)=>decoFoot(id,x,y).some(([a,b])=>cells.some(([c,e])=>a===c&&b===e));let moved=0,stored=0;
+ for(const it of its.slice()){const S=SHP[FDECO[it.i].sh];if(!(S.s||S.l==='w'||l===4)||!hits(it.i,it.x,it.y,HCLEAR[l]))continue;let best=null,bd=1e9;const z=HZ[0];
+  for(let y=z[1];y<=z[3];y++)for(let x=z[0];x<=z[2];x++){const d=Math.hypot(x-it.x,y-it.y);if(d<bd&&!hits(it.i,x,y,keep)&&itemFits(it.i,x,y,it,'home')){bd=d;best=[x,y];}}
+  if(best){it.x=best[0];it.y=best[1];moved++;}else{its.splice(its.indexOf(it),1);furnAdd(it.i);stored++;}}
+ return stored?`${stored===1?'Ein Möbelstück stand':stored+' Möbelstücke standen'} im Weg und ${stored===1?'liegt':'liegen'} jetzt in deinem Möbellager.`:moved?'Was im Weg stand, habe ich zur Seite gerückt.':'';}
+G.homeBuildTick=()=>{const h=P.home,b=h.build;if(P.dayT<b.t||P.dead)return;const u=HUPG[b.l];if(b.l===4&&G.room===HR&&!G.homeFloor()&&P.x>=(HR.x0+14.6)*TILE&&P.x<(HR.x0+16)*TILE&&P.y<(HR.y0+9.4)*TILE)return; // nicht unter den Füßen aufreißen
+ delete h.build;if(!u)return;h.lvl=Math.max(h.lvl||0,b.l);homeLayout();const note=clearForBuild(b.l);applyHome();sfx('quest');G.toast(`🏗 ${u.n} fertig! ${b.l===4?'Die Treppe ist in der Stube.':`Dein Haus hat jetzt ${HZ.filter(z=>z[4]<=h.lvl).length} Räume.`}`,'#ffd54a',true);
+ const n=npcById('baldur'),nx=HUPG[b.l+1];postLetter({quiet:1,f:n?n.name:'Baumeister Baldur',s:`${u.n} ist fertig`,t:`Die Arbeit ist getan. ${b.l===4?'Die Treppe in den Keller findest du in der Stube, hinten rechts.':'Die Wand ist durchbrochen, der neue Raum gehört dir.'}${note?' '+note:''}\n\n${nx?'Wenn du weiterbauen willst, komm in den Handwerkshof. Als Nächstes könnte ich dir das hier bauen: '+nx.n+'.':'Mehr gibt dieses Grundstück nicht her. Mach was draus.'}`});G.save();};
 
 // ---- Neue Bewohner: Handwerkshof, Casino, Trankläden, Tavernen, Schmieden, Schlosswachen
 const inRoom=(id,rx,ry)=>{const r=ROOMS.find(q=>q.id===id);return r?{r,x:r.x0+rx,y:r.y0+ry}:null;};
@@ -3106,7 +3131,8 @@ G.offers=id=>{const lv=P.mapR||0,out=[];
   [250,600,1400].forEach((c,i)=>out.push({ic:'🔭',n:`Kartenverbesserung Stufe ${i+1}`,d:'Beim Erkunden deckst du einen größeren Bereich um dich herum auf der Karte auf.',st:[`Sichtweite ${9+i*3} → ${12+i*3} Felder`,i?`Benötigt Stufe ${i}`:'Erste Stufe'],price:c,own:lv>i,lock:lv<i,buy:()=>{P.mapR=i+1;sfx('quest');G.toast(`🔭 Beim Erkunden deckst du jetzt ${12+i*3} Felder um dich auf.`,'#ffd54a',true);}}));}
  if(id==='greta'){const x=P.invX||0;[['Lederne Gürteltasche','Eine feste Gürteltasche aus Rindsleder.',9000],['Reiserucksack','Ein großer Rucksack mit Fächern für lange Reisen.',28000],['Abenteurer-Packtasche','Meisterstück des Sattlers aus Glutwacht – Platz für fast alles.',70000]].forEach(([n,d,pr],i)=>out.push({ic:'🎒',n,d:d+' Erweitert dein Inventar dauerhaft um eine ganze Reihe (9 Plätze).',st:[`Inventar ${36+i*9} → ${45+i*9} Plätze`,i?`Benötigt Stufe ${i}`:'Erste Stufe'],price:pr,own:x>=(i+1)*9,lock:x<i*9,buy:()=>{P.invX=(i+1)*9;while(P.inv.length<36+P.invX)P.inv.push(null);G.invDirty=true;G.toast('🎒 Dein Inventar hat jetzt '+P.inv.length+' Plätze!','#ffd54a',true);}}));}
  if(id==='holger')out.push({ic:'🔨',n:'Schreinerhammer',d:'Werkzeug zum Einrichten. Halte ihn im eigenen Haus in der Hand und öffne mit ✋ / Rechtsklick den Einrichtungsplan.',st:['Werkzeug','Unbegrenzt haltbar'],price:60,own:countItem('hammer')>0,buy:()=>give(mkStack('hammer',1))});
- if(id==='baldur'){const L=P.home.lvl||0;HUPG.forEach((u,i)=>{if(!u)return;out.push({ic:'🏗',n:u.n,d:u.d,st:[`Ausbaustufe ${i}`,`Räume danach: ${HZ.filter(z=>z[4]<=i).length}`,`Neue Fläche: ${HZ.filter(z=>z[4]===i).reduce((a,z)=>a+(z[2]-z[0]+1)*(z[3]-z[1]+1),0)} Felder`],price:u.p,own:L>=i,lock:L<i-1,plan:i,buy:()=>{P.home.lvl=i;applyHome();sfx('quest');G.toast(`🏗 ${u.n} fertig! Dein Haus hat jetzt ${HZ.filter(z=>z[4]<=i).length} Räume.`,'#ffd54a',true);}});});}
+ if(id==='baldur'){const L=P.home.lvl||0,B=P.home.build; // nur Gebautes und der nächste Schritt, Späteres bleibt verborgen
+  HUPG.forEach((u,i)=>{if(!u||i>L+1)return;const on=B&&B.l===i,z=HZ.filter(q=>q[4]===i).reduce((a,q)=>a+(q[2]-q[0]+1)*(q[3]-q[1]+1),0);out[L>=i?'push':'unshift']({ic:'🏗',n:u.n,d:u.d,st:[`Neue Fläche: ${z} Felder`,L>=i?'Fertig gebaut':on?`Fertig ${buildWhen(B.t)}`:`Bauzeit: ${HBAUT} Tage`],price:u.p,own:L>=i,lock:!!on,lockT:on?'🏗 Im Bau':null,plan:i,buy:()=>startBuild(i)});});}
  if(RENT[id]){const n=npcById(id),b=n&&n._house;out.push({ic:'🛏',n:'Gästezimmer für eine Nacht',d:'Ein eigenes Zimmer mit Bett in dieser Taverne. Ab 21 Uhr kannst du dort schlafen – mit vollem Ausruh-Bonus wie zu Hause.',st:['Gilt bis morgen 09:00 Uhr','Leben, Ausdauer & Mana voll',`Ausgeruht-Bonus +12 %`],price:RENT[id],own:!!(P.rent&&b&&b.room&&P.rent.r===b.room.id&&(P.dayT||0)<P.rent.until),buy:()=>G.rentRoom(id,1)});}
  return out;};
 G.buyOffer=(id,k)=>{const o=G.offers(id)[k];if(!o||o.own||o.lock)return false;if(P.gold<o.price){G.toast(`Zu wenig Gold (${o.price} nötig)`,'#ff8a80');sfx('click');return false;}P.gold-=o.price;o.buy();sfx('coin');G.invDirty=true;G.save();return true;};
@@ -3164,7 +3190,7 @@ const SERVD={mara:['💚 Heilt dich gegen Gold, wenn du verletzt oder vergiftet 
  greta:['🛒 Marktstand: Tränke, Brot, Karotten, Saatgut, Pfeile und Bolzen.','💰 Kauft fast alles an, was du findest.','🎒 Verkauft Taschen & Rucksäcke, die dein Inventar dauerhaft um eine Reihe erweitern (teuer).'],
  holger:['🪑 Schreiner: verkauft Möbel und Hausdeko für dein Haus (Möbelkatalog).','🔨 Verkauft den Schreinerhammer zum Einrichten.','🏪 Verkauft nur in seinem Laden im Handwerkshof.'],
  flora:['🌷 Gartenkünstlerin: verkauft Außendeko für Dorf und Park – Laternen, Brunnen, Hecken, Bänke, Statuen, Blumenbeete.','🏪 Verkauft nur in ihrem Laden im Handwerkshof.'],
- baldur:['🏗 Baumeister: baut dein Haus aus (neue Räume, mehr Platz).','🪟 Schaufenster mit wechselnden Einzelstücken.','🏪 Verkauft nur in seinem Laden im Handwerkshof.'],
+ baldur:['🏗 Baumeister: baut dein Haus Stück für Stück aus. Jeder Ausbau dauert drei Tage.','🪟 Schaufenster mit wechselnden Einzelstücken.','🏪 Verkauft nur in seinem Laden im Handwerkshof.'],
  edwin:['🗺 Kartograph: verkauft Ortsmarker (einzelne Städte oder alle auf einmal) und Kartenverbesserungen für mehr Sicht beim Erkunden.','🔍 Entziffert Karten und Geheimschriften, die du findest.'],
  linde:['🌱 Gärtnerin: verkauft Saatgut, Setzlinge, Harke und Gießkanne.','🥕 Erklärt dir, wie Felder und Gärten funktionieren.'],
  matthes:['🐎 Stallmeister: hilft beim Zähmen von Pferden (mit Karotten) und gibt Reitern einen Sattel.','🐑 Kümmert sich um Pferde und Schafe der Koppel.'],
@@ -3184,7 +3210,7 @@ function npcDetail(n){const id=n.id,o=[...npcServ(n)];const hrs=(SHOPS[id]||G.of
  if(!n.lord&&!n.job22&&!isGuard(n)){const tw=npcTown(n);o.push(tw==='city'?'⛪ Sonntagvormittag oft in der Kapelle, mittwochabends in der Taverne.':'🍺 Mittwochabends meist in der Taverne.');}
  const sh=SHOPS[id];if(sh&&sh.items&&sh.items.length)o.push('💰 Preise: '+sh.items.slice(0,10).map(i=>STACK[i]&&STACK[i].price?`${STACK[i].name} ${STACK[i].price*(STACK[i].pack||1)} G`:'').filter(Boolean).join(' · '));
  if(SMCAP[id])o.push(`⚒ Ausrüstung bis höchstens Stufe ${SMCAP[id]}.`);if(RENT[id])o.push(`🛏 Gästezimmer: ${RENT[id]} Gold pro Nacht.`);
- if(id==='baldur')o.push('🏗 Ausbau: '+HUPG.filter(Boolean).map(u=>`${u.n} ${u.p.toLocaleString('de-DE')} G`).join(' · '));if(id==='edwin')o.push('🗺 '+G.offers('edwin').map(x=>`${x.n} ${x.price} G`).join(' · '));
+ if(id==='baldur'){const B=P.home.build,u=HUPG[B?B.l:(P.home.lvl||0)+1];o.push(u?`🏗 Ausbau: ${u.n} ${B?'· fertig '+buildWhen(B.t):u.p.toLocaleString('de-DE')+' G'}`:'🏗 Dein Haus ist voll ausgebaut');}if(id==='edwin')o.push('🗺 '+G.offers('edwin').map(x=>`${x.n} ${x.price} G`).join(' · '));
  return o;}
 // v24: genauer Wochenplan einer Person – direkt aus derselben Tagesablauf-Logik berechnet, nach der sie im Spiel läuft
 const ACTN={hammer:'schmiedet',knead:'backt',brew:'braut Tränke',saw:'sägt',mend:'flickt',write:'schreibt',spin:'spinnt',stir:'kocht',sleep:'schläft',work:'arbeitet',drink:'sitzt bei einem Getränk',eat:'isst',warm:'wärmt sich am Feuer',sit:'sitzt',pray:'betet',read:'liest',cook:'kocht',sew:'näht',craft:'werkelt',count:'zählt Gold',guard:'hält Wache'};
