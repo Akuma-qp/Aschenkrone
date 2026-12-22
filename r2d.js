@@ -324,6 +324,7 @@ function drawFurn(g,id,x,y,s,a){const d=G.FDECO[id];if(!d)return;const S=G.SHP[d
  case'table1':O(shd(c1,.7),16,18,12);O(c1,16,16,12);O(shd(c1,1.2),13,13,3);break;
  case'table2':case'desk':case'picnic':R(shd(c1,.7),2,8,W-4,20);R(c1,2,6,W-4,18);if(d.sh==='desk'){R('#ece2c4',W-22,10,12,9);R(c2,8,10,10,8);}else{O('#e8e0d0',14,14,4);O('#e8e0d0',W-14,14,4);}if(d.sh==='picnic'){R(shd(c1,.8),2,26,W-4,4);R(shd(c1,.8),2,2,W-4,4);}break;
  case'chair':R(c1,9,4,14,6);R(c1,9,12,14,12);R(shd(c1,.7),9,22,3,8);R(shd(c1,.7),20,22,3,8);break;
+ case'workbench':R(shd(c1,.6),3,20,4,10);R(shd(c1,.6),25,20,4,10);R(shd(c1,.75),1,18,30,4);R(c1,1,5,30,14);R(shd(c1,1.15),1,5,30,2);R(shd(c1,.85),1,12,30,1);R(c2,3,19,6,5);R(c2,12,9,10,2);R(shd(c1,.5),21,8,4,4);R(shd(c1,.5),13,14,9,2);R(c2,21,13,3,4);break;
  case'stool':O(shd(c1,.7),16,20,8);O(c1,16,17,8);break;
  case'bench':case'obench':R(shd(c1,.7),2,14,W-4,10);R(c1,2,12,W-4,8);if(d.sh==='obench')R(c1,2,4,W-4,5);break;
  case'sofa':R(shd(c1,.8),1,6,W-2,22);R(c1,4,12,W-8,12);R(shd(c1,1.15),4,12,W-8,3);O(c2,10,16,3);O(c2,W-10,16,3);break;
