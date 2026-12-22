@@ -9,7 +9,7 @@ s=open('index.html',encoding='utf-8').read()
 def sub(p,r,s):
     s,n=re.subn(p,lambda m:r,s,count=1,flags=re.S);assert n==1,p;return s
 s=sub(r'<title>.*?</title>','''<title>Aschenkrone Testversion</title>
-<meta name="claude:search" content="Testversion eines mittelalterlichen Rollenspiels in 3D und 2D für Handy, Tablet und PC. Man erkundet eine offene Welt, kämpft in Dungeons und gegen Bosse, baut ein Haus aus und stellt Gegenstände her. Mit Direktstart in die Jägerhütte und Testmenü.">
+<meta name="claude:search" content="Testversion eines mittelalterlichen Rollenspiels in 3D und 2D für Handy, Tablet und PC. Man erkundet eine offene Welt, kämpft in Dungeons und gegen Bosse, baut ein Haus aus und stellt Gegenstände her. Mit Direktstart in vier Dungeons und Testmenü.">
 <script>/* Ohne Browserspeicher läuft das Spiel trotzdem, merkt sich dann aber nichts */
 for(const k of ['localStorage','sessionStorage'])try{window[k].setItem('ak_t','1');window[k].removeItem('ak_t');}catch(e){const m=new Map();Object.defineProperty(window,k,{value:{getItem:a=>m.has(a+'')?m.get(a+''):null,setItem:(a,v)=>{m.set(a+'',v+'');},removeItem:a=>{m.delete(a+'');},key:i=>[...m.keys()][i]??null,get length(){return m.size;}}});}</script>''',s)
 s=sub(r'<link rel="manifest"[^>]*>\n','',s)
