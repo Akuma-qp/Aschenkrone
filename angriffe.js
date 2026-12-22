@@ -102,7 +102,7 @@ const FIRE=u=>u<.35?[1.9,1.5,.55]:u<.7?[1.8,.75,.15]:[.75,.22,.08];
 G.hazFx=h=>{FX.length=0;const t=G.time,al=h.live===2?Math.max(0,1-h.lt/h.af):1,ca=Math.cos(h.a),sa=Math.sin(h.a),H=(i,k)=>G.h2(i,Math.floor(h.seed*31),k);
  if(h.vis==='breath'&&h.live>0){const n=64;for(let i=0;i<n;i++){const u=(t*1.7+i/n+H(i,3)*.2)%1,a=h.a+(H(i,5)-.5)*h.h*1.7*(.35+u*.65),d=26+u*(h.r-20);const z=(1-u)*h.mz+8+Math.sin(u*5+i)*4;
    // Meldet das Modell sein Maul (m.maul = [x,y,höhe,zeit]), kommt das Feuer genau von dort
-   const q=h.m.maul;if(q&&t-q[3]<.2){const ex=h.x+Math.cos(a)*h.r,ey=h.y+Math.sin(a)*h.r;fp('b',q[0]+(ex-q[0])*u,q[1]+(ey-q[1])*u,(1-u)*q[2]+8+Math.sin(u*5+i)*4*u,6+u*31,FIRE(u),(.85-u*.45)*al);}
+   const q=h.kopf!=null&&h.m.maeuler?h.m.maeuler[h.kopf]:h.m.maul;if(q&&t-q[3]<.2){const ex=h.x+Math.cos(a)*h.r,ey=h.y+Math.sin(a)*h.r;fp('b',q[0]+(ex-q[0])*u,q[1]+(ey-q[1])*u,(1-u)*q[2]+8+Math.sin(u*5+i)*4*u,6+u*31,FIRE(u),(.85-u*.45)*al);}
    else fp('b',h.x+Math.cos(a)*d,h.y+Math.sin(a)*d,z,7+u*30,FIRE(u),(.85-u*.45)*al);}}
  else if(h.vis==='flames'&&h.live>0){const n=Math.min(34,Math.max(3,Math.round(h.len/15)));for(let i=0;i<n;i++){const u=(i+.5)/n*h.len,v=(H(i,7)-.5)*h.w*.8,f=.65+.35*Math.sin(t*9+i*2.1),q=(t*1.5+H(i,9))%1;const x=h.x+ca*u-sa*v,y=h.y+sa*u+ca*v;fp('b',x,y,9,17*f*al+3,FIRE(.5),.85*al);fp('b',x+Math.sin(t*5+i)*3,y,14+q*34,14*(1-q*.7)*al+1,FIRE(.25+q*.6),.8*(1-q)*al);}}
  else if(h.vis==='roots'&&h.live>0){const up=h.live===2?(h.lt<.07?h.lt/.07:1-Math.max(0,(h.lt-.3)/(h.af-.3))):1;for(let i=0;i<6;i++){const a=i*1.05+h.seed,d=i?h.r*(.3+H(i,3)*.35):0;fp('s',h.x+Math.cos(a)*d,h.y+Math.sin(a)*d,(i?34:52)*(.75+H(i,4)*.5)*up,i?6:9,i?Math.cos(a)*.35:0,i?Math.sin(a)*.35:0,i%2?[.2,.15,.09]:[.27,.2,.11]);}}
