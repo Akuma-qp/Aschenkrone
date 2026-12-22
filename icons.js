@@ -244,7 +244,8 @@ const KEEP=new Set(['➤','✕','✔','✓','★','✦','✚','♠','♥','♦',
 const cache=new Map();
 // ---- Gerenderte Icons (icons-art.js) gehen vor; die Vektorzeichnung bleibt Ersatz, bis das Bild entpackt ist oder falls es fehlt
 const ART=window.ICON_ART||{},AI={};
-const AM={'🎒':'rucksack','📜':'schriftrolle','🔨':'hammer','🧪':'heiltrank','🍞':'brot','🥖':'brot','🪵':'holz','🥢':'stock','🟠':'harz'};
+const AM={'🎒':'rucksack','📜':'schriftrolle','🔨':'hammer','🧪':'heiltrank','🍞':'brot','🥖':'brot','🪵':'holz','🥢':'stock','🟠':'harz','⚔':'schwerter','🗡':'schwert','🛡':'schild','⛨':'schild','🏹':'bogen','❤':'herz','⭐':'stern','🌟':'stern','⚜':'stern',
+ '🪙':'muenze','💰':'geldbeutel','📖':'buch','📕':'buch','🗺':'karte','🧭':'kompass','🔒':'schloss','🗝':'schluessel','👑':'krone','🪓':'axt','⚙':'zahnrad','🔷':'kristall','🎯':'zielscheibe'};
 function art(gg,n,x,y,s){const im=AI[n];if(!im)return false;gg.save();gg.imageSmoothingEnabled=true;gg.imageSmoothingQuality='high';gg.drawImage(im,x,y,s,s);gg.restore();return true;}
 Promise.all(Object.keys(ART).map(n=>{const im=new Image();im.src=ART[n];return im.decode().then(()=>{AI[n]=im;}).catch(e=>console.warn('Icon fehlt:',n,e));})).then(()=>{cache.clear();urlC.clear();
  document.querySelectorAll('i.ico').forEach(i=>setIco(i,i.getAttribute('aria-label')));if(window.G&&G.iconsReady)G.iconsReady();});
@@ -253,7 +254,7 @@ const urlC=new Map();
 function url(e){if(AI[AM[e]])return ART[AM[e]];let u=urlC.get(e);if(!u){u=canvasFor(e,64).toDataURL();urlC.set(e,u);}return u;}
 const setIco=(i,e)=>{e=e.replace('️','');i.classList.toggle('art',!!AI[AM[e]]);i.style.backgroundImage=`url(${url(e)})`;};
 const isIc=e=>!KEEP.has(e.replace('️',''));
-window.ICONS={art,has:e=>!!M[e.replace('️','')],url:e=>url(e.replace('️','')),draw(gg,e,x,y,s){gg.drawImage(canvasFor(e.replace('️',''),Math.max(16,Math.ceil(s*(window.devicePixelRatio||1)/8)*8)),x,y,s,s);},RE};
+window.ICONS={art,artName:e=>AM[(e||'').replace('️','')],has:e=>!!M[e.replace('️','')],url:e=>url(e.replace('️','')),draw(gg,e,x,y,s){gg.drawImage(canvasFor(e.replace('️',''),Math.max(16,Math.ceil(s*(window.devicePixelRatio||1)/8)*8)),x,y,s,s);},RE};
 // ---- Canvas: fillText zeichnet Emojis automatisch als Icons
 const P0=CanvasRenderingContext2D.prototype,FT=P0.fillText,ST=P0.strokeText,MT=P0.measureText;const RT=/[\u{1F000}-\u{1FAFF}☀-➿⬀-⯿⌀-⏿]/u;
 const fsz=ctx=>{const m=/(\d+(?:\.\d+)?)px/.exec(ctx.font);return m?+m[1]:12;};

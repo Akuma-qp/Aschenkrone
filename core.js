@@ -720,9 +720,9 @@ const sellPrice=it=>it.stack?(STACK[it.id].sell||0)*it.count:Math.min(it.cv!=nul
 Object.assign(G,{PRE,rollPre,reqLvl,iname,reforgeCost,itemEff,RAR,RMULT,rollRar,METAL,AFX,SLOTN,WKIND,SETS,STACK,mkStack,genItem,sellPrice,itemScore,lootItem});
 
 // Gerendertes Bild für einen Gegenstand (Namen siehe icons-art.js), sonst zeichnet drawIcon selbst
-const ARTID={potion:'heiltrank',potion_s:'heiltrank',bread:'brot',hammer:'hammer',holz:'holz',stock:'stock',harz:'harz'};
-const artOf=it=>it.type==='weapon'?(it.name==='Rostiges Schwert'?'schwert_rost':it.kind==='sword'&&!it.rarity?'schwert':null):it.stack?ARTID[it.id]:null;
-function drawIcon(g,it,s){{const a=artOf(it),z=it.id==='potion_s'?.8:1;if(a&&window.ICONS&&ICONS.art(g,a,s*(1-z)/2,s*(1-z)/2,s*z))return;}
+const ARTID={potion:'heiltrank',potion_s:'heiltrank',potion2:'trank_gross',mpotion:'manatrank',mpotion_s:'manatrank',mpotion2:'manatrank',bread:'brot',arrow:'pfeile',bolt:'bolzen',c_tee:'tee',c_salbe:'salbe'};
+const artOf=it=>it.type==='gold'?'muenze':it.type==='weapon'?(it.name==='Rostiges Schwert'?'schwert_rost':it.kind==='sword'&&!it.rarity?'schwert':null):it.stack&&it.type!=='quest'?ARTID[it.id]||ICONS.artName((STACK[it.id]||{}).ic):null;
+function drawIcon(g,it,s){{const a=artOf(it),z=/potion_s$/.test(it.id)?.72:/potion$/.test(it.id)?.88:1;if(a&&ICONS.art(g,a,s*(1-z)/2,s*(1-z)/2,s*z))return;}
  const c=RAR[it.rarity||0].c;let mt=METAL[it.rarity||0];if(it.set){const S=SETS[it.set];if(S.mat==='leather')mt=['#7a5a32','#86653a','#946f40','#a07a48','#b08850','#c09858'][it.rarity||0];else if(S.mat==='cloth')mt=S.c;}g.save();g.scale(s/32,s/32);g.lineCap='round';g.lineJoin='round';g.lineWidth=1.5;
  {const S0=it.stack&&STACK[it.id];if(S0&&S0.ic){if(it.type==='quest'){const gr=g.createRadialGradient(16,16,2,16,16,16);gr.addColorStop(0,'rgba(255,220,120,.55)');gr.addColorStop(1,'rgba(255,200,80,0)');g.fillStyle=gr;g.fillRect(0,0,32,32);}g.font='21px serif';g.textAlign='center';g.textBaseline='middle';g.fillText(S0.ic,16,17);if(it.type==='quest'){g.fillStyle='#ffd54a';g.font='bold 10px Georgia';g.fillText('!',27,6);}g.restore();return;}}
  switch(it.type){

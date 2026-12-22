@@ -8,7 +8,7 @@ import bpy
 import numpy as np
 from mathutils import Vector, noise
 
-SIZE = 400
+SIZE = 300
 TAU = math.tau
 
 
@@ -624,9 +624,524 @@ def backpack():
     group(ob, (0, .03, 0), (16, -24, 0), .96)
 
 
+# ---------------------------------------------------------------- Etappe 2: Menüs, Werte, Munition, Tränke
+def prism(name, pts, depth, m, bevel=.03):
+    """Umriss (gegen den Uhrzeigersinn) in Z ausgezogen und mittig auf z=0"""
+    n, h = len(pts), depth / 2
+    vs = [(x, y, -h) for x, y in pts] + [(x, y, h) for x, y in pts]
+    fs = [tuple(reversed(range(n))), tuple(range(n, 2 * n))] + [(i, (i + 1) % n, (i + 1) % n + n, i + n) for i in range(n)]
+    return smooth_mod(obj(name, vs, fs, m), 0, bevel)
+
+
+def ring(name, r, thick, m, loc=(0, 0, 0), flat=1, arc=1, start=0, n=40):
+    k = round(n * arc)
+    o = tube(name, [(r * math.cos(start + i / n * TAU), r * math.sin(start + i / n * TAU), 0) for i in range(k + (3 if arc == 1 else 1))], thick, m)
+    o.location, o.scale = loc, (1, 1, flat)
+    return o
+
+
+def turned(o, loc=(0, 0, 0)):
+    """Drehkörper von der Y- auf die Z-Achse kippen (Münzen, Scheiben)"""
+    o.rotation_euler, o.location = (math.pi / 2, 0, 0), loc
+    return o
+
+
+def gold(name='gold'):
+    return mat(name, [(.3, (.55, .27, .05)), (.55, (.92, .56, .14)), (.8, (1, .76, .32))], scale=5, rough=.3, metal=.9, bump=.15, bscale=18)
+
+
+def crossed():
+    before = set(bpy.data.objects)
+    sword(False)
+    g1 = [o for o in bpy.data.objects if o not in before and o.type == 'EMPTY'][0]
+    before = set(bpy.data.objects)
+    sword(False)
+    g2 = [o for o in bpy.data.objects if o not in before and o.type == 'EMPTY'][0]
+    c = math.radians(45)
+    g1.rotation_euler, g1.location = (0, math.radians(14), -c), (-.42, -.42, .16)
+    g2.rotation_euler, g2.location = (0, math.radians(-14), c), (.42, -.42, -.16)
+
+
+def shield():
+    """Holzschild mit Eisenrand, Buckel und blauem Anstrich."""
+    paint = mat('farbe', [(.36, (.035, .06, .13)), (.5, (.055, .12, .30)), (.72, (.10, .20, .44))], scale=3, stretch=(6, .8, 1), rough=.55, bump=.5)
+    attr_mix(paint, 'holz', (.30, .16, .07), .8)
+    iron = steel('rand', .3)
+
+    def half(y):   # halbe Breite in Höhe y (oben 1.15, Spitze -1.4)
+        return .98 if y > .1 else .98 * math.sqrt(max(0, 1 - ((.1 - y) / 1.5) ** 1.9))
+
+    def f(u, v):
+        y = 1.12 - 2.52 * v
+        x = (2 * u - 1) * half(y)
+        gap = min(abs((x + 5) % .39 - .195), 1)
+        plank = max(0, 1 - abs(gap - .195) * 60)
+        w = max(0, fb(x * 3, y * .8, 4, 2.2) * 2.2 - .55)
+        return x, y, .34 * (1 - x * x) - .06 * y * y - .035 * plank, min(1, w + plank * .5)
+    a = grid('brett', f, 120, 140, paint, attrs=('holz',))
+    a.modifiers.new('d', 'SOLIDIFY').thickness = .09
+    a.location = (0, 0, -.09)
+    ob = [a]
+    edge = [f(0, v) for v in np.linspace(0, .995, 30)] + [f(1, v) for v in np.linspace(.995, 0, 30)] + [f(u, 0) for u in np.linspace(1, 0, 14)]
+    ob.append(tube('rand', [p[:3] for p in edge], .075, iron))
+    for p in edge[2::5]:
+        ob.append(lathe('niete', [(.001, 0), (.05, 0), (.045, .03), (.001, .045)], iron, 16))
+        ob[-1].rotation_euler, ob[-1].location = (math.pi / 2, 0, 0), (p[0] * .985, p[1] * .985, p[2] + .06)
+    br = gold()
+    ob.append(tube('kreuz1', [f(.5, v)[:3] for v in np.linspace(.04, .95, 12)], .06, br))
+    ob.append(tube('kreuz2', [f(u, .36)[:3] for u in np.linspace(.04, .96, 12)], .06, br))
+    ob.append(turned(lathe('buckel', [(.44, -.02), (.43, .04), (.34, .06), (.31, .12), (.22, .25), (.1, .31), (.001, .32)], iron), (0, .22, .33)))
+    group(ob, (0, .1, 0), (-14, -24, 3), .95)
+
+
+def arrow_parts(L, fletch, fat=1.0):
+    w = wood('schaft', (1.5, 1.4, 1.25))
+    st = steel('spitze')
+    ob = [tube('schaft', [(0, -L / 2, 0), (0, 0, 0), (0, L / 2, 0)], .042 * fat, w)]
+    k = L / 2
+    ob.append(obj('spitze', [(0, k + .42, 0), (.15 * fat, k + .02, 0), (0, k + .1, .05 * fat), (-.15 * fat, k + .02, 0), (0, k + .1, -.05 * fat)],
+                  [(0, 2, 1), (0, 3, 2), (0, 1, 4), (0, 4, 3), (1, 2, 4), (2, 3, 4)], st, smooth=False))
+    ob.append(tube('wicklung', [(.05 * fat * math.cos(a), k - .1 + a * .006, .05 * fat * math.sin(a)) for a in np.linspace(0, 30, 90)], .012, TWINE()))
+    fm = mat('feder', [(.35, (.45, .40, .33)), (.5, (.85, .80, .70)), (.7, (.95, .92, .86))], scale=3, stretch=(1, 9, 1), rough=.8, bump=.5)
+    fr = mat('feder2', [(.35, (.32, .03, .02)), (.6, (.62, .06, .04))], scale=3, stretch=(1, 9, 1), rough=.8, bump=.5)
+    for i in range(3 if fletch else 2):
+        a = i * TAU / 3 + .5 if fletch else i * math.pi + .25
+        h = .19 if fletch else .1
+
+        def vane(u, v, a=a, h=h):
+            e = h * math.sin(min(1, v * 1.5) * math.pi / 2) * (1 if v < .85 else (1 - v) / .15) * (1 + .05 * math.sin(v * 60))
+            r = .03 + u * e
+            return r * math.cos(a), -L / 2 + .08 + .62 * (1 - v) - u * .1, r * math.sin(a)
+        ob.append(grid('fahne', vane, 6, 40, fr if i == 0 and fletch else fm))
+    return ob
+
+
+def ammo(bolt):
+    for i, (x, r, z) in enumerate([(-.42, 13, 0), (0, 0, .16), (.42, -13, .02)]):
+        L = 1.35 if bolt else 1.95
+        g = group(arrow_parts(L, not bolt, 1.55 if bolt else 1.15), (x * (.9 if bolt else 1), 0, z), (0, i * 25, -r))
+        g.parent = bpy.data.objects.get('buendel') or bpy.data.objects.new('buendel', None)
+        if i == 0:
+            bpy.context.scene.collection.objects.link(g.parent)
+    b = bpy.data.objects['buendel']
+    b.rotation_euler, b.scale = (0, 0, math.radians(-38)), (1.0,) * 3
+
+
+def bow():
+    w = wood('bogenholz', (1.35, 1.1, .9))
+    ob, pts, rad = [], [], []
+    for i in range(25):
+        t = i / 12 - 1
+        pts.append((.62 - .95 * t * t + .42 * max(0, abs(t) - .74) * 2.2, 1.42 * t, 0))
+        rad.append(.095 - .05 * abs(t) + (.012 if abs(t) < .16 else 0))
+    ob.append(tube('bogen', pts, rad, w))
+    ob.append(tube('griff', [p for p in pts[10:15]], .115, leather('griffleder', (.2, .075, .03))))
+    e = pts[1], pts[-2]
+    ob.append(tube('sehne', [e[0], (e[0][0], 0, 0), e[1]], .017, mat('sehne', [(0, (.8, .74, .6)), (1, (.95, .9, .78))], rough=.8)))
+    for p in (pts[2], pts[-3]):
+        ob.append(ring('wicklung', .06, .022, TWINE(), p))
+        ob[-1].rotation_euler = (math.pi / 2, 0, 0)
+    a = group(arrow_parts(1.75, True, 1.2), (.3, 0, .1), (0, 0, -90))
+    a.parent = group(ob, (-.05, .05, 0), (10, 12, 38), 1.0)
+
+
+def heart():
+    """Geschliffener Rubin in Herzform mit Goldfassung."""
+    ruby = mat('rubin', [(.3, (.34, .002, .006)), (.7, (.72, .008, .016))], scale=1.6, rough=.08, bump=0, ao=0, Coat_Weight=1, Coat_Roughness=.02,
+               Emission_Color=(.9, .005, .012, 1), Emission_Strength=.13)
+
+    def out(a):
+        x = .98 * math.sin(a) ** 3
+        y = (13 * math.cos(a) - 5 * math.cos(2 * a) - 2 * math.cos(3 * a) - math.cos(4 * a)) / 16.5
+        return x, y + .12
+    pts = [out(-i / 72 * TAU) for i in range(72)]
+
+    def f(u, v):
+        x, y = out(u * TAU)
+        return x * v, (y - .1) * v + .1, .5 * math.sqrt(max(0, 1 - v ** 2.3))
+    o = grid('stein', f, 160, 40, ruby, wrapu=True)
+    group([o, tube('fassung', [(x * 1.02, (y - .1) * 1.02 + .1, 0) for x, y in pts + pts[:3]], .085, gold())], (0, 0, 0), (-10, -18, 0), 1.05)
+
+
+def star():
+    """Goldener Stern als Abzeichen."""
+    g = gold()
+    n, vs = 5, []
+    for i in range(2 * n):
+        a, r = math.pi / 2 + i * math.pi / n, (.56 if i % 2 else 1.28)
+        vs.append((r * math.cos(a), r * math.sin(a), 0))
+    fs = [(i, (i + 1) % 10, 10) for i in range(10)] + [((i + 1) % 10, i, 11) for i in range(10)]
+    o = obj('stern', vs + [(0, 0, .42), (0, 0, -.3)], fs, g, smooth=False)
+    smooth_mod(o, 0, .03)
+    group([o], (0, -.06, 0), (-14, -20, 6), 1.05)
+
+
+def coin_geo(m, seed=0):
+    prof = [(.001, .085), (.6, .085), (.66, .1), (.68, .135), (.76, .135), (.8, .1), (.8, -.1), (.74, -.135), (.001, -.1)]
+    o = lathe('muenze', prof, m, 72, 0)
+    cr = prism('praegung', [(-.4, -.27), (.4, -.27), (.47, .25), (.21, .02), (0, .36), (-.21, .02), (-.47, .25)], .08, m, .02)
+    cr.location = (0, 0, .1)
+    pearls = [lathe('perle', [(.001, -.035), (.035, 0), (.001, .035)], m, 10) for _ in range(24)]
+    for i, p in enumerate(pearls):
+        p.location = (.6 * math.cos(i / 24 * TAU), .6 * math.sin(i / 24 * TAU), .09)
+    return [turned(o), cr] + pearls
+
+
+def coin():
+    group(coin_geo(gold()), (0, 0, 0), (-20, 24, -8), 1.45)
+
+
+def pouch():
+    """Lederner Geldbeutel mit Münzen davor."""
+    lt = leather('beutel', (.30, .14, .055))
+
+    def f(u, v):
+        a, y = u * TAU, -1.0 + 1.95 * v
+        r = .86 * math.sin(min(1, (v + .04) / .5) * math.pi / 2) ** .6 if v < .4 else .86 - .6 * math.sin(min(1, (v - .4) / .36) * math.pi / 2) ** 2
+        if v > .76:
+            r = .26 + (v - .76) * 1.35
+        k = max(0, v - .35) * 1.25
+        r *= 1 + .13 * k * math.sin(a * 11 + 2 * fb(y, u > .5, 1)) + .05 * fb(math.cos(a), y, math.sin(a), 1.3)
+        return r * math.cos(a), y, r * math.sin(a) * .85
+    ob = [grid('sack', f, 160, 90, lt, wrapu=True)]
+    tw = TWINE()
+    for i in range(2):
+        ob.append(tube('schnur', [(.31 * math.cos(a / 16 * TAU), .5 + i * .07, .27 * math.sin(a / 16 * TAU)) for a in range(18)], .042, tw))
+    ob.append(tube('ende', [(.1, .52, .28), (.25, .35, .5), (.36, .08, .68), (.33, -.1, .8)], .035, tw))
+    b = group(ob, (-.12, .12, 0), (14, 0, 0), 1.0)
+    g = gold()
+    for p, r in (((.62, -.86, .75), (-22, 26, 10)), ((.02, -1.0, .95), (-50, -8, 0))):
+        group(coin_geo(g), p, r, .5)
+
+
+def book():
+    lt = leather('einband', (.24, .045, .025))
+    br = BRASS()
+    pg = mat('seiten', [(.35, (.45, .33, .18)), (.6, (.85, .72, .50))], scale=2, stretch=(.6, .6, 45), rough=.9, bump=.5)
+    ob = [box('deckel', (0, 0, .25), (1.62, 2.1, .08), lt, .03), box('deckel2', (0, 0, -.25), (1.62, 2.1, .08), lt, .03),
+          box('seiten', (.0, 0, 0), (1.5, 1.98, .44), pg, .02)]
+    ob.append(tube('ruecken', [(-.8, -1.04, 0), (-.8, 0, 0), (-.8, 1.04, 0)], .29, lt))
+    ob[-1].scale = (.5, 1, 1)
+    ob[-1].location = (-.4, 0, 0)
+    for y in (-.62, 0, .62):
+        ob.append(ring('bund', .3, .035, lt, (-.8, y, 0)))
+        ob[-1].rotation_euler, ob[-1].scale = (math.pi / 2, 0, 0), (.52, 1, 1)
+    for sx, sy in ((1, 1), (1, -1), (-1, 1), (-1, -1)):
+        c = prism('ecke', [(0, 0), (-.42, 0), (-.3, -.12), (-.12, -.3), (0, -.42)], .07, br, .015)
+        c.scale = (sx, sy, 1)
+        c.location = (.82 * sx if sx > 0 else -.7, 1.06 * sy, .28)
+        ob.append(c)
+    ob.append(turned(lathe('medaillon', [(.3, 0), (.3, .04), (.25, .06), (.22, .03), (.001, .03)], br), (.05, 0, .28)))
+    ob.append(turned(lathe('stein', [(.15, .02), (.12, .08), (.001, .12)], mat('smaragd', [(0, (.01, .16, .06)), (1, (.02, .34, .13))], rough=.1, bump=0, ao=0, Coat_Weight=1)), (.05, 0, .29)))
+    for y in (-.45, .45):
+        ob.append(box('schliesse', (.78, y, 0), (.14, .17, .62), br, .02))
+    group(ob, (.05, 0, 0), (-24, 28, -10), 1.0)
+
+
+def treasure_map():
+    pg = mat('karte', [(.25, (.40, .23, .09)), (.5, (.74, .54, .29)), (.75, (.88, .70, .44))], scale=1.5, rough=.85, bump=.3, bscale=16, ao=.6)
+    attr_mix(pg, 'gruen', (.24, .27, .09))
+    attr_mix(pg, 'wasser', (.12, .27, .33))
+    attr_mix(pg, 'tinte', (.07, .03, .012))
+    attr_mix(pg, 'rot', (.55, .02, .012))
+    path = [(-.85, -.5), (-.5, -.28), (-.3, -.45), (.0, -.12), (.3, -.1), (.42, .2)]
+
+    def f(u, v):
+        x, y = (u - .5) * 2.35, (v - .5) * 1.8
+        s = u * 4 % 2
+        z = (.22 * (s if s < 1 else 2 - s)) + .02 * fb(x, y, 0, 2)
+        ex = .035 * fb(y * 3, u > .5, 0, 2) if abs(u - .5) > .47 else 0
+        ey = .035 * fb(x * 3, v > .5, 3, 2) if abs(v - .5) > .47 else 0
+        river = abs(y - .38 * math.sin(x * 2.6 + .6) - .25)
+        w = 1 if river < .055 else 0
+        ink = 1 if .055 <= river < .078 else 0
+        fr = max(abs(x) / 1.05, abs(y) / .78)
+        ink = max(ink, 1 if .96 < fr < .99 else 0)
+        for mx, my in ((-.75, .5), (-.5, .58), (.72, -.45), (.9, -.38)):   # Berge
+            d = abs(x - mx)
+            if abs((my + .13 - d * 1.5) - y) < .022 and y > my - .1:
+                ink = 1
+        dash = 0
+        L = 0
+        for (ax, ay), (bx, by) in zip(path, path[1:]):
+            dx, dy = bx - ax, by - ay
+            ll = math.hypot(dx, dy)
+            t = max(0, min(1, ((x - ax) * dx + (y - ay) * dy) / ll ** 2))
+            if math.hypot(x - ax - t * dx, y - ay - t * dy) < .028 and ((L + t * ll) * 7) % 1 < .6:
+                dash = 1
+            L += ll
+        rx, ry = x - .55, y - .33
+        if min(abs(rx - ry), abs(rx + ry)) < .05 and max(abs(rx), abs(ry)) < .15:
+            dash = 1
+        if fr > .97:
+            w = dash = 0
+        g = max(0, min(.55, fb(x, y, 7, 1.1) * 1.6)) if fr < .97 else 0
+        return x + math.copysign(ex, x), y + math.copysign(ey, y), z, g, w * .85, ink * .85, dash
+    o = grid('karte', f, 420, 330, pg, attrs=('gruen', 'wasser', 'tinte', 'rot'))
+    o.modifiers.new('d', 'SOLIDIFY').thickness = .02
+    group([o], (0, 0, 0), (-24, 12, 10), 1.0)
+
+
+def compass():
+    br = BRASS()
+    face = mat('blatt', [(.3, (.70, .58, .38)), (.7, (.93, .85, .66))], scale=2, rough=.6, bump=.1, ao=.4)
+    ink = mat('tinte', [(0, (.03, .018, .01)), (1, (.06, .03, .02))], rough=.7, bump=0)
+    red = mat('nadelrot', [(0, (.55, .012, .008)), (1, (.72, .03, .02))], rough=.3, bump=0)
+    ob = [turned(lathe('gehaeuse', [(.001, -.24), (.9, -.24), (1.05, -.16), (1.1, 0), (1.09, .14), (1.02, .2), (.93, .2), (.9, .12), (.9, .02)], br)),
+          turned(lathe('blatt', [(.93, .02), (.001, .02)], face, sub=0), (0, 0, .02))]
+    for i in range(32):
+        a = i / 32 * TAU
+        big = i % 8 == 0
+        b = box('strich', (.8 * math.cos(a), .8 * math.sin(a), .05), (.17 if big else .09, .045 if big else .02, .01), ink, 0)
+        b.rotation_euler = (0, 0, a)
+        ob.append(b)
+    for i in range(8):
+        a, r = i / 8 * TAU + math.pi / 2, (.36 if i % 2 else .6)
+        c = [(0, 0), (.1 * math.cos(a - .78), .1 * math.sin(a - .78)), (r * math.cos(a), r * math.sin(a)), (.1 * math.cos(a + .78), .1 * math.sin(a + .78))]
+        ob.append(prism('rose', c, .012, ink if i % 2 == 0 else br, 0))
+        ob[-1].location = (0, 0, .052 + .004 * (i % 2 == 0))
+    st = steel('nadel')
+    na = math.radians(62)
+    for m, s in ((red, 1), (st, -1)):
+        o = obj('nadel', [(.72 * s, 0, .15), (0, .12, .13), (0, -.12, .13), (0, 0, .2)], [(0, 1, 3), (0, 3, 2)], m, smooth=False)
+        o.rotation_euler = (0, 0, na)
+        ob.append(o)
+    ob.append(turned(lathe('zapfen', [(.09, 0), (.08, .05), (.001, .08)], br, 24), (0, 0, .17)))
+    ob.append(ring('oese', .2, .055, br, (0, 1.3, 0)))
+    group(ob, (0, -.1, 0), (-24, 20, 8), .98)
+
+
+def lock():
+    ir = mat('schlosseisen', [(.3, (.13, .12, .115)), (.52, (.30, .29, .28)), (.76, (.52, .50, .47))], scale=4, rough=.42, metal=.9, bump=.35, bscale=10)
+    br = BRASS()
+    dark = mat('loch', [(0, (.004, .003, .002)), (1, (.01, .008, .006))], rough=1, bump=0, ao=0)
+    body = [(-.72, -.95), (.72, -.95), (.86, -.75), (.86, .1), (.72, .28), (-.72, .28), (-.86, .1), (-.86, -.75)]
+    ob = [prism('korpus', body, .56, ir, .06)]
+    ob.append(tube('buegel', [(-.52, .1, 0), (-.52, .55, 0), (-.5, .98, 0), (-.25, 1.24, 0), (.25, 1.24, 0), (.5, .98, 0), (.52, .55, 0), (.52, .1, 0)], .135, steel('buegel', .15)))
+    ob.append(prism('platte', [(x * .52, -.36 + y * .52) for x, y in [(-.6, -.95), (.6, -.95), (.85, 0), (.6, .8), (0, 1), (-.6, .8), (-.85, 0)]], .09, br, .02))
+    ob[-1].location = (0, 0, .3)
+    ob.append(turned(lathe('loch', [(.12, 0), (.12, .015), (.001, .015)], dark, 32, 0), (0, -.27, .345)))
+    ob.append(prism('schlitz', [(-.05, -.62), (.05, -.62), (.035, -.3), (-.035, -.3)], .02, dark, 0))
+    ob[-1].location = (0, 0, .35)
+    for x in (-.68, .68):
+        for y in (-.74, .06):
+            ob.append(turned(lathe('niete', [(.085, 0), (.075, .05), (.001, .075)], br, 20), (x, y, .27)))
+    group(ob, (0, -.12, 0), (-16, 24, 0), .98)
+
+
+def key():
+    br = mat('altmessing', [(.3, (.30, .15, .035)), (.55, (.70, .43, .13)), (.8, (.95, .68, .28))], scale=5, rough=.36, metal=.9, bump=.25, bscale=12)
+    ob = [tube('schaft', [(0, .5, 0), (0, -.3, 0), (0, -1.25, 0)], .1, br)]
+    for a in (0, 1, 2):   # Kleeblattgriff
+        w = a * TAU / 3 + math.pi / 2
+        ob.append(ring('griff', .27, .085, br, (.33 * math.cos(w), .92 + .33 * math.sin(w), 0)))
+    for y, r in ((.46, .17), (.32, .145), (-.62, .14)):
+        ob.append(lathe('ring', [(.08, y - .05), (r, y - .03), (r, y + .03), (.08, y + .05)], br, 32))
+    ob.append(prism('bart', [(.05, -1.2), (.52, -1.2), (.52, -1.04), (.34, -1.04), (.34, -.95), (.52, -.95), (.52, -.74), (.05, -.74)], .12, br, .018))
+    ob.append(lathe('ende', [(.001, -1.34), (.08, -1.32), (.1, -1.25)], br, 24))
+    group(ob, (0, 0, 0), (-10, 26, -40), 1.05)
+
+
+def crown():
+    g = gold()
+    ob = []
+
+    def band(u, v):
+        a = u * TAU
+        k = abs((u * 8) % 1 - .5) * 2          # 1 = Zacke, 0 = Tal
+        top = .12 + .72 * k ** 1.7
+        y = -.62 + v * (.62 + top)
+        r = .92 + .16 * (y + .62)
+        return r * math.cos(a), y, r * math.sin(a)
+    b = grid('reif', band, 320, 30, g, wrapu=True)
+    b.modifiers.new('d', 'SOLIDIFY').thickness = .06
+    ob.append(b)
+    for y, r in ((-.6, .945), (-.18, 1.01)):
+        o = ring('wulst', r, .05, g, (0, y, 0))
+        o.rotation_euler = (math.pi / 2, 0, 0)
+        ob.append(o)
+    cols = [mat(n, [(0, a), (1, b)], rough=.08, bump=0, ao=0, Coat_Weight=1, Emission_Color=(*b, 1), Emission_Strength=.15)
+            for n, a, b in (('rubin', (.4, .002, .01), (.75, .01, .03)), ('saphir', (.01, .05, .35), (.03, .14, .7)))]
+    for i in range(8):
+        a = i / 8 * TAU
+        c, s = math.cos(a), math.sin(a)
+        p = lathe('kugel', [(.001, -.09), (.065, -.065), (.09, 0), (.065, .065), (.001, .09)], g, 20)
+        p.location = (1.17 * c, .9, 1.17 * s)
+        ob.append(p)
+        j = lathe('stein', [(.001, -.05), (.1, -.03), (.13, .02), (.08, .08), (.001, .09)], cols[i % 2], 24)
+        a2 = a + TAU / 16 * 0
+        j.location = (1.0 * math.cos(a2), -.39, 1.0 * math.sin(a2))
+        j.rotation_euler = Vector((c, 0, s)).to_track_quat('Y', 'Z').to_euler()
+        ob.append(j)
+    group(ob, (0, -.12, 0), (22, 10, 5), .98)
+
+
+def axe():
+    w = wood('axtstiel', (1.35, 1.25, 1.1))
+    ob = []
+
+    def handle(u, v):
+        y = -1.45 + v * 2.75
+        r = .115 + .035 * max(0, 1 - v * 9)
+        return .09 * math.sin(v * 5.2) + 1.25 * r * math.cos(u * TAU), y, .8 * r * math.sin(u * TAU)
+    ob.append(grid('stiel', handle, 36, 80, w, wrapu=True))
+    ir = mat('axteisen', [(.3, (.15, .15, .16)), (.52, (.33, .335, .35)), (.76, (.56, .57, .59))], scale=4, rough=.4, metal=.9, bump=.3, bscale=9)
+    attr_mix(ir, 'schneide', (.88, .90, .93), .22)
+
+    def head(u, v):
+        t = v                      # 0 = Haus am Stiel, 1 = Schneide
+        x = -.2 + 1.22 * t
+        up = .24 + .03 * math.cos(t * 9) + .52 * max(0, t - .28) ** 1.5
+        lo = .24 + .95 * max(0, t - .22) ** 1.45
+        s = 2 * u if u < .5 else 2 - 2 * u
+        yy = -lo + s * (up + lo)
+        x += .17 * t * t * (1 - (2 * s - 1) ** 2)       # gebogene Schneide
+        th = (.21 if t < .28 else .21 * (1 - (t - .28) / .72) ** .85) + .004
+        z = th * (1 if u < .5 else -1) * min(1, math.sin(max(.0, min(1, s)) * math.pi) * 5)
+        return x, .92 + yy, z, max(0, min(1, (t - .84) * 14))
+    ob.append(grid('blatt', head, 100, 90, ir, wrapu=True, attrs=('schneide',)))
+    ob.append(box('ruecken', (-.22, .92, 0), (.2, .44, .4), ir, .04))
+    group(ob, (-.2, .02, 0), (-8, 18, -30), .98)
+
+
+def gear():
+    ir = mat('zahneisen', [(.3, (.16, .155, .15)), (.52, (.36, .35, .34)), (.76, (.58, .57, .55))], scale=4, rough=.4, metal=.88, bump=.4, bscale=10)
+    pts, n = [], 10
+    for i in range(n):
+        for da, r in ((-.5, .92), (-.27, .92), (-.18, 1.24), (.18, 1.24), (.27, .92)):
+            a = (i + da) / n * TAU
+            pts.append((r * math.cos(a), r * math.sin(a)))
+    hole = [(.72 * math.cos(-i / 50 * TAU + (-.5 / n) * TAU), .72 * math.sin(-i / 50 * TAU + (-.5 / n) * TAU)) for i in range(50)]
+    # Kranz als Band zwischen Außen- und Innenkontur
+    inn = [(.72 * x / math.hypot(x, y), .72 * y / math.hypot(x, y)) for x, y in pts]
+    m, h, N = len(pts), .19, len(pts)
+    vs = [(x, y, z) for z in (-h, h) for x, y in pts] + [(x, y, z) for z in (-h, h) for x, y in inn]
+    fs = []
+    for i in range(m):
+        j = (i + 1) % m
+        fs += [(i, j, j + N, i + N), (i + 3 * N, j + 3 * N, j + 2 * N, i + 2 * N), (i + N, j + N, j + 3 * N, i + 3 * N), (j, i, i + 2 * N, j + 2 * N)]
+    ob = [smooth_mod(obj('kranz', vs, fs, ir), 0, .025)]
+    for i in range(5):
+        a = i / 5 * TAU + .3
+        b = box('speiche', (.48 * math.cos(a), .48 * math.sin(a), 0), (.62, .19, .2), ir, .04)
+        b.rotation_euler = (0, 0, a)
+        ob.append(b)
+    ob.append(turned(lathe('nabe', [(.13, -.26), (.32, -.26), (.35, -.2), (.35, .2), (.32, .26), (.17, .26), (.13, .22), (.13, -.26)], BRASS(), 48, 0)))
+    group(ob, (0, 0, 0), (-24, 26, 0), 1.0)
+
+
+def crystal():
+    """Blauer Manakristall."""
+    m = mat('kristall', [(.3, (.004, .05, .36)), (.55, (.02, .2, .85)), (.78, (.18, .55, 1))], scale=1.5, rough=.07, bump=0, ao=0, Coat_Weight=1,
+            Coat_Roughness=.02, Transmission_Weight=.6, IOR=1.45, Emission_Color=(.02, .2, 1, 1), Emission_Strength=.16)
+    rock_m = mat('fels', [(.3, (.10, .095, .09)), (.6, (.27, .26, .25)), (.8, (.42, .41, .40))], scale=4, rough=.9, bump=.8)
+    ob = []
+    for x, z, L, r, rx, rz, s in [(0, 0, 2.05, .38, 0, -3, 1), (-.42, .12, 1.3, .25, 6, 24, 2), (.45, .1, 1.45, .27, 4, -23, 3), (.18, .42, .85, .2, 20, -9, 4), (-.2, .42, .65, .17, 24, 14, 5)]:
+        vs = [(r * k * math.cos(i / 6 * TAU + s), y, r * k * math.sin(i / 6 * TAU + s)) for y, k in ((0, .8), (L * (.7 + .02 * s), 1)) for i in range(6)] + [(.05 * r, L, .05)]
+        fs = [(i, (i + 1) % 6, (i + 1) % 6 + 6, i + 6) for i in range(6)] + [(i + 6, (i + 1) % 6 + 6, 12) for i in range(6)]
+        o = obj('kristall', vs, fs, m, smooth=False)
+        smooth_mod(o, 0, .012)
+        o.location, o.rotation_euler = (x, -.85, z), (math.radians(rx), 0, math.radians(rz))
+        ob.append(o)
+
+    def base(u, v):
+        a, b = u * TAU, (v - .5) * math.pi
+        q = Vector((math.cos(a) * math.cos(b), math.sin(b), math.sin(a) * math.cos(b)))
+        k = 1 + .5 * noise.noise(q * 1.7) + .22 * noise.noise(q * 4)
+        return .82 * q.x * k, -.98 + .3 * q.y * k, .6 * q.z * k
+    ob.append(grid('fels', base, 80, 50, rock_m, wrapu=True))
+    group(ob, (0, 0, 0), (14, 14, 0), 1.0)
+
+
+def target():
+    straw = mat('stroh', [(.3, (.30, .19, .06)), (.55, (.66, .47, .19)), (.8, (.85, .67, .34))], scale=9, rough=.95, bump=1, bscale=30)
+    ob = []
+    for i in range(6):
+        ob.append(ring('wulst', .12 + i * .185, .125, straw, (0, 0, 0)))
+    cloth = mat('leinen', [(.3, (.62, .52, .38)), (.7, (.90, .83, .68))], scale=4, rough=.9, bump=.4, bscale=40)
+    attr_mix(cloth, 'rot', (.55, .035, .022))
+
+    def f(u, v):
+        a, r = u * TAU, v * 1.0
+        w = .02 * fb(math.cos(a) * r, math.sin(a) * r, 0, 2)
+        rr = r + w
+        return r * math.cos(a), r * math.sin(a), .185 + .03 * fb(r * math.cos(a), r * math.sin(a), 3, 1.5), 1 if rr < .2 or .42 < rr < .66 or rr > .87 else 0
+    ob.append(grid('tuch', f, 160, 90, cloth, wrapu=True, attrs=('rot',)))
+    g = group(ob, (-.06, -.06, 0), (-10, 26, 0), 1.08)
+    a = group(arrow_parts(1.5, True, 1.5), (0, 0, 0), (0, 0, 0))
+    d = Vector((-.62, -.5, -.72))
+    a.rotation_euler = d.to_track_quat('Y', 'Z').to_euler()
+    a.location = Vector((.0, .0, .2)) - d.normalized() * .92
+
+
+def flask(kind):
+    """Andere Flaschenformen, damit sich die Tränke auch ohne Farbe unterscheiden."""
+    c = {'mana': ((.002, .015, .30), (.006, .06, .66)), 'gross': ((.13, .002, .20), (.36, .008, .50))}[kind]
+    liq = mat('trank', [(.3, c[0]), (.7, c[1])], scale=2, rough=.12, bump=0, ao=0, Coat_Weight=1, Coat_Roughness=.03,
+              Emission_Color=(*c[1], 1), Emission_Strength=.3)
+    glass = mat('glas', [(0, (.86, .95, .95)), (1, (.9, .98, .98))], rough=.03, bump=0, ao=0, Transmission_Weight=1, IOR=1.3)
+    if kind == 'mana':     # schlanker Kegel
+        body = [(.001, -1.05), (.6, -1.05), (.72, -1.0), (.74, -.9), (.6, -.45), (.42, .1), (.29, .42), (.23, .56), (.225, .68), (.225, .95)]
+        lvl = (.37, .1)
+    else:                  # breite Doppelbauchflasche
+        body = [(.001, -1.08), (.5, -1.08), (.82, -1.0), (.95, -.78), (.94, -.5), (.78, -.22), (.58, -.06), (.58, .04), (.62, .16), (.55, .36), (.36, .52), (.27, .6), (.26, .7), (.26, .95)]
+        lvl = (.56, .1)
+    ob = [lathe('trank', [(max(.001, r - .055), y + (.05 if y < -.95 else 0)) for r, y in body if y < lvl[1] - .03] + [lvl, (lvl[0] - .03, lvl[1] + .015), (.001, lvl[1] + .015)], liq)]
+    ob.append(lathe('glas', body + [(max(.001, r - .045), y + (.05 if y < -.95 else 0)) for r, y in reversed(body)], glass))
+    ob.append(lathe('lippe', [(.2, .86), (.31, .87), (.345, .92), (.31, .98), (.2, .99)], glass))
+    cork = mat('kork', [(.35, (.12, .055, .022)), (.5, (.5, .3, .15)), (.75, (.68, .46, .27))], scale=9, rough=.9, bump=.6)
+    if kind == 'gross':
+        wax = mat('wachs', [(.3, (.42, .22, .04)), (.7, (.72, .45, .12))], scale=3, rough=.3, metal=.7, bump=.2)
+        ob.append(lathe('kappe', [(.3, .9), (.33, 1.0), (.31, 1.2), (.2, 1.3), (.001, 1.32)], wax))
+        for r, y in ((.6, -.01), (.3, .64)):
+            o = ring('band', r, .045, BRASS(), (0, y, 0))
+            o.rotation_euler = (math.pi / 2, 0, 0)
+            ob.append(o)
+    else:
+        ob.append(smooth_mod(lathe('kork', [(.001, .7), (.17, .7), (.185, .97), (.235, 1.02), (.25, 1.26), (.001, 1.31)], cork, sub=0), 0, .02))
+        ob += [tube('s', [(.265 * math.cos(a / 16 * TAU), .6 + i * .052, .265 * math.sin(a / 16 * TAU)) for a in range(18)], .03, TWINE()) for i in range(3)]
+    group(ob, (0, -.12, 0), (16, 0, 9 if kind == 'mana' else -6), 1.0)
+
+
+def tea():
+    w = wood('schale', (1.75, 1.65, 1.5))
+    liq = mat('tee', [(.3, (.10, .022, .003)), (.7, (.26, .075, .010))], scale=2, rough=.1, bump=.03, ao=.3, Coat_Weight=1)
+    ob = [lathe('schale', [(.001, -.62), (.42, -.62), (.45, -.52), (.75, -.36), (1.02, -.02), (1.12, .36), (1.09, .42), (1.03, .38), (.93, .02), (.7, -.26), (.001, -.42)], w),
+          lathe('tee', [(1.0, .2), (.001, .2)], liq, sub=0)]
+    bark = mat('rinde', [(.3, (.12, .055, .025)), (.7, (.38, .2, .09))], scale=5, rough=.9, bump=.7)
+    leaf = mat('blatt', [(.3, (.05, .12, .02)), (.7, (.16, .30, .06))], scale=4, rough=.55, bump=.3)
+    for x, z, r in ((-.35, .25, .6), (.1, -.35, 2), (-.05, .5, 1.1)):
+        ob.append(tube('span', [(x - .2 * math.cos(r), .22, z - .2 * math.sin(r)), (x, .25, z), (x + .2 * math.cos(r), .22, z + .2 * math.sin(r))], .05, bark))
+    for x, z, r in ((.45, .2, .4), (.32, .42, 2.3)):
+        o = grid('blatt', lambda u, v: ((v - .5) * .5, .02 * math.sin(v * 5), (u - .5) * .3 * math.sin(v * math.pi)), 10, 20, leaf)
+        o.location, o.rotation_euler = (x, .24, z), (0, r, 0)
+        ob.append(o)
+    group(ob, (0, .02, 0), (42, 0, -5), 1.12)
+
+
+def salve():
+    clay = mat('ton', [(.3, (.24, .10, .045)), (.55, (.50, .24, .11)), (.8, (.66, .37, .19))], scale=3, stretch=(1, 4, 1), rough=.75, bump=.35)
+    sal = mat('salbe', [(.3, (.60, .33, .07)), (.7, (.88, .62, .22))], scale=2.5, rough=.3, bump=.35, bscale=3, Coat_Weight=.6, Subsurface_Weight=.3, Subsurface_Scale=.2)
+    ob = [lathe('tiegel', [(.001, -.75), (.62, -.75), (.72, -.68), (.92, -.3), (.94, .05), (.84, .3), (.8, .38), (.9, .46), (.88, .54), (.76, .54), (.7, .4), (.7, .2), (.001, .2)], clay)]
+
+    def f(u, v):
+        a, r = u * TAU, v * .74
+        return r * math.cos(a), .42 + .16 * (1 - v) ** .8 + .05 * math.sin(a * 2 + v * 11) * v * (1 - v) * 4, r * math.sin(a)
+    ob.append(grid('salbe', f, 100, 40, sal, wrapu=True))
+    ob += [tube('s', [((.85 + .01 * i) * math.cos(a / 20 * TAU), .29 - i * .06, (.85 + .01 * i) * math.sin(a / 20 * TAU)) for a in range(22)], .035, TWINE()) for i in range(3)]
+    w = wood('spatel', (1.5, 1.4, 1.2))
+    ob.append(tube('spatel', [(.05, .3, 0), (.42, .85, -.1), (.8, 1.42, -.2)], [.12, .06, .065], w))
+    group(ob, (-.08, -.12, 0), (30, 0, 4), 1.08)
+
+
+
 ICONS = {
     'schwert': lambda: sword(False), 'schwert_rost': lambda: sword(True), 'heiltrank': potion, 'brot': bread,
     'holz': logs, 'stock': sticks, 'harz': resin, 'hammer': hammer, 'schriftrolle': scroll, 'rucksack': backpack,
+    'schwerter': crossed, 'schild': shield, 'pfeile': lambda: ammo(False), 'bolzen': lambda: ammo(True), 'bogen': bow, 'herz': heart,
+    'stern': star, 'muenze': coin, 'geldbeutel': pouch, 'buch': book, 'karte': treasure_map, 'kompass': compass, 'schloss': lock,
+    'schluessel': key, 'krone': crown, 'axt': axe, 'zahnrad': gear, 'kristall': crystal, 'zielscheibe': target,
+    'manatrank': lambda: flask('mana'), 'trank_gross': lambda: flask('gross'), 'tee': tea, 'salbe': salve,
 }
 
 if __name__ == '__main__':
