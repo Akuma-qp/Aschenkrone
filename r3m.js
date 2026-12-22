@@ -164,4 +164,43 @@ M.dragon=function(m,W,col,k){if(!M.on||!M.ok.drache||!api.q())return false;const
   const ua=bone(bd,dr(Q.s,Q.e,0,1,0),mr(Q.s)),fa=bone(ua,dr(Q.e,Q.h,1,1.25,.05),mr(Q.e));put(F,o,ua);put(F,o+1,fa);for(let i=0;i<4;i++)put(F,o+2+i,bone(fa,dr(Q.h,Q.f[i],2+i,.8-i*.1,.1),mr(Q.h)));}
  const T=new Float32Array(30).fill(1),b0=[.76,.155,.135],tn=col.map((v,i)=>cl(.12+.88*v/b0[i],.35,2.6));T.set(tn,9);T.set(tn.map(v=>.35+v*.65),6);T.set([1.25,1.15,1],15);const r=h.r,W2=W.slice?W.slice():W;for(let i=0;i<12;i++)W2[i]=W[i]*k;
  const e={n:'drache',M:W2,T,fl:m.hitT>0?1:0};queue.push(Object.assign({B:O,gl:1.4,rg:[[0,r.auger[0]+r.auger[1]]]},e),Object.assign({B:F,gl:2,rg:[[r.fluegelarm[0],r.haut[0]+r.haut[1]-r.fluegelarm[0]]]},e));return true;};
+// ---------- Spinne, Skorpion, Echsen, Schlange ----------
+// Werden erst geladen, wenn das erste Tier dieser Art zu sehen ist; bis dahin zeichnet r3d.js die alte Form. h.l = Knochenlisten (je Aufruf höchstens 19).
+const wants={};M.want=n=>{if(M.ok[n])return true;if(!wants[n])wants[n]=load(n).catch(e=>console.warn('Modell fehlt:',n,e&&e.message));return false;};
+// Gemeinsame Werte: mv Laufen 0..1, wu Ausholen, hit Zuschlagen, ag Kampfhaltung. m.arm und m.act kommen aus angriffe.js.
+function haltung(m){const t=G.time,dt=cl(t-(m._mt||t),0,.1),Z=m._mz||(m._mz={mv:0,wu:0,hit:0,ag:0});m._mt=t;const go=(n,v,r)=>Z[n]+=(v-Z[n])*(1-Math.exp(-dt*r));if(m.x0==null)m.x0=Math.random()*9;
+ return{t,sd:m.x0,ph:m.anim||0,mv:go('mv',m.mvg!=null?cl(m.mvg,0,1):m.moving?1:0,12),wu:go('wu',m.arm?m.arm.w:m.wind>0?1-m.wind/(m.windMax||.4):0,16),hit:go('hit',m.arm?(m.arm.s>0?1:0):m.swing>0?1:0,26),ag:go('ag',m.aggro?1:0,4),air:ss(.02,.35,m.jump||0)};}
+const gross=(W,k)=>{const o=new Float32Array(W);for(let i=0;i<12;i++)o[i]=W[i]*k;return o;},fern=W=>Math.hypot(W[12]-api.uv.uCam[0],W[13]-api.uv.uCam[1],W[14]-api.uv.uCam[2]),spg=(p,q)=>[p[0]*q,p[1],p[2]];
+// Farbe: Texturen sind neutral gemalt (Helligkeit g), die Artfarbe wird aufgelegt
+const farbe=(col,g,ec)=>{const T=new Float32Array(30).fill(1),lu=col[0]*.3+col[1]*.55+col[2]*.15,c=col.map(v=>cl((v*.62+lu*.38)/g,.28,2.6));T.set(c,3);T.set(c,9);T.set(ec,15);T.set(c.map(v=>.45+v*.3),21);T.set([.52,.52,.52],18);return T;};
+function teile(n,m,W,k,b,T,o){const h=DATA[n].h,r=h.r,Mk=gross(W,k);h.l.forEach((L,i)=>{const B=new Float32Array(228);L.forEach((a,j)=>put(B,j,b[a]));const rg=['leib','horn','auge'].map(a=>r[a+i]).filter(Boolean),f=o&&o.fur?{fur:Object.assign({rg:rg.shift()},o.fur)}:null;
+  queue.push(Object.assign({n,M:Mk,B,T,fl:m.hitT>0?1:0,gl:o&&o.gl||0,rg},f));});return true;}
+// Acht Beine in zwei Gruppen, die abwechselnd auftreten
+function beine(b,J,H,seg,am){for(let i=0;i<4;i++)for(const q of [1,-1]){const s=q>0?'l':'r',p=H.ph*am.v+((i+(q>0?0:1))%2?Math.PI:0)+i*.35,sw=H.mv*Math.sin(p)*am.s+(1-H.mv)*Math.sin(H.t*1.1+i*1.7+q+H.sd)*.02,vo=i?0:am.f||0,lf=H.mv*Math.max(0,Math.cos(p))*am.h+vo+H.air*.35;
+  const a=J['a'+i],k=J['b'+i],y=Math.atan2(k[2]-a[2],(k[0]-a[0])),dr=w=>mm(Ry(-y*q),mm(Rz(q*w),Ry(y*q)));let u=bone(b.body,mm(b.body.R,mm(Ry(-q*(sw+vo*.5)),dr(lf))),spg(a,q));b['a'+i+s]=u;u=bone(u,mm(u.R,dr(lf*.35-H.air*.5)),spg(k,q));b['b'+i+s]=u;if(seg>2)b['c'+i+s]=bone(u,mm(u.R,dr(-lf*.5)),spg(J['c'+i],q));}}
+M.spinne=function(m,W,col,k){if(!M.on||!api.q()||!M.want('spinne'))return false;const J=DATA.spinne.h.j,H=haltung(m),b={},br=Math.sin(H.t*2+H.sd);
+ b.body=bone(null,mm(Ry(H.mv*Math.sin(H.ph*14)*.03),Rx(-H.wu*.38+H.hit*.16)),[0,.3,-.1]);b.body.t[1]+=H.mv*Math.abs(Math.sin(H.ph*14))*.012+H.wu*.07-H.hit*.05;b.body.t[2]+=H.hit*.16-H.wu*.08;
+ b.abd=bone(b.body,mm(b.body.R,mm(Ry(H.mv*Math.sin(H.ph*14+1)*.05),Rx(br*.018+H.wu*.30-H.ag*.06))),J.abd);
+ for(const q of [1,-1]){const s=q>0?'l':'r';b['fang'+s]=bone(b.body,mm(b.body.R,mm(Rz(q*(H.wu*.22+H.ag*.05)),Rx(-H.wu*.75+H.hit*.25))),spg(J.fang,q));b['palp'+s]=bone(b.body,mm(b.body.R,mm(Ry(-q*.12*H.wu),Rx(Math.sin(H.t*(3+H.mv*6)+q*1.4)*.12-H.wu*.45))),spg(J.palp,q));}
+ beine(b,J,H,3,{v:14,s:.24,h:.30,f:H.wu*.85-H.hit*.12});const n=Math.max(3,Math.round((api.q()>1?12:7)*Math.min(1,5/fern(W))));
+ return teile('spinne',m,W,k,b,farbe(col,.28,m.boss?[1.8,.45,.35]:[1.1,.8,.8]),{gl:m.boss?1.2:.15,fur:{n,len:.1,dens:520}});};
+M.skorpion=function(m,W,col,k){if(!M.on||!api.q()||!M.want('skorpion'))return false;const J=DATA.skorpion.h.j,H=haltung(m),b={};
+ b.body=bone(null,mm(Ry(H.mv*Math.sin(H.ph*14)*.03),Rx(H.wu*.10-H.hit*.05)),J.body);b.body.t[1]+=H.mv*Math.abs(Math.sin(H.ph*14))*.008;b.body.t[2]+=H.hit*.08;let p=b.body;const tw=Math.sin(H.t*1.3+H.sd)*.05+H.mv*Math.sin(H.ph*7)*.04;
+ for(let i=0;i<6;i++)p=b['s'+i]=bone(p,mm(p.R,mm(Ry(tw),Rx(-.10*H.wu*(i<4?1:-.5)+H.hit*(i<4?.19:-.10)+H.ag*.02+Math.sin(H.t*1.7-i*.5+H.sd)*.018))),J['s'+i]);
+ for(const q of [1,-1]){const s=q>0?'l':'r',o=Math.max(0,Math.sin(H.t*.9+q*1.3+H.sd))*.12+H.wu*.45+H.ag*.14;let u=b['pa'+s]=bone(b.body,mm(b.body.R,mm(Ry(q*(H.wu*.30-H.hit*.10)+Math.sin(H.t*1.1+q)*.03),Rx(-H.ag*.10-H.wu*.28))),spg(J.pa,q));u=b['pb'+s]=bone(u,mm(u.R,mm(Ry(-q*H.wu*.25),Rx(-H.ag*.10))),spg(J.pb,q));u=b['pc'+s]=bone(u,u.R,spg(J.pc,q));b['pd'+s]=bone(u,mm(u.R,Ry(-q*(o-H.hit*.4*o))),spg(J.pd,q));}
+ beine(b,J,H,2,{v:14,s:.24,h:.26});return teile('skorpion',m,W,k,b,farbe(col,.40,[1,.9,.8]),{gl:.1});};
+// Echsen und Krokodil: Beine seitlich, der Körper schlängelt mit
+M.kriech=function(tn,m,W,col,k){if(!M.on||!api.q()||!M.want(tn))return false;const J=DATA[tn].h.j,H=haltung(m),kr=tn==='krokodil',b={},ph=H.ph*(kr?8:9.5),s=Math.sin(ph),sl=H.t*.8+H.sd,br=Math.sin(H.t*1.6+H.sd);
+ b.body=bone(null,mm(Ry(H.mv*s*.13),Rx(-H.air*.2-H.wu*.05)),J.body);b.body.t[1]+=br*.004+H.mv*Math.abs(Math.cos(ph))*.012-H.wu*.03;b.body.t[2]+=H.hit*.16-H.wu*.08;b.hips=bone(b.body,mm(b.body.R,Ry(-H.mv*s*.26)),J.hips);const lk=(1-H.mv)*Math.sin(H.t*.5+H.sd)*.28*(1-H.ag);
+ b.neck=bone(b.body,mm(b.body.R,mm(Ry(-H.mv*s*.10+lk*.6),Rx(-H.ag*.06-H.wu*.30+H.hit*.14+br*.01))),J.neck);b.head=bone(b.neck,mm(b.neck.R,mm(Ry(-H.mv*s*.08+lk*.6),Rx(H.wu*.12-H.hit*.05))),J.head);b.jaw=bone(b.head,mm(b.head.R,Rx(H.wu*(kr?.62:.48)+H.ag*.05+H.hit*.08)),J.jaw);
+ let p=b.hips;for(let i=1;i<5;i++)p=b['t'+i]=bone(p,mm(p.R,mm(Ry(H.mv*Math.sin(ph-i*.9)*.24+(1-H.mv)*Math.sin(sl-i*.7)*(.05+.02*i)),Rx(H.air*.1))),J['t'+i]);
+ for(const q of [1,-1]){const n=q>0?'l':'r';for(const [u,l,pr,o] of [['fu','fl',b.body,q>0?0:Math.PI],['hu','hl',b.hips,q>0?Math.PI:0]]){const f=ph+o,sw=H.mv*Math.sin(f)*.50,lf=H.mv*Math.max(0,Math.cos(f)),U=b[u+n]=bone(pr,mm(pr.R,mm(Ry(-q*sw),Rz(q*(lf*.34+H.air*.3)))),spg(J[u],q));b[l+n]=bone(U,mm(U.R,mm(Ry(q*sw*.45),Rz(-q*lf*.18))),spg(J[l],q));}}
+ const lava=m.type==='salamander',T=farbe(col,kr?.27:.36,m.boss?[1.7,.6,.3]:[1.15,1.1,1]);return teile(tn,m,W,k,b,T,{gl:m.boss||lava?1.2:.12});};
+M.schlange=function(m,W,col,k){if(!M.on||!api.q()||!M.want('schlange'))return false;const h=DATA.schlange.h,J=h.j,H=haltung(m),b={},dz=J.dz,up=cl(H.ag*.55+H.wu*.75-H.hit*.55+(1-H.mv)*.12,0,1.2),w=H.ph*8+H.t*.5+H.sd;
+ // Windung je Abschnitt; der Vorderkörper richtet sich auf (PT), beim Ausholen zieht er sich zu einem S zusammen
+ const PT=[-.35,.05,.55,.85,.75,.35],ya=[],pi=[];for(let i=0;i<17;i++){ya.push(Math.cos(w-i*.62)*(.85+.10*H.wu)*ss(-1,5,i)+(i<6?H.wu*Math.cos(i*1.15+.6)*.75:0));pi.push(i<6?PT[i]*up:0);}
+ const P=[];P[9]=[0,0,J.z0-9*dz];const st=(i,q)=>{const c=Math.cos(pi[i])*dz*q;return[Math.sin(ya[i])*c,Math.sin(pi[i])*dz*q,Math.cos(ya[i])*c];};for(let i=8;i>=0;i--){const d=st(i,1);P[i]=[P[i+1][0]+d[0],P[i+1][1]+d[1],P[i+1][2]+d[2]];}for(let i=10;i<17;i++){const d=st(i,-1);P[i]=[P[i-1][0]+d[0],P[i-1][1]+d[1],P[i-1][2]+d[2]];}
+ const mx=P.reduce((v,q)=>v+q[0],0)/17;for(const q of P){q[0]-=mx;q[2]+=.45;}
+ for(let i=0;i<17;i++){const R=mm(Ry(i?(ya[i]+ya[i-1])/2:ya[0]),Rx(-(i?(pi[i]+pi[i-1])/2:pi[0]))),c=[0,.07,J.z0-i*dz],v=mv(R,c);b['b'+i]={R,t:[P[i][0]-v[0],P[i][1]+.07-v[1],P[i][2]+H.hit*.34*(1-i/17)-v[2]]};}
+ b.head=bone(b.b0,mm(b.b0.R,mm(Ry(-ya[0]*.8+(1-H.mv)*Math.sin(H.t*.6+H.sd)*.2),Rx(pi[0]*1.0+H.wu*-.15))),J.head);b.jaw=bone(b.head,mm(b.head.R,Rx(Math.max(H.wu,H.hit)*.85)),J.jaw);return teile('schlange',m,W,k,b,farbe(col,.44,[1.2,1.1,1]),{gl:.2});};
 Object.assign(M,{initGL,DATA,push:e=>queue.push(e),mat:{Rx,Ry,Rz,mm,mv,bone,at,put,align,sub}});return M;};
