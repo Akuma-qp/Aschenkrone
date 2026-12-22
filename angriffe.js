@@ -78,7 +78,7 @@ function inside(h,px,py){const dx=px-h.x,dy=py-h.y;if(h.k==='dot')return Math.hy
  const i=Math.floor(dx/h.sz+h.n/2),j=Math.floor(dy/h.sz+h.n/2);return i>=0&&j>=0&&i<h.n&&j<h.n&&((i+j)&1)===h.par;}
 G.hazIn=inside;
 function strike(h){const P=G.P;if(P.dead||!h.mul&&!h.knock||!inside(h,P.x,P.y))return false;const roll=P.dodgeT>0;
- if(h.mul)BX.hitPlayer(h.m.dmg*h.mul,{lvl:h.m.lvl,type:h.type,burn:h.burn,poison:h.poison,chill:h.chill,slow:h.slow,root:h.root});
+ if(h.mul)BX.hitPlayer(h.m.dmg*h.mul,{lvl:h.m.lvl,boss:h.m.boss,type:h.type,burn:h.burn,poison:h.poison,chill:h.chill,slow:h.slow,root:h.root});
  if(h.knock&&!roll){const a=h.ka!=null?h.ka:Math.atan2(P.y-h.m.y,P.x-h.m.x);kn={x:Math.cos(a),y:Math.sin(a),t:h.knock};}return true;}
 let kn=null;
 function dust(x,y,n,v,c){for(let i=0;i<n;i++){const a=Math.random()*TAU,s=rnd(.3,1)*v;G.parts.push({x,y,z:4,vx:Math.cos(a)*s,vy:Math.sin(a)*s,vz:rnd(40,150),life:rnd(.35,.75),c:c||'#8a7a6a',g:1});}}
