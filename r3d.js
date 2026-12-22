@@ -559,16 +559,17 @@ function buildingGeo0(mb,b){const x=b.x,z=b.y,w=b.w,d=b.h,cx=x+w/2,cz=z+d/2;let 
 // ---------- Innenräume ----------
 function interiorGeo(mb,tx,ty){mb.auto=1;try{interiorGeo0(mb,tx,ty);}finally{mb.auto=0;mb.mat=0;}}
 function interiorGeo0(mb,tx,ty){const t=G.map[ty*W+tx];if(t===T.VOID)return;const r=h2(tx,ty,11),X=tx+.5,Z=ty+.5;const room=G.roomAt(tx,ty);const rfl=room&&(room.flAt?room.flAt(tx,ty):room.floor),lng=room&&room.long,stoneFl=rfl===T.STONEF,strawFl=rfl===T.STRAW,rid=room&&room.b?room.b.id:'';const metal=[.55,.56,.6],iron=[.22,.22,.24],cloth=[[.6,.15,.15],[.2,.3,.55],[.25,.45,.25],[.55,.4,.2],[.45,.25,.5]][Math.floor(r*5)];
- const wood=[.42,.28,.15],wood2=[.5,.34,.19],dark=[.22,.14,.07],stone=[.5,.48,.45];const sty=room&&G.roomStyle?G.roomStyle(room):null;
+ const wood=[.42,.28,.15],wood2=[.5,.34,.19],dark=[.22,.14,.07],stone=[.5,.48,.45];const sty=room&&!lng&&G.roomStyle?G.roomStyle(room):null;
  if(t===T.IWALL||t===T.SWALL){const below=G.tileAt(tx,ty+1);const low=below===T.VOID||below===T.DOOR;let col=t===T.SWALL?mulc([.36,.34,.32],.9+r*.15):mulc([.36,.24,.13],.9+r*.15);if(sty&&t===T.IWALL){col=sty.pl?mulc([.8,.74,.62],.95+r*.08):[col[0]*sty.wt[0],col[1]*sty.wt[1],col[2]*sty.wt[2]];}
   if(lng){let in_=1;for(let j=-1;j<2&&in_;j++)for(let i=-1;i<2;i++){const q=G.tileAt(tx+i,ty+j);if(q!==T.SWALL&&q!==T.IWALL){in_=0;break;}}if(in_){mb.quad([tx,2.17,ty],[tx+1,2.17,ty],[tx+1,2.17,ty+1],[tx,2.17,ty+1],mulc(col,.4));return;}}// v74: mitten im Mauerwerk reicht die Oberseite
   if(low){mb.box(X,.22,Z,1,.44,1,col);mb.box(X,.47,Z,1.02,.06,1.02,mulc(col,lng?.4:1.2));}
   else{mb.box(X,1.05,Z,1,2.1,1,col);mb.box(X,2.12,Z,1.04,.1,1.04,mulc(col,lng?.4:1.25));if(t===T.IWALL){mb.box(X-.45,1.05,Z+.51,.08,2.1,.04,dark);mb.box(X,.9,Z+.51,1,.08,.04,dark);if(sty&&sty.pl){mb.box(X,1.9,Z+.51,1,.1,.04,dark);if((tx+ty)%2)mb.box(X+.05,1.4,Z+.515,.07,1.0,.03,dark);}}
    const fl=G.tileAt(tx,ty+1);if(fl!==T.IWALL&&fl!==T.SWALL&&h2(tx,ty,77)<.28){mb.box(X,1.25,Z+.55,.08,.3,.12,dark);mb.sph(X,1.45,Z+.6,.1,.16,.1,8,6,sty?sty.lc:[2.2,1.1,.35]);}}return;}
- let fc=strawFl?mulc([.42,.34,.22],.9+r*.12):stoneFl?mulc([.44,.42,.39],.9+r*.12):mulc((tx%2)?[.55,.38,.22]:[.5,.34,.2],.92+r*.1);if(sty&&t!==T.DOOR)fc=[fc[0]*sty.ft[0],fc[1]*sty.ft[1],fc[2]*sty.ft[2]];if(t===T.CARPET)fc=[.55,.1,.1];if(t===T.LAVA)fc=[2,.7,.18];if(t===T.DOOR)fc=[.9,.75,.4];
- mb.quad([tx,0,ty],[tx+1,0,ty],[tx+1,0,ty+1],[tx,0,ty+1],fc);
+ let fc=strawFl?mulc([.42,.34,.22],.9+r*.12):stoneFl?mulc([.44,.42,.39],.9+r*.12):rfl===T.SAND?mulc([.6,.5,.34],.96+r*.05):mulc((tx%2)?[.55,.38,.22]:[.5,.34,.2],.92+r*.1);if(sty&&t!==T.DOOR)fc=[fc[0]*sty.ft[0],fc[1]*sty.ft[1],fc[2]*sty.ft[2]];if(t===T.CARPET)fc=[.55,.1,.1];if(t===T.LAVA)fc=[2,.7,.18];if(t===T.WATER&&lng)fc=mulc(G.MOR?[.12,.16,.12]:[.08,.24,.3],.9+r*.2);if(t===T.DOOR)fc=[.9,.75,.4];
+ if(lng&&rfl===T.SAND&&t!==T.WATER&&t!==T.DOOR)mb.mat=3;mb.quad([tx,0,ty],[tx+1,0,ty],[tx+1,0,ty+1],[tx,0,ty+1],fc);mb.mat=0;
  if(strawFl&&t!==T.DOOR){for(let i=0;i<9;i++){const a=h2(tx*9+i,ty,31)*3.14,px=tx+.1+h2(tx,ty*9+i,32)*.8,pz=ty+.1+h2(tx+i,ty,33)*.8;mb.box(px,.012,pz,.3,.012,.025,mulc([.6,.49,.27],.8+h2(i,tx,ty)*.35),a);}if(r>.75)mb.blob(tx+.3+r*.4,0,ty+.5,.25,.05,.2,tx*3+ty,[.56,.46,.25],6,3);}
  if(t===T.CARPET){mb.box(tx+.04,.01,Z,.06,.02,1,[.8,.62,.15]);mb.box(tx+.96,.01,Z,.06,.02,1,[.8,.62,.15]);}
+ if(t===T.WATER&&lng)for(const [i,j] of [[1,0],[-1,0],[0,1],[0,-1]])if(G.tileAt(tx+i,ty+j)!==T.WATER)mb.box(X+i*.43,.09,Z+j*.43,i?.14:1,.18,j?.14:1,mulc(stone,.9+r*.2));// v74: Beckenrand
  switch(t){
  // v74: in Innenräumen fehlten diese Formen, Särge und Pilze waren unsichtbare Hindernisse
  case T.BONES:{const bc=[.8,.76,.66],n=3+Math.floor(r*3);for(let i=0;i<n;i++){const a=h2(tx,ty,140+i)*6.283,px=tx+.2+h2(tx,ty,150+i)*.6,pz=ty+.2+h2(tx,ty,160+i)*.6,l=.1+h2(tx,ty,170+i)*.09;mb.limb(px-Math.cos(a)*l,.035,pz-Math.sin(a)*l,px+Math.cos(a)*l,.045,pz+Math.sin(a)*l,.026,.022,5,bc);for(const q of [-1,1])mb.sph(px+q*Math.cos(a)*l,.045,pz+q*Math.sin(a)*l,.038,.034,.038,6,4,bc);}
