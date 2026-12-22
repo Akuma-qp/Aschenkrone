@@ -1163,8 +1163,12 @@ if __name__ == '__main__':
     from ruestung import RUEST
     from natur import NATUR            # Essen, Pflanzen, Fische, Gartengeräte
     from trophaeen import TROPHAEEN    # Beute der Kreaturen
+    from symbole import SYMBOLE        # Menüs, Orte, Wetter, Casino
+    from tiere import TIERE
     ICONS.update(EQUIP)
     ICONS.update(RUEST)
     ICONS.update(NATUR)
     ICONS.update(TROPHAEEN)
+    ICONS.update(SYMBOLE)
+    ICONS.update(TIERE)
     main()
