@@ -42,8 +42,10 @@ for n in names:
         def bl(k,to,a):
             global c;c=c+(np.array(to)-c)*np.clip(k*a,0,1)
         e=ey;bl(gs(d3(.045,-.125,e[2]-.038),.026),red,.42);bl(gs(d3(0,fy,.806),.017),red,.5);bl(gs(d3(.078,-.03,e[2]-.01),.03)*(ax>.068)[:,None],red,.45);bl(gs(np.hypot((ax-e[0])*.8,(Z-e[2])*1.3)+np.maximum(0,Y+.09)*3,.019),[.66,.42,.34],.22);bl(gs(np.abs(Z-.70),.05),[.74,.51,.40],.5)
-        lip=np.exp(-((ax/.0255)**4+((Z-D.get('lip',.7835))/.0085)**4))[:,None]*(Y<-.10)[:,None];D['lipk']=lip;bl(lip,[.62,.30,.26],.8)
-        bl(np.exp(-((ax/.026)**6+((Z-.7835)/.0011)**2))[:,None]*(Y<-.10)[:,None],[.22,.09,.08],.8)
+        # Lippen genau am echten Lippenspalt: Amorbogen oben, vollere Unterlippe, dunkle Fuge, zarter Schatten darunter
+        sm=D['seam'];o_=np.argsort(np.abs(sm[:,0]));sx=np.abs(sm[o_,0]);wm=sx.max();bx=np.linspace(0,wm,9);sz=np.interp(ax,(bx[1:]+bx[:-1])/2,[sm[o_,2][(sx>=a-.001)&(sx<=b_+.001)].mean() for a,b_ in zip(bx,bx[1:])]);t=np.clip(ax/(wm*1.03),0,1);front=(Y<-.09)
+        hu=.0088*(1-t**2.4)**.8*(1-.20*np.exp(-(ax/.0035)**2));hd_=.0100*(1-t**2.2)**.9;dz=Z-sz;h_=np.where(dz>0,hu,hd_)+1e-5;lip=((1/(1+np.exp((np.abs(dz)-h_)/.0009)))*front*(ax<wm*1.03))[:,None]
+        bl(lip,np.where(dz[:,None]>0,[[.60,.27,.24]],[[.69,.33,.29]]),.86);bl((np.exp(-(dz/.0013)**2)*front*(ax<wm*1.05))[:,None],[.20,.075,.07],.9);bl((np.exp(-((dz+.0145)/.004)**2-(ax/.016)**2)*front)[:,None],[.60,.40,.32],.4)
         az=np.degrees(np.arctan2(ax,-(Y+.045)));el=np.degrees(np.arctan2(Z-.80,np.hypot(X,Y+.045)));hl=np.interp(az,[0,25,45,62,80,95,110,125,150,180],[50,49,40,26,14,18,8,-22,-38,-41]);D['hl']=1
         bl((1/(1+np.exp(-(el-hl-1)/1.6)))[:,None]*(~((ax>.067)&(Z<.835)&(Y>-.065)&(Y<.0)))[:,None],[.16,.11,.085],.93)
         vcol(hi,c);k=q.ramp(q.noise(38,8),.3,.72,g(.86,.80,.78),g(1.0));k2=q.ramp(q.noise(420,3),.35,.6,g(.93,.90,.88),g(1.0));q.col(q.mix(q.mix(q.attr('vc'),k),k2));q.bump(q.noise(900,3),.22,.0006);q.bump(q.noise(110,6),.22,.0012)

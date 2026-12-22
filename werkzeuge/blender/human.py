@@ -2,7 +2,7 @@ import sys;sys.path.insert(0,'/tmp/work/bl')
 import bpy,bmesh,mh,rend,numpy as np,pickle,time,json
 from scipy.spatial import cKDTree
 rng=np.random.default_rng(7);T0=time.time()
-FACE=[('head/head-age-incr',.25),('chin/chin-bones-incr',.35),('cheek/l-cheek-bones-incr',.4),('cheek/r-cheek-bones-incr',.4),('nose/nose-curve-convex',.25)]
+FACE=[('head/head-age-incr',.25),('chin/chin-bones-incr',.35),('cheek/l-cheek-bones-incr',.4),('cheek/r-cheek-bones-incr',.4),('nose/nose-curve-convex',.25),('expression/units/caucasian/mouth-corner-puller',.42),('mouth/mouth-lowerlip-volume-incr',.3),('mouth/mouth-upperlip-volume-incr',.3),('expression/units/caucasian/eye-left-opened-up',.25),('expression/units/caucasian/eye-right-opened-up',.25),('expression/units/caucasian/eyebrows-left-up',.25),('expression/units/caucasian/eyebrows-right-up',.25)]
 import os
 FACE=[(n,w) for n,w in FACE if os.path.exists(mh.D+'targets/'+n+'.target.gz')]
 V,VT,F,FT,G,J=mh.male(FACE);B=mh.toB(V);rend.reset();sc=bpy.context.scene
@@ -49,6 +49,11 @@ def inhead(a):
     if c[2]<.575:return False
     if _mv[a].mean()>.75:return False
     return True
+# Lippenspalt = Rand zwischen Gesicht und (weggelassener) Mundhöhle
+_i=set();_a=set()
+for a,g in zip(F,G):
+    if g=='body':(_i if _mv[a].mean()>.75 else _a).update(a)
+SEAM=np.array([B[i] for i in _i&_a if abs(B[i][0])<.05 and B[i][1]<-.09 and .735<B[i][2]<.775]);print('Spalt',len(SEAM),SEAM[:,0].max(),SEAM[:,2].min(),SEAM[:,2].max())
 head,_=sub('head',inhead)
 hl,_=sub('hands',lambda a:WB[a][:,[11,12]].sum(1).mean()>.25)
 eyes,_=sub('eyes',lambda a:True,('helper-l-eye','helper-r-eye'))
@@ -123,9 +128,9 @@ for sd in(-1,1):
         cards['F'].append([b0,b0+1,b0+3,b0+2]);cards['part'].append('braue')
 # Bart
 def beardmask(c):
-    az,el=elev(c);z=c[:,2];x=np.abs(c[:,0]);lipz=.7835
-    k=(z<np.interp(az,[0,20,35,60,85],[.772,.772,.785,.80,.835]))&(z>np.interp(az,[0,40,90],[.716,.722,.75]))&(c[:,1]<-.045)&(az<92)
-    m=(np.abs(z-(lipz+.0062+x*-.16))<.0045)&(x<.031)&(c[:,1]<-.10)&(c[:,1]>FY+.014)&(z<.7935);return (k&~((x<.024)&(z>.768)))|m
+    az,el=elev(c);z=c[:,2];x=np.abs(c[:,0]);lipz=.7645
+    k=(z<np.interp(az,[0,20,35,60,85],[.737,.737,.752,.785,.835]))&(z>np.interp(az,[0,40,90],[.700,.708,.75]))&(c[:,1]<-.045)&(az<92)
+    m=(np.abs(z-(lipz-x*.25))<.0050)&(x<.034)&(c[:,1]<-.10);return k|m
 FY=co[(np.abs(co[:,0])<.02)&(np.abs(co[:,2]-.81)<.02),1].min();print('nase',FY)
 P,N=tri_sample(head,beardmask,620)
 grow(P,N,lambda p,n:np.array([np.sign(p[0])*1.1*(p[2]>.787),.04,-1.0])+rng.normal(0,.16,3),lambda p:.013 if p[2]>.787 else np.interp(p[2],[.72,.75,.83],[.024,.022,.010]),.0115,2,.13,'bart',grav=.3)
@@ -166,7 +171,7 @@ for n,(k,r) in PL.items():
     uv=l.data.uv_layers[0].data;pad=.004
     for d in uv:u,v=d.uv;d.uv=(r[0]+pad+u*(r[2]-r[0]-2*pad),r[1]+pad+v*(r[3]-r[1]-2*pad))
 bpy.context.view_layer.update()
-pickle.dump(dict(J=J,BN=BN,cards={k:np.array(v) for k,v in cards.items()},B0=B0[:NB],B=B[:NB],WB=WB,ey=ey,zb=zb,hair=None),open('/tmp/work/hum.pkl','wb'))
+pickle.dump(dict(J=J,BN=BN,cards={k:np.array(v) for k,v in cards.items()},B0=B0[:NB],B=B[:NB],WB=WB,ey=ey,zb=zb,hair=None,seam=SEAM),open('/tmp/work/hum.pkl','wb'))
 bm=bmesh.new();bm.from_mesh(tun.data);ed={}
 for e in bm.edges:
     if e.is_boundary:
