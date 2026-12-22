@@ -8,7 +8,8 @@ import bpy
 import numpy as np
 from mathutils import Vector, noise
 
-SIZE = 300
+SIZE = int(os.environ.get('ICON_SIZE', 300))      # kleiner für schnelle Entwürfe
+SAMPLES = int(os.environ.get('ICON_SAMPLES', 72))
 TAU = math.tau
 
 
@@ -17,7 +18,9 @@ def reset():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     s = bpy.context.scene
     s.render.engine = 'CYCLES'
-    s.cycles.samples = 72
+    s.cycles.samples = SAMPLES
+    if os.environ.get('ICON_THREADS'):
+        s.render.threads_mode, s.render.threads = 'FIXED', int(os.environ['ICON_THREADS'])
     s.cycles.use_denoising = True
     s.cycles.max_bounces = 10
     s.render.resolution_x = s.render.resolution_y = SIZE
@@ -1144,7 +1147,7 @@ ICONS = {
     'manatrank': lambda: flask('mana'), 'trank_gross': lambda: flask('gross'), 'tee': tea, 'salbe': salve,
 }
 
-if __name__ == '__main__':
+def main():
     out = sys.argv[1]
     os.makedirs(out, exist_ok=True)
     for name in sys.argv[2:] or ICONS:
@@ -1153,3 +1156,9 @@ if __name__ == '__main__':
         bpy.context.scene.render.filepath = os.path.join(out, name + '.png')
         bpy.ops.render.render(write_still=True)
         print('fertig:', name)
+
+
+if __name__ == '__main__':
+    from ausruestung import EQUIP      # Waffen, Rüstungen, Schmuck
+    ICONS.update(EQUIP)
+    main()

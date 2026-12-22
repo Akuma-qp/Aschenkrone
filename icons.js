@@ -240,13 +240,16 @@ def(['⚠'],'warn');def(['⏭'],'skip');def(['❓'],'qmark');def(['❗'],'excl')
 // alle übrigen Bildzeichen → passendes Ersatz-Icon nach Kategorie
 const FALL='star';
 const RE=/(?:[\u{1F000}-\u{1FAFF}]|[☀-➿]|[⬀-⯿]|[⌀-⏿])️?/gu;
-const KEEP=new Set(['➤','✕','✔','✓','★','✦','✚','♠','♥','♦','♣','♪','♂','♀','↺','✖','⌫','✉','☐','☒']);// Schriftzeichen bleiben Text
+const KEEP=new Set(['➤','✕','✔','✓','★','✦','♠','♥','♦','♣','♪','♂','♀','↺','✖','⌫','✉','☐','☒']);// Schriftzeichen bleiben Text
 const cache=new Map();
 // ---- Gerenderte Icons (icons-art.js) gehen vor; die Vektorzeichnung bleibt Ersatz, bis das Bild entpackt ist oder falls es fehlt
 const ART=window.ICON_ART||{},AI={};
 const AM={'🎒':'rucksack','📜':'schriftrolle','🔨':'hammer','🧪':'heiltrank','🍞':'brot','🥖':'brot','🪵':'holz','🥢':'stock','🟠':'harz','⚔':'schwerter','🗡':'schwert','🛡':'schild','⛨':'schild','🏹':'bogen','❤':'herz','⭐':'stern','🌟':'stern','⚜':'stern',
- '🪙':'muenze','💰':'geldbeutel','📖':'buch','📕':'buch','🗺':'karte','🧭':'kompass','🔒':'schloss','🗝':'schluessel','👑':'krone','🪓':'axt','⚙':'zahnrad','🔷':'kristall','🎯':'zielscheibe'};
-function art(gg,n,x,y,s){const im=AI[n];if(!im)return false;gg.save();gg.imageSmoothingEnabled=true;gg.imageSmoothingQuality='high';gg.drawImage(im,x,y,s,s);gg.restore();return true;}
+ '🪙':'muenze','💰':'geldbeutel','📖':'buch','📕':'buch','🗺':'karte','🧭':'kompass','🔒':'schloss','🗝':'schluessel','👑':'krone','🪓':'axt','⚙':'zahnrad','🔷':'kristall','🎯':'zielscheibe',
+ '📊':'statistik','⚡':'blitz','💨':'stiefel_flug','🏃':'stiefel_flug','🚶':'stiefel','🥾':'stiefel','🍀':'klee','🔮':'kugel','🏠':'haus','🏡':'haus','🪚':'saege','👁':'auge','☑':'haken','✚':'schutzkreuz','✋':'handschuh','🖐':'handschuh'};
+// tint/k: färbt das Bild ein (Stoff in Set-Farbe, edles Metall), Licht und Schatten bleiben erhalten
+function art(gg,n,x,y,s,tint,k){let im=AI[n];if(!im)return false;if(tint){const c=document.createElement('canvas'),q=c.width=c.height=im.naturalWidth,t=c.getContext('2d');t.drawImage(im,0,0);t.globalCompositeOperation='multiply';t.globalAlpha=k==null?1:k;t.fillStyle=tint;t.fillRect(0,0,q,q);t.globalAlpha=1;t.globalCompositeOperation='destination-in';t.drawImage(im,0,0);im=c;}
+ gg.save();gg.imageSmoothingEnabled=true;gg.imageSmoothingQuality='high';gg.drawImage(im,x,y,s,s);gg.restore();return true;}
 Promise.all(Object.keys(ART).map(n=>{const im=new Image();im.src=ART[n];return im.decode().then(()=>{AI[n]=im;}).catch(e=>console.warn('Icon fehlt:',n,e));})).then(()=>{cache.clear();urlC.clear();
  document.querySelectorAll('i.ico').forEach(i=>setIco(i,i.getAttribute('aria-label')));if(window.G&&G.iconsReady)G.iconsReady();});
 function canvasFor(e,px){const k=e+'|'+px;let c=cache.get(k);if(c)return c;c=document.createElement('canvas');c.width=c.height=px;const gg=c.getContext('2d');gg.scale(px/32,px/32);if(art(gg,AM[e],0,0,32)){cache.set(k,c);return c;}g=gg;const m=M[e]||[FALL,'#e8b830'];try{D[m[0]](m[1],m[2]);}catch(err){}g=null;cache.set(k,c);return c;}
@@ -267,7 +270,7 @@ P0.strokeText=function(t,x,y,mw){if(typeof t!=='string'||!RT.test(t))return ST.c
  const s=fsz(this)*1.08,ws=parts.map(p=>typeof p==='string'?MT.call(this,p).width:s*1.06);const W=ws.reduce((a,b)=>a+b,0),al=this.textAlign;let cx=al==='center'?x-W/2:al==='right'||al==='end'?x-W:x;this.textAlign='left';parts.forEach((p,i)=>{if(typeof p==='string')ST.call(this,p,cx,y);cx+=ws[i];});this.textAlign=al;};
 P0.measureText=function(t){if(typeof t==='string'&&RT.test(t)){const s=fsz(this)*1.08;let n=0;const r=t.replace(RE,m=>{if(isIc(m)){n++;return'';}return m;});const w=MT.call(this,r);return{width:w.width+n*s*1.06,actualBoundingBoxAscent:w.actualBoundingBoxAscent,actualBoundingBoxDescent:w.actualBoundingBoxDescent};}return MT.call(this,t);};
 // ---- HTML: Emojis in Texten werden zu <i class="ico">-Bildern (MutationObserver, nur für geänderte Stellen)
-const st=document.createElement('style');st.textContent='i.ico{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em;background-size:contain;background-repeat:no-repeat;background-position:center;font-style:normal}i.ico.art{width:1.5em;height:1.5em;margin:-.2em 0;vertical-align:-.32em}';document.head.appendChild(st);
+const st=document.createElement('style');st.textContent='i.ico{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em;background-size:contain;background-repeat:no-repeat;background-position:center;font-style:normal}i.ico.art{width:1.5em;height:1.5em;margin:-.2em 0;vertical-align:-.32em}.bar i.ico.art{width:1.2em;height:1.2em;margin:0;vertical-align:-.25em}';document.head.appendChild(st);
 const SKIP={SCRIPT:1,STYLE:1,TEXTAREA:1,INPUT:1,OPTION:1,TITLE:1};
 function fixText(n){const t=n.nodeValue;if(!t||!RT.test(t))return;const parts=split(t);if(parts.length===1&&typeof parts[0]==='string')return;const f=document.createDocumentFragment();for(const p of parts){if(typeof p==='string')f.appendChild(document.createTextNode(p));else{const i=document.createElement('i');i.className='ico';i.setAttribute('aria-label',p.e);setIco(i,p.e);f.appendChild(i);}}n.parentNode&&n.parentNode.replaceChild(f,n);}
 function walk(root){if(root.nodeType===3){if(root.parentNode&&!SKIP[root.parentNode.nodeName])fixText(root);return;}if(root.nodeType!==1||SKIP[root.nodeName])return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentNode&&!SKIP[n.parentNode.nodeName]&&RT.test(n.nodeValue)?1:2});const L=[];let n;while((n=w.nextNode()))L.push(n);L.forEach(fixText);}
