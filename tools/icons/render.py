@@ -1161,6 +1161,10 @@ def main():
 if __name__ == '__main__':
     from ausruestung import EQUIP      # Waffen, Rüstungen, Schmuck
     from ruestung import RUEST
+    from natur import NATUR            # Essen, Pflanzen, Fische, Gartengeräte
+    from trophaeen import TROPHAEEN    # Beute der Kreaturen
     ICONS.update(EQUIP)
     ICONS.update(RUEST)
+    ICONS.update(NATUR)
+    ICONS.update(TROPHAEEN)
     main()
