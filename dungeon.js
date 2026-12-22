@@ -6,23 +6,23 @@
 const G=window.G,{T,W,TILE,map,SOLIDS,VDS,BUILD,h2,rnd,pick}=G;
 const KEEP=45*60*1000;// so lange (ms) bleiben gesäuberte Räume nach dem Verlassen leer
 // Stellschrauben für alle langen Dungeons. Ein Dungeon kann sie mit tune:{...} einzeln überschreiben.
-// hp/dmg: Leben und Schaden der Gegner · mobs: Anzahl je Welle · waves: zusätzliche (+) oder weniger (-) Wellen je Raum
-const TUNE={hp:1,dmg:1,mobs:1,waves:0};
+// hp/dmg: Leben und Schaden der Gegner · mobs: Anzahl je Welle · waves: zusätzliche (+) oder weniger (-) Wellen je Raum · traps: Anzahl der Fallen
+const TUNE={hp:1,dmg:1,mobs:1,waves:0,traps:1};
 const PLAN={
  hut:{at:[G.WW+8,1015],w:58,h:50,
-  // r: [x0,y0,x1,y1] · f: Boden · waves: Gegnergruppen nacheinander, '*' = Elite · rest: Rastfeuer · opt: freiwillig
+  // r: [x0,y0,x1,y1] · f: Boden · waves: Gegnergruppen nacheinander, '*' = Elite · rest: Rastfeuer · opt: freiwillig · tr: Anzahl Fallen (Plätze sucht placeTraps)
   rooms:[
-   {id:'ent',n:'Stube',r:[24,42,34,49],f:'WOOD',waves:[['zombie','spider']],props:['BARREL','CRATE','SHELF','TABLE'],pn:7},
-   {id:'cel',n:'Vorratskeller',r:[9,40,20,49],f:'WOOD',waves:[['spider','spider','ghoul']],props:['BARREL','CRATE','SACK','BARREL','SHELF'],pn:16},
-   {id:'tun',n:'Alter Stollen',r:[2,26,6,49],f:'STONEF',waves:[['skeleton','skeleton','skarcher']],props:['ROCK','BONES','MUSH'],pn:9},
-   {id:'lag',n:'Frachtlager',r:[10,28,22,37],f:'STONEF',rest:[13,31],waves:[['zombie','skeleton','skarcher'],['skeleton','ghoul','zombie']],props:['CRATE','CRATE','SACK','BARREL','CART'],pn:18},
-   {id:'kae',n:'Zwinger',r:[26,28,38,38],f:'STRAW',waves:[['wolf','wolf'],['wolf','*wolf']],props:['HAY','BONES','TROUGH','BONES'],pn:12},
-   {id:'tre',n:'Vergessene Kammer',r:[42,30,50,38],f:'STONEF',opt:1,waves:[['*ghoul','spider','spider']],props:['PILLAR','SHELF','BONES'],pn:7},
-   {id:'mid',n:'Alte Gruft',r:[36,14,54,26],f:'STONEF',mini:{base:'legion',name:'Der Käfigmeister',at:[46,18],hp:.55,dmg:.85,abil:['slam','sweep','leap','summon'],minion:'wolf'},waves:[['skeleton']],props:['CRYPT','BONES','PILLAR'],pn:12},
-   {id:'hal',n:'Säulenhalle',r:[14,15,32,25],f:'STONEF',waves:[['skeleton','zombie','skarcher'],['skeleton','ghoul','*skeleton']],props:['BONES','PEW'],pn:7},
-   {id:'gan',n:'Fallengang',r:[2,14,10,22],f:'STONEF',msg:'Zwei Gitter heben sich – eines öffnet eine Abkürzung zurück zum Stollen.',waves:[['skarcher','*zombie']],props:['BONES','ROCK'],pn:4},
+   {id:'ent',n:'Stube',r:[24,42,34,49],f:'WOOD',tr:1,waves:[['zombie','spider']],props:['BARREL','CRATE','SHELF','TABLE'],pn:7},
+   {id:'cel',n:'Vorratskeller',r:[9,40,20,49],f:'WOOD',tr:2,waves:[['spider','spider','ghoul']],props:['BARREL','CRATE','SACK','BARREL','SHELF'],pn:16},
+   {id:'tun',n:'Alter Stollen',r:[2,26,6,49],f:'STONEF',tr:2,waves:[['skeleton','skeleton','skarcher']],props:['ROCK','BONES','MUSH'],pn:9},
+   {id:'lag',n:'Frachtlager',r:[10,28,22,37],f:'STONEF',tr:2,rest:[13,31],waves:[['zombie','skeleton','skarcher'],['skeleton','ghoul','zombie']],props:['CRATE','CRATE','SACK','BARREL','CART'],pn:18},
+   {id:'kae',n:'Zwinger',r:[26,28,38,38],f:'STRAW',tr:2,waves:[['wolf','wolf'],['wolf','*wolf']],props:['HAY','BONES','TROUGH','BONES'],pn:12},
+   {id:'tre',n:'Vergessene Kammer',r:[42,30,50,38],f:'STONEF',tr:2,opt:1,waves:[['*ghoul','spider','spider']],props:['PILLAR','SHELF','BONES'],pn:7},
+   {id:'mid',n:'Alte Gruft',r:[36,14,54,26],f:'STONEF',tr:1,mini:{base:'legion',name:'Der Käfigmeister',at:[46,18],hp:.55,dmg:.85,abil:['slam','sweep','leap','summon'],minion:'wolf'},waves:[['skeleton']],props:['CRYPT','BONES','PILLAR'],pn:12},
+   {id:'hal',n:'Säulenhalle',r:[14,15,32,25],f:'STONEF',tr:3,waves:[['skeleton','zombie','skarcher'],['skeleton','ghoul','*skeleton']],props:['BONES','PEW'],pn:7},
+   {id:'gan',n:'Fallengang',r:[2,14,10,22],f:'STONEF',tr:4,msg:'Zwei Gitter heben sich – eines öffnet eine Abkürzung zurück zum Stollen.',waves:[['skarcher','*zombie']],props:['BONES','ROCK'],pn:4},
    {id:'vor',n:'Stille Kammer',r:[2,2,12,10],f:'STONEF',rest:[7,5],waves:[],props:['PILLAR','SHELF','BONES'],pn:5},
-   {id:'boss',n:'Kammer des Wächters',r:[17,0,41,10],f:'STONEF',boss:1,waves:[],props:['BONES'],pn:5},
+   {id:'boss',n:'Kammer des Wächters',r:[17,0,41,10],f:'STONEF',tr:2,boss:1,waves:[],props:['BONES'],pn:5},
    {id:'sch',n:'Schatzkammer',r:[45,2,54,9],f:'STONEF',waves:[],props:['GOLD','GOLD','BARREL'],pn:7}],
   // [von, nach, Durchgang x0,y0,x1,y1, Gitterfelder x0,y0,x1,y1, öffnet wenn dieser Raum leer ist]
   links:[['ent','cel',21,45,23,46,22,45,22,46,'ent'],['cel','tun',7,43,8,44,8,43,8,44,'cel'],['tun','lag',7,30,9,31,8,30,8,31,'tun'],
@@ -31,51 +31,82 @@ const PLAN={
    ['gan','vor',5,11,6,13,5,12,6,12,'gan'],['vor','boss',13,5,16,6,15,5,15,6,'vor'],['boss','sch',42,5,44,6,43,5,43,6,'boss']],
   // Truhen: die ersten fünf entsprechen den alten Plätzen im Spielstand
   chests:[[10,40],[21,28],[53,14],[3,2],[20,49],[43,30],[49,30],[46,2],[53,2]],
-  fixed:[['HEARTH',29,42],['BED',24,48],['BED',24,49],['PILLAR',18,18],['PILLAR',23,18],['PILLAR',28,18],['PILLAR',18,22],['PILLAR',23,22],['PILLAR',28,22],['PILLAR',21,3],['PILLAR',37,3],['PILLAR',21,8],['PILLAR',37,8],['ALTAR',29,0],['ALTAR',45,14],['CRYPT',39,17],['CRYPT',39,22],['CRYPT',51,22],['STALL',29,30],['STALL',30,30],['STALL',33,30],['STALL',34,30],['STALL',30,36],['STALL',31,36]],
-  traps:[['tun','spike',3,40],['tun','rock',5,36],['tun','dart',4,33],['cel','bear',14,44],['lag','gas',16,33],['tre','spike',46,34],['hal','pendel',16,20],['hal','dart',25,20],['gan','pendel',8,18],['gan','spike',5,20],['gan','spike',6,16],['gan','gas',3,17],['boss','spike',24,5],['boss','spike',34,5]]},
+  rock:'tun',tk:{gan:['pendel','spike','gas','dart']},
+  fixed:[['HEARTH',29,42],['BED',24,48],['BED',24,49],['PILLAR',18,18],['PILLAR',23,18],['PILLAR',28,18],['PILLAR',18,22],['PILLAR',23,22],['PILLAR',28,22],['PILLAR',21,3],['PILLAR',37,3],['PILLAR',21,8],['PILLAR',37,8],['ALTAR',29,0],['ALTAR',45,14],['CRYPT',39,17],['CRYPT',39,22],['CRYPT',51,22],['STALL',29,30],['STALL',30,30],['STALL',33,30],['STALL',34,30],['STALL',30,36],['STALL',31,36]]},
  // Saharim: Mittelpunkt mit Rastfeuer. Erst beide Schöpfwerke (West und Ost), dann hebt sich das Schleusentor.
  zisterne:{at:[G.WW+8,1070],w:62,h:46,
   rooms:[
-   {id:'ent',n:'Brunnenschacht',r:[25,38,37,45],f:'STONEF',waves:[['skorpling','rat','rat']],props:['BARREL','SACK','ROCK','BONES'],pn:9},
-   {id:'hub',n:'Große Zisterne',r:[20,22,42,34],f:'STONEF',rest:[31,28],waves:[['skorpling','skorpling','tarantel'],['krabbler','rat','rat']],props:['BONES','ROCK','BARREL'],pn:8,msg:'Zwei Gitter heben sich. Räume beide Schöpfwerke, dann öffnet sich das Schleusentor.'},
-   {id:'wka',n:'Verschütteter Kanal',r:[4,27,15,34],f:'SAND',waves:[['tarantel','skorpling','skorpling']],props:['ROCK','ROCK','BONES'],pn:12},
-   {id:'wpu',n:'Westliches Schöpfwerk',r:[4,12,15,24],f:'STONEF',waves:[['mummy','skarcher'],['*skorpling','skarcher']],props:['CRATE','BARREL','SACK'],pn:9,msg:'Das westliche Schöpfwerk läuft wieder. Ein Gitter öffnet den kurzen Weg zur Zisterne.'},
-   {id:'oka',n:'Skarabäennest',r:[47,27,58,34],f:'SAND',waves:[['rat','rat','rat'],['rat','rat','*rat']],props:['BONES','ROCK','BONES'],pn:12},
-   {id:'opu',n:'Östliches Schöpfwerk',r:[47,12,58,24],f:'STONEF',waves:[['krabbler','skarcher'],['*rat','tarantel']],props:['CRATE','BARREL','SACK'],pn:9,msg:'Das östliche Schöpfwerk läuft wieder. Ein Gitter öffnet den kurzen Weg zur Zisterne.'},
-   {id:'tre',n:'Versiegelte Nische',r:[4,37,15,43],f:'STONEF',opt:1,waves:[['*mummy']],props:['CRYPT','BONES','PILLAR'],pn:6},
-   {id:'gru',n:'Skorpiongrube',r:[47,37,58,43],f:'SAND',opt:1,waves:[['skorpling','skorpling','*skorpling']],props:['BONES','ROCK'],pn:8},
-   {id:'mid',n:'Schleusenkammer',r:[21,12,41,19],f:'STONEF',mini:{base:'wmumie',name:'Der Schleusenwärter',at:[31,14],hp:.4,dmg:.62,abil:['sweep','slam','summon'],minion:'rat'},waves:[['skorpling']],props:['BONES','PILLAR'],pn:5},
-   {id:'boss',n:'Kammer des Brunnenkriechers',r:[19,0,43,9],f:'STONEF',boss:1,waves:[],props:['BONES'],pn:6},
+   {id:'ent',n:'Brunnenschacht',r:[25,38,37,45],f:'STONEF',tr:1,waves:[['skorpling','rat','rat']],props:['BARREL','SACK','ROCK','BONES'],pn:9},
+   {id:'hub',n:'Große Zisterne',r:[20,22,42,34],f:'STONEF',tr:2,rest:[31,28],waves:[['skorpling','skorpling','tarantel'],['krabbler','rat','rat']],props:['BONES','ROCK','BARREL'],pn:8,msg:'Zwei Gitter heben sich. Räume beide Schöpfwerke, dann öffnet sich das Schleusentor.'},
+   {id:'wka',n:'Verschütteter Kanal',r:[4,27,15,34],f:'SAND',tr:2,waves:[['tarantel','skorpling','skorpling']],props:['ROCK','ROCK','BONES'],pn:12},
+   {id:'wpu',n:'Westliches Schöpfwerk',r:[4,12,15,24],f:'STONEF',tr:2,waves:[['mummy','skarcher'],['*skorpling','skarcher']],props:['CRATE','BARREL','SACK'],pn:9,msg:'Das westliche Schöpfwerk läuft wieder. Ein Gitter öffnet den kurzen Weg zur Zisterne.'},
+   {id:'oka',n:'Skarabäennest',r:[47,27,58,34],f:'SAND',tr:2,waves:[['rat','rat','rat'],['rat','rat','*rat']],props:['BONES','ROCK','BONES'],pn:12},
+   {id:'opu',n:'Östliches Schöpfwerk',r:[47,12,58,24],f:'STONEF',tr:2,waves:[['krabbler','skarcher'],['*rat','tarantel']],props:['CRATE','BARREL','SACK'],pn:9,msg:'Das östliche Schöpfwerk läuft wieder. Ein Gitter öffnet den kurzen Weg zur Zisterne.'},
+   {id:'tre',n:'Versiegelte Nische',r:[4,37,15,43],f:'STONEF',tr:1,opt:1,waves:[['*mummy']],props:['CRYPT','BONES','PILLAR'],pn:6},
+   {id:'gru',n:'Skorpiongrube',r:[47,37,58,43],f:'SAND',tr:2,opt:1,waves:[['skorpling','skorpling','*skorpling']],props:['BONES','ROCK'],pn:8},
+   {id:'mid',n:'Schleusenkammer',r:[21,12,41,19],f:'STONEF',tr:1,mini:{base:'wmumie',name:'Der Schleusenwärter',at:[31,14],hp:.4,dmg:.62,abil:['sweep','slam','summon'],minion:'rat'},waves:[['skorpling']],props:['BONES','PILLAR'],pn:5},
+   {id:'boss',n:'Kammer des Brunnenkriechers',r:[19,0,43,9],f:'STONEF',tr:2,boss:1,waves:[],props:['BONES'],pn:6},
    {id:'sch',n:'Schatzkammer',r:[47,1,57,8],f:'STONEF',waves:[],props:['GOLD','GOLD','BARREL'],pn:7}],
   links:[['ent','hub',30,35,31,37,30,36,31,36,'ent'],['hub','wka',16,30,19,31,18,30,18,31,'hub'],['hub','oka',43,30,46,31,44,30,44,31,'hub'],
    ['wka','wpu',9,25,10,26,9,25,10,25,'wka'],['oka','opu',52,25,53,26,52,25,53,25,'oka'],['wpu','hub',16,23,19,24,17,23,17,24,'wpu'],['opu','hub',43,23,46,24,45,23,45,24,'opu'],
    ['wka','tre',9,35,10,36,9,35,10,35,'wka'],['oka','gru',52,35,53,36,52,35,53,35,'oka'],['hub','mid',30,20,32,21,30,21,32,21,['wpu','opu']],
    ['mid','boss',30,10,32,11,30,11,32,11,'mid'],['boss','sch',44,4,46,5,45,4,45,5,'boss']],
   chests:[[4,12],[58,12],[4,43],[47,1],[57,1],[14,43],[58,43],[41,12]],
-  fixed:[['WATER',23,25,28,31],['WATER',34,25,39,31],['WATER',8,16,11,20],['WATER',51,16,54,20],['PILLAR',21,22],['PILLAR',41,22],['PILLAR',21,34],['PILLAR',41,34],['PILLAR',24,2],['PILLAR',38,2],['PILLAR',24,7],['PILLAR',38,7],['WATER',19,0,21,1],['WATER',41,0,43,1],['WHEEL',12,14],['WHEEL',50,14]],
-  traps:[['ent','spike',28,41],['wka','rock',7,31],['wka','spike',12,29],['wpu','dart',14,18],['wpu','gas',6,22],['oka','spike',50,30],['oka','gas',55,31],['opu','dart',48,18],['opu','spike',56,22],['tre','spike',9,40],['gru','bear',52,40],['mid','dart',26,17],['boss','gas',26,4],['boss','gas',36,4]]},
+  rock:'wka',
+  fixed:[['WATER',23,25,28,31],['WATER',34,25,39,31],['WATER',8,16,11,20],['WATER',51,16,54,20],['PILLAR',21,22],['PILLAR',41,22],['PILLAR',21,34],['PILLAR',41,34],['PILLAR',24,2],['PILLAR',38,2],['PILLAR',24,7],['PILLAR',38,7],['WATER',19,0,21,1],['WATER',41,0,43,1],['WHEEL',12,14],['WHEEL',50,14]]},
  // Morhaven: Weggabelung. Links wenige harte Gegner, rechts viele schwache und Fallen. Ein Weg genügt, beide lohnen sich.
  pestgruft:{at:[G.WW+8,1070],w:60,h:52,
   rooms:[
-   {id:'ent',n:'Pesttor',r:[24,44,36,51],f:'STONEF',waves:[['zombie','rat','rat']],props:['CRYPT','BONES','SACK'],pn:9},
-   {id:'bei',n:'Beinhaus',r:[22,31,38,41],f:'STONEF',rest:[30,33],waves:[['skeleton','skeleton','rat'],['skeleton','skarcher','rat']],props:['BONES','BONES','SHELF','CRYPT'],pn:18,msg:'Zwei Wege: links das Siechenhaus mit wenigen harten Gegnern, rechts der Rattengang mit vielen kleinen und Fallen.'},
-   {id:'sie',n:'Siechenhaus',r:[3,30,17,41],f:'WOOD',waves:[['moorleiche','zombie'],['*zombie','moorleiche']],props:['BED','SACK','SHELF','BARREL'],pn:10},
-   {id:'lei',n:'Leichengrube',r:[3,16,17,27],f:'STONEF',waves:[['*grabghul','aaskraehe'],['grabghul','aaskraehe']],props:['BONES','BONES','CART'],pn:16},
-   {id:'rat',n:'Rattengang',r:[43,26,48,49],f:'STONEF',waves:[['rat','rat','rat'],['rat','rat','rat']],props:['BONES','SACK','MUSH'],pn:10},
-   {id:'kel',n:'Pestkeller',r:[43,14,57,23],f:'STONEF',waves:[['muecken','muecken','rat'],['zombie','rat','rat']],props:['BARREL','CRATE','CAULDRON','MUSH'],pn:14},
-   {id:'zel',n:'Verbotene Zelle',r:[3,3,14,11],f:'STONEF',opt:1,waves:[['*moorleiche','aaskraehe']],props:['BONES','CRYPT','SHELF'],pn:7},
-   {id:'mid',n:'Entweihte Kapelle',r:[22,15,38,28],f:'STONEF',rest:[24,26],mini:{base:'necro',name:'Der Pestdoktor',at:[30,18],hp:.5,dmg:.5,abil:['volley','slam','summon'],minion:'rat'},waves:[['zombie']],props:['BONES'],pn:5,msg:'Der Pestdoktor ist besiegt. Der Weg zum Rattenkönig ist frei, und das Feuer der Kapelle wärmt wieder.'},
-   {id:'boss',n:'Thron des Rattenkönigs',r:[18,0,42,10],f:'STONEF',boss:1,waves:[],props:['BONES','SACK'],pn:9},
+   {id:'ent',n:'Pesttor',r:[24,44,36,51],f:'STONEF',tr:1,waves:[['zombie','rat','rat']],props:['CRYPT','BONES','SACK'],pn:9},
+   {id:'bei',n:'Beinhaus',r:[22,31,38,41],f:'STONEF',tr:2,rest:[30,33],waves:[['skeleton','skeleton','rat'],['skeleton','skarcher','rat']],props:['BONES','BONES','SHELF','CRYPT'],pn:18,msg:'Zwei Wege: links das Siechenhaus mit wenigen harten Gegnern, rechts der Rattengang mit vielen kleinen und Fallen.'},
+   {id:'sie',n:'Siechenhaus',r:[3,30,17,41],f:'WOOD',tr:1,waves:[['moorleiche','zombie'],['*zombie','moorleiche']],props:['BED','SACK','SHELF','BARREL'],pn:10},
+   {id:'lei',n:'Leichengrube',r:[3,16,17,27],f:'STONEF',tr:2,waves:[['*grabghul','aaskraehe'],['grabghul','aaskraehe']],props:['BONES','BONES','CART'],pn:16},
+   {id:'rat',n:'Rattengang',r:[43,26,48,49],f:'STONEF',tr:5,waves:[['rat','rat','rat'],['rat','rat','rat']],props:['BONES','SACK','MUSH'],pn:10},
+   {id:'kel',n:'Pestkeller',r:[43,14,57,23],f:'STONEF',tr:2,waves:[['muecken','muecken','rat'],['zombie','rat','rat']],props:['BARREL','CRATE','CAULDRON','MUSH'],pn:14},
+   {id:'zel',n:'Verbotene Zelle',r:[3,3,14,11],f:'STONEF',tr:2,opt:1,waves:[['*moorleiche','aaskraehe']],props:['BONES','CRYPT','SHELF'],pn:7},
+   {id:'mid',n:'Entweihte Kapelle',r:[22,15,38,28],f:'STONEF',tr:1,rest:[24,26],mini:{base:'necro',name:'Der Pestdoktor',at:[30,18],hp:.5,dmg:.5,abil:['volley','slam','summon'],minion:'rat'},waves:[['zombie']],props:['BONES'],pn:5,msg:'Der Pestdoktor ist besiegt. Der Weg zum Rattenkönig ist frei, und das Feuer der Kapelle wärmt wieder.'},
+   {id:'boss',n:'Thron des Rattenkönigs',r:[18,0,42,10],f:'STONEF',tr:2,boss:1,waves:[],props:['BONES','SACK'],pn:9},
    {id:'sch',n:'Schatzkammer',r:[46,2,56,9],f:'STONEF',waves:[],props:['GOLD','GOLD','BARREL'],pn:7}],
   links:[['ent','bei',30,42,31,43,30,42,31,42,'ent'],['bei','sie',18,35,21,36,20,35,20,36,'bei'],['bei','rat',39,36,42,37,40,36,40,37,'bei'],
    ['sie','lei',9,28,10,29,9,28,10,28,'sie'],['rat','kel',45,24,46,25,45,24,46,24,'rat'],['lei','mid',18,21,21,22,20,21,20,22,'lei'],['kel','mid',39,18,42,19,40,18,40,19,'kel'],
    ['lei','zel',8,12,9,15,8,13,9,13,'lei'],['mid','boss',29,11,31,14,29,13,31,13,'mid'],['boss','sch',43,5,45,6,44,5,44,6,'boss']],
   chests:[[3,16],[57,14],[3,3],[46,2],[56,2],[14,3],[3,41],[48,49]],
-  fixed:[['ALTAR',30,15],['PEW',26,20],['PEW',27,20],['PEW',33,20],['PEW',34,20],['PEW',26,23],['PEW',27,23],['PEW',33,23],['PEW',34,23],['BED',4,32],['BED',4,33],['BED',4,38],['BED',4,39],['BED',14,31],['BED',14,32],['PILLAR',22,4],['PILLAR',38,4],['PILLAR',22,8],['PILLAR',38,8],['PILLAR',25,34],['PILLAR',35,34],['PILLAR',25,38],['PILLAR',35,38]],
-  traps:[['ent','spike',27,47],['bei','bear',30,36],['sie','gas',8,35],['lei','spike',6,24],['lei','spike',13,19],['rat','spike',44,46],['rat','dart',45,42],['rat','bear',46,39],['rat','spike',47,33],['rat','dart',45,30],['kel','gas',50,17],['kel','gas',54,21],['zel','spike',8,7],['boss','gas',24,6],['boss','gas',36,6]]}};
+  tk:{rat:['spike','dart','bear']},
+  fixed:[['ALTAR',30,15],['PEW',26,20],['PEW',27,20],['PEW',33,20],['PEW',34,20],['PEW',26,23],['PEW',27,23],['PEW',33,23],['PEW',34,23],['BED',4,32],['BED',4,33],['BED',4,38],['BED',4,39],['BED',14,31],['BED',14,32],['PILLAR',22,4],['PILLAR',38,4],['PILLAR',22,8],['PILLAR',38,8],['PILLAR',25,34],['PILLAR',35,34],['PILLAR',25,38],['PILLAR',35,38]]}};
 const need=(g,ok)=>g.any?g.need.some(ok):g.need.every(ok);
 G.DPLAN=PLAN;
 const at=(r,x,y)=>(r.y0+y)*W+r.x0+x;
+// Fallen verteilen: an Durchgängen, neben Truhen, an Wänden und auf Laufwegen, nie in der Raummitte.
+// Jede Falle lässt einen fallenfreien Weg zu allen Räumen und Truhen offen (bad = gefährliche Felder).
+const TPLACE={door:['spike','bear','ice','rune','fire','pit'],chest:['bear','gas','spike','thorn','rune','raven'],wall:['dart','fire','gas','spike','ice'],path:['pendel','spike','sand','raven','rune','thorn','pit','dart']};
+const foot=(k,x,y)=>{const o=[],a=k==='gas'||k==='raven'?[-1,-1,1,1]:k==='pendel'?[-1,0,1,0]:k==='sand'||k==='thorn'?[0,0,1,1]:[0,0,0,0];for(let j=a[1];j<=a[3];j++)for(let i=a[0];i<=a[2];i++)o.push([x+i,y+j]);return o;};
+function placeTraps(r,D,Z,bad,kp){const {w,h}=D,b=r.b,dx=Math.floor(w/2);let sd=0;const rn=()=>h2(b.x*5+(sd++)*17,b.y*11+sd*3,4409);
+ const fr=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&!SOLIDS[map[at(r,x,y)]];const no=[[dx,h-1,3],[dx,2,2]];
+ for(const q of D.rooms){if(q.rest)no.push([q.rest[0],q.rest[1],3]);if(q.mini)no.push([q.mini.at[0],q.mini.at[1],2]);}
+ const free=()=>{const seen=new Set([dx+','+(h-1)]),q=[[dx,h-1]];while(q.length){const [x,y]=q.pop();for(const [i,j] of [[1,0],[-1,0],[0,1],[0,-1]]){const X=x+i,Y=y+j,k=X+','+Y;if(seen.has(k)||bad.has(k)||!fr(X,Y))continue;seen.add(k);q.push([X,Y]);}}
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(fr(x,y)&&!bad.has(x+','+y)&&!seen.has(x+','+y))return false;
+  return D.chests.every(([x,y])=>[[1,0],[-1,0],[0,1],[0,-1]].some(([i,j])=>seen.has((x+i)+','+(y+j))));};
+ const put=(k,x,y,z)=>{const F=foot(k,x,y);if(F.some(([X,Y])=>!fr(X,Y)||no.some(n=>Math.max(Math.abs(X-n[0]),Math.abs(Y-n[1]))<n[2]))||r.traps.some(t=>Math.max(Math.abs(t.x-r.x0-x),Math.abs(t.y-r.y0-y))<3))return false;
+  for(const p of F)bad.add(p+'');if(!free()){for(const p of F)bad.delete(p+'');return false;}
+  const tr={k,x:r.x0+x,y:r.y0+y,ph:h2(x,y,77)*6,z:{x0:r.x0+z[0],y0:r.y0+z[1],x1:r.x0+z[2],y1:r.y0+z[3]}};
+  if(k==='dart'){tr.dir=x-z[0]>z[2]-x?1:-1;tr.sx=r.x0+(tr.dir>0?z[0]:z[2]);tr.ex=r.x0+(tr.dir>0?z[2]:z[0]);}r.traps.push(tr);for(const p of F)kp(p[0],p[1],1);return true;};
+ const all=(D.kinds||G.DTRAP[r.id]||['spike','dart','gas']).filter(k=>k!=='rock');
+ const cnt={};
+ for(const q of D.rooms){const z=q.r,[x0,y0,x1,y1]=z,want=Math.round((q.tr||0)*r.tune.traps),K=(D.tk&&D.tk[q.id])||all;if(!want)continue;
+  const mouth=[];for(const l of D.links)for(let y=l[3];y<=l[5];y++)for(let x=l[2];x<=l[4];x++)for(const [i,j] of [[1,0],[-1,0],[0,1],[0,-1]]){const X=x+i,Y=y+j;if(X>=x0&&X<=x1&&Y>=y0&&Y<=y1)mouth.push([X,Y,i,j]);}
+  const ch=D.chests.filter(([x,y])=>x>=x0&&x<=x1&&y>=y0&&y<=y1),mx=(x0+x1)/2,my=(y0+y1)/2,narrow=x1-x0<7;
+  const mid=(x,y)=>Math.abs(x-mx)<(narrow?0:(x1-x0)*.16)&&Math.abs(y-my)<(y1-y0)*.16;
+  const cand={door:()=>{const m=mouth[Math.floor(rn()*mouth.length)];const d=rn()<.5?0:1;return[m[0]+m[2]*d,m[1]+m[3]*d];},
+   chest:()=>{if(!ch.length)return null;const c=ch[Math.floor(rn()*ch.length)];return[c[0]+Math.floor(rn()*5)-2,c[1]+Math.floor(rn()*5)-2];},
+   wall:()=>{const o=Math.floor(rn()*2);return rn()<.5?[rn()<.5?x0+o:x1-o,y0+1+Math.floor(rn()*(y1-y0-1))]:[x0+1+Math.floor(rn()*(x1-x0-1)),rn()<.5?y0+o:y1-o];},
+   path:()=>{const P=mouth.concat(ch),a=P[Math.floor(rn()*P.length)],c=P[Math.floor(rn()*P.length)],t=.25+rn()*.5;return[Math.round(a[0]+(c[0]-a[0])*t+rn()*2-1),Math.round(a[1]+(c[1]-a[1])*t+rn()*2-1)];}};
+  const ord=ch.length?['chest','door','path','wall']:['door','path','wall'];let n=0,c=Math.floor(rn()*ord.length);
+  for(let t=0;t<240&&n<want;t++){const cat=ord[c%ord.length],L=TPLACE[cat].filter(k=>K.includes(k)),pool=(L.length?L:K).slice().sort((a,b)=>(cnt[a]||0)-(cnt[b]||0)||rn()-.5),k=pool[t%5<3?0:Math.floor(rn()*pool.length)],p=cand[cat]();
+   if(!p||p[0]<x0||p[1]<y0||p[0]>x1||p[1]>y1||mid(p[0],p[1])){if(t%12===11)c++;continue;}if(put(k,p[0],p[1],z)){n++;c++;cnt[k]=(cnt[k]||0)+1;}else if(t%12===11)c++;}
+  if(D.rock===q.id)r.traps.push({k:'rock',x:r.x0+Math.round(mx),y:r.y0+y0,ph:0,z:{x0:r.x0+x0,y0:r.y0+y0,x1:r.x0+x1,y1:r.y0+y1}});}
+ // In längeren Durchgängen liegt manchmal eine einzelne Falle neben dem Laufweg
+ for(const l of D.links){if(rn()>.45*r.tune.traps)continue;const L=all.filter(k=>['spike','ice','bear','fire'].includes(k)),T0=[];if(!L.length)break;for(let y=l[3];y<=l[5];y++)for(let x=l[2];x<=l[4];x++)if((x<l[6]-1||x>l[8]+1||y<l[7]||y>l[9])&&(y<l[7]-1||y>l[9]+1||x<l[6]||x>l[8])&&!(x>=l[6]&&x<=l[8]&&y>=l[7]&&y<=l[9]))T0.push([x,y]);
+  if(T0.length){const p=T0[Math.floor(rn()*T0.length)];put(L[Math.floor(rn()*L.length)],p[0],p[1],[l[2],l[3],l[4],l[5]]);}}}
 function build(r,D){const tu=r.tune=Object.assign({},TUNE,D.tune);
  for(const q of D.rooms){if(!q.waves.length||q.mini)continue;const n=Math.max(1,q.waves.length+tu.waves),a=q.waves;q.waves=Array.from({length:n},(_,i)=>{const v=a[Math.min(i,a.length-1)];return Array.from({length:Math.max(1,Math.round(v.length*tu.mobs))},(_,j)=>v[j%v.length]);});}
  const {w,h}=D,b=r.b,wl=T.SWALL;
@@ -95,12 +126,11 @@ function build(r,D){const tu=r.tune=Object.assign({},TUNE,D.tune);
  for(const [t,x0,y0,x1=x0,y1=y0] of D.fixed)for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){S(x,y,T[t]);keep.add(x+','+y);}
  for(const [x,y] of D.chests){S(x,y,T.CHEST);kp(x,y,1);r.chests.push({tx:r.x0+x,ty:r.y0+y,loot:'dungeon',opened:false,at:0});}
  for(const q of D.rooms){if(q.mini)kp(q.mini.at[0],q.mini.at[1],1);if(q.rest){kp(q.rest[0],q.rest[1],1);S(q.rest[0],q.rest[1],T.STONEF);}}
- for(const [id,k,x,y] of D.traps){const z=Z[id],tr={k,x:r.x0+x,y:r.y0+y,ph:h2(x,y,77)*6,z:{x0:r.x0+z.x0,y0:r.y0+z.y0,x1:r.x0+z.x1,y1:r.y0+z.y1}};
-  if(k==='dart'){tr.dir=x-z.x0>z.x1-x?1:-1;tr.sx=r.x0+(tr.dir>0?z.x0:z.x1);tr.ex=r.x0+(tr.dir>0?z.x1:z.x0);}r.traps.push(tr);kp(x,y,1);}
+ const bad=new Set();placeTraps(r,D,Z,bad,kp);
  // Einrichtung: fest je Dungeon, aber nie so, dass ein Feld unerreichbar wird
  const solid=(x,y)=>!!SOLIDS[map[at(r,x,y)]];
- const whole=()=>{const seen=new Uint8Array(w*h),q=[(h-1)*w+dx];seen[q[0]]=1;while(q.length){const i=q.pop(),x=i%w,y=(i-x)/w;for(const [ox,oy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+ox,ny=y+oy,j=ny*w+nx;if(nx<0||ny<0||nx>=w||ny>=h||seen[j]||solid(nx,ny))continue;seen[j]=1;q.push(j);}}
-  for(let i=0;i<w*h;i++)if(!seen[i]&&!solid(i%w,Math.floor(i/w)))return false;
+ const whole=()=>{const seen=new Uint8Array(w*h),q=[(h-1)*w+dx];seen[q[0]]=1;while(q.length){const i=q.pop(),x=i%w,y=(i-x)/w;for(const [ox,oy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+ox,ny=y+oy,j=ny*w+nx;if(nx<0||ny<0||nx>=w||ny>=h||seen[j]||bad.has(nx+','+ny)||solid(nx,ny))continue;seen[j]=1;q.push(j);}}
+  for(let i=0;i<w*h;i++)if(!seen[i]&&!bad.has(i%w+','+Math.floor(i/w))&&!solid(i%w,Math.floor(i/w)))return false;
   return D.chests.every(([x,y])=>[[1,0],[-1,0],[0,1],[0,-1]].some(([ox,oy])=>{const nx=x+ox,ny=y+oy;return nx>=0&&ny>=0&&nx<w&&ny<h&&seen[ny*w+nx];}));};
  let sd=0;const rn=()=>h2(b.x*7+(sd++)*13,b.y*3+sd*5,2973);
  for(const q of D.rooms){const z=Z[q.id];for(let i=0;i<q.pn*1.7;i++){let x=z.x0+Math.floor(rn()*(z.x1-z.x0+1)),y=z.y0+Math.floor(rn()*(z.y1-z.y0+1));const t=T[q.props[Math.floor(rn()*q.props.length)]];
