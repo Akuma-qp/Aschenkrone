@@ -11,6 +11,7 @@ const FILES = [
   './core.js',
   './sound.js',
   './r2d.js',
+  './r3m.js',
   './r3d.js',
   './ui.js',
   './manifest.json',
@@ -18,7 +19,18 @@ const FILES = [
   './icons/icon-512.png',
   './icons/icon-512-maskable.png',
   './icons/apple-touch-icon.png',
-  './icons/favicon-48.png'
+  './icons/favicon-48.png',
+  './modelle/boden_erde.webp',
+  './modelle/boden_gras.webp',
+  './modelle/mensch.bin',
+  './modelle/mensch_f.webp',
+  './modelle/mensch_n.webp',
+  './modelle/natur.bin',
+  './modelle/natur_f.webp',
+  './modelle/natur_n.webp',
+  './modelle/wolf.bin',
+  './modelle/wolf_f.webp',
+  './modelle/wolf_n.webp'
 ];
 
 self.addEventListener('install', event => {

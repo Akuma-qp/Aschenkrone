@@ -63,7 +63,7 @@ elif K=='fichte':
 elif K=='gras':
     for i in range(190):
         x=rng.normal(0,.15);L=rng.uniform(.35,.92)*(1-min(1,abs(x)/.5)*.5);a=rng.choice([0,math.pi])+rng.normal(0,.7);dry=rng.random()<.16;c=np.array([.74,.66,.42]) if dry else G(.10);blade([x,rng.normal(0,.05),-.5],[math.cos(a)*np.sign(x+1e-6)*np.sign(math.cos(a)),math.sin(a)*.4,0],L,rng.uniform(.010,.019),rng.uniform(.05,.55),c*.42,c*1.1)
-    for i in range(7):   # Rispen
+    for i in range(3):   # Rispen
         x=rng.normal(0,.12);t=np.array([x+rng.normal(0,.12),0,rng.uniform(.28,.46)]);stick([x,0,-.5],t,.0028,.0018,[.68,.62,.42],4)
         for k in range(16):q=t-np.array([0,0,k*.009]);e=rng.normal(0,.02,3);leaf(q,[e[0],e[1],.03],[0,-1,0],.026,.009,[.76,.68,.48],'x',0)
 elif K=='boden_gras':
