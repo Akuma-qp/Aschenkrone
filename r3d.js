@@ -275,6 +275,7 @@ function buildDetTex(){try{if(!detPix){const t0=performance.now();detPix=genDeta
 const UVAL={},UB={};const ub=(k,n)=>UB[k]||(UB[k]=UVAL[k]=new Float32Array(n));
 const su1f=(k,a)=>{ub(k,1)[0]=a;gl.uniform1f(L[k],a);},su2f=(k,a,b)=>{const o=ub(k,2);o[0]=a;o[1]=b;gl.uniform2f(L[k],a,b);},su3f=(k,a,b,c)=>{const o=ub(k,3);o[0]=a;o[1]=b;o[2]=c;gl.uniform3f(L[k],a,b,c);},su4f=(k,a,b,c,d)=>{const o=ub(k,4);o[0]=a;o[1]=b;o[2]=c;o[3]=d;gl.uniform4f(L[k],a,b,c,d);},su3fv=(k,v)=>su3f(k,v[0],v[1],v[2]),sum4=(k,m)=>{UVAL[k]=m;gl.uniformMatrix4fv(L[k],false,m);};
 const MD=window.AKM?window.AKM({G,R,C,fs:q=>FSQ(q),sfs:SFS,uv:UVAL,q:()=>({low:0,mid:1,high:2}[G.settings.quality]||0),progS:()=>progS,progM:()=>progM}):null;R.MD=MD;if(MD)R.modelsReady=MD.load;
+const FD=window.AKF?window.AKF({G,R,C,fs:q=>FSQ(q),sfs:SFS,uv:UVAL,q:()=>({low:0,mid:1,high:2}[G.settings.quality]||0),progS:()=>progS,progM:()=>progM}):null;R.FD=FD;
 const UN=['uMO','uVP','uM','uT','uCam','uSun','uSunC','uFog','uFogR','uA','uE','uFl','uAmbS','uAmbG','uTime','uSVP','uSh','uSOn','uSTx','uRes','uExp','uWat','uPL','uPLR','uMS','uStat','uCut','uCutY','uHX','uHF','uGn'];
 function getProg(){const q=G.settings.quality==='high'?2:G.settings.quality==='low'?0:1;let p=R._progs[q];if(!p){p=R._mk(VS,FSQ(q));R._progs[q]=p;gl.useProgram(p);gl.uniform1i(gl.getUniformLocation(p,'uSh'),1);gl.uniform1i(gl.getUniformLocation(p,'uMat'),2);gl.uniform1i(gl.getUniformLocation(p,'uD0'),5);gl.uniform1i(gl.getUniformLocation(p,'uD1'),6);gl.uniform1i(gl.getUniformLocation(p,'uG0'),11);gl.uniform1i(gl.getUniformLocation(p,'uG1'),12);gl.uniform2f(gl.getUniformLocation(p,'uMS'),WW,H);gl.uniform3f(gl.getUniformLocation(p,'uSun'),SUN[0],SUN[1],SUN[2]);}return p;}
 // ---------- Init ----------
@@ -288,7 +289,7 @@ R.init=function(canvas){cv=canvas;if(!R._lh){R._lh=1;canvas.addEventListener('we
   gl.enable(gl.DEPTH_TEST);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
   const s=SUN;su3f('uSun',s[0],s[1],s[2]);
   unitMeshes();buildHV();matTex=null;buildMatTex();buildDetTex();
-  if(MD){MD.initGL(gl);MD.load();}
+  if(MD){MD.initGL(gl);MD.load();}if(FD){FD.initGL(gl);FD.load();}
  progSky=mk(SKVS,SKFS);LK={};for(const u of ['uF','uR','uU','uSun','uHor','uZen','uSC','uTime','uNight','uHalo'])LK[u]=gl.getUniformLocation(progSky,u);{const mb=new MB();const z=[0,0,1];mb.triV([-1,-1,0],[3,-1,0],[-1,3,0],z,z,z,[1,1,1]);skyMesh=upload(mb);}
   R.ok=true;return true;}catch(e){console.error(e);if(!R._safe&&G.settings.quality!=='low'){R._safe=1;G.settings.quality='low';try{G.saveSettings();}catch(_){}R._progs={};return R.init(canvas);}gl=null;return false;}};
 R.resize=function(vw,vh,pr){VW=vw;VH=vh;PR=pr;if(!gl)return;cv.width=Math.round(vw*pr);cv.height=Math.round(vh*pr);cv.style.width=vw+'px';cv.style.height=vh+'px';gl.viewport(0,0,cv.width,cv.height);};
@@ -731,7 +732,7 @@ function drawCat0(c){const x=c.x/TILE,z=c.y/TILE,col=C(c.c),dk=mulc(col,.7),lt=m
 // (v22: homeGeo durch furnGeo ersetzt)
 
 // ===== v22: Möbel & Deko (3D) – Formen aus dem Katalog, Farben je Material =====
-function furnGeo(mb,id,X0,Z0,Y){const d=G.FDECO[id];if(!d)return;const S=G.SHP[d.sh],w=S.w,h=S.h,cx=X0+w/2,cz=Z0+h/2,a=C(d.c1),b=C(d.c2),dk=mulc(a,.7),lt=mulc(a,1.15),gold=[1.1,.85,.3],y=Y;mb.auto=1;
+function furnGeo(mb,id,X0,Z0,Y){const d=G.FDECO[id];if(!d)return;if(FD&&FD.add(mb,id,X0,Y,Z0))return;const S=G.SHP[d.sh],w=S.w,h=S.h,cx=X0+w/2,cz=Z0+h/2,a=C(d.c1),b=C(d.c2),dk=mulc(a,.7),lt=mulc(a,1.15),gold=[1.1,.85,.3],y=Y;mb.auto=1;
  const leg4=(hh,ins,c)=>{for(const sx of [-1,1])for(const sz of [-1,1])mb.box(cx+sx*(w/2-ins),y+hh/2,cz+sz*(h/2-ins),.07,hh,.07,c||dk);};
  try{switch(d.sh){
  case'bed1':mb.blob(cx,y+.08,cz,.42,.12,.48,3,a,7,4);mb.box(cx,y+.17,cz+.1,.62,.04,.5,b);break;
@@ -829,8 +830,8 @@ function decorGeo0(mb,r){if(r.dungeon||r.player)return;let kind=r.b&&(r.b.id||r.
   else{mb.cyl(X,th,Z,.13,.11,.025,10,[.75,.72,.65]);if(rr>.4){mb.cyl(X+.25,th,Z-.1,.03,.03,.2,6,[.95,.92,.85]);mb.sph(X+.25,th+.24,Z-.1,.025,.045,.025,5,3,[2.6,1.8,.6]);}}}
  if(kind==='home'||/^h\d/.test(kind)||kind==='farm'){const cx=X0+Wd/2,cz=Z0+r.h-1.6;mb.box(cx,.012,cz,1.6,.02,1,[[.55,.25,.18],[.3,.4,.55],[.45,.35,.2]][Math.floor(hs(9)*3)]);}}
 const chunks=new Map(),roomMeshes=new Map();
-R.dirtyTile=(tx,ty)=>{if(!gl)return;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const k=Math.floor((tx+dx)/CH)+','+Math.floor((ty+dy)/CH);for(const kk of [k,'f'+k]){const ch=chunks.get(kk);if(ch){if(ch.main)gl.deleteBuffer(ch.main.buf);if(ch.water)gl.deleteBuffer(ch.water.buf);if(ch.gh)gl.deleteBuffer(ch.gh.buf);chunks.delete(kk);}}}};
-function roomMesh(r){const ver=r.player?G.homeV:r.show?G.showV:0;let m=roomMeshes.get(r.id);if(m&&m._v!==ver){gl.deleteBuffer(m.buf);roomMeshes.delete(r.id);m=null;}if(!m){const mb=new MB();for(let ty=r.y0-1;ty<=r.y0+r.h;ty++)for(let tx=r.x0-1;tx<=r.x0+r.w;tx++)interiorGeo(mb,tx,ty);if(r.player)for(const it of G.homeItems())furnGeo(mb,it.i,r.x0+it.x,r.y0+it.y,0);if(r.show)for(const it of G.showcase())if(!it.sold)furnGeo(mb,it.i,r.x0+it.x,r.y0+it.y,0);decorGeo(mb,r);if(r.roul)roulGeo(mb,r.roul.x+.75,r.roul.y+1);if(r.board)boardGeo(mb,r.board.x+1,r.board.y);m=upload(mb);m._v=ver;roomMeshes.set(r.id,m);}return m;}
+R.dirtyTile=(tx,ty)=>{if(!gl)return;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const k=Math.floor((tx+dx)/CH)+','+Math.floor((ty+dy)/CH);for(const kk of [k,'f'+k]){const ch=chunks.get(kk);if(ch){if(ch.main)gl.deleteBuffer(ch.main.buf);if(ch.water)gl.deleteBuffer(ch.water.buf);if(ch.gh)gl.deleteBuffer(ch.gh.buf);if(ch.furn)FD.free(ch.furn);chunks.delete(kk);}}}};
+function roomMesh(r){const ver=(r.player?G.homeV:r.show?G.showV:0)+(FD&&FD.on()?'n':'a');let m=roomMeshes.get(r.id);if(m&&m._v!==ver){gl.deleteBuffer(m.buf);if(m.furn)FD.free(m.furn);roomMeshes.delete(r.id);m=null;}if(!m){const mb=new MB();for(let ty=r.y0-1;ty<=r.y0+r.h;ty++)for(let tx=r.x0-1;tx<=r.x0+r.w;tx++)interiorGeo(mb,tx,ty);if(r.player)for(const it of G.homeItems())furnGeo(mb,it.i,r.x0+it.x,r.y0+it.y,0);if(r.show)for(const it of G.showcase())if(!it.sold)furnGeo(mb,it.i,r.x0+it.x,r.y0+it.y,0);decorGeo(mb,r);if(r.roul)roulGeo(mb,r.roul.x+.75,r.roul.y+1);if(r.board)boardGeo(mb,r.board.x+1,r.board.y);m=upload(mb);m._v=ver;m.furn=mb.furn?FD.end(mb):null;roomMeshes.set(r.id,m);}return m;}
 // v61: lebendiges Wasser – Seerosen, Seegras, Tang, Korallen, Schilf am Ufer, Fische/Haie/Wale als Deko
 const FISHM=new Map();let FISHK=null;
 const wSurf=(tx,ty)=>(hv(tx,ty)+hv(tx+1,ty)+hv(tx,ty+1)+hv(tx+1,ty+1))/4-.15;
@@ -889,7 +890,7 @@ function buildChunk(cx,cy,lod){const x0=cx*CH,y0=cy*CH;
  for(const b of G.BUILD)if(Math.floor(b.x/CH)===cx&&Math.floor(b.y/CH)===cy)buildingGeo(mb,b);
  {const L=G.VIDX&&G.VIDX.get(cx+','+cy);if(L)for(const it of L){const S=G.SHP[G.FDECO[it.i].sh];furnGeo(mb,it.i,it.x,it.y,groundH(it.x+S.w/2,it.y+S.h/2));}}
  if(mb.nat){grs.sort((a,b)=>h2(a[0]*97|0,a[2]*89|0,5)-h2(b[0]*97|0,b[2]*89|0,5));for(const g of grs)NT(mb,'gras',...g);}
- FISHK=null;return{main:upload(mb),water:upload(wm),nat:mb.nat?MD.natEnd(mb.nat):null};}
+ FISHK=null;return{main:upload(mb),water:upload(wm),nat:mb.nat?MD.natEnd(mb.nat):null,furn:mb.furn?FD.end(mb):null};}
 let B=null;
 let CM=0,CMA=null,DMO=0,lastMO=-1;
 function near(c,s){if(!s)return false;const k=(c[0]+c[1]+c[2])/((s[0]+s[1]+s[2])||1);if(k<.4||k>1.5)return false;return Math.abs(c[0]/k-s[0])<.07&&Math.abs(c[1]/k-s[1])<.07&&Math.abs(c[2]/k-s[2])<.07;}
@@ -1449,15 +1450,15 @@ R.render=function(){if(!gl||R.lost)return;const P=G.P;{const np=getProg();if(np!
  const vis=fp?(wx,wz,m)=>{const dx=wx-camE[0],dz=wz-camE[2];const dd=dx*dx+dz*dz;if(dd>(fogFar+m)*(fogFar+m))return false;return dd<36||dx*FPF[0]+dz*FPF[2]>-m-3;}:(G.camRot||(G.camTilt!=null&&Math.abs(G.camTilt-.893)>.05)?(wx,wz,m)=>Math.hypot(wx-camT[0],wz-camT[2])<fogFar+m:(wx,wz,m)=>Math.abs(wx-camT[0])<fogFar+m&&wz-camT[2]<12+m&&camT[2]-wz<fogFar+m);
  let CUTV=null;const scene=()=>{
  // Chunks
- const nowMs=performance.now();let built=0,builtG=0;const waters=[];if(inRoom){if(!SP)gl.uniform1f(L.uStat,1);draw(roomMesh(G.room),I4,WHITE,1,0);if(!SP)R._built=built+builtG;if(!SP)gl.uniform1f(L.uStat,0);}const ccx=fp?camE[0]/CH:(camT[0]-Math.sin(G.camRot||0)*4)/CH,ccz=fp?camE[2]/CH:(camT[2]-Math.cos(G.camRot||0)*4)/CH,rad=inRoom?-99:(fogFar+14)/CH;
+ const nowMs=performance.now();let built=0,builtG=0;const waters=[];if(inRoom){if(!SP)gl.uniform1f(L.uStat,1);{const rm=roomMesh(G.room);draw(rm,I4,WHITE,1,0);if(rm.furn)FD.draw(rm.furn);}if(!SP)R._built=built+builtG;if(!SP)gl.uniform1f(L.uStat,0);}const ccx=fp?camE[0]/CH:(camT[0]-Math.sin(G.camRot||0)*4)/CH,ccz=fp?camE[2]/CH:(camT[2]-Math.cos(G.camRot||0)*4)/CH,rad=inRoom?-99:(fogFar+14)/CH;
  const cand=[];for(let cy=Math.floor(ccz-rad);cy<=Math.ceil(ccz+rad);cy++)for(let cx=Math.floor(ccx-rad);cx<=Math.ceil(ccx+rad);cx++){if(cx<0||cy<0||cx*CH>=W||cy*CH>=H)continue;if((cx*CH>=WW)!==inRoom)continue;const dx=(cx+.5)*CH-ccx*CH,dz=(cy+.5)*CH-ccz*CH,dd=Math.hypot(dx,dz);if(dd>fogFar+CH*.7)continue;if(!inView(cx,cy))continue;cand.push([cx,cy,dd]);}
  cand.sort((a,b)=>a[2]-b[2]);if(!SP)gl.uniform1f(L.uStat,1);if(!SP&&L.uCut){if(!fp&&G.P&&!G.P.dead&&!R.noCut){const px0=G.P.x/TILE,pz0=G.P.y/TILE,py0=groundH(px0,pz0)+.9,m=VP;const cx=m[0]*px0+m[4]*py0+m[8]*pz0+m[12],cy=m[1]*px0+m[5]*py0+m[9]*pz0+m[13],cw=m[3]*px0+m[7]*py0+m[11]*pz0+m[15];if(cw>0){CUTV={c:[(cx/cw*.5+.5)*cv.width,(cy/cw*.5+.5)*cv.height,cv.height*.088,cw-.35],y:py0-.15};const dpl=Math.hypot(px0-camE[0],py0-camE[1],pz0-camE[2]);gl.uniform4f(L.uCut,(cx/cw*.5+.5)*cv.width,(cy/cw*.5+.5)*cv.height,cv.height*.088,cw-.35);/* v24: Bildtiefe statt Abstand – zuverlässig auch bei vielen Bäumen */gl.uniform1f(L.uCutY,py0-.15);}else gl.uniform4f(L.uCut,0,0,0,0);}else gl.uniform4f(L.uCut,0,0,0,0);}const lim=chunks.size<4?8:fp?2:1;
  for(const [cx,cy,dd] of cand){const key=cx+','+cy,far=fp&&!inRoom&&dd>CH*(q==='high'?2.4:1.6);let ch=chunks.get(key);
   if(far&&!ch){const fk2='f'+key;ch=chunks.get(fk2);if(!ch){if(built>=lim)continue;ch=buildChunk(cx,cy,1);chunks.set(fk2,ch);built++;}}
-  else if(!ch){if(built>=lim){const f2=chunks.get('f'+key);if(f2){f2.used=nowMs;draw(f2.main,I4,WHITE,1,0);if(f2.nat)MD.natDraw(f2.nat,dd,SP);if(f2.water&&!SP)waters.push(f2.water);}continue;}ch=buildChunk(cx,cy);chunks.set(key,ch);built++;}
-  ch.used=nowMs;draw(ch.main,I4,WHITE,1,0);if(ch.nat)MD.natDraw(ch.nat,dd,SP);if(ch.water&&!SP)waters.push(ch.water);if(fp&&!SP&&q!=='low'&&!inRoom&&!far&&!ch.nat){const gdx=(cx+.5)*CH-camE[0],gdz=(cy+.5)*CH-camE[2];if(gdx*gdx+gdz*gdz<(CH*1.6)*(CH*1.6)){if(ch.gh===undefined&&builtG<1){ch.gh=buildGrassHi(cx,cy);builtG++;}if(ch.gh)draw(ch.gh,I4,WHITE,1,0);}}}
+  else if(!ch){if(built>=lim){const f2=chunks.get('f'+key);if(f2){f2.used=nowMs;draw(f2.main,I4,WHITE,1,0);if(f2.nat)MD.natDraw(f2.nat,dd,SP);if(f2.furn)FD.draw(f2.furn);if(f2.water&&!SP)waters.push(f2.water);}continue;}ch=buildChunk(cx,cy);chunks.set(key,ch);built++;}
+  ch.used=nowMs;draw(ch.main,I4,WHITE,1,0);if(ch.nat)MD.natDraw(ch.nat,dd,SP);if(ch.furn)FD.draw(ch.furn);if(ch.water&&!SP)waters.push(ch.water);if(fp&&!SP&&q!=='low'&&!inRoom&&!far&&!ch.nat){const gdx=(cx+.5)*CH-camE[0],gdz=(cy+.5)*CH-camE[2];if(gdx*gdx+gdz*gdz<(CH*1.6)*(CH*1.6)){if(ch.gh===undefined&&builtG<1){ch.gh=buildGrassHi(cx,cy);builtG++;}if(ch.gh)draw(ch.gh,I4,WHITE,1,0);}}}
  if(!SP)gl.uniform1f(L.uStat,0);if(!SP&&L.uCut)gl.uniform4f(L.uCut,0,0,0,0);
- if(!SP)for(const [k2,ch] of chunks)if(nowMs-ch.used>3000){if(ch.main)gl.deleteBuffer(ch.main.buf);if(ch.water)gl.deleteBuffer(ch.water.buf);if(ch.gh)gl.deleteBuffer(ch.gh.buf);if(ch.nat)MD.natFree(ch.nat);chunks.delete(k2);}else if(ch.gh&&!fp){gl.deleteBuffer(ch.gh.buf);ch.gh=undefined;}
+ if(!SP)for(const [k2,ch] of chunks)if(nowMs-ch.used>3000){if(ch.main)gl.deleteBuffer(ch.main.buf);if(ch.water)gl.deleteBuffer(ch.water.buf);if(ch.gh)gl.deleteBuffer(ch.gh.buf);if(ch.nat)MD.natFree(ch.nat);if(ch.furn)FD.free(ch.furn);chunks.delete(k2);}else if(ch.gh&&!fp){gl.deleteBuffer(ch.gh.buf);ch.gh=undefined;}
  // Dynamische Weltobjekte
  if(!G.room&&!SP)drawFish(vis);
  if(G.room&&G.room.zrect){const r=G.room;for(let k=0;k<r.zrect.length;k++){if(r.revM&(1<<k))continue;const z=r.zrect[k];const x0=r.x0+z.x0-.45,x1=r.x0+z.x1+1.45,z0=r.y0+z.y0-.45,z1=r.y0+z.y1+1.45;B=mTRS((x0+x1)/2,2.26,(z0+z1)/2,0,0,0,1,1,1);part(U.box,0,0,0,0,0,0,x1-x0,.12,z1-z0,[0,0,0]);}}
@@ -1524,7 +1525,7 @@ R.render=function(){if(!gl||R.lost)return;const P=G.P;{const np=getProg();if(np!
   if(p.k==='heart'){const sc=.09+(1-Math.min(1,p.life))*.05,hc=C(p.c);B=mTRS(x,py,z,-(G.camYaw||0),0,0,1,1,1);part(U.sph,-sc*.48,sc*.35,0,0,0,0,sc*1.15,sc*1.15,sc*.6,hc,.4,al);part(U.sph,sc*.48,sc*.35,0,0,0,0,sc*1.15,sc*1.15,sc*.6,hc,.4,al);part(U.cone,0,sc*.25,0,Math.PI,0,0,sc*1.9,sc*1.3,sc*.6,hc,.4,al);continue;}
   if(p.k==='dust'){const f=1-p.life/.6,r=.06+f*.13;B=mTRS(x,gy+.06+f*.15,z,0,0,0,1,1,1);part(U.sph,0,0,0,0,0,0,r,r*.6,r,C(p.c),0,.22*(1-f));continue;}
   B=mTRS(x,py,z,0,0,0,1,1,1);const r=p.k==='blood'?.045:p.k==='chunk'?.07:p.smoke?.09:.055;part(U.sph,0,0,0,0,0,0,r,r,r,C(p.c),p.k==='blood'||p.k==='chunk'?0:.6,al);}
- if(MD)MD.flush(SP,CUTV);
+ if(MD)MD.flush(SP,CUTV);if(FD)FD.flush(SP,CUTV);
  return {waters,ghosts};};
  const shOn=!inRoom&&q!=='low'&&R.shadows!==false;let res;
  R._shF=(R._shF||0)+1;const shReuse=shOn&&R._shSVP&&R._shF%2===0&&shFB&&shSize===(q==='high'?2048:1536)&&R._shFp===fp;
@@ -1657,5 +1658,5 @@ R.preview=function(cv2,o){if(!gl||R.lost||!R.ok||!U.sph)return false;const w=cv2
   const sp=SP;SP=false;NOLOD=true;try{drawChar(X*TILE,Zc*TILE,o);if(MD)MD.flush(false);}finally{NOLOD=false;}SP=sp;
   gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,pvBuf);const d=pvImg.data,row=w*4;for(let y=0;y<h;y++)d.set(pvBuf.subarray((h-1-y)*row,(h-y)*row),y*row);g2.setTransform(1,0,0,1,0,0);g2.clearRect(0,0,w,h);g2.putImageData(pvImg,0,0);
  }catch(e){console.warn(e);return false;}finally{gl.bindFramebuffer(gl.FRAMEBUFFER,null);if(cv)gl.viewport(0,0,cv.width,cv.height);}return true;};
-R.dispose=function(){for(const [k,ch] of chunks){if(gl){if(ch.main)gl.deleteBuffer(ch.main.buf);if(ch.water)gl.deleteBuffer(ch.water.buf);if(ch.nat)MD.natFree(ch.nat);}}chunks.clear();};
+R.dispose=function(){for(const [k,ch] of chunks){if(gl){if(ch.main)gl.deleteBuffer(ch.main.buf);if(ch.water)gl.deleteBuffer(ch.water.buf);if(ch.nat)MD.natFree(ch.nat);if(ch.furn)FD.free(ch.furn);}}chunks.clear();};
 })();
