@@ -46,7 +46,7 @@
 .held input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--t);border:3px solid var(--g)}
 .held .sw{width:44px;height:44px;border-radius:50%;border:2px solid var(--l);padding:0;display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer}
 .held .sw.on{border:3px solid var(--g);box-shadow:inset 0 0 0 3px var(--p)}
-.held .sw.frei{background:var(--p2);border:2px dashed var(--m);overflow:hidden}.held .sw.frei input{position:absolute;inset:-6px;width:60px;height:60px;opacity:0;cursor:pointer}
+.held .sw.frei{background:var(--p2);border:2px dashed var(--m);overflow:hidden}.held .sw.frei.on{border:3px solid var(--g)}.held .sw.frei input{position:absolute;inset:-6px;width:60px;height:60px;opacity:0;cursor:pointer}
 .held .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px}
 .held .ht{border:2px solid var(--l);background:var(--p2);border-radius:10px;padding:0 4px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:14px;overflow:hidden;position:relative}
 .held .ht.on{border-color:var(--g)}
