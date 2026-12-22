@@ -280,7 +280,7 @@ async function getSample(){if(sampleFn)return sampleFn;if(aiOff)return null;if(!
 setTimeout(()=>{getSample();},1500);
 ui.openChat=n=>openChat(n);function openChat(n){chatNpc=n;G.attackHeld=false;$('chatName').textContent='💬 '+n.name;const log=$('chatLog');log.innerHTML='';const hist=G.P.chat[n.id]||[];
  hist.slice(-8).forEach(h=>addMsg(h.r,h.t,n));const a=G.affOf(n.id);const gr=a<=-35?`${n.short} dreht sich weg und will nicht mit dir reden.`:(G.chatGreet(n)||G.pick(n.greet||['Sei gegrüßt.']));addMsg('n',gr,n);G.voice&&G.voice.speak(n,gr);chatHead(n);
- $('chatNote').textContent=aiOff||!window.claude?'Wähle, was dein Ritter sagt. (Freie KI-Antworten sind gerade nicht verfügbar – die Figuren antworten kurz.)':'Wähle, was dein Ritter sagt. Freundlich oder frech – die Figur merkt es sich.';
+ $('chatNote').textContent='Wähle, was dein Ritter sagt. Freundlich oder frech – die Figur merkt es sich.';
  renderOpts(n);$('chat').classList.add('show');}
 function chatHead(n){const a=G.affOf(n.id),nm=G.affName(a);$('chatName').innerHTML='';const t=document.createElement('span');t.textContent='💬 '+n.name;const b=document.createElement('small');b.className='affB '+(a>=10?'ag':a<=-15?'ab':'an');b.textContent=nm;$('chatName').appendChild(t);$('chatName').appendChild(b);}
 function renderOpts(n){const box=$('chatOpts');box.innerHTML='';const a=G.affOf(n.id);const L=a<=-35?[{t:'Es tut mir leid, wie ich mich benommen habe.',tone:'f',topic:'sorry',fb:()=>'Hm. Na gut. Aber nur dieses eine Mal.'}]:G.chatOpts(n);
