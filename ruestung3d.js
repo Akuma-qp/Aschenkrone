@@ -1,0 +1,29 @@
+'use strict';
+// ---------- Ausrüstung an den Figuren (3D) ----------
+// Legt fertige Modelle (modelle/rs_<set>_m|f, gebaut mit werkzeuge/blender/ruestung3d.py) über die Figuren aus r3m.js.
+// Sie hängen an denselben Knochen. Fehlt ein Teil oder eine Datei, zeichnet r3d.js die ganze Figur wie bisher.
+window.AKRS=function(M,api){
+const {G}=api,can0=M.can,char0=M.char,W1=[1,1,1],DA={ritter:1,waldlaeufer:1,umhang:1},DATEI=(set,o)=>'rs_'+set+(o.fem?'_f':'_m');
+// Welche alten Merkmale ein Teil ersetzt und welche Körperteile darunter verschwinden
+const ERSATZ={helm:['helm','hood','hat','witch','turban','beak','beakHat','diadem'],chest:['plate','coat','feath'],legs:[],boots:[],cape:['cape']};
+const WEG={ritter_helm:['head','eyes'],ritter_chest:['hands','tunika','borte','guertel','schnalle','beutel'],ritter_boots:['stiefel'],waldlaeufer_chest:['borte','guertel','schnalle','beutel'],waldlaeufer_boots:['stiefel'],waldlaeufer_legs:['hose']};
+const KOERPER=['head','hands','eyes','tunika','borte','hose','stiefel','guertel','schnalle','beutel'],OHNE_HAAR={ritter_helm:1};
+let wo=null,wk=null;
+// Teile dieser Figur: [[Modellname, Farbe], …] oder null, wenn etwas fehlt
+function teile(o){if(wo===o)return wk;wo=o;wk=null;const rs=o.rs;if(!rs&&!o.cape||!M.on||o.dress||o.robe||o.skirt)return null;const L=[];
+ for(const s of ['helm','chest','legs','boots']){const t=rs&&rs[s];if(t){if(!DA[t[0]])return null;L.push([t[0]+'_'+s,t[1],s,DATEI(t[0],o)]);}}
+ if(o.cape)L.push(['umhang_cape',o.cape,'cape',DATEI('umhang',o)]);let da=1;for(const t of L)if(!M.want(t[3]))da=0;return wk=da&&L.length?L:null;}
+const ohne=(o,L)=>{const q=Object.assign({},o);for(const t of L)for(const k of ERSATZ[t[2]])q[k]=null;return q;};
+M.can=o=>{const L=teile(o);return L?can0(ohne(o,L)):can0(o);};
+M.char=function(o,W,s,px){const L=teile(o);if(!L)return char0(o,W,s,px);const ws=char0(ohne(o,L),W,s,px),Q=M.queue(),e=Q[Q.length-1],r=M.data[e.n].h.r,weg={};
+ for(const t of L){for(const k of WEG[t[0]]||[])weg[k]=1;if(OHNE_HAAR[t[0]]){e.hr=null;e.rg=e.rg.slice(0,1);}}
+ if(weg.tunika===undefined&&L.some(t=>t[0]==='waldlaeufer_chest'))e.T.set([.78,.70,.56],3);if(L.some(t=>t[0]==='ritter_legs'))e.T.set([.42,.33,.27],6);
+ const rg=[];for(const k of KOERPER)if(!weg[k]){const a=r[k],l=rg[rg.length-1];if(!a)continue;if(l&&l[0]+l[1]===a[0])l[1]+=a[1];else rg.push(a.slice());}
+ e.rg=rg.concat(e.rg.slice(1));
+ // Leder nimmt Farbe matter an als das Tuch des Umhangs
+ for(const [,c,s2,n] of L){const f=c?api.C(c):W1,T=new Float32Array(30).fill(1);const g=(f[0]+f[1]+f[2])/3;T.set(f.map(v=>s2==='cape'?.05+v*1.05:.05+(v*.55+g*.45)*.86),3);T.set(s2==='helm'?[.80,.72,.50]:[.70,.54,.43],6);T.set(f.map(v=>.06+v*.64),9);const h=M.data[n].h.r,q=[h[s2]];if(s2==='chest'&&h.koecher&&!o.cape)q.push(h.koecher);Q.push({n,M:e.M,B:e.B,T,fl:e.fl,rg:q,hr:null,T2:null});}
+ return ws;};
+// Waffe in der Hand: starr, W = Lage der Hand (Griff im Ursprung, Klinge nach unten). false = alte Form
+const STARR=new Float32Array(228);for(let i=0;i<19;i++)for(let k=0;k<3;k++)STARR[i*12+k*5]=1;
+M.waffe=(kind,W,c)=>{if(kind!=='sword'&&kind!=='bow'&&kind!=='longbow'||!M.on||!M.want('rs_waffe_m'))return false;const f=kind==='sword'&&c?api.C(c):W1,T=new Float32Array(30).fill(1);T.set([.72,.66,.60],6);T.set(f.map(v=>.06+v*.64),9);M.queue().push({n:'rs_waffe_m',M:Float32Array.from(W),B:STARR,T,fl:0,rg:[M.data.rs_waffe_m.h.r[kind]],hr:null,T2:null});return true;};
+return M;};

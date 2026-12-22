@@ -19,7 +19,7 @@ const sfx=(n,o)=>{if(G.sfx)G.sfx(n,o);};
 // ===================== Einstellungen & Schwierigkeit =====================
 const SETK='eichenhain_settings_v2',SAVEK='eichenhain_save_v5',SAVEK4='eichenhain_save_v4';
 G.settings={mode:'3d',quality:'mid',diff:'normal',dmgNums:true,zoom:'normal',cam:'top',invX:'0',invY:'0',sens:'1',rd:'auto',win:'window',fps:'60',gui:'112',mini:'140',vMaster:80,vSfx:80,vMusic:55,vVoice:85,voices:'speech',rscale:'1',dynres:'1',parts:'1',bright:100,contrast:100,sat:100,fov:'60',clock:'1',qbox:'1',showFps:'0',joy:'1',vib:'1',muteBg:'1',autosave:'10',cb:'none',flash:'1',arach:'0'};
-try{const s=JSON.parse(localStorage.getItem(SETK)||'null');if(s)Object.assign(G.settings,s);}catch(e){}
+try{const s=JSON.parse(localStorage.getItem(SETK)||'null');if(s)Object.assign(G.settings,s);else if((navigator.deviceMemory||8)<=3)G.settings.quality='low';}catch(e){}// v81: Handys mit wenig Speicher starten auf Niedrig
 // v23: alte GUI-Stufen auf die neue (etwas größere) Skala heben
 if(!G.settings.guiV){G.settings.gui=({'85':'95','100':'112','120':'128','140':'145'})[G.settings.gui]||G.settings.gui;G.settings.guiV=23;}
 G.saveSettings=()=>{try{localStorage.setItem(SETK,JSON.stringify(G.settings));}catch(e){}};
@@ -719,7 +719,40 @@ function lootItem(key,ilvl,rar,o){o=o||{};if(WKIND[key])return genItem('weapon',
 const sellPrice=it=>it.stack?(STACK[it.id].sell||0)*it.count:Math.min(it.cv!=null?it.cv:Infinity,Math.round((4+pw(it.ilvl)*1.5)*(1+it.rarity*it.rarity*.9)*(it.pre&&PRE[it.pre].best?1.3:1)));
 Object.assign(G,{PRE,rollPre,reqLvl,iname,reforgeCost,itemEff,RAR,RMULT,rollRar,METAL,AFX,SLOTN,WKIND,SETS,STACK,mkStack,genItem,sellPrice,itemScore,lootItem});
 
-function drawIcon(g,it,s){const c=RAR[it.rarity||0].c;let mt=METAL[it.rarity||0];if(it.set){const S=SETS[it.set];if(S.mat==='leather')mt=['#7a5a32','#86653a','#946f40','#a07a48','#b08850','#c09858'][it.rarity||0];else if(S.mat==='cloth')mt=S.c;}g.save();g.scale(s/32,s/32);g.lineCap='round';g.lineJoin='round';g.lineWidth=1.5;
+// Gerendertes Bild für einen Gegenstand (Namen siehe icons-art.js), sonst zeichnet drawIcon selbst
+const ARTID={potion:'heiltrank',potion_s:'heiltrank',potion2:'trank_gross',mpotion:'manatrank',mpotion_s:'manatrank',mpotion2:'manatrank',bread:'brot',arrow:'pfeile',bolt:'bolzen',c_tee:'tee',c_salbe:'salbe',feuersalbe:'salbe',c_glueck:'phiole_gift',c_flink:'phiole_licht',c_wolf:'phiole_frost',c_baer:'phiole_blut',c_geist:'phiole_geist',gegengift:'phiole_gift',potion_moor:'phiole_gift',nebelsicht:'phiole_geist',schattentrank:'trank_gross',
+ beer:'bier',met:'met',carrot:'karotte',wheat:'weizen',herb:'heilkraut',beere:'beeren',kohl:'kohl',lauch:'lauch',spinat:'spinat',rbete:'rbete',radies:'radies',ruebe:'ruebe',fl_kornblume:'kornblume',fl_lavendel:'lavendel',fl_ringelbl:'ringelbl',fl_lilie:'lilie',d_quiche:'quiche',
+ fackel:'fackel',wasser:'wasserschlauch',schlauch:'wasserschlauch',carp:'karpfen',salmon:'lachs',pike:'hecht',kelp:'seetang',seed:'saatbeutel',hseed:'saatbeutel',
+ m_wolf:'fell',m_icewolf:'fell',m_bear:'fell',m_jackal:'fell',m_shadowhound:'fell',m_werewolf:'kralle',m_unicorn:'einhornhaar',m_wisp:'phiole_licht',m_ghost:'phiole_geist',m_frostslime:'phiole_frost',m_slime:'schleim',m_ghoul:'moorschlamm',m_sucherkrieger:'klingensplitter',m_reaper:'klingensplitter',
+ m_zecke:'zeckenpanzer',m_gjall:'druese',m_legarch:'bogensehne',m_archer:'pfeilspitze',m_blackknight:'panzersplitter',m_phoenix:'feder',m_centaur:'huf',m_skarcher:'knochenpfeil',m_greydwarf:'moos',m_golem:'golemkern',m_minotaur:'horn',m_lavaslime:'lavaperle',glutstein:'glutstein',m_imp:'daemonenhorn',
+ m_salamander:'salamanderschuppe',m_wyrmling:'drachenschuppe',m_kobold:'schleuder',m_wasp:'stachel',m_vampire:'fangzahn',m_wraith:'tuchfetzen',m_banshee:'tuchfetzen',m_thornvine:'ranke',m_icewitch:'kristall',
+ q_vorrat:'saatbeutel',q_hut:'buch',q_wolf:'amulett_5',q_moorweg:'phiole_gift',q_nest:'schriftrolle',q_ash:'schriftrolle',q_glut1:'schriftrolle',q_sand1:'schriftrolle',q_walk:'schriftrolle',q_n1:'schriftrolle',q_grukk:'karte',q_morvax:'siegelstein',q_zwerg:'siegelstein',ear:'goblinohr',q_dorn:'ranke',q_n3:'abzeichen'};
+// Farbton einzelner Gegenstände, die sich ein Bild teilen
+const ARTIT={feuersalbe:['#ff9a60',.8],potion_moor:['#c89a50',.9],schattentrank:['#6a6490',.9],schlauch:['#b4a898',.9],cfish:['#9fd0ff',.8],m_goblin:['#dccb8c'],m_orc:['#c8a47a'],m_frostgiant:['#bfe0ff'],m_sandwurm:['#f0c48a'],m_wolf:['#c4b8ac'],m_icewolf:['#dcecff'],m_bear:['#a8703f'],m_jackal:['#e0b478'],m_shadowhound:['#8a82a8'],
+ m_draugr:['#a8e0c0'],m_icewitch:['#d0f4ff'],m_sucherkrieger:['#7fc8c0'],m_nebelgarde:['#b4c8dc'],m_tarantel:['#94745c'],m_shaman:['#e88854'],m_griffin:['#dcab62'],m_penguin:['#8e9ab4'],m_harpy:['#c49ad4'],m_geier:['#b8a490'],m_phoenix:['#ff8a34'],m_witch:['#d49cf0'],m_basilisk:['#bce468'],m_knight:['#746c84'],
+ m_zombie:['#93b47c'],m_wraith:['#6e6488'],m_banshee:['#c8e8f0'],q_dorn:['#a89aa0'],q_morvax:['#d08cff']};
+// Saatgut: Beutel mit dem Bild der Pflanze davor
+const seedArt=id=>id==='seed'?'weizen':id==='hseed'?'heilkraut':/^s_/.test(id)?artOf({stack:1,id:id.slice(2)}):/^f_/.test(id)?artOf({stack:1,id:'fl_'+id.slice(2)}):null;
+const ARTW={sword:'schwert',dagger:'dolch',greatsword:'zweihaender',spear:'speer',halberd:'hellebarde',scythe:'sense',mace:'streitkolben',warhammer:'kriegshammer',flail:'morgenstern',axe:'streitaxt',bow:'kurzbogen',longbow:'langbogen',crossbow:'armbrust',tome_fire:'buch_feuer',tome_frost:'buch_frost',tome_storm:'buch_sturm',tome_light:'buch_licht'};
+// Rüstungsteile je Set: [Helm, Brust, Beine, Schuhe]; ohne Eintrag gilt die Metallrüstung
+const ARTS={waldlaeufer:['helm_leder','weste','hose','schuhe_leder'],heiler:['helm_stoff','robe','hose','schuhe_leder'],magier:['magierhut','robe','hose','schuhe_leder'],pelz:['helm_pelz','pelzmantel','hose','schuhe_fell'],hitze:['turban','robe','hose','schuhe_leder'],
+ pharao:['nemes','brustkragen','rock','sandalen'],nomade:['turban','mantel','hose','schuhe_leder'],wasserpr:['helm_stoff','robe','rock','sandalen'],rabenjaeger:['schnabelmaske','mantel','hose','schuhe_leder'],pestarzt:['schnabelmaske','mantel','hose','schuhe_leder'],
+ nekromant:['knochenkrone','robe','rock','schuhe_leder'],kleopatra:['diadem','robe','rock','sandalen']};
+const artGear=it=>{const nm=it.name||'';if(it.type==='ring')return'ring_'+(it.rarity||0);if(it.type==='amulet')return /Zahn|Zähne|Fang|Hauer|Kralle|Klaue|Knochen|Schädel|Grab/i.test(nm)?'amulett_zahn':/Feder|Schwinge/i.test(nm)?'amulett_feder':'amulett_'+(it.rarity||0);
+ const i=['helm','chest','legs','boots'].indexOf(it.type);if(i<0)return null;if(i===0&&it.kind==='crown')return'krone';if(i===1){if(/Pelz|Fell/i.test(nm))return'pelzmantel';if(/Mantel|Umhang|Schleier/i.test(nm))return'mantel';if(/Robe|Gewand|Binden/i.test(nm))return'robe';}
+ return(ARTS[it.set]||['helm_metall','harnisch','beine_metall','schuhe_metall'])[i];};
+// Einfärbung [Farbe, Stärke]: Stoff und Leder in Set-Farbe, edles Metall nach Seltenheit
+const ARTM=[,,,'#9adcff','#ffcf5a','#ff6450'],ARTC={unsterblich:'#d09a52',rabenjaeger:'#6c6c7c',pestarzt:'#7c6a4c',nekromant:'#6e5290',dornritter:'#8a5c68'};
+const artTint=(it,a)=>{if(it.stack)return ARTIT[it.id]||[];const R0=it.rarity||0;if(it.type==='weapon')return R0>2&&!/^tome/.test(it.kind)?[ARTM[R0],.7]:[];if(!it.set||!SLM[it.type]||/^(krone|nemes|brustkragen|knochenkrone|diadem|sandalen)$/.test(a))return[];
+ if(it.set==='ritter')return R0>2?[ARTM[R0],.7]:[];return[ARTC[it.set]||SETS[it.set].c,SETS[it.set].mat==='metal'?.6:.8];};
+const artOf=it=>it.type==='gold'?'muenze':it.type==='weapon'?(it.name==='Rostiges Schwert'?'schwert_rost':ARTW[it.kind]):it.stack?(/^s_|^f_/.test(it.id)&&(STACK[it.id]||{}).type==='seed'?'saatbeutel':ARTID[it.id]||ICONS.artName((STACK[it.id]||{}).ic)):artGear(it);
+// Möbel: eigenes Bild je Stück (bei manchen je Ausführung, z. B. Farn oder Kaktus), eingefärbt nach Material
+G.furnArt=id=>{const d=(G.FDECO||{})[id];if(!d)return null;const i=(/_(\d+)$/.exec(id)||[])[1];return ICONS.duo('m_'+d.sh+'_'+i,d.c1,d.c2)||ICONS.duo('m_'+d.sh,d.c1,d.c2);};
+function drawIcon(g,it,s){if(it.type==='furn'||it.id==='werkbank'){const f=G.furnArt(it.type==='furn'?it.id:'d_werkbank');if(f){g.imageSmoothingQuality='high';g.drawImage(f,0,0,s,s);return;}}{const a=artOf(it),q=it.type==='quest',z=q?.86:/potion_s$/.test(it.id)?.72:/potion$/.test(it.id)?.88:1;
+  if(a&&q&&ICONS.art(g,a,0,0,0)){const gr=g.createRadialGradient(s/2,s/2,s/16,s/2,s/2,s/2);gr.addColorStop(0,'rgba(255,220,120,.55)');gr.addColorStop(1,'rgba(255,200,80,0)');g.fillStyle=gr;g.fillRect(0,0,s,s);}
+  if(a&&ICONS.art(g,a,s*(1-z)/2,s*(1-z)/2,s*z,...artTint(it,a))){const p=a==='saatbeutel'&&seedArt(it.id);if(p)ICONS.art(g,p,s*.42,s*.42,s*.58);
+   if(q){g.save();g.scale(s/32,s/32);g.textAlign='center';g.textBaseline='middle';g.font='bold 11px Georgia';g.lineWidth=2.5;g.strokeStyle='#2a1a08';g.strokeText('!',27,6);g.fillStyle='#ffd54a';g.fillText('!',27,6);g.restore();}return;}}
+ const c=RAR[it.rarity||0].c;let mt=METAL[it.rarity||0];if(it.set){const S=SETS[it.set];if(S.mat==='leather')mt=['#7a5a32','#86653a','#946f40','#a07a48','#b08850','#c09858'][it.rarity||0];else if(S.mat==='cloth')mt=S.c;}g.save();g.scale(s/32,s/32);g.lineCap='round';g.lineJoin='round';g.lineWidth=1.5;
  {const S0=it.stack&&STACK[it.id];if(S0&&S0.ic){if(it.type==='quest'){const gr=g.createRadialGradient(16,16,2,16,16,16);gr.addColorStop(0,'rgba(255,220,120,.55)');gr.addColorStop(1,'rgba(255,200,80,0)');g.fillStyle=gr;g.fillRect(0,0,32,32);}g.font='21px serif';g.textAlign='center';g.textBaseline='middle';g.fillText(S0.ic,16,17);if(it.type==='quest'){g.fillStyle='#ffd54a';g.font='bold 10px Georgia';g.fillText('!',27,6);}g.restore();return;}}
  switch(it.type){
  case'weapon':{g.translate(16,16);g.rotate(Math.PI/4);const k=it.kind,wood=it.name==='Rostiges Schwert';
@@ -772,7 +805,8 @@ function drawIcon(g,it,s){const c=RAR[it.rarity||0].c;let mt=METAL[it.rarity||0]
  case'gold':{g.fillStyle='#b8860b';g.beginPath();g.arc(13,19,8,0,7);g.fill();g.fillStyle='#ffd54a';g.beginPath();g.arc(19,14,8,0,7);g.fill();g.strokeStyle='#8a6a00';g.lineWidth=1.5;g.stroke();g.fillStyle='#fff3b0';g.fillRect(16,11,3,3);break;}
  }g.restore();}
 const iconCache=new Map();
-G.icon=function(it){const k=it.type+'|'+(it.kind||it.id||'')+'|'+(it.set||'')+'|'+(it.rarity||0)+'|'+(it.name==='Rostiges Schwert'?1:0)+'|'+(it.type==='chest'||it.type==='ring'||it.type==='amulet'?it.name:'');let c=iconCache.get(k);if(!c){const e=document.createElement('canvas');e.width=e.height=64;drawIcon(e.getContext('2d'),it,64);c={cv:e,url:e.toDataURL()};iconCache.set(k,c);}return c;};
+G.icon=function(it){const k=it.type+'|'+(it.kind||it.id||'')+'|'+(it.set||'')+'|'+(it.rarity||0)+'|'+(it.name==='Rostiges Schwert'?1:0)+'|'+(it.type==='chest'||it.type==='ring'||it.type==='amulet'?it.name:'');let c=iconCache.get(k);if(!c){const e=document.createElement('canvas');e.width=e.height=128;drawIcon(e.getContext('2d'),it,128);c={cv:e,url:e.toDataURL()};iconCache.set(k,c);}return c;};
+G.iconsReady=()=>{iconCache.clear();G.invDirty=true;};
 G.goldIt={type:'gold',rarity:0};
 
 // ===================== Monster =====================
