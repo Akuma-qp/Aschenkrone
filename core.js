@@ -1296,7 +1296,7 @@ Object.assign(G,{attack,dodge});
 G.simR=()=>{const rd=G.settings.rd;const v=rd&&rd!=='auto'&&rd!=='0'?+rd:40;return TILE*Math.max(16,Math.min(40,v*.8));};
 const inStart=()=>{if(G.room)return false;const b=biome(Math.floor(P.x/TILE),Math.floor(P.y/TILE));return SAH?b==='dune':b==='meadow';};G.inStart=inStart;
 function spawnTick(dt){spawnT-=dt;if(spawnT>0)return;const IS=inStart();spawnT=IS?1.2:1.8;
- G.mons=G.mons.filter(m=>!m.dead&&(m.boss==='dragon'||m.boss&&Math.hypot(m.x-P.x,m.y-P.y)<TILE*40||Math.hypot(m.x-P.x,m.y-P.y)<TILE*34));if(G.room)return;
+ G.mons=G.mons.filter(m=>!m.dead&&(m.room&&G.room&&G.room.long&&m.room===G.room.id||m.boss==='dragon'||m.boss&&Math.hypot(m.x-P.x,m.y-P.y)<TILE*40||Math.hypot(m.x-P.x,m.y-P.y)<TILE*34));if(G.room)return;
  if(G.mons.filter(m=>!m.boss&&!m.passive).length>=(G.dayInfo().night?8:6)*(IS?1.5:1))return;
  const ptx=P.x/TILE,pty=P.y/TILE;
  for(let i=0;i<10;i++){const a=Math.random()*6.283,d=rnd(13,26);const tx=Math.floor(ptx+Math.cos(a)*d),ty=Math.floor(pty+Math.sin(a)*d);
@@ -1635,7 +1635,7 @@ const TRAPC={spike:[3.2,.6,.9],ice:[3.4,.6,.9],fire:[4,.7,1.3],gas:[5,.8,1.8],ra
 const TRAPN={spike:'Stachelfalle',ice:'Eisdornen',fire:'Feuerdüse',gas:'Giftgas',raven:'Rabenschwarm',rune:'Frostrune',dart:'Pfeilfalle',pendel:'Pendelbeil',bear:'Bärenfalle',rock:'Steinschlag',sand:'Treibsand',thorn:'Dornenranken',pit:'Fallgrube'};G.TRAPN=TRAPN;
 G.trapState=tr=>{const c=TRAPC[tr.k];if(!c)return{s:'idle',p:0};const t=((G.time+tr.ph)%c[0]+c[0])%c[0],a=c[0]-c[2],wn=a-c[1];if(t>=a)return{s:'act',p:(t-a)/c[2],n:Math.floor((G.time+tr.ph)/c[0])};if(t>=wn)return{s:'warn',p:(t-wn)/c[1]};return{s:'idle',p:t/wn};};
 function trapHit(pct,src,txt){const S=G.S;if(!S||P.dead||G.god||!S.maxhp)return;const lvl=P.level,red=S.def/(S.def+50+lvl*6);const raw=pct*S.maxhp/Math.max(.25,(1-red)*(1-(S.dr||0)));hitPlayer(raw,Object.assign({lvl,type:'phys',trap:1},src||{}));if(txt&&!P.dead)G.floats.push({x:P.x,y:P.y-48,t:txt,c:'#ffcc80',life:1});}
-function trapTick(dt){dunReveal();const r=G.room;if(!r||!r.traps||P.dead)return;const px=P.x/TILE,py=P.y/TILE;r._darts=r._darts||[];r._rocks=r._rocks||[];let onTrap=false;
+function trapTick(dt){dunReveal();if(G.dlTick)G.dlTick(dt);const r=G.room;if(!r||!r.traps||P.dead)return;const px=P.x/TILE,py=P.y/TILE;r._darts=r._darts||[];r._rocks=r._rocks||[];let onTrap=false;
  const on=(tr,rad)=>Math.abs(px-(tr.x+.5))<(rad||.55)&&Math.abs(py-(tr.y+.5))<(rad||.55);
  for(const tr of r.traps){tr.cd=Math.max(0,(tr.cd||0)-dt);const k=tr.k;
   if(TRAPC[k]){const st=G.trapState(tr),rad=k==='gas'?1.5:k==='raven'?1.3:.55;if(st.s==='warn'&&on(tr,rad+.6)&&!tr._w){tr._w=1;sfx(k==='fire'?'whisper':k==='gas'?'bubble':k==='raven'?'hawk':'crack');}if(st.s!=='warn')tr._w=0;
@@ -1653,11 +1653,11 @@ function trapTick(dt){dunReveal();const r=G.room;if(!r||!r.traps||P.dead)return;
  if(!r._trapInfo&&r.traps.length){r._trapInfo=1;if(!P.trapTip){P.trapTip=1;G.toast('Vorsicht: Dieser Dungeon hat Fallen. Achte auf Warnzeichen am Boden – mit einer Ausweichrolle kommst du heil durch.','#ffcc80',true);}}}
 G.trapTick=trapTick;
 G.dunVis=(tx,ty)=>{const r=G.room;if(!r||!r.vmask)return true;const x=Math.floor(tx)-r.x0,y=Math.floor(ty)-r.y0;if(x<-1||y<-1||x>r.w||y>r.h)return true;if(x<0||y<0||x>=r.w||y>=r.h)return true;return (r.vmask[y*r.w+x]&(r.revM||1))!==0;};
-function dunReveal(){const r=G.room;if(!r||!r.zid)return;const x=Math.floor(P.x/TILE)-r.x0,y=Math.floor(P.y/TILE)-r.y0;if(x<0||y<0||x>=r.w||y>=r.h)return;const z=r.zid[y*r.w+x];if(z<0)return;const b=1<<z;if(r.revM&b)return;r.revM|=b;sfx('creak');if(z===6)G.toast('Die Kammer des Wächters!','#ff8a80');else if(z===5)G.toast('Eine Schatzkammer.','#ffd54f');}G.enterRoomX=(r)=>enterRoom(r);
+function dunReveal(){const r=G.room;if(!r||!r.zid)return;const x=Math.floor(P.x/TILE)-r.x0,y=Math.floor(P.y/TILE)-r.y0;if(x<0||y<0||x>=r.w||y>=r.h)return;const z=r.zid[y*r.w+x];if(z<0)return;const b=1<<z;if(r.revM&b)return;r.revM|=b;sfx('creak');if(r.long)return;if(z===6)G.toast('Die Kammer des Wächters!','#ff8a80');else if(z===5)G.toast('Eine Schatzkammer.','#ffd54f');}G.enterRoomX=(r)=>enterRoom(r);
 // Wegfindung in Mehrkammer-Dungeons (Abstandsfeld vom Spieler aus)
 function dunField(r){const ptx=Math.floor(P.x/TILE)-r.x0,pty=Math.floor(P.y/TILE)-r.y0,key=ptx+','+pty;if(r._fk===key&&r._f)return r._f;const w=r.w,h=r.h,f=r._f&&r._f.length===w*h?r._f:new Int16Array(w*h);f.fill(-1);r._fk=key;r._f=f;
  if(ptx<0||pty<0||ptx>=w||pty>=h)return f;const q=new Int32Array(w*h);let qh=0,qt=0;f[pty*w+ptx]=0;q[qt++]=pty*w+ptx;
- while(qh<qt){const i=q[qh++],x=i%w,y=(i-x)/w,dd=f[i]+1;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=w||ny>=h)continue;const j=ny*w+nx;if(f[j]>=0)continue;if(SOLIDS[map[(r.y0+ny)*W+r.x0+nx]]){f[j]=-2;continue;}f[j]=dd;q[qt++]=j;}}return f;}
+ while(qh<qt){const i=q[qh++],x=i%w,y=(i-x)/w,dd=f[i]+1;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=w||ny>=h)continue;const j=ny*w+nx;if(f[j]>=0)continue;if(SOLIDS[map[(r.y0+ny)*W+r.x0+nx]]||r.long&&VDS[(r.y0+ny)*W+r.x0+nx]){f[j]=-2;continue;}f[j]=dd;q[qt++]=j;}}return f;}
 function dunPD(m){const r=G.room;if(!r||!r.multi)return 0;const f=dunField(r),x=Math.floor(m.x/TILE)-r.x0,y=Math.floor(m.y/TILE)-r.y0;if(x<0||y<0||x>=r.w||y>=r.h)return 1e9;const v=f[y*r.w+x];return v<0?1e9:v*TILE;}
 function dunSteer(m,vx,vy){const r=G.room,f=dunField(r),w=r.w,h=r.h,x=Math.floor(m.x/TILE)-r.x0,y=Math.floor(m.y/TILE)-r.y0;if(x<0||y<0||x>=w||y>=h)return null;const v=f[y*w+x];if(v<0)return null;
  const eu=Math.hypot(P.x-m.x,P.y-m.y)/TILE;if(v<=eu+1.3)return null;const tx=P.x-m.x,ty=P.y-m.y;if(vx*tx+vy*ty<=0)return null;
@@ -1996,9 +1996,9 @@ function dungeonBoss(r){const dq=[...MSQ[3],...MSQ[4],...MSQ[9],...(MSQ[30]||[])
  const base=dq?dq.base:(D0.base||(r.b&&r.b.def)||'skeleton'),add=dq?dq.add:(D0.add||base),name=dq?dq.name:(D0.name||null);
  const lvl=dq?Math.max(r.lvl+1,qd(dq.lv)):r.lvl+1;return{dq,base,add,name,lvl,def:D0};}
 function enterRoom(r){if(P.riding){dismount(true);G.toast(`🐴 Du sitzt ab – ${P.mount.name} wartet draußen.`,'#e8d0a0');}G.mons=G.mons.filter(m=>m.boss==='dragon');G.proj=[];G.teles=[];G.room=r;P.x=(r.door.tx+.5)*TILE;P.y=(r.door.ty-.5)*TILE;P.prevX=null;P.fx=0;P.fy=-1;G.enterT=.7;sfx('door');
- if(r.dungeon){for(const c of r.chests)if(c.opened&&Date.now()-c.at>240000)c.opened=false;const b=r.b;const ks=Object.keys(P.kills||{}).filter(k=>MT[k]&&!MT[k].passive);const dq=curStep(),qa=dq&&dq.kind==='dungeon'&&dq.room===r.id&&P.macc&&!P.mflag;const DB=dungeonBoss(r);let key=DB.add;const m=mkMini(DB.base,qa?qd(dq.lv):DB.lvl,(r.x0+r.w/2)*TILE,(r.y0+2.5)*TILE);if(DB.name)m.name=DB.name;m.maxhp=m.hp=Math.round(m.maxhp*1.15);Object.assign(m.B,{dboss:1,dk:r.id,abil:DB.def.abil||m.B.abil,minion:DB.def.minion||DB.add,loot:DB.def.loot||[]});if(qa){m.qkey=r.id;G.toast(dq.enter,'#ff8a65',true);}m.room=r.id;G.mons.push(m);
+ if(r.dungeon){if(!r.long)for(const c of r.chests)if(c.opened&&Date.now()-c.at>240000)c.opened=false;const b=r.b;const ks=Object.keys(P.kills||{}).filter(k=>MT[k]&&!MT[k].passive);const dq=curStep(),qa=dq&&dq.kind==='dungeon'&&dq.room===r.id&&P.macc&&!P.mflag;const DB=dungeonBoss(r);let key=DB.add;const m=mkMini(DB.base,qa?qd(dq.lv):DB.lvl,(r.x0+r.w/2)*TILE,(r.y0+2.5)*TILE);if(DB.name)m.name=DB.name;m.maxhp=m.hp=Math.round(m.maxhp*1.15);Object.assign(m.B,{dboss:1,dk:r.id,abil:DB.def.abil||m.B.abil,minion:DB.def.minion||DB.add,loot:DB.def.loot||[]});if(qa){m.qkey=r.id;G.toast(dq.enter,'#ff8a65',true);}m.room=r.id;G.mons.push(m);
   (r.sp||[[3,5],[r.w-4,5],[Math.floor(r.w/2),7]]).forEach(([x,y],i)=>{const VL=DVAR[r.id]||[key],kk=i===0?key:VL[(i+Math.floor(Math.random()*VL.length))%VL.length];const k=mkMonster(MT[kk]?kk:key,r.lvl,(r.x0+x+.5)*TILE,(r.y0+y+.5)*TILE);k.room=r.id;k.passive=false;G.mons.push(k);});
-  G.toast(r.multi?`☠ ${r.name}: ${m.name} wartet in der letzten Kammer. Der Weg führt durch mehrere Räume.`:`☠ ${r.name}: ${m.name} lauert hier!`,'#ff8a80',true);if(r.traps)for(const tr of r.traps){tr.cd=0;tr.snap=0;tr.open=0;tr.crum=0;}r._darts=[];r._rocks=[];G._dsafe={x:P.x,y:P.y};r.revM=1;sfx('aggro',{type:'boss'});}
+  G.toast(r.multi?`☠ ${r.name}: ${m.name} wartet in der letzten Kammer. ${r.long?'Kämpfe dich Raum für Raum zu ihm durch.':'Der Weg führt durch mehrere Räume.'}`:`☠ ${r.name}: ${m.name} lauert hier!`,'#ff8a80',true);if(r.traps)for(const tr of r.traps){tr.cd=0;tr.snap=0;tr.open=0;tr.crum=0;}r._darts=[];r._rocks=[];G._dsafe={x:P.x,y:P.y};r.revM=1;if(r.long)G.dlEnter(r);sfx('aggro',{type:'boss'});}
  else G.toast('🚪 '+r.name,'#ffe9b0');}
 function exitRoom(){const r=G.room;if(!r)return;G.mons=G.mons.filter(m=>m.room!==r.id);G.proj=[];G.teles=[];P.x=r.ent.x;P.y=r.ent.y;P.prevX=null;P.fy=1;G.room=null;G.enterT=.7;sfx('door');}
 function openChest(c){const r=G.room,L=Math.max(1,P.level),D=G.D();c.opened=true;let qf=false;if(r&&r.b&&P.side)for(const k in SQ){const q=SQ[k],st=P.side[k];if(st&&st.st==='active'&&q.fetch===r.b.id)qf=true;if(st&&st.st==='active'&&q.fetch===r.b.id&&!st.got){st.got=true;sfx('quest');G.toast(`📜 Gefunden: ${q.item}! Bring es zu ${npcById(q.npc).short}.`,'#ffd54a',true);}}c.at=Date.now();sfx('chest');if(r&&!r.player&&!r.dungeon&&r.b&&!qf&&G.chestTheft)G.chestTheft(r);const gold=n=>{P.gold+=n;G.floats.push({x:P.x,y:P.y-40,t:`+${n} Gold`,c:'#ffd54a',life:1});G.invDirty=true;};
@@ -2012,7 +2012,7 @@ function openChest(c){const r=G.room,L=Math.max(1,P.level),D=G.D();c.opened=true
  case'chapel':gold(30);give(mkStack('potion',1));break;
  case'guard':gold(20);give(genItem(pick(['helm','chest','legs','boots']),L,1));break;
  default:gold(rint(5,20));if(Math.random()<.5)give(mkStack(Math.random()<.5?'bread':'potion',1));if(Math.random()<.2)give(lootItem(pick(ALLK),L,1));}
- if(!r.dungeon)G.toast('Diese Truhe ist nun leer.','#ccc');else G.toast('Die Truhe füllt sich nach einigen Minuten wieder.','#ccc');}
+ if(!r.dungeon)G.toast('Diese Truhe ist nun leer.','#ccc');else if(!r.long)G.toast('Die Truhe füllt sich nach einigen Minuten wieder.','#ccc');}
 Object.assign(G,{enterRoom,exitRoom});
 const ALLK=Object.keys(WKIND).concat(Object.keys(SETS),['ring','amulet']);
 // ---- Ackerbau (wie Minecraft: nahe Wasser, wächst langsam in Stufen)
@@ -2167,7 +2167,7 @@ G.update=function(dt){G.shake=Math.max(0,(G.shake||0)-dt*2.4);if(G.cpT!=null){G.
  else if(len>.15&&!P.dead){const nx=mx/len,ny=my/len;if(G.fpDir){P.fx=G.fpDir.x;P.fy=G.fpDir.y;}else if(!G.aim||!G.attackHeld){P.fx=nx;P.fy=ny;}const dr=G.attackHeld&&S.kind&&WKIND[S.kind].draw?WKIND[S.kind].draw:1;const dco=!G.room?decoAt(Math.floor(P.x/TILE),Math.floor(P.y/TILE)):0;const sp=S.speed*Math.min(1,len)*dt*dr*(P.climb?.45:1)*(dco===2||dco===3?.82:1)*(P.sprint?1.6:1)*(G.devSpd||1)*(G.v57Spd?G.v57Spd():1);const ox0=P.x,oy0=P.y;if(G.noclip||canMoveP(P.x+nx*sp,P.y,10))P.x+=nx*sp;if(G.noclip||canMoveP(P.x,P.y+ny*sp,10))P.y+=ny*sp;if(!G.room&&!G.noclip&&Math.hypot(P.x-ox0,P.y-oy0)<sp*.3)treeSlide(nx,ny,sp);P.moving=true;P.anim+=dt;}
  {const rr=G.room;if(rr&&!P.dead&&(P.x<rr.x0*TILE||P.y<rr.y0*TILE||P.x>=(rr.x0+rr.w)*TILE||P.y>=(rr.y0+rr.h)*TILE)){if(rr.door){P.x=(rr.door.tx+.5)*TILE;P.y=(rr.door.ty-.5)*TILE;}}}
  G.enterT=(G.enterT||0)-dt;
- if(G.enterT<=0&&!P.dead){if(G.room){const dt0=tileAt(Math.floor(P.x/TILE),Math.floor((P.y+6)/TILE));if(dt0===T.DOOR)exitRoom();else if(dt0===T.STAIR&&G.room.player)G.homeStairs();}
+ if(G.enterT<=0&&!P.dead){if(G.room){const dt0=tileAt(Math.floor(P.x/TILE),Math.floor((P.y+6)/TILE));if(dt0===T.DOOR){if(!G.room.long||P.dodgeT<=0&&G.input.y>.3)exitRoom();};else if(dt0===T.STAIR&&G.room.player)G.homeStairs();}
   else if(P.moving&&P.fy<-.5){for(const b of BUILD){if(!b.room)continue;const fx=(b.door.tx+.5)*TILE,fy=(b.y+b.h)*TILE;if(Math.abs(P.x-fx)<16&&P.y-fy>0&&P.y-fy<16){enterRoom(b.room);break;}}}}
  if(G.v8tick){if(!G.attackHeld)G._rodLatch=0;G.v8tick(dt);}P.atkCd-=dt;P.swing-=dt;P.hurtT-=dt;P.staT-=dt;if(P.staT<=0)P.sta=Math.min(S.maxSta,P.sta+50*dt*(S.staReg||1));P.mp=Math.min(S.maxMp,P.mp+S.mpRegen*dt);if(G.attackHeld)attack();
  const safe=inSafe(P.x,P.y);if(!P.dead){P.hp=Math.min(S.maxhp,P.hp+S.regen*(safe?5:1)*dt);P.slow=Math.max(0,(P.slow||0)-dt);if(P.burn){P.burn.t-=dt;P.hp-=P.burn.dps*dt;if(Math.random()<.4)G.parts.push({x:P.x+rnd(-8,8),y:P.y,z:16,vx:0,vy:-40,life:.4,c:'#ff8a2a'});if(P.burn.t<=0)P.burn=null;if(P.hp<=0){P.hp=0;die();}}if(P.poison){P.poison.t-=dt;P.hp-=P.poison.dps*dt;if(Math.random()<.3)G.parts.push({x:P.x+rnd(-8,8),y:P.y,z:20,vx:0,vy:-30,life:.4,c:'#7cff6b'});if(P.poison.t<=0)P.poison=null;if(P.hp<=0){P.hp=0;die();}}}
@@ -2212,7 +2212,7 @@ G.update=function(dt){G.shake=Math.max(0,(G.shake||0)-dt*2.4);if(G.cpT!=null){G.
   if(p.life>0&&!P.dead&&Math.hypot(p.x-P.x,p.y-P.y)<p.r+11){if(P.dodgeT>0){}else{p.life=0;hitPlayer(p.dmg,p);}}
   if(p.life<=0)for(let i=0;i<4;i++)G.parts.push({x:p.x,y:p.y,z:10,vx:rnd(-60,60),vy:rnd(-60,60),life:.3,c:p.c});}
  G.proj=G.proj.filter(p=>p.life>0);
- for(const p of G.pproj){p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;const tt=tileAt(Math.floor(p.x/TILE),Math.floor(p.y/TILE));if(isSolidT(tt)&&tt!==T.WATER&&tt!==T.LAVA&&tt!==T.FIELD)p.life=0;
+ for(const p of G.pproj){p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;const tt=tileAt(Math.floor(p.x/TILE),Math.floor(p.y/TILE));if(isSolidT(tt)&&tt!==T.WATER&&tt!==T.LAVA&&tt!==T.FIELD||G.gateBlock&&G.gateBlock(Math.floor(p.x/TILE),Math.floor(p.y/TILE)))p.life=0;
   if(p.life>0)for(const m of G.mons){if(m.dead||p.hits.indexOf(m)>=0)continue;if(Math.hypot(m.x-p.x,m.y-p.y)<m.r+7){p.hits.push(m);hitMonster(m,p.dmg,p.cr,{elem:p.elem,kb:p.kb||.4,pl:1,proj:1,pc:p.kind==='fire'?'#ff8a2a':p.kind==='frost'?'#9be7ff':p.kind==='storm'?'#d0b0ff':p.kind==='light'?'#fff3b0':null});
    if(p.elem==='storm'){let n=0;for(const o of G.mons){if(o===m||o.dead||n>=2)continue;if(Math.hypot(o.x-m.x,o.y-m.y)<130){n++;G.parts.push({x:o.x,y:o.y,z:20,vx:0,vy:0,life:.25,c:'#e0d0ff'});hitMonster(o,p.dmg*.6,false,{elem:'storm',kb:0});}}}
    if(p.pierce>0)p.pierce--;else{p.life=0;break;}}}
