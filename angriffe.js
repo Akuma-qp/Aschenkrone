@@ -49,7 +49,7 @@ const zero=()=>{T.z=T.y=T.p=T.r=T.w=T.s=0;},set=(o,k)=>{T.z=(o.z||0)*k;T.y=(o.y|
 function poseTick(m,dt){let rate=9,arm=0,sw=0,spin=0;zero();const A=m.act;
  if(A){A.t+=dt;const M=MOVES[A.k];
   if(A.t<A.w){const u=A.t/A.w;set(M[0],eOut(Math.min(1,u*1.25)));if(u>.75){T.p+=Math.sin(G.time*44)*.012;}arm=eOut(Math.min(1,u*1.2));rate=10;}
-  else{const v=(A.t-A.w)/A.rec;if(A.k==='spin')spin=eIO(Math.min(1,v))*TAU*(A.rec>1?2:1);if(v<.55||A.hold){set(M[1],1);rate=v<.35?30:12;sw=A.hold?0:.22*(1-v/.55);if(A.hold)arm=1;}else rate=8;
+  else{const v=(A.t-A.w)/A.rec;if(A.k==='spin')spin=eIO(Math.min(1,v))*TAU*(A.rec>2.2?Math.round(A.rec*1.6):A.rec>1?2:1);if(v<.55||A.hold){set(M[1],1);rate=v<.35?30:12;sw=A.hold?0:.22*(1-v/.55);if(A.hold)arm=1;}else rate=8;
    if(v>=1&&!A.hold){const nx=A.next;m.act=null;if(nx&&nx.length){const n=nx[0];act(m,n[0],n[1],n[2]);m.act.next=nx.slice(1);}}}}
  else if(m.wind>0){if(!m._bw){m._bw=1;const L=basicMoves(m);m._bn=(m._bn||0)+1;m._bk=L[(m._bn+(m._bs||(m._bs=1+Math.floor(Math.random()*9))))%L.length];m.sdir=DIR[m._bk]!=null?DIR[m._bk]:1;}
   const u=1-m.wind/(m.windMax||.42);set(MOVES[m._bk][0],eOut(Math.min(1,u*1.3)));arm=eOut(Math.min(1,u*1.25));rate=14;}
@@ -190,8 +190,9 @@ const SETS={
  sandking:{abil:['sandwelle','grabplatten','summon','sonnenauge'],wild:['grabplatten','cage'],far:'sandwelle'},
  hueter:{abil:['faeuste','wurzeln','moorschlund','summon'],wild:['wurzeln'],far:'wurzeln'},
  dragon:{abil:['feueratem','schwanz','sturzflug','schwingen','summon'],wild:['inferno','sturzflug'],far:'schwingen'}};
-for(const k in SETS)if(G.BOSSES[k])G.BOSSES[k].abil=SETS[k].abil;
-for(const k in SIG){BX.ABN[k]=SIG[k].n;if(G.GAB)G.GAB[k]=SIG[k].tip;}
+// Meldet Fähigkeiten und Boss-Listen an. Weitere Dateien (angriffe2.js) hängen sich hier ein.
+G.sigAdd=(sig,sets)=>{Object.assign(SIG,sig);Object.assign(SETS,sets);for(const k in sets)if(G.BOSSES[k])G.BOSSES[k].abil=sets[k].abil;for(const k in sig){BX.ABN[k]=sig[k].n;if(G.GAB)G.GAB[k]=sig[k].tip;}};
+G.sigAdd(SIG,SETS);G.ATK={haz,act,face,toP,distP,free,reach,move,lunge,shake,slash,thud,dust,brood};
 function start(m,k){const S=SIG[k];if(!S)return false;m.wind=0;m.st=null;m.swing=0;m.kx=m.ky=0;m.sg={k,t:0,i:0};const d=S.go(m);Object.assign(m.sg,d);
  G.floats.push({x:m.x,y:m.y-m.r-30,t:S.n,c:'#ffe082',life:1.3});return true;}
 G.sigDo=start;G.SIG=SIG;G.SIGSETS=SETS;
