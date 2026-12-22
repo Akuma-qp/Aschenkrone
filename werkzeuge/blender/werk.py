@@ -16,7 +16,7 @@ class Farbe:   # malt auf die Punkte des feinen Netzes
         if np.isscalar(to):to=(to,to*.97,to*.92)
         s.c+=(np.array(to,float)-s.c)*np.clip(np.broadcast_to(k,len(s.V)),0,1)[:,None]
     def spot(s,p,r):return np.exp(-((s.aX-p[0])/r[0])**2-((s.Y-p[1])/r[1])**2-((s.Z-p[2])/r[2])**2)
-def bau(NAME,groups0,sdf0,box,st,tris,malen,relief,bones,joints,maul=None,extra=None,reg=lambda p,G:3,fell=None,auge=(200,150,50),pupille='rund',tau=.02,gewicht=None,zelle=None,hart=False,zunge=(120,30,34),scale=2.4,tex=1024):
+def bau(NAME,groups0,sdf0,box,st,tris,malen,relief,bones,joints,maul=None,extra=None,reg=lambda p,G:3,fell=None,auge=(200,150,50),pupille='rund',tau=.02,gewicht=None,zelle=None,hart=False,zunge=(120,30,34),scale=2.4,tex=1024,gelenk=None,durch=None):   # gelenk: x von Ellbogen und Handgelenk der Flügel (eigene Knochenliste)
     groups=sym(groups0);sdf=lambda P:sdf0(groups(P));lo,hi=np.array(box[0],float),np.array(box[1],float);n=((hi-lo)/st).astype(int);ax=[lo[i]+np.arange(n[i])*st for i in range(3)];D=np.empty(n,np.float32)
     for i in range(0,n[0],8):D[i:i+8]=sdf(np.stack(np.meshgrid(ax[0][i:i+8],ax[1],ax[2],indexing='ij'),-1).astype(np.float32))
     V,F,_,_=marching_cubes(D,0,spacing=(st,)*3);V=V+lo;F=F[:,::-1];print('netz',len(F),round(time.time()-T0,1))
@@ -49,6 +49,7 @@ def bau(NAME,groups0,sdf0,box,st,tris,malen,relief,bones,joints,maul=None,extra=
     if pupille:ir[(r<.28) if pupille=='rund' else np.abs(x)<.13*np.sqrt(np.clip(1-(y/.62)**2,0,1))]=6
     ir[r>.80]=[20,14,10];ir[np.hypot(x+.22,y+.26)<.11]=245;gr=.62+.38*(yy/127.)[...,None];f[896:,:128]=ir;f[896:,128:256]=(34,28,25);f[896:,256:384]=np.array([214,200,168])*gr;f[896:,384:512]=np.array(zunge)
     if zelle is not None:f[896:,512:640]=zelle(xx,yy)
+    if durch is not None:nm[896:,512:640,2]=durch(xx,yy)*255   # Deckkraft für Bereich 4
     Image.fromarray(np.clip(f,0,255).astype(np.uint8)).save(OUT+NAME+'_f.webp',quality=86,method=6);Image.fromarray(np.clip(nm+.5,0,255).astype(np.uint8)).save(OUT+NAME+'_n.webp',quality=90,method=6)
     # Knochen
     vi,p,nn,tg,uv2,T=split(l);p=yup(p);nn=yup(nn);tg=np.c_[yup(tg[:,:3]),tg[:,3]];JV=np.zeros(len(p),bool)
@@ -64,7 +65,7 @@ def bau(NAME,groups0,sdf0,box,st,tris,malen,relief,bones,joints,maul=None,extra=
         if b in bones:W[:,bones.index(b)]+=w[:,i]
         else:
             for s,c_ in((0,'l'),(1,'r')):W[:,bones.index(b+c_)]+=w[:,i]*(side==s)
-    HB=[];EB=[];U2=np.c_[uv2[:,0],1-uv2[:,1]]
+    BF=['body']+[a+s for a in('w1','w2','w3') for s in'lr'];WB=[];HB=[];EB=[];U2=np.c_[uv2[:,0],1-uv2[:,1]]
     class X:pass
     X=X();X.sdf=sdf;X.groups=groups;X.rng=rng
     def gegen(b):return b[:-1]+'r' if b[-1]=='l' and b[:-1]+'r' in bones else b
@@ -86,6 +87,29 @@ def bau(NAME,groups0,sdf0,box,st,tris,malen,relief,bones,joints,maul=None,extra=
             for a in range(rg_):
                 for b in range(sg):i=a*sg+b;k=a*sg+(b+1)%sg;ts+=[[i,i+sg,k],[k,i+sg,k+sg]]
             vs=np.array(vs);(EB if rg==5 else HB).append([np.array(cn)*[s,1,1]+vs*r*np.array(sc),vs,np.c_[vs*0+sx,np.ones(len(vs))],np.array(us),np.full(len(vs),rg),gegen(bone) if s<0 else bone,np.array(ts)])
+    def flgew(x):   # Gewichte im Flügel nach Abstand von der Körpermitte
+        x=np.asarray(x,float);e,h=gelenk;a=S(e-.06,e+.06,x);b=S(h-.07,h+.07,x);return np.stack([1-a,a*(1-b),a*b,0*x],-1)
+    def fluegel(P,uv,N=None,rg=3,x=None,beide=True):   # Fläche P[a,b,3]; x: Ansatzpunkt für die Gewichte (Federn bleiben starr)
+        P=np.asarray(P,float);a,b=P.shape[:2];N_=np.cross(np.gradient(P,axis=0),np.gradient(P,axis=1)) if N is None else N;N_=N_/(np.linalg.norm(N_,axis=-1,keepdims=True)+1e-12);N_=N_*np.sign(N_[...,1:2].mean()+1e-9);v=P.reshape(-1,3);n0=len(v);ts=[]
+        for i in range(a-1):
+            for k in range(b-1):q=i*b+k;ts+=[[q,q+b,q+1],[q+1,q+b,q+b+1]]
+        ts=np.array(ts);ts=np.concatenate([ts,ts[:,::-1]]) if beide else ts;w=flgew(np.full(n0,x) if x is not None else v[:,0])
+        for s in(1,-1):WB.append([v*[s,1,1],N_.reshape(-1,3)*[s,1,1],np.tile([s*1.,0,0,1],(n0,1)),np.asarray(uv,float).reshape(-1,2),np.full(n0,rg),np.tile([1,3,5,0] if s>0 else [2,4,6,0],(n0,1)),w,ts[:,::s]])
+    def feder(p0,d,ln_,br,rg=3,x=None,hang=.10,up=(0,1,0),bone=None,mir=True,seg=5):   # eine Feder: gewölbtes Blatt mit Spitze, Textur aus Feld 4
+        d=A3(*d);d/=np.linalg.norm(d);q=np.cross(A3(*up),d);q/=np.linalg.norm(q);u=np.cross(d,q);t=np.linspace(0,1,seg+1);bw=np.interp(t,[0,.12,.55,.85,1],[.35,.80,1,.72,.10])*br/2;P=np.zeros((seg+1,3,3));uv=np.zeros((seg+1,3,2))
+        for i in range(seg+1):
+            c=A3(*p0)+d*ln_*t[i]-u*hang*ln_*t[i]**2
+            for k in(0,1,2):P[i,k]=c+q*bw[i]*(k-1)-u*abs(k-1)*bw[i]*.22;uv[i,k]=((512+6+58*k)/1024,(900+120*t[i])/1024)
+        if bone is None:fluegel(P,uv,rg=rg,x=x if x is not None else p0[0])
+        else:
+            n0=(seg+1)*3;ts=[];N=np.tile(u,(n0,1))
+            for i in range(seg):
+                for k in(0,1):g_=i*3+k;ts+=[[g_,g_+3,g_+1],[g_+1,g_+3,g_+4]]
+            ts=np.array(ts);ts=np.concatenate([ts,ts[:,::-1]])
+            for s in((1,-1) if mir else (1,)):HB.append([P.reshape(-1,3)*[s,1,1],N*[s,1,1],np.c_[np.tile(d*[s,1,1],(n0,1)),np.ones(n0)],uv.reshape(-1,2),np.full(n0,rg),gegen(bone) if s<0 else bone,ts[:,::s]])
+    def armrohr(c,rr,cell=4,rg=3,sides=6):   # Flügelarm und Finger
+        k=len(HB);rohr(c,rr,bones[0],cell,sides,rg,mir=False);h=HB.pop();v,n_=h[0],h[1];n0=len(v);w=flgew(v[:,0])
+        for s in(1,-1):WB.append([v*[s,1,1],n_*[s,1,1],h[2],h[3],h[4],np.tile([1,3,5,0] if s>0 else [2,4,6,0],(n0,1)),w,h[6][:,::s]])
     def surf(p0,d,mx=.8):
         p0=A3(*p0);d=A3(*d);d/=np.linalg.norm(d);a,b=0.,mx
         for _ in range(22):
@@ -100,7 +124,7 @@ def bau(NAME,groups0,sdf0,box,st,tris,malen,relief,bones,joints,maul=None,extra=
             for i,z in enumerate(np.linspace(z0,z1,n_)+(0 if up else (z1-z0)/n_*.5)):
                 e=rand(maul[0]+(.008 if up else -.008),z)
                 if e>.004:sg=-1 if up else 1;l_=ln_*(1.6 if i%4 in gross else .75+.4*rng.random());horn((max(.004,e-.007),maul[0]-sg*.006,z),(.18,sg,0),(0,sg,-.2),l_,ln_*.24,bone[0 if up else 1],cell,seg=3,sides=4)
-    X.rohr,X.horn,X.ball,X.surf,X.rand,X.zaehne=rohr,horn,ball,surf,rand,zaehne
+    X.rohr,X.horn,X.ball,X.surf,X.rand,X.zaehne,X.fluegel,X.feder,X.armrohr=rohr,horn,ball,surf,rand,zaehne,fluegel,feder,armrohr
     if maul:
         zz=np.linspace(maul[1]-.01,maul[3],10);es=[rand(maul[0],z,maul[2]) if sdf(A3(0,maul[0],z)[None])[0]<0 else .001 for z in zz]
         for bn,sg in(('head',1),('jaw',-1)):
@@ -120,6 +144,9 @@ def bau(NAME,groups0,sdf0,box,st,tris,malen,relief,bones,joints,maul=None,extra=
         b=0;ts=[];J=[]
         for h in src:ts.append(h[6]+b);b+=len(h[0]);J.append(np.tile([bones.index(h[5]),0,0,0],(len(h[0]),1)))
         w1=np.zeros((b,4));w1[:,0]=1;parts.append((nme,)+tuple(np.concatenate([h[k] for h in src]) for k in range(5))+(np.concatenate(J),w1,np.concatenate(ts)))
-    path=OUT+NAME+'.bin';pack(path,parts,bones,dict(j=joints,l=[bones]),scale)
+    if WB:
+        of=np.cumsum([0]+[len(h[0]) for h in WB]);ts=[h[7]+o_ for h,o_ in zip(WB,of)]
+        parts.append(('horn1',)+tuple(np.concatenate([h[k] for h in WB]) for k in range(7))+(np.concatenate(ts),))
+    path=OUT+NAME+'.bin';pack(path,parts,bones,dict(j=joints,l=[bones]+([BF] if WB else [])),scale)
     if fell:b=bytearray(open(path,'rb').read());hl=struct.unpack('<I',b[4:8])[0];v=np.frombuffer(b,np.int8,offset=8+hl)[:len(ln)*28].copy().reshape(-1,28);v[:,11]=np.clip(np.round(ln/.1*127),0,127);b[8+hl:8+hl+len(ln)*28]=v.tobytes();open(path,'wb').write(b)
     print(NAME,round(time.time()-T0,1),'s')
