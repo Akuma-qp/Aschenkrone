@@ -1,0 +1,97 @@
+/* Charakter-Editor (held.js). Vier Anordnungen: m-pc, m-pad (iPad quer), m-quer (Handy quer), m-hoch (hochkant). */
+@font-face{font-family:Alegreya;font-weight:800;font-display:swap;src:url(fonts/alegreya-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:'Alegreya Sans';font-weight:500;font-display:swap;src:url(fonts/alegreya-sans-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Alegreya Sans';font-weight:700;font-display:swap;src:url(fonts/alegreya-sans-latin-700-normal.woff2) format('woff2')}
+#charSel{padding:0;background:#1c1815}
+.held{--g:#e2b44f;--t:#f3ead9;--m:#b9ab94;--bg:#1c1815;--p:#28221d;--p2:#352d26;--l:#4a3f35;position:absolute;inset:0;display:grid;overflow:hidden;background:var(--bg);color:var(--t);font:500 16px/1.35 'Alegreya Sans',system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+.held *{box-sizing:border-box;min-width:0}
+.held button{font:700 16px/1.2 'Alegreya Sans',system-ui,sans-serif;color:var(--t);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.held button:focus-visible,.held input:focus-visible,.held label:focus-within{outline:3px solid var(--g);outline-offset:2px}
+.held svg{flex:none}
+.held h1,.held h2,.held h3{margin:0;font-family:Alegreya,Georgia,serif;font-weight:800;line-height:1.15}
+.held h1{font-size:30px}.held h2{font-size:27px}.held h3{font-size:19px}
+.held .hb{border:1px solid var(--l);background:var(--p2);border-radius:8px;min-height:44px;min-width:44px;padding:0 14px;display:flex;align-items:center;justify-content:center;gap:8px}
+.held .hb.on,.held .hb.go{border-color:var(--g);background:var(--g);color:#1c1815}
+.held .hb:disabled{opacity:.4;cursor:default}
+.held .hi{padding:0}.held .rund{border-radius:50%}
+.held .plain{background:transparent;font-weight:500}
+@media (hover:hover){.held .hb:not(.on):not(.go):not(:disabled):hover,.held .ht:hover{border-color:var(--m)}.held .hn:not(.on):hover,.held .hs:not(.on):hover{color:var(--g)}}
+
+/* Figur */
+.held .stage{position:relative;overflow:hidden;background:radial-gradient(ellipse 60% 55% at 50% 42%,#5a4c3e,#2b241e 75%,#1c1815)}
+.held #charCv{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0;outline:0;box-shadow:none;background:none;touch-action:none;cursor:grab}
+.held .tools{position:absolute;left:16px;top:16px;display:flex;gap:8px}
+.held .views{position:absolute;left:0;right:0;bottom:20px;display:flex;justify-content:center;gap:8px;pointer-events:none}.held .views>*{pointer-events:auto}
+.held .hint{position:absolute;left:12px;bottom:8px;font-size:14px;color:var(--t);text-shadow:0 1px 3px #000,0 0 6px #000;pointer-events:none}
+
+/* Bereiche */
+.held .nav{background:var(--p);display:flex}
+.held .hn{border:0;background:transparent;display:flex;align-items:center}
+.held .hn.on{color:var(--g);background:var(--p2)}
+.held .hs{border:0;background:transparent;color:var(--m);font-weight:500;text-align:left;min-height:36px;padding:0}
+.held .hs.on{color:var(--t);font-weight:700}
+
+/* Einstellungen */
+.held .pan{background:var(--p);display:flex;flex-direction:column}
+.held .chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px}.held .chips::-webkit-scrollbar{display:none}.held .chips .hb{flex:none}
+.held #charOpts{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:var(--l) transparent;display:flex;flex-direction:column;gap:20px}
+.held #charOpts>*{flex:none}
+.held .grp{display:flex;flex-direction:column;gap:9px}
+.held .row{display:flex;flex-wrap:wrap;gap:8px}
+.held .sld{display:flex;flex-direction:column;gap:3px}.held .sld>div{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.held .sld label{font-weight:700}.held .sld span{color:var(--m);font-size:14px}
+.held input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:32px;margin:0;background:transparent;cursor:pointer;touch-action:pan-y;border-radius:6px}
+.held input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--g) var(--v),var(--l) var(--v))}
+.held input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:50%;background:var(--t);border:3px solid var(--g)}
+.held input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--g) var(--v),var(--l) var(--v))}
+.held input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--t);border:3px solid var(--g)}
+.held .sw{width:44px;height:44px;border-radius:50%;border:2px solid var(--l);padding:0;display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer}
+.held .sw.on{border:3px solid var(--g);box-shadow:inset 0 0 0 3px var(--p)}
+.held .sw.frei{background:var(--p2);border:2px dashed var(--m);overflow:hidden}.held .sw.frei input{position:absolute;inset:-6px;width:60px;height:60px;opacity:0;cursor:pointer}
+.held .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px}
+.held .ht{border:2px solid var(--l);background:var(--p2);border-radius:10px;padding:0 4px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:14px;overflow:hidden;position:relative}
+.held .ht.on{border-color:var(--g)}
+.held .ht canvas{width:100%;aspect-ratio:1/1;display:block}
+.held .ht.leer{justify-content:center;border-style:dashed;color:var(--m);min-height:120px;padding:8px}
+.held .hslot{display:flex;flex-direction:column;gap:6px}
+.held .foot{display:flex;flex-direction:column;gap:10px;padding-top:16px}
+.held .foot .go{min-height:56px;font-size:20px}
+
+/* PC: Liste links, Figur in der Mitte, Regler rechts */
+.held.m-pc{grid-template-columns:clamp(210px,19vw,280px) minmax(0,1fr) clamp(340px,28vw,440px);grid-template-rows:minmax(0,1fr)}
+.m-pc .nav{flex-direction:column;gap:4px;padding:28px 16px 20px;overflow-y:auto}.m-pc .nav h1{padding:0 0 16px 14px}
+.held.m-pc .hn{gap:12px;min-height:50px;padding:0 14px;border-radius:8px;font-size:18px;text-align:left;flex:none}
+.m-pc .subs{display:flex;flex-direction:column;padding-left:52px}
+.m-pc .nav .zur{margin-top:auto}
+.m-pc .pan{padding:28px 28px 24px}.m-pc .pan .chips{display:none}.m-pc .pan .kopf{padding-bottom:18px}
+.m-pc .pan #charOpts{padding-right:8px;margin-right:-8px}
+.m-pc .kurz,.m-pc .hint,.m-pc .tools .zur{display:none}
+
+/* iPad quer: Figur links, Bereiche als Reiter oben */
+.held.m-pad{grid-template-columns:47% 53%;grid-template-rows:calc(76px + env(safe-area-inset-top)) minmax(0,1fr)}
+.m-pad .stage{grid-area:1/1/3/2}.m-pad .nav{grid-area:1/2;border-bottom:1px solid var(--l);padding-top:env(safe-area-inset-top)}.m-pad .pan{grid-area:2/2;padding:18px 26px calc(20px + env(safe-area-inset-bottom))}
+.m-pad .tools{top:calc(16px + env(safe-area-inset-top))}
+.m-pad .nav h1,.m-pad .subs,.m-pad .kopf,.m-pad .nav .zur,.m-pad .hint,.m-pad .kurz{display:none}
+.m-pad .pan .chips{margin-bottom:16px}
+.m-pad .hn,.m-quer .hn,.m-hoch .hn{flex:1;flex-direction:column;justify-content:center;gap:3px;padding:4px 2px;border-bottom:3px solid transparent}
+.held.m-pad .hn,.held.m-quer .hn,.held.m-hoch .hn{font-size:14px}.m-pad .hn.on,.m-hoch .hn.on{border-bottom-color:var(--g)}
+
+/* Handy quer: Leiste links, Figur, Regler */
+.held.m-quer{grid-template-columns:calc(84px + env(safe-area-inset-left)) 34% minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.m-quer .nav{flex-direction:column;border-right:1px solid var(--l);padding-left:env(safe-area-inset-left);overflow-y:auto}.m-quer .hn{border-bottom:0;border-right:3px solid transparent;gap:1px;min-height:44px}.m-quer .hn.on{border-right-color:var(--g)}
+.m-quer .pan{padding:10px calc(16px + env(safe-area-inset-right)) 0 16px}.m-quer .pan .chips{margin:0 0 8px;padding-right:96px}
+.m-quer #charOpts{gap:14px;padding-bottom:12px}
+.m-quer .tools,.m-hoch .tools{left:10px;top:10px;flex-direction:column}
+.m-quer .nav h1,.m-quer .subs,.m-quer .kopf,.m-quer .nav .zur,.m-quer .views,.m-quer .foot,.m-hoch .nav h1,.m-hoch .subs,.m-hoch .kopf,.m-hoch .nav .zur,.m-hoch .foot,.m-hoch .views{display:none}
+.m-quer .kurz{position:absolute;right:calc(16px + env(safe-area-inset-right));top:12px;z-index:2}
+.m-quer .tools .merk,.m-hoch .tools .merk{display:none}
+.m-quer .hint{left:auto;right:10px}.held .hint.weg{display:none}
+.held.m-quer .tiles,.held.m-hoch .tiles{grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+
+/* Hochkant: Figur oben, Regler darunter, Leiste unten */
+.held.m-hoch{grid-template-rows:minmax(0,42fr) minmax(0,50fr) calc(68px + env(safe-area-inset-bottom))}
+.m-hoch .stage{grid-row:1}.m-hoch .pan{grid-row:2;padding:12px 16px 0}.m-hoch .nav{grid-row:3;background:var(--bg);border-top:1px solid var(--l);padding-bottom:env(safe-area-inset-bottom)}
+.held.m-hoch .hn{font-size:13px}.m-hoch .pan .chips{margin:0 -16px 12px;padding:2px 16px}.m-hoch #charOpts{padding-bottom:16px}
+.m-hoch .tools{top:calc(10px + env(safe-area-inset-top))}
+.m-hoch .kurz{position:absolute;right:12px;top:calc(12px + env(safe-area-inset-top));z-index:2}
+/* iPad hochkant hat mehr Platz: größere Figur, Ansichten und Merken sichtbar */
+@media (min-width:600px){.held.m-hoch{grid-template-rows:minmax(0,54fr) minmax(0,38fr) calc(72px + env(safe-area-inset-bottom))}.m-hoch .views{display:flex}.m-hoch .tools .merk{display:flex}.m-hoch .hint{display:none}.held.m-hoch .hn{font-size:15px}}
