@@ -49,6 +49,8 @@ const FILES = [
   './modelle/mensch.bin',
   './modelle/mensch_f.webp',
   './modelle/mensch_n.webp',
+  './modelle/hausrat.bin',
+  './modelle/hausrat_f.webp',
   './modelle/moebel.bin',
   './modelle/moebel_f.webp',
   './modelle/natur.bin',

@@ -1,11 +1,12 @@
 # Baut aus den Möbelmodellen der Icons (tools/icons/moebel.py) sparsame Modelle fürs Spiel.
 # Aufruf:  python3 werkzeuge/blender/moebel3d.py bau ORDNER name …     (je Möbel eine .npz mit Netz und 256er Bild)
-#          python3 werkzeuge/blender/moebel3d.py pack ORDNER           (schreibt modelle/moebel.bin und moebel_f.webp)
+#          python3 werkzeuge/blender/moebel3d.py pack ORDNER [hausrat] (schreibt modelle/moebel.bin und moebel_f.webp, sonst hausrat)
 # ICONS = Pfad zu tools/icons, falls der Ordner nicht in diesem Zweig liegt.
 import glob, json, math, os, struct, sys
 import numpy as np
 
 HIER = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HIER)
 sys.path.insert(0, os.environ.get('ICONS', os.path.join(HIER, '..', '..', 'tools', 'icons')))
 AUS = os.path.join(HIER, '..', '..', 'modelle')
 
@@ -84,6 +85,8 @@ def lowpoly():
             p, n = (((a * .96, .9 + b * .75, .66), (0, .3, 1)), ((a * .96, 1.76, b * .5), (0, 1, .3)), ((1.06, .9 + a * .75, b * .5), (1, .3, .2)), ((-1.06, .9 + a * .75, b * .5), (-1, .3, .2)))[i % 4]
             blossom(p, .13, c, 5, n)
     M.MOEBEL['m_hedge_2'] = bluehecke
+    import hausrat                                # feste Einrichtung der Häuser
+    M.MOEBEL.update({'m_' + k: v for k, v in hausrat.H.items()})
     return R, N, M
 
 
@@ -100,7 +103,7 @@ def _egg(N, p, s, m, rot):
 
 
 # Obergrenze der Dreiecke; Stücke mit vielen kleinen Teilen brauchen mehr, flache weniger
-LIM = dict(bath=3600, stove=3400, armor=3000, hearth=3600, rug=900, rugs=800, tapestry=900, banner=700)
+LIM = dict(h_heuwagen=3000, h_regal_buch=2200, bath=3600, stove=3400, armor=3000, hearth=3600, rug=900, rugs=800, tapestry=900, banner=700)
 
 
 def leinwand(o, me):
@@ -276,11 +279,17 @@ MASS = dict(
     # draußen
     obench=(1.85, .95, .64), lantern=(.62, 2.5, .62), fountain=(1.9, 1.75, 1.9), fbed=(1.9, .80, .92), ostatue=(.92, 2.3, .92), hedge=(1.0, 1.0, .94), arch=(1.0, 2.25, .62), sign=(.92, 1.75, .40), birdbath=(.78, .95, .72),
     owell=(.96, 1.5, .90), pavilion=(1.96, 2.35, 1.96), flag=(1.9, 3.1, .60, 'o'), sundial=(.72, .95, .72), campfire=(.80, .95, .80), stonepath=(.98, .10, .96), cart=(1.9, 1.15, .92), hay=(.96, .66, .74), obelisk=(.86, 2.75, .86),
-    picnic=(1.9, 1.05, .98), swing=(1.9, 1.75, .92), planter=(.80, 1.25, .80), planter_1=(.62, 1.6, .62), planter_2=(.92, 1.35, .92), scarecrow=(.98, 1.5, .46), fence=(1.0, .85, .16), pond=(1.96, .72, 1.80))
+    picnic=(1.9, 1.05, .98), swing=(1.9, 1.75, .92), planter=(.80, 1.25, .80), planter_1=(.62, 1.6, .62), planter_2=(.92, 1.35, .92), scarecrow=(.98, 1.5, .46), fence=(1.0, .85, .16), pond=(1.96, .72, 1.80),
+    # Betten im Hausrat (gleiche Modelle wie oben, niedriger)
+    h_bett=(.92, .80, 1.94), h_himmel=(.97, 2.10, 1.98), h_dbett=(1.92, .84, 1.94))
 
 
 def anpassen(n, v):
     """Modell auf Spielgröße bringen; Ursprung = Feldmitte (bei Wandstücken Mitte der Wandkante)"""
+    if n.startswith('h_') and n not in MASS:           # Hausrat ist schon in Feldmaß gebaut (1 Feld = 2,5)
+        v = v.copy()
+        v[:, :3] *= .4
+        return v
     g = MASS.get(n) or MASS[n.split('_')[0]]
     w, h, d, art, y0 = g + ('m', 0)[len(g) - 3:]
     v = v.copy()
@@ -298,9 +307,10 @@ def anpassen(n, v):
     return v
 
 
-def pack(d):
+def pack(d, datei='moebel'):
+    """Alle Netze eines Ordners in eine Datei: moebel (Katalog, Dorf) oder hausrat (nur Namen mit h_)"""
     from PIL import Image
-    fs = sorted(glob.glob(os.path.join(d, '*.npz')))
+    fs = [f for f in sorted(glob.glob(os.path.join(d, '*.npz'))) if os.path.basename(f).startswith('h_') == (datei == 'hausrat')]
     D = [(os.path.basename(f)[:-4], np.load(f)) for f in fs]
     sp = math.ceil(math.sqrt(len(D)))
     P = 2048 // sp                                     # alle Bilder in einem Blatt mit 2048 Bildpunkten
@@ -318,17 +328,17 @@ def pack(d):
         a['u'][:, 1] = np.round((y + (1 - v[:, 7]) * P) / A.shape[0] * 65535)
         o = sum(len(i) for i in ib)
         # Jedes Möbel zählt seine Punkte ab 0: so reichen 16-Bit-Nummern für alle zusammen
-        rg[n] = [o, z['t'].size, base, round(s, 4), MASS.get(n, MASS.get(n.split('_')[0]))[3:4] == ('w',) and 1 or 0]
+        rg[n] = [o, z['t'].size, base, round(s, 4), int('w' in (MASS.get(n) or MASS.get(n.split('_')[0]) or ()))]
         vb.append(a)
         ib.append(z['t'].ravel())
         base += len(v)
     vb, ib = np.concatenate(vb), np.concatenate(ib)
     h = json.dumps(dict(v=base, i=len(ib), r=rg), separators=(',', ':')).encode()
     h += b' ' * ((4 - len(h) % 4) % 4)
-    open(os.path.join(AUS, 'moebel.bin'), 'wb').write(b'AKF1' + struct.pack('<I', len(h)) + h + vb.tobytes() + ib.astype('<u2').tobytes())
-    Image.fromarray(A).save(os.path.join(AUS, 'moebel_f.webp'), quality=84, method=5)
-    print(len(D), 'Möbel', base, 'Punkte', len(ib) // 3, 'Dreiecke', A.shape, [os.path.getsize(os.path.join(AUS, f)) // 1024 for f in ('moebel.bin', 'moebel_f.webp')], 'KB')
+    open(os.path.join(AUS, datei + '.bin'), 'wb').write(b'AKF1' + struct.pack('<I', len(h)) + h + vb.tobytes() + ib.astype('<u2').tobytes())
+    Image.fromarray(A).save(os.path.join(AUS, datei + '_f.webp'), quality=84, method=5)
+    print(len(D), 'Möbel', base, 'Punkte', len(ib) // 3, 'Dreiecke', A.shape, [os.path.getsize(os.path.join(AUS, f)) // 1024 for f in (datei + '.bin', datei + '_f.webp')], 'KB')
 
 
 if __name__ == '__main__':
-    bau(sys.argv[2], sys.argv[3:]) if sys.argv[1] == 'bau' else pack(sys.argv[2])
+    bau(sys.argv[2], sys.argv[3:]) if sys.argv[1] == 'bau' else pack(*sys.argv[2:4])
