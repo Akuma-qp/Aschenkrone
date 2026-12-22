@@ -561,7 +561,7 @@ function interiorGeo(mb,tx,ty){mb.auto=1;try{interiorGeo0(mb,tx,ty);}finally{mb.
 function interiorGeo0(mb,tx,ty){const t=G.map[ty*W+tx];if(t===T.VOID)return;const r=h2(tx,ty,11),X=tx+.5,Z=ty+.5;const room=G.roomAt(tx,ty);const rfl=room&&(room.flAt?room.flAt(tx,ty):room.floor),lng=room&&room.long,stoneFl=rfl===T.STONEF,strawFl=rfl===T.STRAW,rid=room&&room.b?room.b.id:'';const metal=[.55,.56,.6],iron=[.22,.22,.24],cloth=[[.6,.15,.15],[.2,.3,.55],[.25,.45,.25],[.55,.4,.2],[.45,.25,.5]][Math.floor(r*5)];
  const wood=[.42,.28,.15],wood2=[.5,.34,.19],dark=[.22,.14,.07],stone=[.5,.48,.45];const sty=room&&G.roomStyle?G.roomStyle(room):null;
  if(t===T.IWALL||t===T.SWALL){const below=G.tileAt(tx,ty+1);const low=below===T.VOID||below===T.DOOR;let col=t===T.SWALL?mulc([.36,.34,.32],.9+r*.15):mulc([.36,.24,.13],.9+r*.15);if(sty&&t===T.IWALL){col=sty.pl?mulc([.8,.74,.62],.95+r*.08):[col[0]*sty.wt[0],col[1]*sty.wt[1],col[2]*sty.wt[2]];}
-  if(lng){let in_=1;for(let j=-1;j<2&&in_;j++)for(let i=-1;i<2;i++){const q=G.tileAt(tx+i,ty+j);if(q!==T.SWALL&&q!==T.IWALL){in_=0;break;}}if(in_){mb.quad([tx,2.17,ty],[tx+1,2.17,ty],[tx+1,2.17,ty+1],[tx,2.17,ty+1],mulc(col,.4));return;}}// v73: mitten im Mauerwerk reicht die Oberseite
+  if(lng){let in_=1;for(let j=-1;j<2&&in_;j++)for(let i=-1;i<2;i++){const q=G.tileAt(tx+i,ty+j);if(q!==T.SWALL&&q!==T.IWALL){in_=0;break;}}if(in_){mb.quad([tx,2.17,ty],[tx+1,2.17,ty],[tx+1,2.17,ty+1],[tx,2.17,ty+1],mulc(col,.4));return;}}// v74: mitten im Mauerwerk reicht die Oberseite
   if(low){mb.box(X,.22,Z,1,.44,1,col);mb.box(X,.47,Z,1.02,.06,1.02,mulc(col,lng?.4:1.2));}
   else{mb.box(X,1.05,Z,1,2.1,1,col);mb.box(X,2.12,Z,1.04,.1,1.04,mulc(col,lng?.4:1.25));if(t===T.IWALL){mb.box(X-.45,1.05,Z+.51,.08,2.1,.04,dark);mb.box(X,.9,Z+.51,1,.08,.04,dark);if(sty&&sty.pl){mb.box(X,1.9,Z+.51,1,.1,.04,dark);if((tx+ty)%2)mb.box(X+.05,1.4,Z+.515,.07,1.0,.03,dark);}}
    const fl=G.tileAt(tx,ty+1);if(fl!==T.IWALL&&fl!==T.SWALL&&h2(tx,ty,77)<.28){mb.box(X,1.25,Z+.55,.08,.3,.12,dark);mb.sph(X,1.45,Z+.6,.1,.16,.1,8,6,sty?sty.lc:[2.2,1.1,.35]);}}return;}
@@ -570,7 +570,7 @@ function interiorGeo0(mb,tx,ty){const t=G.map[ty*W+tx];if(t===T.VOID)return;cons
  if(strawFl&&t!==T.DOOR){for(let i=0;i<9;i++){const a=h2(tx*9+i,ty,31)*3.14,px=tx+.1+h2(tx,ty*9+i,32)*.8,pz=ty+.1+h2(tx+i,ty,33)*.8;mb.box(px,.012,pz,.3,.012,.025,mulc([.6,.49,.27],.8+h2(i,tx,ty)*.35),a);}if(r>.75)mb.blob(tx+.3+r*.4,0,ty+.5,.25,.05,.2,tx*3+ty,[.56,.46,.25],6,3);}
  if(t===T.CARPET){mb.box(tx+.04,.01,Z,.06,.02,1,[.8,.62,.15]);mb.box(tx+.96,.01,Z,.06,.02,1,[.8,.62,.15]);}
  switch(t){
- // v73: in Innenräumen fehlten diese Formen, Särge und Pilze waren unsichtbare Hindernisse
+ // v74: in Innenräumen fehlten diese Formen, Särge und Pilze waren unsichtbare Hindernisse
  case T.BONES:{const bc=[.8,.76,.66],n=3+Math.floor(r*3);for(let i=0;i<n;i++){const a=h2(tx,ty,140+i)*6.283,px=tx+.2+h2(tx,ty,150+i)*.6,pz=ty+.2+h2(tx,ty,160+i)*.6,l=.1+h2(tx,ty,170+i)*.09;mb.limb(px-Math.cos(a)*l,.035,pz-Math.sin(a)*l,px+Math.cos(a)*l,.045,pz+Math.sin(a)*l,.026,.022,5,bc);for(const q of [-1,1])mb.sph(px+q*Math.cos(a)*l,.045,pz+q*Math.sin(a)*l,.038,.034,.038,6,4,bc);}
   if(r>.35){const kx=tx+.35+r*.3,kz=ty+.4;mb.sph(kx,.12,kz,.12,.115,.14,9,7,bc);mb.box(kx,.045,kz+.09,.12,.06,.09,mulc(bc,.88));for(const q of [-1,1])mb.sph(kx+q*.05,.12,kz+.12,.03,.034,.025,6,4,[.06,.05,.04]);}break;}
  case T.CRYPT:{mb.box(X,.07,Z,.96,.14,.98,mulc(stone,.62));mb.box(X,.33,Z,.78,.42,.86,mulc(stone,.8));for(const q of [-1,1])mb.box(X+q*.4,.33,Z,.04,.3,.6,mulc(stone,.62));mb.box(X+(r-.5)*.12,.6,Z,.92,.12,.96,mulc(stone,.95),(r-.5)*.12);mb.box(X+(r-.5)*.12,.68,Z,.1,.05,.62,mulc(stone,.7),(r-.5)*.12);mb.box(X+(r-.5)*.12,.68,Z-.14,.36,.05,.1,mulc(stone,.7),(r-.5)*.12);break;}
@@ -743,7 +743,7 @@ function decorGeo0(mb,r){if(r.dungeon||r.player)return;let kind=r.b&&(r.b.id||r.
  if(kind==='home'||/^h\d/.test(kind)||kind==='farm'){const cx=X0+Wd/2,cz=Z0+r.h-1.6;mb.box(cx,.012,cz,1.6,.02,1,[[.55,.25,.18],[.3,.4,.55],[.45,.35,.2]][Math.floor(hs(9)*3)]);}}
 const chunks=new Map(),roomMeshes=new Map();
 R.dirtyTile=(tx,ty)=>{if(!gl)return;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const k=Math.floor((tx+dx)/CH)+','+Math.floor((ty+dy)/CH);for(const kk of [k,'f'+k]){const ch=chunks.get(kk);if(ch){if(ch.main)gl.deleteBuffer(ch.main.buf);if(ch.water)gl.deleteBuffer(ch.water.buf);if(ch.gh)gl.deleteBuffer(ch.gh.buf);chunks.delete(kk);}}}};
-// v73: lange Dungeons in Blöcken bauen und nur die Blöcke in Sichtweite zeichnen
+// v74: lange Dungeons in Blöcken bauen und nur die Blöcke in Sichtweite zeichnen
 const LBL=12;function longBlock(r,i,j){const key=r.id+':'+i+':'+j;let m=roomMeshes.get(key);if(m===undefined){const mb=new MB(),x0=r.x0-1+i*LBL,y0=r.y0-1+j*LBL;for(let ty=y0;ty<Math.min(y0+LBL,r.y0+r.h+1);ty++)for(let tx=x0;tx<Math.min(x0+LBL,r.x0+r.w+1);tx++)interiorGeo(mb,tx,ty);m=upload(mb);roomMeshes.set(key,m);}return m;}
 function drawLong(r,cx,cz,rad){for(let j=0;j*LBL<r.h+2;j++)for(let i=0;i*LBL<r.w+2;i++){const x=r.x0-1+(i+.5)*LBL,z=r.y0-1+(j+.5)*LBL;if(Math.abs(x-cx)>rad+LBL/2||Math.abs(z-cz)>rad+LBL/2)continue;const m=longBlock(r,i,j);if(m)draw(m,I4,WHITE,1,0);}}
 function roomMesh(r){const ver=r.player?G.homeV:r.show?G.showV:0;let m=roomMeshes.get(r.id);if(m&&m._v!==ver){gl.deleteBuffer(m.buf);roomMeshes.delete(r.id);m=null;}if(!m){const mb=new MB();for(let ty=r.y0-1;ty<=r.y0+r.h;ty++)for(let tx=r.x0-1;tx<=r.x0+r.w;tx++)interiorGeo(mb,tx,ty);if(r.player)for(const it of G.homeItems())furnGeo(mb,it.i,r.x0+it.x,r.y0+it.y,0);if(r.show)for(const it of G.showcase())if(!it.sold)furnGeo(mb,it.i,r.x0+it.x,r.y0+it.y,0);decorGeo(mb,r);if(r.roul)roulGeo(mb,r.roul.x+.75,r.roul.y+1);if(r.board)boardGeo(mb,r.board.x+1,r.board.y);m=upload(mb);m._v=ver;roomMeshes.set(r.id,m);}return m;}
@@ -812,7 +812,7 @@ function pmat(col,em,alpha,sx,sy,sz){if(CM)return CM;if((em||0)>=.3||(alpha!=nul
  return autoMat(col);}
 let NOLOD=false;function lodSkip(sx,sy,sz,lx,ly,lz){if(NOLOD)return false;const mxs=Math.max(Math.abs(sx),Math.abs(sy),Math.abs(sz))*Math.hypot(B[0],B[1],B[2]);if(SP)return mxs<.07;if(mxs>.25)return false;const wx=B[12]+B[0]*lx+B[4]*ly+B[8]*lz-camE[0],wy=B[13]+B[1]*lx+B[5]*ly+B[9]*lz-camE[1],wz=B[14]+B[2]*lx+B[6]*ly+B[10]*lz-camE[2];return mxs*mxs<(wx*wx+wy*wy+wz*wz)*6.5e-6;}
 let CORF=0;
-// v73: Fallgitter und Rastfeuer in langen Dungeons (dungeon.js)
+// v74: Fallgitter und Rastfeuer in langen Dungeons (dungeon.js)
 function drawGates3(r,vis){const TT=G.time,ir=[.2,.19,.18],hi=[.36,.33,.3],st=[.33,.31,.29];for(const g of r.gates){const n=g.vert?g.x1-g.x+1:g.y1-g.y+1,X=(g.x+g.x1+1)/2,Z=(g.y+g.y1+1)/2;if(!vis(X,Z,3)||!G.dunVis(g.x,g.y))continue;B=mTRS(X,0,Z,g.vert?0:Math.PI/2,0,0,1,1,1);
   part(U.box,0,2.02,0,0,0,0,n+.1,.26,.5,st);for(const s of [-1,1])part(U.box,s*(n/2-.05),1,0,0,0,0,.14,2,.42,st);
   const up=g.open*1.72,H=1.9,k=n*4;for(let i=1;i<k;i++){const x=-n/2+i*n/k;part(U.box,x,.08+H/2+up/2,0,0,0,0,.055,H-up,.055,ir);part(U.cone,x,.02+up,0,Math.PI,0,0,.07,.14,.07,ir);}

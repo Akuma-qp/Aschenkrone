@@ -1,4 +1,4 @@
-// ===== v73: Lange Dungeons – viele Räume, Gitter, Wellen, Zwischenboss, Abkürzung =====
+// ===== v74: Lange Dungeons – viele Räume, Gitter, Wellen, Zwischenboss, Abkürzung =====
 // Ein Dungeon mit Eintrag in PLAN bekommt einen eigenen, festen Grundriss statt des Standards aus core.js (dungeonMulti).
 // Koordinaten sind relativ zum Raum. Die Bosskammer muss die Mitte oben (w/2, 2.5) enthalten, dort setzt core.js den Endboss hin.
 (()=>{
