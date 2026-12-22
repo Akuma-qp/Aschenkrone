@@ -242,11 +242,18 @@ const FALL='star';
 const RE=/(?:[\u{1F000}-\u{1FAFF}]|[☀-➿]|[⬀-⯿]|[⌀-⏿])️?/gu;
 const KEEP=new Set(['➤','✕','✔','✓','★','✦','✚','♠','♥','♦','♣','♪','♂','♀','↺','✖','⌫','✉','☐','☒']);// Schriftzeichen bleiben Text
 const cache=new Map();
-function canvasFor(e,px){const k=e+'|'+px;let c=cache.get(k);if(c)return c;c=document.createElement('canvas');c.width=c.height=px;const gg=c.getContext('2d');gg.scale(px/32,px/32);g=gg;const m=M[e]||[FALL,'#e8b830'];try{D[m[0]](m[1],m[2]);}catch(err){}g=null;cache.set(k,c);return c;}
+// ---- Gerenderte Icons (icons-art.js) gehen vor; die Vektorzeichnung bleibt Ersatz, bis das Bild entpackt ist oder falls es fehlt
+const ART=window.ICON_ART||{},AI={};
+const AM={'🎒':'rucksack','📜':'schriftrolle','🔨':'hammer','🧪':'heiltrank','🍞':'brot','🥖':'brot','🪵':'holz','🥢':'stock','🟠':'harz'};
+function art(gg,n,x,y,s){const im=AI[n];if(!im)return false;gg.save();gg.imageSmoothingEnabled=true;gg.imageSmoothingQuality='high';gg.drawImage(im,x,y,s,s);gg.restore();return true;}
+Promise.all(Object.keys(ART).map(n=>{const im=new Image();im.src=ART[n];return im.decode().then(()=>{AI[n]=im;}).catch(e=>console.warn('Icon fehlt:',n,e));})).then(()=>{cache.clear();urlC.clear();
+ document.querySelectorAll('i.ico').forEach(i=>setIco(i,i.getAttribute('aria-label')));if(window.G&&G.iconsReady)G.iconsReady();});
+function canvasFor(e,px){const k=e+'|'+px;let c=cache.get(k);if(c)return c;c=document.createElement('canvas');c.width=c.height=px;const gg=c.getContext('2d');gg.scale(px/32,px/32);if(art(gg,AM[e],0,0,32)){cache.set(k,c);return c;}g=gg;const m=M[e]||[FALL,'#e8b830'];try{D[m[0]](m[1],m[2]);}catch(err){}g=null;cache.set(k,c);return c;}
 const urlC=new Map();
-function url(e){let u=urlC.get(e);if(!u){u=canvasFor(e,64).toDataURL();urlC.set(e,u);}return u;}
+function url(e){if(AI[AM[e]])return ART[AM[e]];let u=urlC.get(e);if(!u){u=canvasFor(e,64).toDataURL();urlC.set(e,u);}return u;}
+const setIco=(i,e)=>{e=e.replace('️','');i.classList.toggle('art',!!AI[AM[e]]);i.style.backgroundImage=`url(${url(e)})`;};
 const isIc=e=>!KEEP.has(e.replace('️',''));
-window.ICONS={has:e=>!!M[e.replace('️','')],url:e=>url(e.replace('️','')),draw(gg,e,x,y,s){gg.drawImage(canvasFor(e.replace('️',''),Math.max(16,Math.ceil(s*(window.devicePixelRatio||1)/8)*8)),x,y,s,s);},RE};
+window.ICONS={art,has:e=>!!M[e.replace('️','')],url:e=>url(e.replace('️','')),draw(gg,e,x,y,s){gg.drawImage(canvasFor(e.replace('️',''),Math.max(16,Math.ceil(s*(window.devicePixelRatio||1)/8)*8)),x,y,s,s);},RE};
 // ---- Canvas: fillText zeichnet Emojis automatisch als Icons
 const P0=CanvasRenderingContext2D.prototype,FT=P0.fillText,ST=P0.strokeText,MT=P0.measureText;const RT=/[\u{1F000}-\u{1FAFF}☀-➿⬀-⯿⌀-⏿]/u;
 const fsz=ctx=>{const m=/(\d+(?:\.\d+)?)px/.exec(ctx.font);return m?+m[1]:12;};
@@ -259,9 +266,9 @@ P0.strokeText=function(t,x,y,mw){if(typeof t!=='string'||!RT.test(t))return ST.c
  const s=fsz(this)*1.08,ws=parts.map(p=>typeof p==='string'?MT.call(this,p).width:s*1.06);const W=ws.reduce((a,b)=>a+b,0),al=this.textAlign;let cx=al==='center'?x-W/2:al==='right'||al==='end'?x-W:x;this.textAlign='left';parts.forEach((p,i)=>{if(typeof p==='string')ST.call(this,p,cx,y);cx+=ws[i];});this.textAlign=al;};
 P0.measureText=function(t){if(typeof t==='string'&&RT.test(t)){const s=fsz(this)*1.08;let n=0;const r=t.replace(RE,m=>{if(isIc(m)){n++;return'';}return m;});const w=MT.call(this,r);return{width:w.width+n*s*1.06,actualBoundingBoxAscent:w.actualBoundingBoxAscent,actualBoundingBoxDescent:w.actualBoundingBoxDescent};}return MT.call(this,t);};
 // ---- HTML: Emojis in Texten werden zu <i class="ico">-Bildern (MutationObserver, nur für geänderte Stellen)
-const st=document.createElement('style');st.textContent='i.ico{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em;background-size:contain;background-repeat:no-repeat;background-position:center;font-style:normal}';document.head.appendChild(st);
+const st=document.createElement('style');st.textContent='i.ico{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em;background-size:contain;background-repeat:no-repeat;background-position:center;font-style:normal}i.ico.art{width:1.5em;height:1.5em;margin:-.2em 0;vertical-align:-.32em}';document.head.appendChild(st);
 const SKIP={SCRIPT:1,STYLE:1,TEXTAREA:1,INPUT:1,OPTION:1,TITLE:1};
-function fixText(n){const t=n.nodeValue;if(!t||!RT.test(t))return;const parts=split(t);if(parts.length===1&&typeof parts[0]==='string')return;const f=document.createDocumentFragment();for(const p of parts){if(typeof p==='string')f.appendChild(document.createTextNode(p));else{const i=document.createElement('i');i.className='ico';i.setAttribute('aria-label',p.e);i.style.backgroundImage=`url(${url(p.e.replace('️',''))})`;f.appendChild(i);}}n.parentNode&&n.parentNode.replaceChild(f,n);}
+function fixText(n){const t=n.nodeValue;if(!t||!RT.test(t))return;const parts=split(t);if(parts.length===1&&typeof parts[0]==='string')return;const f=document.createDocumentFragment();for(const p of parts){if(typeof p==='string')f.appendChild(document.createTextNode(p));else{const i=document.createElement('i');i.className='ico';i.setAttribute('aria-label',p.e);setIco(i,p.e);f.appendChild(i);}}n.parentNode&&n.parentNode.replaceChild(f,n);}
 function walk(root){if(root.nodeType===3){if(root.parentNode&&!SKIP[root.parentNode.nodeName])fixText(root);return;}if(root.nodeType!==1||SKIP[root.nodeName])return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentNode&&!SKIP[n.parentNode.nodeName]&&RT.test(n.nodeValue)?1:2});const L=[];let n;while((n=w.nextNode()))L.push(n);L.forEach(fixText);}
 function attrs(root){if(root.nodeType!==1)return;const els=[root,...root.querySelectorAll('[title],[placeholder]')];for(const e of els)for(const a of ['title','placeholder']){const v=e.getAttribute&&e.getAttribute(a);if(v&&RT.test(v))e.setAttribute(a,v.replace(RE,m=>isIc(m)?'':m).trim());}}
 const mo=new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')walk(m.target);else for(const n of m.addedNodes){walk(n);attrs(n);}}});
