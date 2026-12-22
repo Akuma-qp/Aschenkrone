@@ -21,6 +21,8 @@ for f in sorted(os.listdir(src)):
         continue
     im = Image.open(os.path.join(src, f)).convert('RGBA')
     box = im.getchannel('A').point(lambda a: 255 if a > 24 else 0).getbbox()
+    if box is None:
+        sys.exit(f'{f}: Bild ist leer')
     if box[0] == 0 or box[1] == 0 or box[2] == im.width or box[3] == im.height:
         sys.exit(f'{f}: Motiv ist am Bildrand abgeschnitten')
     im = im.crop(box)
@@ -32,14 +34,14 @@ for f in sorted(os.listdir(src)):
     c = Image.new('RGBA', (PX, PX))
     c.paste(im, ((PX - im.width) // 2, (PX - im.height) // 2))
     u, n = uri(c, quality=86)
-    out.append(f" {f[:-4]}:'{u}'")
+    out.append(f" '{f[:-4]}':'{u}'")
     mp = os.path.join(src, 'masken', f)
     if os.path.exists(mp):
         k = Image.open(mp).convert('RGBA').crop(box).resize(im.size, Image.LANCZOS)
         m = Image.new('RGB', (PX, PX))
         m.paste(k.convert('RGB'), ((PX - im.width) // 2, (PX - im.height) // 2), k.getchannel('A'))
         u, l = uri(m, quality=70)
-        masks.append(f" {f[:-4]}:'{u}'")
+        masks.append(f" '{f[:-4]}':'{u}'")
         n += l
     print(f, n)
 with open(dst, 'w', encoding='utf8') as h:
