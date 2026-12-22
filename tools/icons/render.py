@@ -1160,5 +1160,7 @@ def main():
 
 if __name__ == '__main__':
     from ausruestung import EQUIP      # Waffen, Rüstungen, Schmuck
+    from ruestung import RUEST
     ICONS.update(EQUIP)
+    ICONS.update(RUEST)
     main()

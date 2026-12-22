@@ -722,8 +722,19 @@ Object.assign(G,{PRE,rollPre,reqLvl,iname,reforgeCost,itemEff,RAR,RMULT,rollRar,
 // Gerendertes Bild für einen Gegenstand (Namen siehe icons-art.js), sonst zeichnet drawIcon selbst
 const ARTID={potion:'heiltrank',potion_s:'heiltrank',potion2:'trank_gross',mpotion:'manatrank',mpotion_s:'manatrank',mpotion2:'manatrank',bread:'brot',arrow:'pfeile',bolt:'bolzen',c_tee:'tee',c_salbe:'salbe'};
 const ARTW={sword:'schwert',dagger:'dolch',greatsword:'zweihaender',spear:'speer',halberd:'hellebarde',scythe:'sense',mace:'streitkolben',warhammer:'kriegshammer',flail:'morgenstern',axe:'streitaxt',bow:'kurzbogen',longbow:'langbogen',crossbow:'armbrust',tome_fire:'buch_feuer',tome_frost:'buch_frost',tome_storm:'buch_sturm',tome_light:'buch_licht'};
-const artOf=it=>it.type==='gold'?'muenze':it.type==='weapon'?(it.name==='Rostiges Schwert'?'schwert_rost':ARTW[it.kind]):it.stack&&it.type!=='quest'?ARTID[it.id]||ICONS.artName((STACK[it.id]||{}).ic):null;
-function drawIcon(g,it,s){{const a=artOf(it),z=/potion_s$/.test(it.id)?.72:/potion$/.test(it.id)?.88:1;if(a&&ICONS.art(g,a,s*(1-z)/2,s*(1-z)/2,s*z,it.type==='weapon'&&it.rarity>2&&!/^tome/.test(it.kind)?METAL[it.rarity]:null,.6))return;}
+// Rüstungsteile je Set: [Helm, Brust, Beine, Schuhe]; ohne Eintrag gilt die Metallrüstung
+const ARTS={waldlaeufer:['helm_leder','weste','hose','schuhe_leder'],heiler:['helm_stoff','robe','hose','schuhe_leder'],magier:['magierhut','robe','hose','schuhe_leder'],pelz:['helm_pelz','pelzmantel','hose','schuhe_fell'],hitze:['turban','robe','hose','schuhe_leder'],
+ pharao:['nemes','brustkragen','rock','sandalen'],nomade:['turban','mantel','hose','schuhe_leder'],wasserpr:['helm_stoff','robe','rock','sandalen'],rabenjaeger:['schnabelmaske','mantel','hose','schuhe_leder'],pestarzt:['schnabelmaske','mantel','hose','schuhe_leder'],
+ nekromant:['knochenkrone','robe','rock','schuhe_leder'],kleopatra:['diadem','robe','rock','sandalen']};
+const artGear=it=>{const nm=it.name||'';if(it.type==='ring')return'ring_'+(it.rarity||0);if(it.type==='amulet')return /Zahn|Zähne|Fang|Hauer|Kralle|Klaue|Knochen|Schädel|Grab/i.test(nm)?'amulett_zahn':/Feder|Schwinge/i.test(nm)?'amulett_feder':'amulett_'+(it.rarity||0);
+ const i=['helm','chest','legs','boots'].indexOf(it.type);if(i<0)return null;if(i===0&&it.kind==='crown')return'krone';if(i===1){if(/Pelz|Fell/i.test(nm))return'pelzmantel';if(/Mantel|Umhang|Schleier/i.test(nm))return'mantel';if(/Robe|Gewand|Binden/i.test(nm))return'robe';}
+ return(ARTS[it.set]||['helm_metall','harnisch','beine_metall','schuhe_metall'])[i];};
+// Einfärbung [Farbe, Stärke]: Stoff und Leder in Set-Farbe, edles Metall nach Seltenheit
+const ARTM=[,,,'#9adcff','#ffcf5a','#ff6450'],ARTC={unsterblich:'#d09a52',rabenjaeger:'#6c6c7c',pestarzt:'#7c6a4c',nekromant:'#6e5290',dornritter:'#8a5c68'};
+const artTint=(it,a)=>{const R0=it.rarity||0;if(it.type==='weapon')return R0>2&&!/^tome/.test(it.kind)?[ARTM[R0],.7]:[];if(!it.set||!SLM[it.type]||/^(krone|nemes|brustkragen|knochenkrone|diadem|sandalen)$/.test(a))return[];
+ if(it.set==='ritter')return R0>2?[ARTM[R0],.7]:[];return[ARTC[it.set]||SETS[it.set].c,SETS[it.set].mat==='metal'?.6:.8];};
+const artOf=it=>it.type==='gold'?'muenze':it.type==='weapon'?(it.name==='Rostiges Schwert'?'schwert_rost':ARTW[it.kind]):it.stack?(it.type==='quest'?null:ARTID[it.id]||ICONS.artName((STACK[it.id]||{}).ic)):artGear(it);
+function drawIcon(g,it,s){{const a=artOf(it),z=/potion_s$/.test(it.id)?.72:/potion$/.test(it.id)?.88:1;if(a&&ICONS.art(g,a,s*(1-z)/2,s*(1-z)/2,s*z,...artTint(it,a)))return;}
  const c=RAR[it.rarity||0].c;let mt=METAL[it.rarity||0];if(it.set){const S=SETS[it.set];if(S.mat==='leather')mt=['#7a5a32','#86653a','#946f40','#a07a48','#b08850','#c09858'][it.rarity||0];else if(S.mat==='cloth')mt=S.c;}g.save();g.scale(s/32,s/32);g.lineCap='round';g.lineJoin='round';g.lineWidth=1.5;
  {const S0=it.stack&&STACK[it.id];if(S0&&S0.ic){if(it.type==='quest'){const gr=g.createRadialGradient(16,16,2,16,16,16);gr.addColorStop(0,'rgba(255,220,120,.55)');gr.addColorStop(1,'rgba(255,200,80,0)');g.fillStyle=gr;g.fillRect(0,0,32,32);}g.font='21px serif';g.textAlign='center';g.textBaseline='middle';g.fillText(S0.ic,16,17);if(it.type==='quest'){g.fillStyle='#ffd54a';g.font='bold 10px Georgia';g.fillText('!',27,6);}g.restore();return;}}
  switch(it.type){
