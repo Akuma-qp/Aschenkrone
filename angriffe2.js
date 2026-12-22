@@ -1,10 +1,10 @@
 // Aschenkrone · angriffe2.js: eigene Fähigkeiten für die zweite Boss-Gruppe.
 // Borst, Ursus, Brokk, Asterion, Severin und der Schwarze Ritter teilten sich vorher Ansturm, Beben, Rundschlag und Hiebfolge.
-// Baut nur auf G.ATK und G.sigAdd aus angriffe.js auf und kann einzeln entfernt werden.
+// Baut auf G.ATK und G.sigAdd aus angriffe.js auf und stellt Helfer für angriffe3.js und angriffe4.js bereit.
 (function(){'use strict';
 if(!G.ATK||!G.sigAdd)return;
 const sfx=(...a)=>G.sfx&&G.sfx(...a),{haz,act,face,toP,distP,reach,move,lunge,shake,slash,thud,dust}=G.ATK,TAU=Math.PI*2,rnd=(a,b)=>a+Math.random()*(b-a);
-// Gemeinsame Stellschrauben: Vorwarnzeit und Schaden aller Fähigkeiten in dieser Datei
+// Gemeinsame Stellschrauben: Vorwarnzeit und Schaden aller Fähigkeiten in angriffe2.js bis angriffe4.js
 const WARN=1,DMG=1;
 const area=(m,o)=>haz(m,Object.assign({},o,{t:o.t*WARN,mul:(o.mul==null?1:o.mul)*DMG}));
 // Bahn mit Mittelpunkt statt Startpunkt
@@ -15,7 +15,7 @@ const STONE='190,170,140',STEEL='200,210,235',NIGHT='150,90,230',EARTH='200,140,
 const VIS={
  // Steinspitzen entlang einer Bahn
  wall(h,add){if(h.live<1)return;const up=h.live===2?Math.sin(Math.min(1,h.lt/h.af)*Math.PI):1,n=Math.max(3,Math.round(h.len/24));
-  for(let i=0;i<n;i++){const u=(i+.5)/n*h.len,q=G.h2(i,Math.floor(h.seed*31),3),v=(q-.5)*h.w*.35;add('s',h.x+Math.cos(h.a)*u-Math.sin(h.a)*v,h.y+Math.sin(h.a)*u+Math.cos(h.a)*v,(34+q*22)*up,h.w*.36,(q-.5)*.3,(.5-q)*.3,q>.5?[.5,.46,.4]:[.4,.37,.33]);}},
+  for(let i=0;i<n;i++){const u=(i+.5)/n*h.len,q=G.h2(i,Math.floor(h.seed*31),3),v=(q-.5)*h.w*.35;add('s',h.x+Math.cos(h.a)*u-Math.sin(h.a)*v,h.y+Math.sin(h.a)*u+Math.cos(h.a)*v,(34+q*22)*up,h.w*.36,(q-.5)*.3,(.5-q)*.3,q>.5?(h.col||[.5,.46,.4]):(h.col?h.col.map(c=>c*.78):[.4,.37,.33]));}},
  // Pfeile, die in der Bahn stecken bleiben
  arrows(h,add){if(h.live<1)return;const al=h.live===2?1-h.lt/h.af:1,n=Math.max(4,Math.round(h.len/20));
   for(let i=0;i<n;i++){const u=(i+.5)/n*h.len,q=G.h2(i,Math.floor(h.seed*31),5),v=(q-.5)*h.w*.8;add('s',h.x+Math.cos(h.a)*u-Math.sin(h.a)*v,h.y+Math.sin(h.a)*u+Math.cos(h.a)*v,26*Math.min(1,al*2),2.2,.25,-.2,[.5,.36,.2]);}},
@@ -23,6 +23,8 @@ const VIS={
  rock(h,add){if(h.live!==1)return;const r=h.r*.62;for(let i=0;i<7;i++){const a=i/7*TAU+h.lt*5,d=i?r*.45:0;add('s',h.x+Math.cos(a)*d,h.y+Math.sin(a)*d,r*(i%2?1.25:1.6),r*.72,Math.cos(a)*.35,Math.sin(a)*.35,i%2?[.42,.39,.35]:[.52,.48,.42]);}},
  // violette Klingenbahn
  dark(h,add){if(h.live<1)return;const al=h.live===2?1-h.lt/h.af:1;add('k',h.x,h.y,h.a,h.len,30*al,7,[.7,.25,1.5],.45*al);add('k',h.x,h.y,h.a,h.len,16*al,3,[1.5,1.1,2],.8*al);}};
+// angriffe3.js und angriffe4.js nutzen dieselben Helfer und tragen ihre Effekte in VIS ein
+Object.assign(G.ATK,{area,strip,VIS});
 const fx0=G.hazFx;G.hazFx=h=>{const f=VIS[h.vis];if(!f)return fx0(h);const out=[];f(h,(...p)=>{out.push(p);});return out;};
 
 const SIG={

@@ -1419,8 +1419,8 @@ R.render=function(){if(!gl||R.lost)return;const P=G.P;{const np=getProg();if(np!
  const po=G.playerLook();po.flash=P.hurtT>0&&Math.floor(G.time*20)%2===0;po.lift=(P.onLedge?.72:P.onRock?.4:0)+(P.z||0)/TILE*.9;po.climb=P.climb;if(P.climb){po.fx=0;po.fy=-1;}if(P.riding&&P.mount&&!P.dead){if(!fp)drawHorse({x:P.x,y:P.y,fx:P.fx,fy:P.fy,c:P.mount.c,mane:P.mount.mane,moving:P.moving,anim:(P.anim||0)*.7,graze:0,pat:0,saddle:1,armor:P.mount.armor?G.METAL[P.mount.armor.rarity||0]:null,_na:R._rideNa});po.lift=(po.lift||0)+R.RIDE_LIFT;po.pose='sit';po.ride=1;}if(!P.dead&&!fp)drawChar(P.x,P.y,po);
  for(const g of G.grounds){if(!vis(g.x/TILE,g.y/TILE,2))continue;const x=g.x/TILE,z=g.y/TILE,y=groundH(x,z),bob=Math.sin(G.time*3+g.y)*.05;B=mTRS(x,y,z,G.time*1.5,0,0,1,1,1);
   if(g.gold){for(let i=0;i<3;i++)part(U.cyl,(i-1)*.12,.02+(i%2)*.06,0,.3,0,0,.18,.04,.18,[1,.8,.25],.4);continue;}const c=C(G.RAR[g.it.rarity||0].c);part(U.box,0,.3+bob,0,.4,0,.6,.22,.22,.22,c,.45);}
- for(const p of G.proj){const x=p.x/TILE,z=p.y/TILE,y=groundH(x,z)+.6;if(p.kind==='arrow'){B=mTRS(x,y,z,Math.atan2(p.vx,p.vy),0,0,1,1,1);part(U.box,0,0,0,0,0,0,.04,.04,.5,[.4,.27,.15]);part(U.box,0,0,.26,0,0,0,.07,.07,.08,C(p.c),.5);}else{B=mTRS(x,y,z,0,0,0,1,1,1);part(U.sph,0,0,0,0,0,0,p.r/16,p.r/16,p.r/16,C(p.c),1);}}
- for(const p of G.pproj){const x=p.x/TILE,z=p.y/TILE,y=groundH(x,z)+.75;B=mTRS(x,y,z,Math.atan2(p.vx,p.vy),0,0,1,1,1);if(p.kind==='arrow'||p.kind==='bolt'){part(U.box,0,0,0,0,0,0,.04,.04,p.kind==='bolt'?.4:.6,[.4,.27,.15]);part(U.box,0,0,p.kind==='bolt'?.22:.32,0,0,0,.07,.07,.09,[.85,.87,.9],.3);}else{const c={fire:[1.6,.6,.15],frost:[.6,1.2,1.6],storm:[1.1,.8,1.6],light:[1.6,1.5,.8]}[p.kind]||[1,1,1];part(U.sph,0,0,0,0,0,0,.22,.22,p.kind==='storm'?.45:.22,c,1);}}
+ for(const p of G.proj){if(G.prFx){prQ.push(p);continue;}const x=p.x/TILE,z=p.y/TILE,y=groundH(x,z)+.6;if(p.kind==='arrow'){B=mTRS(x,y,z,Math.atan2(p.vx,p.vy),0,0,1,1,1);part(U.box,0,0,0,0,0,0,.04,.04,.5,[.4,.27,.15]);part(U.box,0,0,.26,0,0,0,.07,.07,.08,C(p.c),.5);}else{B=mTRS(x,y,z,0,0,0,1,1,1);part(U.sph,0,0,0,0,0,0,p.r/16,p.r/16,p.r/16,C(p.c),1);}}
+ for(const p of G.pproj){if(G.prFx&&p.kind!=='arrow'&&p.kind!=='bolt'){prQ.push(p);continue;}const x=p.x/TILE,z=p.y/TILE,y=groundH(x,z)+.75;B=mTRS(x,y,z,Math.atan2(p.vx,p.vy),0,0,1,1,1);if(p.kind==='arrow'||p.kind==='bolt'){part(U.box,0,0,0,0,0,0,.04,.04,p.kind==='bolt'?.4:.6,[.4,.27,.15]);part(U.box,0,0,p.kind==='bolt'?.22:.32,0,0,0,.07,.07,.09,[.85,.87,.9],.3);}else{const c={fire:[1.6,.6,.15],frost:[.6,1.2,1.6],storm:[1.1,.8,1.6],light:[1.6,1.5,.8]}[p.kind]||[1,1,1];part(U.sph,0,0,0,0,0,0,.22,.22,p.kind==='storm'?.45:.22,c,1);}}
  let np=0;for(const p of G.parts){if(np++>180)break;const x=p.x/TILE,z=p.y/TILE,gy=groundH(x,z),py=gy+.15+(p.z||0)/TILE*.9,al=Math.min(1,p.life*3);
   if(p.ff){const fl=.5+.5*Math.sin(G.time*6+p.x);B=mTRS(x,py,z,0,0,0,1,1,1);part(U.sph,0,0,0,0,0,0,.05,.05,.05,C(p.c),1);part(U.sph,0,0,0,0,0,0,.14,.14,.14,C(p.c),1,.25*fl);continue;}
   if(p.k==='spark'){const sp=Math.hypot(p.vx,p.vy)||1,ln=Math.min(.35,sp/TILE*.05)+.05;B=mTRS(x,py,z,Math.atan2(p.vx,p.vy),0,0,1,1,1);part(U.box,0,0,0,0,0,0,.025,.025,ln,C(p.c),1,al);continue;}
@@ -1489,16 +1489,23 @@ function hazPut(h,e,geo){const gh=(px,py)=>{const x=px/TILE,z=py/TILE;return[x,g
   for(let i=0;i<nu;i++){q(rim,F(i/nu,1-sv),F((i+1)/nu,1-sv),F((i+1)/nu,1),F(i/nu,1));if(h.k==='line'||h.r0>0)q(rim,F(i/nu,0),F((i+1)/nu,0),F((i+1)/nu,sv),F(i/nu,sv));}
   if(!full)for(let j=0;j<nv;j++){q(rim,F(0,j/nv),F(su,j/nv),F(su,(j+1)/nv),F(0,(j+1)/nv));q(rim,F(1-su,j/nv),F(1,j/nv),F(1,(j+1)/nv),F(1-su,(j+1)/nv));}}
  for(const [k,mb] of [['f',fill],['r',rim]]){let g=e[k];if(!g)g=e[k]={buf:gl.createBuffer(),n:0};gl.bindBuffer(gl.ARRAY_BUFFER,g.buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(mb.a),h.up?gl.DYNAMIC_DRAW:gl.STATIC_DRAW);g.n=mb.a.length/10;}e.key=geo;}
-function drawHaz(vis){const now=G.haz||[],PF=[];for(const [h,e] of hzB)if(h.gone||now.indexOf(h)<0){gl.deleteBuffer(e.f.buf);gl.deleteBuffer(e.r.buf);hzB.delete(h);}
- for(const h of now){if(!vis(h.x/TILE,h.y/TILE,12))continue;const wait=h.wait&&h.age<h.wait;let e=hzB.get(h);if(!e)hzB.set(h,e={});const key=h.x+','+h.y+','+h.a+','+(h.r||h.len||0)+','+h.r0;if(e.key!==key)hazPut(h,e,key);
-  const c=C('rgb('+h.c+')'),p=h.live===0?1-Math.max(0,h.t)/h.max:1,al=h.live===2?Math.max(0,1-h.lt/Math.min(h.af,.28))*(h.fade?.3:.5):h.live===1?.34:wait?.07:h.faint?.06:.1+p*p*.34;
-  if(al>0.01){curFl=0;DMO=0;draw(e.f,I4,c,al,1);DMO=0;draw(e.r,I4,c,h.live===2?al:wait||h.faint?.3:.55+.4*p,1);}
-  for(const f of G.hazFx(h)){const x=f[1]/TILE,z=f[2]/TILE,y=groundH(x,z);
+// Einzelne Effektform zeichnen (Liste siehe G.hazFx in angriffe.js und G.prFx in gegner.js); weiche Flecken sammelt PF
+const prQ=[];
+function fxPrim(f,PF){const x=f[1]/TILE,z=f[2]/TILE,y=groundH(x,z);
    if(f[0]==='b')PF.push({x,y:y+f[3]/TILE,z,r:f[4]/TILE*1.7,c:f[5],a:f[6],s:PF.length%37});
    else if(f[0]==='s'){const w=f[4]/TILE*2,H2=f[3]/TILE;B=mTRS(x,y-.05,z,0,f[6]*1.2,-f[5]*1.2,1,1,1);part(U.cone,0,0,0,0,0,0,w,H2,w,f[7],0,1);}
    else if(f[0]==='c'){const w=f[4]/TILE*2;B=mTRS(x,y,z,0,0,0,1,1,1);part(U.cyl,0,0,0,0,0,0,w,f[3]/TILE,w,f[5],1,f[6]);}
    else if(f[0]==='w'){const s=f[5];B=mTRS(x,y+f[3]/TILE,z,f[4],0,0,s,s,s);weapon(mTRS(0,0,-.35,0,Math.PI/2,0,1,1,1),'scythe','#9fe8ea');}
-   else if(f[0]==='k'){const L=f[4]/TILE;B=mTRS(x,y,z,Math.PI/2-f[3],0,0,1,1,1);part(U.box,0,f[5]/TILE,L/2,0,0,0,f[6]/TILE,.12,L,f[7],1,f[8]);}}}
+   else if(f[0]==='k'){const L=f[4]/TILE;B=mTRS(x,y,z,Math.PI/2-f[3],0,0,1,1,1);part(U.box,0,f[5]/TILE,L/2,0,0,0,f[6]/TILE,.12,L,f[7],1,f[8]);}
+   else if(f[0]==='d'){const w=f[6]/TILE;B=mTRS(x,y+f[3]/TILE,z,Math.PI/2-f[4],-f[8],0,1,1,1);part(U.box,0,0,0,0,0,0,w,w,f[5]/TILE,f[7]);}
+   else if(f[0]==='t'){const w=f[6]/TILE;B=mTRS(x,y+f[3]/TILE,z,Math.PI/2-f[4],-f[8],0,1,1,1);part(U.cone,0,0,-f[5]/TILE/2,Math.PI/2,0,0,w,f[5]/TILE,w,f[7],.15);}
+   else if(f[0]==='o'){const w=f[4]/TILE*2;B=mTRS(x,y+f[3]/TILE,z,0,0,0,1,1,1);part(U.sph,0,0,0,0,0,0,w,w,w,f[5],f[6]);}}
+function drawHaz(vis){const now=G.haz||[],PF=[];for(const [h,e] of hzB)if(h.gone||now.indexOf(h)<0){gl.deleteBuffer(e.f.buf);gl.deleteBuffer(e.r.buf);hzB.delete(h);}
+ for(const h of now){if(!vis(h.x/TILE,h.y/TILE,12))continue;const wait=h.wait&&h.age<h.wait;let e=hzB.get(h);if(!e)hzB.set(h,e={});const key=h.x+','+h.y+','+h.a+','+(h.r||h.len||0)+','+h.r0;if(e.key!==key)hazPut(h,e,key);
+  const c=C('rgb('+h.c+')'),p=h.live===0?1-Math.max(0,h.t)/h.max:1,al=h.live===2?Math.max(0,1-h.lt/Math.min(h.af,.28))*(h.fade?.3:.5):h.live===1?.34:wait?.07:h.faint?.06:.1+p*p*.34;
+  if(al>0.01){curFl=0;DMO=0;draw(e.f,I4,c,al,1);DMO=0;draw(e.r,I4,c,h.live===2?al:wait||h.faint?.3:.55+.4*p,1);}
+  for(const f of G.hazFx(h))fxPrim(f,PF);}
+ for(const p of prQ)for(const f of G.prFx(p)||[])fxPrim(f,PF);prQ.length=0;
  drawPuffs(PF,G.room?.75:Math.max(.25,G.dayInfo().light));}
 function drawSky(di,LT){const nk=clamp01(1-(LT-.22)/.78),nt=clamp01((nk-.25)/.6);gl.useProgram(progSky);const t=Math.tan(R._fov/2),asp=VW/VH;const F=FPF,rl=Math.hypot(F[2],F[0])||1,Rv=[-F[2]/rl,0,F[0]/rl],Uv=[Rv[1]*F[2]-Rv[2]*F[1],Rv[2]*F[0]-Rv[0]*F[2],Rv[0]*F[1]-Rv[1]*F[0]];
  gl.uniform3f(LK.uF,F[0],F[1],F[2]);gl.uniform3f(LK.uR,Rv[0]*t*asp,Rv[1]*t*asp,Rv[2]*t*asp);gl.uniform3f(LK.uU,Uv[0]*t,Uv[1]*t,Uv[2]*t);gl.uniform3f(LK.uSun,SUN[0],SUN[1],SUN[2]);

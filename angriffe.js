@@ -194,9 +194,10 @@ const SETS={
 G.sigAdd=(sig,sets)=>{Object.assign(SIG,sig);Object.assign(SETS,sets);for(const k in sets)if(G.BOSSES[k])G.BOSSES[k].abil=sets[k].abil;for(const k in sig){BX.ABN[k]=sig[k].n;if(G.GAB)G.GAB[k]=sig[k].tip;}};
 G.sigAdd(SIG,SETS);G.ATK={haz,act,face,toP,distP,free,reach,move,lunge,shake,slash,thud,dust,brood};
 function start(m,k){const S=SIG[k];if(!S)return false;m.wind=0;m.st=null;m.swing=0;m.kx=m.ky=0;m.sg={k,t:0,i:0};const d=S.go(m);Object.assign(m.sg,d);
- G.floats.push({x:m.x,y:m.y-m.r-30,t:S.n,c:'#ffe082',life:1.3});return true;}
+ if(S.n)G.floats.push({x:m.x,y:m.y-m.r-30,t:S.n,c:'#ffe082',life:1.3});return true;}
 G.sigDo=start;G.SIG=SIG;G.SIGSETS=SETS;
 function stop(m){m.sg=null;m.jump=0;if(m.act)m.act.hold=0;m.lpx=null;}
+G.sigStop=stop;
 function sigTick(m,dt){const s=m.sg,P=G.P;if(P.dead||m.evade||(G.inSafe(P.x,P.y)&&!m.sahWave&&!G.room)){for(const h of G.haz)if(h.m===m)h.gone=1;stop(m);if(!G.canMove(m.x,m.y,m.cr)){m.x=m.home.x;m.y=m.home.y;}return false;}
  s.t+=dt;m.kx=m.ky=0;m.wind=0;m.aggro=true;
  while(s.i<s.steps.length&&s.steps[s.i][0]<=s.t)s.steps[s.i++][1]();

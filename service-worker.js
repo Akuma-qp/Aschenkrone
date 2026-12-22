@@ -9,7 +9,7 @@ const FILES = [
   './index.html',
   './icons.js',
   './core.js',
-  './angriffe.js', './angriffe2.js',
+  './angriffe.js', './angriffe2.js', './angriffe3.js', './angriffe4.js', './gegner.js',
   './sound.js',
   './r2d.js',
   './r3d.js',
