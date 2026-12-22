@@ -24,7 +24,7 @@ const STY={
  spore(p,a,add){const c=col(p.c);for(let i=0;i<8;i++){const q=i*2.4+p.age*2.2,d=p.r*(.3+(i*.37%1)*1.1);add('b',p.x+Math.cos(q)*d,p.y+Math.sin(q)*d,17+Math.sin(p.age*4+i)*6,p.r*(.5+(i%3)*.14),lit(c,i%3?.8:1),.38);}},
  bone(p,a,add){const s=p.age*15;add('d',p.x,p.y,17,s,15,2.8,[.9,.86,.74],0);for(const e of [-1,1]){const q=at(p.x,p.y,s,e*8);add('o',q[0],q[1],17,2.9,[.94,.9,.8],0);}},
  blade(p,a,add){const s=p.age*18,q=at(p.x,p.y,s,5);add('d',...at(p.x,p.y,s,-5),17,s,7,2.4,[.35,.22,.14],0);add('t',q[0],q[1],17,s,14,3.6,[.8,.83,.9],0);add('b',...at(p.x,p.y,a,-9),17,4,[.85,.9,1],.25);},
- web(p,a,add){const s=p.age*5,R=6+Math.min(10,p.age*18);for(let i=0;i<6;i++){const q=s+i*PI/3;add('k',p.x,p.y,q,R,16,1.4,[1.2,1.2,1.3],.85);}add('b',p.x,p.y,16,3.5,[.9,.9,.95],.5);},
+ web(p,a,add){const s=p.age*5,R=6+Math.min(10,p.age*18);for(let i=0;i<6;i++){const q=s+i*PI/3;add('k',p.x,p.y,q,R,16,.9,[1.2,1.2,1.3],.85);}add('b',p.x,p.y,16,3.5,[.9,.9,.95],.5);},
  net(p,a,add){STY.web(p,a,add);for(let i=0;i<6;i++){const R=6+Math.min(10,p.age*18),q=at(p.x,p.y,p.age*5+i*PI/3,R);add('o',q[0],q[1],16,2,[.45,.35,.22],0);}},
  hook(p,a,add){const c=col(p.c),m=p.pull;if(m){const dx=p.x-m.x,dy=p.y-m.y,n=Math.min(16,Math.max(2,Math.round(Math.hypot(dx,dy)/13)));for(let i=0;i<n;i++)add('o',m.x+dx*i/n,m.y+dy*i/n,16+Math.sin(i*.9+p.age*18)*2,2.2,lit(c,.9),.2);}add('t',...at(p.x,p.y,a,6),16,a,13,8,lit(c,1.2),0);},
  sand(p,a,add){for(let i=0;i<8;i++){const q=at(p.x,p.y,a+(i%3-1)*.35,-i*5+Math.sin(p.age*20+i)*3);add('b',q[0],q[1],13+(i%4)*3,p.r*(1.2-i*.07),i%2?[.85,.7,.45]:[.95,.84,.6],.6-i*.05);}},
@@ -34,7 +34,11 @@ const KIND={arrow:'arrow',bolt:'arrow',rock:'rock',fire:'fire',web:'web',net:'ne
 const BY={shaman:'poison',runenwirker:'dark',necro:'skull',wisp:'spirit',harpy:'wind',pilzling:'spore',greydwarf:'rock'};
 const style=p=>p.sty||KIND[p.kind]||(p.burn?'fire':p.chill?'ice':p.poison?'poison':p.slow?'spirit':'dark');
 const PR=[];const padd=(...a)=>{PR.push(a);};
-G.prFx=p=>{PR.length=0;if(p.age==null)p.age=0;const f=STY[style(p)];if(!f)return null;if(!p.r)p.r=6;f(p,Math.atan2(p.vy,p.vx),padd);return PR;};
+// Neue Modelle melden ihr Maul oder ihren Stachel als [x,y,höhe,zeit]. Nur die Darstellung beginnt dort, Flugbahn und Treffer bleiben gleich
+const mund=m=>{const q=m&&(m.stachel||m.maul);return q&&G.time-q[3]<.3?q:null;};
+G.prFx=p=>{PR.length=0;if(p.age==null)p.age=0;const f=STY[style(p)];if(!f)return null;if(!p.r)p.r=6;f(p,Math.atan2(p.vy,p.vx),padd);
+ if(p.own&&p._mu===undefined){const q=p.age<.1?mund(p.own):null;p._mu=q?[q[0]-p.x,q[1]-p.y,q[2]-16]:null;}
+ if(p._mu&&p.age<.3){const k=1-p.age/.3;for(const e of PR){e[1]+=p._mu[0]*k;e[2]+=p._mu[1]*k;e[3]+=p._mu[2]*k;}}return PR;};
 // Aufprall passend zum Geschoss
 const HIT={fire:['#ff9a3a','#ffd070'],ice:['#cfeeff','#8fd0ff'],poison:['#9cff3b','#5fae2a'],spore:['#d8c0ff','#f0e4ff'],rock:['#8a8074','#5f574e'],arrow:['#b89a6a','#e0d8c0'],bone:['#eeeadc','#c8c0a8'],thorn:['#5a8a3a','#86b45a'],sand:['#d8c49a','#efe0b8']};
 G.prHit=p=>{const c=HIT[style(p)]||[p.c,'#ffffff'],n=p.kind==='arrow'?5:9;for(let i=0;i<n;i++){const a=rnd(0,TAU),v=rnd(30,120);G.parts.push({x:p.x,y:p.y,z:14,vx:Math.cos(a)*v,vy:Math.sin(a)*v,vz:rnd(10,90),g:1,life:rnd(.25,.5),c:c[i&1]});}};
@@ -50,7 +54,8 @@ function fly(dt){const P=G.P;for(const p of G.proj){p.age=(p.age||0)+dt;
 const LOB={rock:STY.rock,bomb(p,a,add){add('o',p.x,p.y,p.z,6,[.12,.11,.12],0);add('b',p.x,p.y,p.z+9,4+Math.sin(G.time*40),[1.9,1.2,.4],.95);},potion(p,a,add){add('o',p.x,p.y,p.z,5.5,p.col,.5);add('d',p.x,p.y,p.z+6,a,3,2.5,[.6,.5,.35],0);},
  fire(p,a,add){for(let i=0;i<5;i++)add('b',...at(p.x,p.y,a,-i*6),p.z-i*2*(1-2*p.u),11-i*1.6,i<2?[1.9,1.4,.5]:[1.7,.6,.12],.95-i*.14);},arrow(p,a,add){const t=(1-2*p.u)*1.1;add('d',p.x,p.y,p.z,a,18,1.5,[.45,.3,.17],t);add('t',...at(p.x,p.y,a,10),p.z+t*8,a,7,4,[.85,.85,.8],t);},
  web(p,a,add){STY.web(Object.assign(p,{r:7}),a,add);},glob(p,a,add){add('b',p.x,p.y,p.z,9,p.col,.95);add('b',...at(p.x,p.y,a,-7),p.z-2,6,p.col,.6);}};
-VIS.lob=(h,add)=>{if(h.live===0){const u=1-Math.max(0,h.t)/h.max,p={x:h.sx+(h.x-h.sx)*u,y:h.sy+(h.y-h.sy)*u,z:18+Math.sin(u*PI)*(h.hi||85),u,age:u,r:6,c:'#ffffff',col:h.col||[.6,.6,.6]},a=Math.atan2(h.y-h.sy,h.x-h.sx);
+VIS.lob=(h,add)=>{if(h.live===0){const u=1-Math.max(0,h.t)/h.max;if(u<.25){const q=mund(h.m);if(q&&!h._mu)h._mu=q.slice();}
+   const mu=h._mu,sx=mu?mu[0]:h.sx,sy=mu?mu[1]:h.sy,p={x:sx+(h.x-sx)*u,y:sy+(h.y-sy)*u,z:(mu?mu[2]+(18-mu[2])*u:18)+Math.sin(u*PI)*(h.hi||85),u,age:u,r:6,c:'#ffffff',col:h.col||[.6,.6,.6]},a=Math.atan2(h.y-sy,h.x-sx);
    if(h.obj==='rock'){add('o',p.x,p.y,p.z,h.r*.26,[.46,.42,.37],0);add('o',p.x+3*Math.cos(u*20),p.y,p.z+3*Math.sin(u*20),h.r*.2,[.38,.35,.31],0);}else LOB[h.obj](p,a,add);}
  else if(h.aft&&VIS[h.aft])VIS[h.aft](h,add);};
 // kreisende Wurfaxt
@@ -100,7 +105,7 @@ const NV={
  bandit:['Ausfallschritt','Sticht weit nach vorn. Danach steht er offen.',30,140,S(1.7,...rush(0,.65,120,.95,{pose:'sting',over:10,d:.12}))],
  goblin:['Rückwurf','Hüpft zurück und wirft einen Dolch.',0,120,S(1.2,[0,m=>{const p=reach(m,toP(m)+PI,70);act(m,'hop',.1,.2);move(m,p[0],p[1],.25,.2);}],[.45,m=>{act(m,'shot',.25,.2);face(m,toP(m));}],[.72,m=>fire1(m,0,{c:'#c8ccd8',spd:280,kind:'dagger',mul:.7},{sty:'blade'})])],
  trapper:['Stolperfalle','Wirft zwei Fallen aus. Nicht hineintreten.',30,220,S(1.4,[0,m=>{const P=G.P,a=toP(m);act(m,'shot',.3,.4);for(const s of [-1,1]){const p=at(P.x,P.y,a+s*1.6,26);lob(m,p[0],p[1],17,.7,.4*DMG,{obj:'glob',col:[.35,.36,.4],life:4,once:1,root:.7,aft:'spikes',c:'200,205,220',up:h=>{if(h.live===1&&h.hc>0)h.lt=h.life;}});}}])],
- legion:['Schildstoß','Rammt dich mit dem Schild zurück. Seitlich ausweichen.',0,80,S(1.5,[0,m=>{cone(m,'dash',.6,.5,42,.6,{knock:.2,fx:()=>lunge(m,toP(m),30)});}])],
+ legion:['Schildstoß','Rammt dich mit dem Schild zurück. Seitlich ausweichen.',0,80,S(1.5,[0,m=>{cone(m,'dash',.6,.5,42,.6,{knock:.2,fx:()=>lunge(m,toP(m),Math.max(0,Math.min(30,G.ATK.distP(m)-m.r-8)))});}])],
  blackknight:['Dreihieb','Zwei Hiebe und ein Stoß, immer im gleichen Takt.',0,95,S(2.3,[0,m=>{cone(m,'slashL',.5,.7,48,.6,{dir:1});}],[.6,m=>{cone(m,'slashR',.45,.7,48,.6,{dir:-1});}],[1.15,m=>{line(m,'sting',.55,m.r+95,26,.9);}])],
  knight:['Rundhieb','Dreht sich einmal mit der Klinge. Abstand halten.',0,80,S(1.6,[0,m=>{ring(m,'spin',.75,0,58,.95,{fx:()=>{for(const q of [0,2.1,4.2])slash(m,q,1.05,m.r+54,1);}});}])],
  nebelgarde:['Nebelschritt','Löst sich auf und steht plötzlich neben dir.',50,200,S(1.7,[0,m=>{dust(m.x,m.y,14,80,'#a9b4c8');const p=at(G.P.x,G.P.y,toP(m)+PI+(Math.random()<.5?1.2:-1.2),58);if(free(m,p[0],p[1])){m.x=p[0];m.y=p[1];}dust(m.x,m.y,12,80,'#a9b4c8');cone(m,'slashL',.7,.7,46,.9,{c:'170,185,220'});}])],
@@ -109,11 +114,11 @@ const NV={
  ghoul:['Moorgalle','Würgt Gift im Fächer hervor, das kurz liegen bleibt.',0,110,S(1.9,[0,m=>{cone(m,'breath',.75,.45,88,.5,{life:.8,cd:.9,poison:1,vis:'cloud',col:GREEN});}])],
  moorleiche:['Schlammwurf','Wirft einen Schlammklumpen, der dich bremst.',50,220,S(1.4,[0,m=>{const P=G.P;act(m,'shot',.35,.4);lob(m,P.x,P.y,32,.85,.6*DMG,{obj:'glob',col:MUD,slow:1,c:'150,120,70',fx:h=>puddle(m,h.x,h.y,28,2,{c:'150,120,70',col:MUD})});}])],
  grabghul:['Hände aus dem Grab','Knochenhände greifen dort zu, wo du stehst.',40,210,S(1.6,[0,m=>{const P=G.P;act(m,'stomp',.6,.4);A(m,{k:'dot',x:P.x,y:P.y,r:32,t:.8,mul:.7,root:.6,vis:'spikes',col:[.85,.8,.68],c:'225,215,190',af:.5});}])],
- zombie:['Fallenlassen','Lässt sich nach vorn fallen. Träge, aber schwer.',0,90,S(2.1,[0,m=>{line(m,'smash',.95,m.r+66,36,1.1,{fx:()=>{lunge(m,toP(m),34);thud(m.x,m.y,.1);}});}])],
+ zombie:['Fallenlassen','Lässt sich nach vorn fallen. Träge, aber schwer.',0,90,S(2.1,[0,m=>{line(m,'smash',.95,m.r+66,36,1.1,{fx:()=>{lunge(m,toP(m),Math.max(0,Math.min(34,G.ATK.distP(m)-m.r-8)));thud(m.x,m.y,.1);}});}])],
  mummy:['Bandagen','Schleudert Bandagen, die dich kurz festhalten.',40,190,S(1.6,[0,m=>{line(m,'cast',.75,185,20,.5,{root:.7,vis:'thread',c:'225,210,170'});}])],
  wmumie:['Wüstenhauch','Atmet Sand aus, der dir die Sicht und das Tempo nimmt.',0,120,S(1.6,[0,m=>{cone(m,'breath',.75,.5,96,.6,{slow:1,vis:'cloud',col:[.88,.74,.48],af:.6,c:'225,195,130'});}])],
  vampire:['Krallentanz','Huscht um dich herum und schlägt zweimal zu.',0,150,S(2,...[0,.75].flatMap((t,i)=>[[t,m=>{const p=at(G.P.x,G.P.y,toP(m)+PI+(i?-1.3:1.3),50);act(m,'dash',.1,.1);if(free(m,p[0],p[1]))move(m,p[0],p[1],.18);}],[t+.2,m=>{cone(m,i?'clawR':'clawL',.42,.55,40,.6,{c:'220,50,70',dir:i?-1:1});}]]))],
- werewolf:['Klauenwirbel','Drei Hiebe, jeder mit einem Schritt nach vorn. Rückwärts reicht nicht, geh zur Seite.',0,110,S(2.1,[0,.5,1].map((t,i)=>[t,m=>{cone(m,i%2?'clawR':'clawL',.42,.6,44,.55,{dir:i%2?-1:1,fx:()=>lunge(m,toP(m),36)});}]))],
+ werewolf:['Klauenwirbel','Drei Hiebe, jeder mit einem Schritt nach vorn. Rückwärts reicht nicht, geh zur Seite.',0,110,S(2.1,[0,.5,1].map((t,i)=>[t,m=>{cone(m,i%2?'clawR':'clawL',.42,.6,44,.55,{dir:i%2?-1:1,fx:()=>lunge(m,toP(m),Math.max(0,Math.min(36,G.ATK.distP(m)-m.r-8)))});}]))],
  orc:['Axtwurf','Wirft die Axt geradeaus, und sie kommt zurück.',50,220,S(2.1,[0,m=>{const a=toP(m);face(m,a);act(m,'slashL',.6,.4);A(m,{k:'line',a,len:210,w:36,t:.6,mul:0,af:.05,fx:h=>{const x=h.x,y=h.y;A(m,{k:'dot',x,y,r:19,t:.01,life:1.2,cd:.8,mul:.75,vis:'axe',c:'210,200,190',up:q=>{const d=Math.sin(Math.min(1,q.lt/1.2)*PI)*210;q.x=x+Math.cos(a)*d;q.y=y+Math.sin(a)*d;}});}});}])],
  troll:['Keulenschlag','Holt weit aus und schlägt eine lange Furche.',0,140,S(1.9,[0,m=>{line(m,'smash',.9,m.r+125,42,1.15,{fx:h=>{const p=at(h.x,h.y,h.a,90);thud(p[0],p[1],.2);dust(p[0],p[1],10,140);}});}])],
  golem:['Bodenwelle','Stampft auf, Steine brechen in einer Reihe hervor.',20,200,S(1.8,[0,m=>{const a=toP(m);face(m,a);act(m,'stomp',.6,.5);chain(m,a,6,{mul:.8,vis:'spikes',col:[.55,.51,.45],c:'190,170,140'});}],[.6,m=>thud(m.x,m.y,.15)])],
