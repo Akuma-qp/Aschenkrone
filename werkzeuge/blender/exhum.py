@@ -4,7 +4,7 @@ D=pickle.load(open(WK+'hum.pkl','rb'));bpy.ops.wm.open_mainfile(filepath=WK+'hum
 def wfrom(p,k,t=tr):
     d,i=t.query(p,k=max(k,2));w=1/(d+.012)**1.5;w/=w.sum(1,keepdims=True);return (WB[i]*w[...,None]).sum(1)
 parts=[];NAME='kleid' if os.environ.get('KL') else 'frau' if FR else 'mensch'
-for n,reg,k in(('head',0,3),('hands',0,2),('eyes',3,1),('tunika',1,24),('hose',2,14),('stiefel',3,10),('guertel',3,60),('schnalle',3,60),('beutel',3,60)):
+for n,reg,k in(('head',0,3),('hands',0,2),('eyes',3,1),('tunika',1,24),('hose',2,14),('stiefel',6,10),('guertel',7,60),('schnalle',3,60),('beutel',3,60)):
     vi,p,nr,tg,uv,T=split(bpy.data.objects[n+'_low']);W=wfrom(p,k,trB if n=='hands' else tr)
     if n=='eyes':W=np.zeros((len(p),19));W[:,BN.index('head')]=1
     if n=='hands':
@@ -16,6 +16,7 @@ for n,reg,k in(('head',0,3),('hands',0,2),('eyes',3,1),('tunika',1,24),('hose',2
             ca=np.zeros_like(W);x2=np.clip(p[:,0]/.07,-1,1)*.5+.5;ca[:,BN.index('calf_l')]=x2;ca[:,BN.index('calf_r')]=1-x2;kz=np.clip((-.30-p[:,2])/.25,0,1)[:,None]*.85;th=th*(1-kz)+ca*kz;f=f*.96
         W[q]=(pe*(1-f[:,None])+th*f[:,None])[q]
     r=np.full(len(p),reg)
+    if n=='eyes':r=np.where(p[:,0]>0,9,5)   # linkes und rechtes Auge getrennt färbbar
     if n=='hose' and os.environ.get('KL'):continue
     j,w=top4(W);tg2=np.c_[yup(tg[:,:3]),tg[:,3]];parts.append((n,yup(p),yup(nr),tg2,np.c_[uv[:,0],1-uv[:,1]],r,j,w,T))
 c=D['cards'];V,N,U,Fc=c['V'],c['N'],c['UV'],c['F'];pt=c['part'];U=np.c_[.75+U[:,0]*.25,1-U[:,1]*.5]
@@ -24,7 +25,7 @@ for n in('haar','braue') if FR else ('haar','braue','bart'):
     f=Fc[pt==n];ids,inv=np.unique(f,return_inverse=True);f=inv.reshape(f.shape);T=np.r_[f[:,[0,1,2]],f[:,[0,2,3]]];W=np.zeros((len(ids),19));W[:,BN.index('head')]=1
     if n=='bart':W=wfrom(V[ids],8)
     if n=='haar' and FR:k_=np.clip((V[ids][:,2]-.62)/.09,0,1)[:,None];W=W*k_+wfrom(V[ids],8,trB)*(1-k_)
-    j,w=top4(W);tg=np.tile([1.,0,0,1],(len(ids),1));parts.append((n,yup(V[ids]),yup(N[ids]),tg,U[ids],np.full(len(ids),4),j,w,T))
+    j,w=top4(W);tg=np.tile([1.,0,0,1],(len(ids),1));parts.append((n,yup(V[ids]),yup(N[ids]),tg,U[ids],np.full(len(ids),8 if n=='braue' else 4),j,w,T))
 bo=pickle.load(open(WK+'borten.pkl','rb'));VV=[];NN=[];UU=[];TT=[];TG=[];b0=0
 for p,nn,iw,w,t in bo:
     n=len(p);tgx=np.gradient(p,axis=0);tgx/=np.linalg.norm(tgx,axis=1,keepdims=True)

@@ -28,6 +28,8 @@ const FILES = [
   './modelle/kleid.bin',
   './modelle/kleid_f.webp',
   './modelle/kleid_n.webp',
+  './modelle/frisur_m.bin',
+  './modelle/frisur_f.bin',
   './modelle/mensch.bin',
   './modelle/mensch_f.webp',
   './modelle/mensch_n.webp',

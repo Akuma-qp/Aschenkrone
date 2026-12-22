@@ -50,7 +50,7 @@ for n in names:
         if FR:   # Wimpernkranz und zartes Rouge
             de=np.hypot((ax-ey[0]),(Z-ey[2]-.001)*1.75);bl((np.exp(-((de-.0150)/.0022)**2)*(Y<-.08)*np.clip((Z-ey[2]-.001)/.006,.0,1))[:,None],[.10,.065,.055],.8);bl(gs(d3(.050,-.115,ey[2]-.045),.02),[.80,.40,.34],.25)
         az=np.degrees(np.arctan2(ax,-(Y+.045)));el=np.degrees(np.arctan2(Z-.80,np.hypot(X,Y+.045)));hl=np.interp(az,[0,25,45,62,80,95,110,125,150,180],[45,44,36,22,12,16,6,-24,-40,-43] if FR else [50,49,40,26,14,18,8,-22,-38,-41]);D['hl']=1
-        bl((1/(1+np.exp(-(el-hl-1)/1.6)))[:,None]*(~((ax>.067)&(Z<.835)&(Y>-.065)&(Y<.0)))[:,None],[.16,.11,.085],.93)
+        bl((1/(1+np.exp(-(el-hl-1)/1.6)))[:,None]*(~((ax>.067)&(Z<.835)&(Y>-.065)&(Y<.0)))[:,None],[.62,.47,.38],.35)
         vcol(hi,c);k=q.ramp(q.noise(38,8),.3,.72,g(.86,.80,.78),g(1.0));k2=q.ramp(q.noise(420,3),.35,.6,g(.93,.90,.88),g(1.0));q.col(q.mix(q.mix(q.attr('vc'),k),k2));q.bump(q.noise(900,3),.22,.0006);q.bump(q.noise(110,6),.22,.0012)
         q.bump(q.noise(1400,2,typ='edge'),.12,.0005)
     elif n=='hands':q.col(q.mix(q.mix((.78,.55,.43),(.74,.40,.32),q.noise(24,4),'MIX'),q.ramp(q.noise(130,6),.35,.65,g(.82),g(1.0))));q.bump(q.noise(160,8),.35,.0015)

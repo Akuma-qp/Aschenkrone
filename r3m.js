@@ -6,16 +6,17 @@ window.AKM=function(api){
 const M={ok:{},on:true},{G,R}=api;let gl=null,prog={},LU={},GPU={},queue=[],qs=[];const DATA={};
 const PRE='attribute vec4 aP;attribute vec4 aN;attribute vec4 aT;attribute vec2 aU;attribute vec4 aJ;attribute vec4 aW;uniform mat4 uM;uniform mat4 uSVP;uniform float uSc;uniform vec4 uB[57];'+
  'vec3 bp(vec4 p){vec3 r=vec3(0.0);for(int k=0;k<4;k++){float w=k==0?aW.x:k==1?aW.y:k==2?aW.z:aW.w;if(w>0.0){int j=int((k==0?aJ.x:k==1?aJ.y:k==2?aJ.z:aJ.w)*3.0+0.5);r+=w*vec3(dot(uB[j],p),dot(uB[j+1],p),dot(uB[j+2],p));}}return r;}';
-const VSM=PRE+'uniform mat4 uVP;uniform vec3 uTi[6];uniform vec4 uShl;varying vec3 vC;varying vec3 vN;varying vec3 vW;varying float vM;varying vec4 vS;varying vec3 vL;varying vec3 vLN;'+
+const VSM=PRE+'uniform mat4 uVP;uniform vec3 uTi[10];uniform vec4 uShl;varying vec3 vC;varying vec3 vN;varying vec3 vW;varying float vM;varying vec4 vS;varying vec3 vL;varying vec3 vLN;'+
  'void main(){float rg=floor(aP.w*32767.0+0.5);vec3 p=bp(vec4(aP.xyz*uSc,1.0)),n=normalize(bp(vec4(aN.xyz,0.0)));vec3 t=bp(vec4(aT.xyz,0.0));'+
  // Fell: Schalen wachsen entlang der Kämmrichtung (aT), Länge je Punkt in aN.w
  ' if(uShl.y>0.0){float s=uShl.x;p+=(n*(1.0-0.35*s)+t*(0.25+0.9*s))*s*aN.w*uShl.y;}'+
- ' vec4 w=uM*vec4(p,1.0);vW=w.xyz;vN=mat3(uM[0].xyz,uM[1].xyz,uM[2].xyz)*n;vLN=mat3(uM[0].xyz,uM[1].xyz,uM[2].xyz)*t;vL=vec3(aU,aT.w);vM=rg;vC=uTi[int(rg)];vS=uSVP*w;gl_Position=uVP*w;}';
+ ' vec4 w=uM*vec4(p,1.0);vW=w.xyz;vN=mat3(uM[0].xyz,uM[1].xyz,uM[2].xyz)*n;vLN=mat3(uM[0].xyz,uM[1].xyz,uM[2].xyz)*t;vL=vec3(aU,aT.w);vM=rg<5.5?rg:rg<7.5?3.0:rg<8.5?4.0:5.0;vC=uTi[int(rg)];vS=uSVP*w;gl_Position=uVP*w;}';
 const VSS=PRE+'void main(){gl_Position=uSVP*(uM*vec4(bp(vec4(aP.xyz*uSc,1.0)),1.0));}';
 const MAIN='uniform sampler2D uMF;uniform sampler2D uMN;uniform vec4 uShl;void main(){vec3 V=normalize(uCam-vW),gem=vec3(0.0);float m=7.0,a=1.0,wrap=0.1,gs=0.03,gx=14.0,rg=floor(vM+0.5);vec3 col,alb=vC;float d=distance(vW,uCam);float sh=uSOn>0.5?shadow():1.0;'+
  'vec3 tx=texture2D(uMF,vL.xy).rgb,nt=texture2D(uMN,vL.xy).rgb;vec3 n=normalize(vN);if(!gl_FrontFacing&&rg>3.5&&rg<4.5)n=-n;{'+
  'bool hair=rg>3.5&&rg<4.5;if(hair&&nt.b<0.32+0.3*hs(gl_FragCoord.xy))discard;'+
  'vec3 l=tx*tx*vC*vC;float occ=1.0;'+
+ 'if(rg>4.5){float q=distance(vL.xy,vec2(0.8125,0.0625)),g=dot(tx,vec3(0.34));l=q<0.0235&&g<0.85?g*g*vC*vC*3.4:tx*tx;}'+
  'if(uShl.y>0.0){'+   // Fell-Schalen: feine Haare als Muster, unten dunkler
  ' vec2 q=vL.xy*uShl.z;float h=vn(q*0.42)*0.4+vn(q)*0.6;h=smoothstep(0.18,0.82,h);if(uShl.x>0.0&&h<uShl.x*(0.92+0.1*uShl.x))discard;occ=mix(0.42,1.12,uShl.x);l*=occ*(0.8+0.4*h);wrap=0.35;gs=0.05;gx=10.0;}'+
  'else if(!hair){vec3 T=normalize(vLN-n*dot(n,vLN)),b=cross(n,T)*(vL.z>0.0?1.0:-1.0);vec2 nm=nt.xy*2.0-1.0;n=normalize(T*nm.x+b*nm.y+n*sqrt(max(0.05,1.0-dot(nm,nm))));}'+
@@ -30,11 +31,16 @@ function getP(q,sh){const k=(sh?'s':'m')+q;if(prog[k]!==undefined)return prog[k]
 async function load(n){const v=api.ver||'';const [b,f,r]=await Promise.all([fetch('./modelle/'+n+'.bin'+v).then(r=>{if(!r.ok)throw new Error(n);return r.arrayBuffer();}),img('./modelle/'+n+'_f.webp'+v),img('./modelle/'+n+'_n.webp'+v)]);
  const dv=new DataView(b),hl=dv.getUint32(4,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,8,hl)));DATA[n]={h,vb:new Uint8Array(b,8+hl,h.v*28),ib:new Uint8Array(b,8+hl+h.v*28,h.i*2),f,r};M.ok[n]=true;}
 const img=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error(u));i.src=u;});
-let lp=null;M.load=()=>lp||(lp=Promise.all(['mensch','frau','kleid','wolf'].map(n=>load(n).catch(e=>console.warn('Modell fehlt:',n,e&&e.message))).concat(loadNat().catch(e=>console.warn('Modell fehlt: natur',e&&e.message)))));
+// Frisuren und Bärte: kompaktes Format, benutzen die Texturen der Figur; r = [Start, Anzahl, erster Punkt]
+async function loadHair(n){const r=await fetch('./modelle/'+n+'.bin'+(api.ver||''));if(!r.ok)throw new Error(n);const b=await r.arrayBuffer(),hl=new DataView(b).getUint32(4,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,8,hl))),v=h.v;let o=8+hl;
+ const P=new Int16Array(b,o,v*3);o+=v*6;const U=new Uint16Array(b,o,v*2);o+=v*4;const ib=new Uint8Array(b,o,h.i*2);o+=h.i*2;const N=new Int8Array(b,o,v*3);o+=v*3;const J=new Uint8Array(b,o,v*2);o+=v*2;const W=new Uint8Array(b,o,v);
+ const vb=new ArrayBuffer(v*28),s=new Int16Array(vb),u=new Uint16Array(vb),c=new Int8Array(vb),d=new Uint8Array(vb);for(let i=0;i<v;i++){const a=i*14,e=i*28;s[a]=P[i*3];s[a+1]=P[i*3+1];s[a+2]=P[i*3+2];s[a+3]=4;c[e+8]=N[i*3];c[e+9]=N[i*3+1];c[e+10]=N[i*3+2];c[e+12]=127;c[e+15]=127;u[a+8]=U[i*2];u[a+9]=U[i*2+1];d[e+20]=J[i*2];d[e+21]=J[i*2+1];d[e+24]=W[i];d[e+25]=255-W[i];}
+ DATA[n]={h,vb:d,ib};M.ok[n]=true;}
+let lp=null;M.load=()=>lp||(lp=Promise.all(['mensch','frau','kleid','wolf'].map(n=>load(n).catch(e=>console.warn('Modell fehlt:',n,e&&e.message))).concat(['frisur_m','frisur_f'].map(n=>loadHair(n).catch(e=>console.warn('Modell fehlt:',n,e&&e.message)))).concat(loadNat().catch(e=>console.warn('Modell fehlt: natur',e&&e.message)))));
 function gpu(n){let g=GPU[n];if(g)return g;const d=DATA[n];g=GPU[n]={h:d.h,vb:gl.createBuffer(),ib:gl.createBuffer(),t:[]};gl.bindBuffer(gl.ARRAY_BUFFER,g.vb);gl.bufferData(gl.ARRAY_BUFFER,d.vb,gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,g.ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,d.ib,gl.STATIC_DRAW);
- const an=gl.getExtension('EXT_texture_filter_anisotropic');for(const i of [d.f,d.r]){const t=gl.createTexture();gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,i);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);if(an)gl.texParameterf(gl.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,4);g.t.push(t);}gl.activeTexture(gl.TEXTURE0);return g;}
+ if(!d.f)return g;const an=gl.getExtension('EXT_texture_filter_anisotropic');for(const i of [d.f,d.r]){const t=gl.createTexture();gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,i);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);if(an)gl.texParameterf(gl.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,4);g.t.push(t);}gl.activeTexture(gl.TEXTURE0);return g;}
 // ---------- Zeichnen (gesammelt am Ende der Szene) ----------
-function bind(g){gl.bindBuffer(gl.ARRAY_BUFFER,g.vb);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,g.ib);const A=(i,n,t,z,o)=>gl.vertexAttribPointer(i,n,t,z,28,o);A(0,4,gl.SHORT,true,0);A(1,4,gl.BYTE,true,8);A(2,4,gl.BYTE,true,12);A(3,2,gl.UNSIGNED_SHORT,true,16);A(4,4,gl.UNSIGNED_BYTE,false,20);A(5,4,gl.UNSIGNED_BYTE,true,24);}
+function bind(g,b){b=(b||0)*28;gl.bindBuffer(gl.ARRAY_BUFFER,g.vb);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,g.ib);const A=(i,n,t,z,o)=>gl.vertexAttribPointer(i,n,t,z,28,b+o);A(0,4,gl.SHORT,true,0);A(1,4,gl.BYTE,true,8);A(2,4,gl.BYTE,true,12);A(3,2,gl.UNSIGNED_SHORT,true,16);A(4,4,gl.UNSIGNED_BYTE,false,20);A(5,4,gl.UNSIGNED_BYTE,true,24);}
 function setU(l,sh){const uv=api.uv;if(sh)gl.uniformMatrix4fv(l.uSVP,false,uv.uSVPs);else for(const k in uv){const x=uv[k],u=l[k];if(!u)continue;if(x.length===16)gl.uniformMatrix4fv(u,false,x);else if(x.length===1)gl.uniform1f(u,x[0]);else if(x.length===2)gl.uniform2fv(u,x);else if(x.length===3)gl.uniform3fv(u,x);else gl.uniform4fv(u,x);}}
 M.flush=function(sh,cut){natFlush(sh,cut);const Q=queue;if(!Q.length)return;queue=[];const q=api.q(),p=getP(sh?0:q,sh);if(!p)return;const l=LU[(sh?'s':'m')+(sh?0:q)];gl.useProgram(p);gl.enableVertexAttribArray(4);gl.enableVertexAttribArray(5);
  setU(l,sh);
@@ -42,6 +48,7 @@ M.flush=function(sh,cut){natFlush(sh,cut);const Q=queue;if(!Q.length)return;queu
  for(const e of Q){const g=gpu(e.n);if(g!==last){bind(g);last=g;gl.uniform1f(l.uSc,g.h.s);if(!sh){gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,g.t[0]);gl.activeTexture(gl.TEXTURE8);gl.bindTexture(gl.TEXTURE_2D,g.t[1]);gl.activeTexture(gl.TEXTURE0);}}
   gl.uniformMatrix4fv(l.uM,false,e.M);gl.uniform4fv(l.uB,e.B);if(!sh){gl.uniform3fv(l.uTi,e.T);gl.uniform1f(l.uFl,e.fl);gl.uniform4f(l.uShl,0,0,1,0);}
   for(const [s,c] of e.rg)gl.drawElements(gl.TRIANGLES,c,gl.UNSIGNED_SHORT,s*2);
+  if(e.hr){const hg=gpu(e.hr[0]);for(const k of e.hr[1]){const x=hg.h.r[k];bind(hg,x[2]);if(!sh&&e.T2&&k[0]==='b')gl.uniform3fv(l.uTi,e.T2);gl.drawElements(gl.TRIANGLES,x[1],gl.UNSIGNED_SHORT,x[0]*2);}bind(g);}
   if(sh&&e.fur)gl.drawElements(gl.TRIANGLES,e.fur.rg[1],gl.UNSIGNED_SHORT,e.fur.rg[0]*2);
   if(!sh&&e.fur){const n=e.fur.n,[s,c]=e.fur.rg;for(let i=0;i<=n;i++){gl.uniform4f(l.uShl,i/n,e.fur.len,e.fur.dens,0);gl.drawElements(gl.TRIANGLES,c,gl.UNSIGNED_SHORT,s*2);}}}
  gl.disableVertexAttribArray(4);gl.disableVertexAttribArray(5);gl.useProgram(sh?api.progS():api.progM());};
@@ -77,9 +84,12 @@ M.char=function(o,W,s,px){const fn=figur(o),h=DATA[fn].h,J=h.j,AL=ALS[fn]||(ALS[
  {const sc=(i,p,x,z)=>{for(let r=0;r<3;r++){const k=i*12+r*4;O[k+3]+=O[k]*p[0]*(1-x)+O[k+2]*p[2]*(1-z);O[k]*=x;O[k+2]*=z;}},b=o.build,f=o.fat||b==='fat',m=o.musc||b==='musc',s=b==='slim'||o.thin,br=b==='broad'||b==='stocky';
  if(f||m||s||br){const A=f?[1.17,1.30,1.15,1.26,1.08,1.14,1.14]:m?[1.03,1.04,1.05,1.05,1.11,1.12,1.22]:s?[.93,.92,.92,.90,.94,.93,.90]:[1.05,1.05,1.07,1.07,1.10,1.07,1.10],P=J.pelvis;sc(0,[0,0,P[2]],A[0],A[1]);sc(1,[0,0,J.spine[2]],A[2],A[3]);sc(2,[0,0,J.chest[2]],A[4],A[5]);
   for(const [q,k] of [['l',0],['r',1]]){sc(7+k,J.uarm[q],A[6],A[6]);sc(13+k,J.thigh[q],1+(A[6]-1)*.6,1+(A[6]-1)*.6);}}}
- const des=(c,k)=>{const l=c[0]*.3+c[1]*.6+c[2]*.1;return c.map(v=>v+(l-v)*k);},s0=api.C(o.skin||'#f1c27d'),lum=(s0[0]+s0[1]+s0[2])/3,sk=[s0[0]*.45+lum*1.22*.55,s0[1]*.45+lum*.97*.55,s0[2]*.45+lum*.81*.55],bd=api.C(o.body||'#3d6fb6'),lg=api.C(o.legs||'#4a3a2a'),hr=api.C(o.hair||'#3a2a1a'),ey=api.C(o.eyeC||'#4a3020'),T=new Float32Array(18);
- T.set([sk[0]*1.05,sk[1]*1.17,sk[2]*1.42],0);T.set(bd.map(v=>.05+v*1.12),3);T.set(lg.map(v=>.05+v*1.22),6);T.set([1,1,1],9);T.set(des(hr,.32).map(v=>.05+v*.95),12);T.set(ey,15);
- const r=h.r,rg=[[0,r.beutel[0]+r.beutel[1]],r.braue];if(o.hair&&o.hairStyle!=='bald')rg.push(r.haar);if(r.bart&&o.beard&&o.beardS!=='mustache')rg.push(r.bart);queue.push({n:fn,M:W,B:O,T,fl:o.flash?1:0,rg});
+ const des=(c,k)=>{const l=c[0]*.3+c[1]*.6+c[2]*.1;return c.map(v=>v+(l-v)*k);},s0=api.C(o.skin||'#f1c27d'),lum=(s0[0]+s0[1]+s0[2])/3,sk=[s0[0]*.45+lum*1.22*.55,s0[1]*.45+lum*.97*.55,s0[2]*.45+lum*.81*.55],bd=api.C(o.body||'#3d6fb6'),lg=api.C(o.legs||'#4a3a2a'),hr=api.C(o.hair||'#3a2a1a'),ey=api.C(o.eyeC||'#4a3020'),T=new Float32Array(30);
+ T.set([sk[0]*1.05,sk[1]*1.17,sk[2]*1.42],0);T.set(bd.map(v=>.05+v*1.12),3);T.set(lg.map(v=>.05+v*1.22),6);T.set([1,1,1],9);T.set(des(hr,.32).map(v=>.05+v*.95),12);T.set(ey,15);{const f=(c,a)=>c?des(api.C(c),.15).map((v,i)=>.04+v*.96/a[i]):[1,1,1];T.set(f(o.boots,[.44,.38,.33]),18);T.set(f(o.beltC,[.44,.37,.30]),21);T.set(des(api.C(o.browC||o.hair||'#3a2a1a'),.32).map(v=>.05+v*.95),24);T.set(o.eye2?api.C(o.eye2):ey,27);}
+ const r=h.r,rg=[[0,r.beutel[0]+r.beutel[1]],r.braue],hn=o.fem||o.dress?'frisur_f':'frisur_m',hq=M.ok[hn]&&DATA[hn].h.r,hs=(o.hairStyle==='wild'?'messy':o.hairStyle)||(o.fem||o.dress?'long':'short'),hp=[];
+ if(o.hair&&hs!=='bald'){if(hq){hp.push('kappe');if(hq[hs])hp.push(hs);else rg.push(r.haar);}else rg.push(r.haar);}
+ let T2=null;if(o.beard&&!o.dress&&!o.fem){if(o.beard!==o.hair&&o.beard[0]==='#'){T2=T.slice();T2.set(des(api.C(o.beard),.32).map(v=>.05+v*.95),12);}const b='b_'+(o.beardS||'short');if(hq&&hq[b])hp.push(b);else if(r.bart)rg.push(r.bart);}
+ queue.push({n:fn,M:W,B:O,T,fl:o.flash?1:0,rg,hr:hp.length?[hn,hp]:null,T2});
  return WH&&{lh,wrx:lh?-1.2:wk==='staff'?1.25:thr?-1.5:wrx,m:[WH.R[0],WH.R[3],WH.R[6],0,WH.R[1],WH.R[4],WH.R[7],0,WH.R[2],WH.R[5],WH.R[8],0,WH.p[0],WH.p[1],WH.p[2],1]};};
 // ---------- Natur: Bäume, Büsche, Felsen, Gras als Instanzen (ein Zeichenaufruf je Sorte und Kachelblock) ----------
 let nd=null,ng=null,np={},ix=null,nq=[];const NTX=['natur_f.webp','natur_n.webp','boden_gras.webp','boden_erde.webp'];
