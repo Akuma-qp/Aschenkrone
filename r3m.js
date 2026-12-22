@@ -180,7 +180,7 @@ const gross=(W,k)=>{const o=new Float32Array(W);for(let i=0;i<12;i++)o[i]=W[i]*k
 // Farbe: Texturen sind neutral gemalt (Helligkeit g), die Artfarbe wird aufgelegt
 const farbe=(col,g,ec)=>{const T=new Float32Array(30).fill(1),lu=col[0]*.3+col[1]*.55+col[2]*.15,c=col.map(v=>cl((v*.62+lu*.38)/g,.28,2.6));T.set(c,3);T.set(c,9);T.set(ec,15);T.set(c.map(v=>.45+v*.3),21);T.set([.52,.52,.52],18);return T;};
 // Startpunkt für Gift, Netze und Feuer: m.maul (Skorpion: m.stachel) = [x, y, Höhe, Zeit] in Spielkoordinaten, wie beim Drachen
-const SPITZE={spinne:['body',0,.24,.46],skorpion:['s5',0,.98,-.23],echse:['head',0,.40,.95],basilisk:['head',0,.40,.98],krokodil:['head',0,.21,1.25],schlange:['head',0,.055,.62]};
+const SPITZE={spinne:['body',0,.24,.46],skorpion:['s5',0,.98,-.23],echse:['head',0,.40,.95],basilisk:['head',0,.40,.98],krokodil:['head',0,.21,1.25],schlange:['head',0,.055,.62],troll:['head',0,1.63,.47],golem:['head',0,1.66,.34],werwolf:['head',0,1.68,.67]};
 function teile(n,m,W,k,b,T,o){const h=DATA[n].h,r=h.r,Mk=gross(W,k),sp=SPITZE[n],q=at(b[sp[0]],sp.slice(1)),w=i=>Mk[i]*q[0]+Mk[4+i]*q[1]+Mk[8+i]*q[2]+Mk[12+i],T_=api.TILE||32;m[n==='skorpion'?'stachel':'maul']=[w(0)*T_,w(2)*T_,Math.max(4,(w(1)-W[13])*T_),G.time];h.l.forEach((L,i)=>{const B=new Float32Array(228);L.forEach((a,j)=>put(B,j,b[a]));const rg=['leib','horn','auge'].map(a=>r[a+i]).filter(Boolean),f=o&&o.fur?{fur:Object.assign({rg:rg.shift()},o.fur)}:null;
   queue.push(Object.assign({n,M:Mk,B,T,fl:m.hitT>0?1:0,gl:o&&o.gl||0,rg},f));});return true;}
 // Acht Beine in zwei Gruppen, die abwechselnd auftreten
@@ -211,4 +211,18 @@ M.schlange=function(m,W,col,k){if(!M.on||!api.q()||!M.want('schlange'))return fa
  const mx=P.reduce((v,q)=>v+q[0],0)/17;for(const q of P){q[0]-=mx;q[2]+=.45;}
  for(let i=0;i<17;i++){const R=mm(Ry(i?(ya[i]+ya[i-1])/2:ya[0]),Rx(-(i?(pi[i]+pi[i-1])/2:pi[0]))),c=[0,.07,J.z0-i*dz],v=mv(R,c);b['b'+i]={R,t:[P[i][0]-v[0],P[i][1]+.07-v[1],P[i][2]+H.hit*.34*(1-i/17)-v[2]]};}
  b.head=bone(b.b0,mm(b.b0.R,mm(Ry(-ya[0]*.8+(1-H.mv)*Math.sin(H.t*.6+H.sd)*.2),Rx(pi[0]*1.0+H.wu*-.15))),J.head);b.jaw=bone(b.head,mm(b.head.R,Rx(Math.max(H.wu,H.hit)*.85)),J.jaw);return teile('schlange',m,W,k,b,farbe(col,.44,[1.2,1.1,1]),{gl:.2});};
+// Zweibeiner: Troll (Keule rechts), Golem (beide Fäuste), Werwolf (Krallen, Schwanz). st Schrittweite, tp Tempo, vb Vorbeugen
+const RIESE={troll:{st:.40,tp:7,vb:.10,g:.40},golem:{st:.34,tp:6,vb:.02,g:.44},werwolf:{st:.62,tp:9.5,vb:.24,g:.34}};
+M.riese=function(tn,m,W,col,k){if(!M.on||!api.q()||!M.want(tn))return false;const J=DATA[tn].h.j,H=haltung(m),V=RIESE[tn],b={},ww=tn==='werwolf',go=tn==='golem',ph=H.ph*V.tp,s=Math.sin(ph),br=Math.sin(H.t*1.5+H.sd),lk=(1-H.mv)*(1-H.ag)*Math.sin(H.t*.45+H.sd)*.35,run=H.mv*H.ag,wu=H.wu,hi=H.hit;
+ b.hips=bone(null,mm(Ry(H.mv*s*.10),Rz(-H.mv*s*.03)),J.hips);b.hips.t[1]+=H.mv*(Math.abs(Math.cos(ph))-.6)*.035-wu*.05-hi*.07-H.ag*(ww?.05:.01);
+ const vb=V.vb+run*(ww?.28:.08)-wu*(go?.26:.20)+hi*(ww?.22:.42),tw=(go?0:ww?1:1)*(wu*.34-hi*.40);b.body=bone(b.hips,mm(b.hips.R,mm(Ry(-H.mv*s*.18-tw),mm(Rx(vb+br*.012),Rz(H.mv*s*.035)))),J.body);
+ b.neck=bone(b.body,mm(b.body.R,mm(Ry(H.mv*s*.06+lk*.5+tw*.5),Rx(-vb*.45+br*.01))),J.neck);b.head=bone(b.neck,mm(b.neck.R,mm(Ry(lk*.6+tw*.4),Rx(-vb*.42-wu*.05))),J.head);b.jaw=bone(b.head,mm(b.head.R,Rx(go?wu*.18:Math.max(wu*.55,hi*.40)+H.ag*(ww?.12:.05)+Math.max(0,br)*.02)),J.jaw);
+ for(const q of [1,-1]){const n=q>0?'l':'r',f=ph+(q>0?0:Math.PI),sl=go||q<0?1:ww?.25:.15,w=wu*sl,h=hi*sl,sw=H.mv*Math.sin(f)*(ww?.55:.38)*(1-Math.max(w,h)*.8);
+  const ab=(ww?.10:.05)+H.ag*.10+br*.012+w*(ww?.75:.22),ua=b['ua'+n]=bone(b.body,mm(b.body.R,mm(Rz(q*ab),mm(Ry(ww?-q*h*.9:0),Rx(sw-vb*.55-H.ag*.12-w*(ww?1.1:2.35)-h*(ww?1.25:.75)-H.air*.8)))),spg(J.ua,q));
+  const fa=b['fa'+n]=bone(ua,mm(ua.R,Rx(-.12-H.ag*(ww?.55:.20)-H.mv*(ww?.45:.15)-w*(go?.35:.75)+h*.10)),spg(J.fa,q));b['ha'+n]=bone(fa,mm(fa.R,mm(Rx(!ww&&!go&&q<0?.10+w*.35-h*.35:ww?-w*.4+h*.3:0),Ry(0))),spg(J.ha,q));
+  const g=f+Math.PI,s2=H.mv*Math.sin(g)*V.st*(1+run*.25),lf=H.mv*Math.max(0,Math.cos(g)),kn=wu*.10+hi*.22+H.ag*(ww?.10:.03),th=b['th'+n]=bone(b.hips,mm(b.hips.R,mm(Rz(q*(H.ag*.05+hi*.05)),Rx(-s2-lf*.38-kn-H.air*.5+(q<0?hi*.25:-hi*.12)))),spg(J.th,q)),ca=b['ca'+n]=bone(th,mm(th.R,Rx(lf*(ww?.75:.80)+kn*1.9+Math.max(0,-s2)*.25+H.air*.8)),spg(J.ca,q));b['fo'+n]=bone(ca,mm(ca.R,Rx(-lf*.25-kn*.9+Math.max(0,s2)*-.12+Math.max(0,-s2)*.35)),spg(J.fo,q));}
+ if(ww){const t=Math.sin(H.t*(1.6+run*4)+H.sd)*(.18+.1*run);b.t1=bone(b.hips,mm(b.hips.R,mm(Ry(t),Rx(run*.55+H.ag*.25))),J.t1);b.t2=bone(b.t1,mm(b.t1.R,mm(Ry(t*.9),Rx(run*.25))),J.t2);}
+ // tieferen Fuß auf den Boden setzen
+ let fy=9;for(const n of ['l','r'])for(const z of [-.05,.18])fy=Math.min(fy,at(b['fo'+n],[(n==='l'?1:-1)*J.fo[0],0,J.fo[2]+z])[1]);fy*=1-H.air;for(const n in b)b[n].t[1]-=fy;
+ const T=farbe(col,V.g,go?[1.2,1.2,1.2]:m.boss?[1.7,.6,.35]:[1.1,1.05,1]);if(tn==='troll')T.set([1,1,1],21);const o={gl:m.boss||ww?1.3:.25};if(go)o.gl=1.45+.35*Math.sin(H.t*2.2+H.sd)+wu*.6;if(ww)o.fur={n:Math.max(4,Math.round((api.q()>1?15:8)*Math.min(1,7/fern(W)))),len:.1,dens:470};return teile(tn,m,W,k,b,T,o);};
 Object.assign(M,{initGL,DATA,push:e=>queue.push(e),mat:{Rx,Ry,Rz,mm,mv,bone,at,put,align,sub}});return M;};
