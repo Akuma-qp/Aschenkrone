@@ -1,0 +1,153 @@
+'use strict';
+// ---------- Charakter-Editor ----------
+// Baut die Oberfläche in #charSel. ui.js ruft AKHeld(api) einmal auf und nutzt open(look, edit), tick(dt) und isOpen().
+// Neue Einstellungen: Wert in STD eintragen, in panel() anzeigen, in lookDraw() (r2d.js) an die Renderer weitergeben.
+window.AKHeld=function(api){
+const {G,el,done,cancel,toast,init3d}=api;
+const STD={gender:'m',skin:'#f1c27d',flush:0,hair:'#6b3e1e',grey:0,style:'short',eyes:'#3a6ea8',eyes2:null,brows:'normal',browC:null,beard:null,beardC:null,lips:'#b5615a',marks:[],paintC:'#1f2e8c',ear:'none',build:'normal',height:.5,bust:.35,tunic:'#3d6fb6',legs:'#4a3a2a',boots:'#422914',belt:'#422914',cut:'pants',cape:'none'};
+const HAIR=['#0e0a08','#1e1410','#3a2414','#4a2a14','#6b3e1e','#8a5226','#a0622a','#c07a3a','#d8b060','#ecd496','#e8e0d0','#9a9a9e','#a02818','#d04a20','#3a3a48','#2a4a8a','#6a2a7a','#2a6a4a'];
+const STOFF=['#3d6fb6','#2a4a7a','#a03030','#7a1a2a','#3a7a3a','#2a5a3a','#6a4a8a','#8a6a3a','#5a3a22','#2a2a30','#c8a040','#d8d0c0','#c86a3a','#4a8a8a'];
+const LEDER=['#4a3a2a','#422914','#6a4a2a','#8a6a3a','#2a2a30','#17120f','#5a5a5e','#7a1a2a','#2a4a7a','#2a5a3a','#b8a888'];
+const O={
+ skin:['#fbe3cc','#f6d5b0','#f3cda6','#f1c27d','#e5b088','#dca27c','#d9a066','#c68a58','#c07c50','#b07a4a','#a06a42','#8d5a36','#7a4e2d','#6a4228','#5a3822','#4e3020','#3a2418','#2c1a12'],
+ styleM:[['short','Kurz'],['side','Seitenscheitel'],['messy','Zerzaust'],['curly','Locken'],['long','Lang'],['tail','Pferdeschwanz'],['braid','Flechtzopf'],['bun','Dutt'],['mohawk','Irokese'],['undercut','Undercut'],['topknot','Haarknoten'],['shoulder','Schulterlang'],['buzz','Kurzgeschoren'],['bald','Glatze']],
+ styleF:[['long','Lang offen'],['wavy','Wellig'],['tail','Pferdeschwanz'],['braid','Flechtzopf'],['twin','Zwei Zöpfe'],['sidebraid','Seitenzopf'],['bun','Dutt'],['crown','Kranzfrisur'],['bob','Bob'],['pixie','Kurz'],['curly','Locken'],['messy','Zerzaust'],['shoulder','Schulterlang'],['highpony','Hoher Zopf'],['spacebuns','Zwei Dutts'],['undercut','Undercut'],['buzz','Kurzgeschoren']],
+ beard:[[null,'Ohne'],['stubble','Stoppeln'],['mustache','Schnurrbart'],['goatee','Kinnbart'],['anchor','Ankerbart'],['mutton','Koteletten'],['small','Kranzbart'],['short','Kurz'],['full','Vollbart'],['forked','Gabelbart'],['braided','Zopfbart'],['long','Langbart']],
+ eyes:['#3a6ea8','#5a9ad8','#4a8a4a','#7aa05a','#6a4020','#8a5a2a','#2a2a2a','#7a9ab0','#a07020','#7a3a8a'],
+ brows:[['thin','Schmal'],['normal','Normal'],['thick','Buschig']],
+ lips:['#c98a80','#b5615a','#d8707a','#b02838','#7a2a3a','#8a5a50'],
+ marks:[['freckles','Sommersprossen'],['scar','Narbe'],['mole','Schönheitsfleck'],['paint','Kriegsbemalung']],
+ paint:['#1f2e8c','#a02020','#e8e2d4','#1a1a1c','#2a6a3a','#c8902a'],
+ ear:[['none','Keine'],['gold','Gold'],['silver','Silber']],
+ build:[['slim','Schlank'],['normal','Normal'],['musc','Muskulös'],['broad','Stämmig'],['fat','Beleibt']],
+ cut:[['pants','Hose'],['skirt','Rock']],
+ cape:['none','#8a1a1a','#1a3a7a','#2a5a2a','#2a2a2a','#5a3a1e','#6a2a7a','#c8a040']};
+const V=(n,o)=>[n,Object.assign({},STD,o)];
+const VORL={m:[V('Dorfheld',{}),
+  V('Nordmann',{hair:'#d8b060',style:'braid',beard:'braided',skin:'#f6d5b0',eyes:'#5a9ad8',build:'broad',height:.8,tunic:'#2a4a7a',cape:'#5a3a1e',flush:.35}),
+  V('Waldläufer',{hair:'#3a2414',style:'shoulder',beard:'stubble',skin:'#e5b088',eyes:'#4a8a4a',build:'slim',height:.65,tunic:'#2a5a3a',cape:'#2a5a2a',legs:'#6a4a2a'}),
+  V('Wüstenreiter',{hair:'#0e0a08',style:'curly',beard:'anchor',skin:'#b07a4a',eyes:'#6a4020',tunic:'#d8d0c0',legs:'#b8a888',belt:'#7a1a2a',ear:'gold'}),
+  V('Veteran',{hair:'#3a2414',grey:.65,style:'undercut',beard:'full',skin:'#dca27c',eyes:'#7a9ab0',build:'musc',marks:['scar'],tunic:'#7a1a2a',legs:'#2a2a30'}),
+  V('Moorgänger',{hair:'#1e1410',style:'long',skin:'#fbe3cc',eyes:'#7a9ab0',build:'slim',height:.7,brows:'thin',tunic:'#2a2a30',legs:'#17120f',boots:'#17120f',cape:'#2a2a2a'}),
+  V('Krieger',{style:'mohawk',hair:'#a02818',beard:'goatee',skin:'#8d5a36',eyes:'#8a5a2a',build:'musc',height:.9,marks:['paint'],paintC:'#e8e2d4',tunic:'#5a3a22'}),
+  V('Wirt',{style:'bald',beard:'mustache',beardC:'#8a5226',skin:'#f3cda6',flush:.7,build:'fat',height:.4,tunic:'#8a6a3a',belt:'#17120f'})],
+ f:[V('Dorfheldin',{gender:'f',style:'tail'}),
+  V('Schildmaid',{gender:'f',hair:'#ecd496',style:'sidebraid',skin:'#f6d5b0',eyes:'#5a9ad8',build:'musc',height:.8,marks:['paint'],tunic:'#2a4a7a',cape:'#5a3a1e',flush:.3}),
+  V('Jägerin',{gender:'f',hair:'#a0622a',style:'braid',skin:'#f3cda6',eyes:'#4a8a4a',build:'slim',marks:['freckles'],tunic:'#2a5a3a',cape:'#2a5a2a'}),
+  V('Wüstentochter',{gender:'f',hair:'#0e0a08',style:'wavy',skin:'#b07a4a',eyes:'#6a4020',lips:'#b02838',tunic:'#c8a040',cut:'skirt',belt:'#7a1a2a',ear:'gold'}),
+  V('Heerführerin',{gender:'f',hair:'#3a2414',grey:.5,style:'bun',skin:'#dca27c',eyes:'#7a9ab0',build:'broad',height:.7,marks:['scar'],tunic:'#7a1a2a',legs:'#2a2a30',cape:'#8a1a1a'}),
+  V('Moorhexe',{gender:'f',hair:'#1e1410',style:'long',skin:'#fbe3cc',eyes:'#7a3a8a',lips:'#7a2a3a',build:'slim',brows:'thin',marks:['mole'],tunic:'#2a2a30',cut:'skirt',cape:'#2a2a2a'}),
+  V('Kämpferin',{gender:'f',hair:'#0e0a08',style:'buzz',skin:'#6a4228',eyes:'#8a5a2a',build:'musc',height:.75,ear:'silver',tunic:'#a03030'}),
+  V('Schankmaid',{gender:'f',hair:'#c07a3a',style:'crown',skin:'#f6d5b0',flush:.6,build:'normal',bust:.7,height:.4,tunic:'#8a6a3a',cut:'skirt'})]};
+const BER=[['vor','Vorlagen',[['fertig','Fertige Helden'],['eigene','Gemerkt']]],['koe','Körper',[['figur','Figur']]],['ges','Gesicht',[['augen','Augen'],['brauen','Brauen'],['mund','Mund','f']]],
+ ['haa','Haare',[['frisur','Frisur'],['bart','Bart','m'],['farbe','Haarfarbe']]],['hau','Haut',[['ton','Hautton'],['zeichen','Zeichen']]],['kle','Kleidung',[['stoff','Farben'],['schnitt','Schnitt und Umhang'],['schmuck','Schmuck']]]];
+// Welche Werte zu welchem Bereich gehören (für „Bereich würfeln“ und „Zurücksetzen“)
+const FELD={koe:['build','height','bust'],ges:['eyes','eyes2','brows','browC','lips'],haa:['hair','grey','style','beard','beardC'],hau:['skin','flush','marks','paintC'],kle:['tunic','legs','boots','belt','cut','cape','ear']};
+const P={vor:'<circle cx="8" cy="8" r="3"/><path d="M3 19c0-4 2-6 5-6s5 2 5 6M16 13.200c3 0 5 1.800 5 5.800"/><circle cx="17" cy="9" r="2.400"/>',koe:'<circle cx="12" cy="4.500" r="2.300"/><path d="M7 9.500h10M12 9v6M12 15l-3 6M12 15l3 6M7 9.500l-1 5M17 9.500l1 5"/>',
+ ges:'<path d="M6 9c0-4 2.500-6 6-6s6 2 6 6c0 6-3 11-6 11S6 15 6 9zM9 10h1.500M13.500 10H15M12 11v3M10 16.500h4"/>',haa:'<path d="M7 13c-3-6 0-10 5-10s8 4 5 10M8 12c2-1 3-3 3.500-5 1 2.500 3 4 5 4.500M8 13c0 5 2 8 4 8s4-3 4-8"/>',
+ hau:'<path d="M6 9c0-4 2.500-6 6-6s6 2 6 6c0 6-3 11-6 11S6 15 6 9zM14 5l-3 8M12.300 6.500l2 1M11 10l2 1"/>',kle:'<path d="M9 4l-5 3 2 4 2-1v10h8V10l2 1 2-4-5-3c-1 2-5 2-6 0z"/>',
+ wur:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.500 8.500h.01M15.500 8.500h.01M12 12h.01M8.500 15.500h.01M15.500 15.500h.01" stroke-width="2.400"/>',und:'<path d="M8 6L4 10l4 4M4 10h10a5 5 0 010 10h-3"/>',l:'<path d="M15 5l-7 7 7 7"/>',r:'<path d="M9 5l7 7-7 7"/>',sav:'<path d="M6 4h12v16l-6-4-6 4z"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',plus:'<path d="M12 6v12M6 12h12"/>'};
+const ic=(k,s)=>`<svg aria-hidden="true" width="${s||22}" height="${s||22}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round">${P[k]}</svg>`;
+const SLOTS='aschenkrone_aussehen';
+let L=null,edit=false,ber='vor',sub={},view='ganz',rot=0,gear=false,undo=[],t=0,mode='',tried=false,drag=null,jobs=[],qual=1,ema=0,skip=0,root=null,cv=null;
+const $=s=>root.querySelector(s);
+const mk=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;if(tag==='button')e.type='button';return e;};
+const btn=(txt,on,fn,cls)=>{const b=mk('button','hb'+(on?' on':'')+(cls?' '+cls:''));b.textContent=txt;b.setAttribute('aria-pressed',!!on);b.addEventListener('click',fn);return b;};
+const subs=()=>BER.find(b=>b[0]===ber)[2].filter(s=>!s[2]||s[2]===L.gender);
+const cur=()=>{const s=subs();return s.some(x=>x[0]===sub[ber])?sub[ber]:s[0][0];};
+
+// ---------- Aussehen ----------
+// Alte Spielstände kennen Größe und Oberweite als Buchstaben und nur ein Merkmal
+function norm(a){const o=Object.assign({},STD,a||{});if(o.style==='wild')o.style='messy';
+ if(typeof o.height==='string')o.height={s:.15,m:.5,l:.85}[o.height];if(typeof o.bust==='string')o.bust={s:.0,m:.34,l:.7,xl:1}[o.bust];
+ if(!(a&&a.marks))o.marks=a&&a.mark&&a.mark!=='none'?[a.mark]:[];delete o.mark;
+ const st=o.gender==='f'?O.styleF:O.styleM;if(!st.some(s=>s[0]===o.style))o.style=st[0][0];if(o.gender==='f')o.beard=null;return o;}
+function set(ch,quiet){undo.push(L);if(undo.length>60)undo.shift();L=norm(Object.assign({},L,ch));if(!quiet)build();}
+const pick=a=>{const o=a[Math.floor(Math.random()*a.length)];return Array.isArray(o)?o[0]:o;};
+function wurf(b,g){const r=Math.random;
+ if(b==='koe')return{build:pick(O.build),height:+r().toFixed(2),bust:+r().toFixed(2)};
+ if(b==='ges')return{eyes:pick(O.eyes),eyes2:r()<.06?pick(O.eyes):null,brows:pick(O.brows),browC:null,lips:pick(O.lips)};
+ if(b==='haa')return{hair:pick(HAIR.slice(0,14)),grey:r()<.2?+r().toFixed(2):0,style:pick(g==='f'?O.styleF:O.styleM),beard:g==='m'&&r()<.55?pick(O.beard):null,beardC:null};
+ if(b==='hau')return{skin:pick(O.skin),flush:r()<.4?+(r()*.7).toFixed(2):0,marks:O.marks.filter(()=>r()<.13).map(m=>m[0]),paintC:pick(O.paint)};
+ return{tunic:pick(STOFF),legs:pick(LEDER),boots:pick(LEDER.slice(0,6)),belt:pick(LEDER.slice(0,6)),cut:r()<(g==='f'?.4:.08)?'skirt':'pants',cape:r()<.35?pick(O.cape):'none',ear:r()<.3?pick(O.ear):'none'};}
+function wuerfeln(b){if(b)return set(wurf(b,L.gender));const o={};for(const k in FELD)Object.assign(o,wurf(k,L.gender));set(o);}
+const slots=()=>{try{const a=JSON.parse(localStorage.getItem(SLOTS)||'[]');return[0,1,2].map(i=>a&&a[i]&&typeof a[i]==='object'?a[i]:null);}catch(e){return[null,null,null];}};
+function merken(i){const a=slots();if(i==null)i=a.findIndex(s=>!s);if(i<0){ber='vor';sub.vor='eigene';build();toast('Alle drei Plätze sind belegt. Leere zuerst einen.','#ffcc80');return;}
+ a[i]=L;try{localStorage.setItem(SLOTS,JSON.stringify(a));toast('Aussehen gemerkt (Platz '+(i+1)+')','#ffd54a');}catch(e){toast('Das Aussehen konnte nicht gemerkt werden.','#ffcc80');}if(ber==='vor')build();}
+
+// ---------- Bausteine ----------
+const grp=(titel,...k)=>{const d=mk('div','grp');if(titel){const h=mk('h3');h.textContent=titel;d.append(h);}d.append(...k);return d;};
+const wahl=(k,opts)=>{const d=mk('div','row');for(const [v,n] of opts)d.append(btn(n,L[k]===v,()=>set({[k]:v})));return d;};
+function farben(k,liste,leer){const d=mk('div','row');let hit=false;
+ if(leer){const b=btn(leer,L[k]==null||L[k]==='none',()=>set({[k]:STD[k]==='none'?'none':null}));if(b.classList.contains('on'))hit=true;d.append(b);}
+ liste.forEach((c,i)=>{if(c==='none')return;const on=L[k]===c,b=mk('button','sw'+(on?' on':''));hit=hit||on;b.style.background=c;b.setAttribute('aria-label','Farbe '+(i+1));b.setAttribute('aria-pressed',on);b.addEventListener('click',()=>set({[k]:c}));d.append(b);});
+ const f=mk('label','sw frei'+(hit?'':' on'),ic('plus',20));f.title='Eigene Farbe';if(!hit)f.style.background=L[k];
+ const inp=mk('input');inp.type='color';inp.value=/^#[0-9a-f]{6}$/i.test(L[k]||'')?L[k]:'#888888';inp.setAttribute('aria-label','Eigene Farbe');let first=true;
+ inp.addEventListener('input',()=>{if(first){undo.push(L);first=false;}L=Object.assign({},L,{[k]:inp.value});f.style.background=inp.value;});inp.addEventListener('change',()=>{if(!first)build();});f.append(inp);d.append(f);return d;}
+let sid=0;
+function regler(k,name,lo,hi){const d=mk('div','sld'),id='hs'+(++sid),v=Math.round((L[k]||0)*100);d.innerHTML=`<div><label for="${id}">${name}</label><span>${lo} bis ${hi}</span></div><input id="${id}" type="range" min="0" max="100" value="${v}" style="--v:${v}%">`;
+ const i=d.querySelector('input');let first=true;i.addEventListener('input',()=>{if(first){undo.push(L);first=false;knoepfe();}L=Object.assign({},L,{[k]:i.value/100});i.style.setProperty('--v',i.value+'%');});i.addEventListener('change',()=>{first=true;});return d;}
+function kachel(name,look,on,v,fn){const b=mk('button','ht'+(on?' on':'')),c=mk('canvas');c.width=c.height=168;b.append(c,document.createTextNode(name));b.setAttribute('aria-pressed',!!on);b.addEventListener('click',fn);jobs.push([c,look,v]);return b;}
+const kacheln=(k,opts)=>{const d=mk('div','tiles');for(const [v,n] of opts)d.append(kachel(n,Object.assign({},L,{[k]:v,cape:'none'}),L[k]===v,'kachel',()=>set({[k]:v})));return d;};
+
+function panel(p){const s=cur(),f=L.gender==='f',A=(...e)=>p.append(...e);
+ if(ber==='vor'&&s==='fertig'){const d=mk('div','tiles');for(const [n,o] of VORL[L.gender])d.append(kachel(n,o,JSON.stringify(norm(o))===JSON.stringify(L),'brust',()=>set(o)));A(grp(null,wahl('gender',[['m','Mann'],['f','Frau']])),d);}
+ else if(ber==='vor'){const d=mk('div','tiles');slots().forEach((o,i)=>{const w=mk('div','hslot');if(o){const n=norm(o);w.append(kachel('Platz '+(i+1),n,false,'brust',()=>set(n)),btn('Leeren',false,()=>{const a=slots();a[i]=null;try{localStorage.setItem(SLOTS,JSON.stringify(a));}catch(e){}build();},'plain'));}
+   else{const b=mk('button','ht leer',ic('plus',26));b.append('Hier merken');b.addEventListener('click',()=>merken(i));w.append(b);}d.append(w);});A(d);}
+ else if(ber==='koe'){A(grp('Geschlecht',wahl('gender',[['m','Mann'],['f','Frau']])),grp('Statur',wahl('build',O.build)),regler('height','Größe','klein','groß'));if(f)A(regler('bust','Oberweite','klein','groß'));}
+ else if(s==='augen'){A(grp('Augenfarbe',farben('eyes',O.eyes)),grp('Linkes Auge',farben('eyes2',O.eyes,'Gleich')));}
+ else if(s==='brauen')A(grp('Form',wahl('brows',O.brows)),grp('Farbe',farben('browC',HAIR.slice(0,14),'Wie Haare')));
+ else if(s==='mund')A(grp('Lippen',farben('lips',O.lips)));
+ else if(s==='frisur')A(kacheln('style',f?O.styleF:O.styleM));
+ else if(s==='bart'){A(kacheln('beard',O.beard));if(L.beard)A(grp('Bartfarbe',farben('beardC',HAIR.slice(0,14),'Wie Haare')));}
+ else if(s==='farbe')A(grp('Haarfarbe',farben('hair',HAIR)),regler('grey','Graue Haare','keine','ganz grau'));
+ else if(s==='ton')A(grp('Hautton',farben('skin',O.skin)),regler('flush','Rötung','keine','kräftig'));
+ else if(s==='zeichen'){const d=mk('div','row');for(const [v,n] of O.marks){const on=L.marks.includes(v);d.append(btn(n,on,()=>set({marks:on?L.marks.filter(m=>m!==v):L.marks.concat(v)})));}A(grp('Alles kombinierbar',d));if(L.marks.includes('paint'))A(grp('Farbe der Bemalung',farben('paintC',O.paint)));}
+ else if(s==='stoff')A(grp('Oberteil',farben('tunic',STOFF)),grp('Hose',farben('legs',LEDER)),grp('Stiefel',farben('boots',LEDER)),grp('Gürtel',farben('belt',LEDER)));
+ else if(s==='schnitt')A(grp('Schnitt',wahl('cut',O.cut)),grp('Umhang',farben('cape',O.cape,'Ohne')));
+ else if(s==='schmuck')A(grp('Ohrringe',wahl('ear',O.ear)));
+ if(edit&&ber==='kle')A(grp('Ansicht',(()=>{const d=mk('div','row');d.append(btn('Ohne Ausrüstung',!gear,()=>{gear=false;build();}),btn('Mit Ausrüstung',gear,()=>{gear=true;build();}));return d;})()));
+ if(ber!=='vor'){const d=mk('div','row');d.append(btn('Bereich würfeln',false,()=>wuerfeln(ber),'plain'),btn('Zurücksetzen',false,()=>{const o={};for(const k of FELD[ber])o[k]=STD[k];set(o);},'plain'));A(d);}}
+
+// ---------- Aufbau ----------
+function gehe(b,s){const neu=b!==ber||(s&&s!==cur());ber=b;if(s)sub[b]=s;view=b==='koe'||b==='kle'||b==='vor'?'ganz':'kopf';if(b!=='kle')gear=false;build();if(neu)$('#charOpts').scrollTop=0;}
+function knoepfe(){$('.und').disabled=!undo.length;}
+function build(){if(!root)return;jobs=[];const s=cur(),ss=subs();
+ const nav=$('.nav');nav.innerHTML='<h1>Dein Held</h1>';for(const [k,n] of BER){const b=mk('button','hn'+(k===ber?' on':''),ic(k,25));b.append(n);if(k===ber)b.setAttribute('aria-current','true');b.addEventListener('click',()=>gehe(k));nav.append(b);
+  if(k===ber&&ss.length>1){const d=mk('div','subs');for(const [sk,sn] of ss){const x=mk('button','hs'+(sk===s?' on':''));x.textContent=sn;x.addEventListener('click',()=>gehe(k,sk));d.append(x);}nav.append(d);}}
+ const z=btn('Zurück',false,zurueck,'plain zur');nav.append(z);
+ const ch=$('.chips');ch.innerHTML='';if(ss.length>1)for(const [sk,sn] of ss)ch.append(btn(sn,sk===s,()=>gehe(ber,sk)));ch.style.display=ch.childNodes.length?'':'none';
+ $('.kopf h2').textContent=ss.find(x=>x[0]===s)[1];
+ const p=$('#charOpts'),y=p.scrollTop;p.innerHTML='';panel(p);p.scrollTop=y;
+ for(const b of root.querySelectorAll('.views [data-v]')){const on=b.dataset.v===view;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);}
+ $('#charGo').textContent=edit?'Übernehmen':'Abenteuer beginnen';knoepfe();}
+const zurueck=()=>{cancel(edit);},fertig=()=>{done(Object.assign({},L),edit);};
+function dom(){root=mk('div','held');root.setAttribute('role','dialog');root.setAttribute('aria-label','Charakter-Editor');
+ root.innerHTML=`<nav class="nav" aria-label="Bereiche"></nav><div class="stage"><canvas id="charCv" aria-label="Vorschau deiner Figur"></canvas><div class="tools"><button type="button" class="hb hi zur" id="charClose" aria-label="Zurück">${ic('l')}</button><button type="button" class="hb hi und" aria-label="Rückgängig" title="Rückgängig">${ic('und')}</button><button type="button" class="hb hi" id="charRnd" aria-label="Zufall" title="Zufall">${ic('wur')}</button><button type="button" class="hb hi merk" aria-label="Aussehen merken" title="Aussehen merken">${ic('sav')}</button></div>
+ <div class="views"><button type="button" class="hb hi rund" data-r="-1" aria-label="Nach links drehen">${ic('l')}</button><button type="button" class="hb" data-v="ganz">Ganz</button><button type="button" class="hb" data-v="brust">Oberkörper</button><button type="button" class="hb" data-v="kopf">Gesicht</button><button type="button" class="hb hi rund" data-r="1" aria-label="Nach rechts drehen">${ic('r')}</button></div><div class="hint">Wischen dreht</div></div>
+ <div class="pan"><div class="kopf"><h2></h2></div><div class="chips"></div><div id="charOpts"></div><div class="foot"><button type="button" class="hb go" id="charGo"></button></div></div><button type="button" class="hb go kurz">Fertig</button>`;
+ el.innerHTML='';el.append(root);cv=$('#charCv');
+ $('#charClose').addEventListener('click',zurueck);$('#charGo').addEventListener('click',fertig);$('.kurz').addEventListener('click',fertig);$('#charRnd').addEventListener('click',()=>wuerfeln());$('.merk').addEventListener('click',()=>merken());
+ $('.und').addEventListener('click',()=>{if(undo.length){L=undo.pop();build();}});
+ for(const b of root.querySelectorAll('[data-v]'))b.addEventListener('click',()=>{view=b.dataset.v;build();});for(const b of root.querySelectorAll('[data-r]'))b.addEventListener('click',()=>{rot+=b.dataset.r*.6;});
+ cv.addEventListener('pointerdown',e=>{drag=e.clientX;try{cv.setPointerCapture(e.pointerId);}catch(_){}e.preventDefault();});cv.addEventListener('pointermove',e=>{if(drag==null)return;rot+=(e.clientX-drag)*.012;$('.hint').classList.add('weg');drag=e.clientX;});for(const n of ['pointerup','pointercancel'])cv.addEventListener(n,()=>{drag=null;});}
+function anordnung(){const w=el.clientWidth,h=el.clientHeight;const m=w<h?'m-hoch':h<540?'m-quer':w>=1000&&matchMedia('(pointer:fine)').matches?'m-pc':'m-pad';if(m!==mode){mode=m;root.className='held '+m;build();}}
+
+// ---------- Bild ----------
+// Kamera je Ansicht: Höhe des Blickpunkts, Nähe, Höhe der Kamera darüber
+const CAM={ganz:[.8,.82,.25],brust:[1.24,1.65,.12],kopf:[1.47,2.6,.05],kachel:[1.5,3.6,.05]};
+function zeichne(c,look,v,r,an){const ld=G.lookDraw(look),k=CAM[v],ht=v==='ganz'?1:ld.ht;let o;
+ if(gear&&c===cv&&G.P){const old=G.P.look;G.P.look=look;try{o=G.playerLook();}finally{G.P.look=old;}}else o=Object.assign({},ld,{body:look.tunic,legs:ld.legsC,cape:ld.lcape,wkind:'none'});
+ Object.assign(o,{fx:Math.sin(r),fy:Math.cos(r),moving:false,anim:an,swing:0,scale:1,zoom:k[1],ty:k[0]*ht-.62,pvCy:k[2]});
+ if(G.R3D.ok&&G.R3D.preview&&G.R3D.preview(c,o))return;G.R2D.preview(c,o,v);}
+function tick(dt){if(!L)return;t+=dt;anordnung();
+ if(!tried&&G.settings.mode==='3d'&&!G.R3D.ok){tried=true;init3d();}
+ const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
+ // Auflösung: scharf, aber gedeckelt. Wird das Zeichnen zu langsam, schrittweise gröber.
+ const grob=matchMedia('(pointer:coarse)').matches,s=Math.min(Math.max(1.5,devicePixelRatio||1),Math.sqrt((grob?7e5:1.5e6)/(w*h)))*qual,W=Math.round(w*s),H=Math.round(h*s);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;}
+ if(skip-->0&&drag==null){return;}skip=1;
+ const a=performance.now();zeichne(cv,L,view,rot,t);const d=performance.now()-a;ema=ema?ema*.9+d*.1:d;if(ema>16&&qual>.55){qual=Math.max(.55,qual*.85);ema=0;}
+ // Kacheln nach und nach zeichnen, damit das Umschalten nicht ruckelt
+ const e=performance.now()+8;while(jobs.length&&performance.now()<e){const j=jobs.shift();zeichne(j[0],j[1],j[2],.35,1);}}
+return{open(look,ed){edit=!!ed;L=norm(look);undo=[];rot=.3;gear=false;view='ganz';mode='';sub={};ber=edit?'koe':'vor';qual=1;ema=0;if(!root)dom();anordnung();build();$('#charOpts').scrollTop=0;},tick,setLook:l=>set(l),get look(){return L;},norm};
+};

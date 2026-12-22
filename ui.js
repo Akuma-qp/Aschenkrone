@@ -405,43 +405,11 @@ function buildRealm(){const el=$('realmCards');el.innerHTML='';G._pickRealm=G._p
 $('realmClose').addEventListener('click',()=>show('realmSel',0));
 $('realmGo').addEventListener('click',()=>{const w=G._pickRealm==='saharim'||G._pickRealm==='morhaven'?G._pickRealm:'aldmark';if(w!==G.WORLD){G.switchWorld(w,{a:'new',realm:G._pickRealm,slot:G.slot});return;}show('realmSel',0);buildDiff();show('diffSel',1);});
 $('diffGo').addEventListener('click',()=>{show('diffSel',0);openChar(false);});
-const LOOKOPT={gender:[['m','♂ Mann'],['f','♀ Frau']],
- skin:['#fbe3cc','#f6d5b0','#f1c27d','#e5b088','#d9a066','#c68a58','#b07a4a','#8d5a36','#7a4e2d','#5a3822','#4e3020','#3a2418'],
- hair:['#0e0a08','#1e1410','#3a2414','#4a2a14','#6b3e1e','#8a5226','#a0622a','#c07a3a','#d8b060','#ecd496','#e8e0d0','#9a9a9e','#a02818','#d04a20','#3a3a48','#2a4a8a','#6a2a7a','#2a6a4a'],
- styleM:[['short','Kurz'],['side','Seitenscheitel'],['messy','Zerzaust'],['curly','Locken'],['long','Lang'],['tail','Pferdeschwanz'],['braid','Flechtzopf'],['bun','Dutt'],['mohawk','Irokese'],['undercut','Undercut'],['topknot','Haarknoten'],['shoulder','Schulterlang'],['buzz','Kurzgeschoren'],['bald','Glatze']],
- styleF:[['long','Lang offen'],['wavy','Wellig'],['tail','Pferdeschwanz'],['braid','Flechtzopf'],['twin','Zwei Zöpfe'],['sidebraid','Seitenzopf'],['bun','Dutt'],['crown','Kranzfrisur'],['bob','Bob'],['pixie','Kurz'],['curly','Locken'],['messy','Zerzaust'],['shoulder','Schulterlang'],['highpony','Hoher Zopf'],['spacebuns','Zwei Dutts'],['undercut','Undercut'],['buzz','Kurzgeschoren']],
- eyes:['#3a6ea8','#5a9ad8','#4a8a4a','#7aa05a','#6a4020','#8a5a2a','#2a2a2a','#7a9ab0','#a07020','#7a3a8a'],
- brows:[['thin','Schmal'],['normal','Normal'],['thick','Buschig']],
- beard:[[null,'Ohne'],['stubble','Stoppeln'],['mustache','Schnurrbart'],['goatee','Kinnbart'],['anchor','Ankerbart'],['mutton','Koteletten'],['small','Kranzbart'],['short','Kurz'],['full','Vollbart'],['forked','Gabelbart'],['braided','Zopfbart'],['long','Langbart']],
- lips:['#c98a80','#b5615a','#d8707a','#b02838','#7a2a3a','#8a5a50'],
- mark:[['none','Nichts'],['freckles','Sommersprossen'],['scar','Narbe'],['paint','Kriegsbemalung'],['mole','Schönheitsfleck']],
- ear:[['none','Kein'],['gold','Gold'],['silver','Silber']],
- build:[['slim','Schlank'],['normal','Normal'],['musc','Muskulös'],['broad','Stämmig'],['fat','Beleibt']],
- height:[['s','Klein'],['m','Mittel'],['l','Groß']],
- bust:[['s','Klein'],['m','Mittel'],['l','Groß'],['xl','Sehr groß']],
- tunic:['#3d6fb6','#2a4a7a','#a03030','#7a1a2a','#3a7a3a','#2a5a3a','#6a4a8a','#8a6a3a','#5a3a22','#2a2a30','#c8a040','#d8d0c0','#c86a3a','#4a8a8a'],
- cut:[['pants','Hose'],['skirt','Rock']],
- cape:['none','#8a1a1a','#1a3a7a','#2a5a2a','#2a2a2a','#5a3a1e','#6a2a7a','#c8a040']};
-let charLook=null,charEdit=false,charT=0,charTab='body',charTried3d=false;G._pvRot=0;let pvDrag=null;
-function openChar(edit){charEdit=edit;charLook=Object.assign({gender:'m',skin:'#f1c27d',hair:'#6b3e1e',style:'short',eyes:'#3a6ea8',brows:'normal',beard:null,lips:'#b5615a',mark:'none',ear:'none',build:'normal',height:'m',bust:'m',tunic:'#3d6fb6',cut:'pants',cape:'none'},edit&&G.P&&G.P.look||{});if(charLook.style==='wild')charLook.style='messy';G._pvRot=0;buildChar();show('charSel',1);}
-function buildChar(){const el=$('charOpts');el.innerHTML='';const fem=charLook.gender==='f';
- const row=(lab,k,opts)=>{const d=document.createElement('div');d.className='crow';d.innerHTML=`<span>${lab}</span>`;const w=document.createElement('div');w.className='cops';const isCol=opts.length&&typeof opts[0]==='string'&&opts.some(o=>/^#/.test(o));if(isCol){const pk=document.createElement('label');pk.className='cpick';const cur=/^#/.test(charLook[k]||'')?charLook[k]:'#888888';pk.innerHTML=`<input type="color" value="${cur}"><span style="background:${charLook[k]==='none'?'transparent':cur}"></span>🎨`;const inp=pk.querySelector('input');inp.addEventListener('input',()=>{charLook[k]=inp.value;pk.querySelector('span').style.background=inp.value;});inp.addEventListener('change',()=>{charLook[k]=inp.value;buildChar();});w.appendChild(pk);}
- opts.forEach(o=>{const v=Array.isArray(o)?o[0]:o,txt=Array.isArray(o)?o[1]:'';const b=document.createElement('button');b.className='cop'+(charLook[k]===v?' on':'')+(txt?' txt':'');if(txt)b.textContent=txt;else if(v==='none'){b.textContent='✕';b.className+=' none';}else b.style.background=v;b.addEventListener('click',()=>{charLook[k]=v;if(k==='gender'){const L=v==='f'?LOOKOPT.styleF:LOOKOPT.styleM;if(!L.some(q=>q[0]===charLook.style))charLook.style=L[0][0];if(v==='f')charLook.beard=null;}buildChar();});w.appendChild(b);});d.appendChild(w);el.appendChild(d);};
- row('Geschlecht','gender',LOOKOPT.gender);
- const tabs=document.createElement('div');tabs.className='ctabs';for(const [k,t] of [['body','Körper'],['face','Gesicht'],['hair','Haare'],['cloth','Kleidung']]){const b=document.createElement('button');b.className='ctab'+(charTab===k?' on':'');b.textContent=t;b.addEventListener('click',()=>{charTab=k;buildChar();});tabs.appendChild(b);}el.appendChild(tabs);
- if(charTab==='body'){row('Haut','skin',LOOKOPT.skin);row('Statur','build',LOOKOPT.build);row('Größe','height',LOOKOPT.height);if(fem)row('Oberweite','bust',LOOKOPT.bust);}
- else if(charTab==='face'){row('Augen','eyes',LOOKOPT.eyes);row('Brauen','brows',LOOKOPT.brows);if(fem)row('Lippen','lips',LOOKOPT.lips);row('Merkmal','mark',LOOKOPT.mark);row('Ohrringe','ear',LOOKOPT.ear);}
- else if(charTab==='hair'){row('Frisur','style',fem?LOOKOPT.styleF:LOOKOPT.styleM);row('Haarfarbe','hair',LOOKOPT.hair);if(!fem){row('Bart','beard',LOOKOPT.beard);if(charLook.beard){row('Bartfarbe','beardC',LOOKOPT.hair);}}}
- else{row('Farbe','tunic',LOOKOPT.tunic);row('Schnitt','cut',LOOKOPT.cut);row('Umhang','cape',LOOKOPT.cape);}
- $('charGo').textContent=charEdit?'✔ Übernehmen':'⚔ Abenteuer beginnen';}
-function charPreview(dt){const cv=$('charCv');const L=charLook,ld=G.lookDraw(L);
- if(!charTried3d&&G.settings.mode==='3d'&&!G.R3D.ok){charTried3d=true;try{G.R3D.init(c3d);}catch(e){}}
- const a=G._pvRot,o=Object.assign({},ld,{body:L.tunic,legs:'#4a3a2a',cape:ld.lcape,fx:Math.sin(a),fy:Math.cos(a),moving:false,anim:charT,swing:0,wkind:'sword',wc:'#9aa0a6',guard:'#c9a86a',scale:1,zoom:.84,ty:.2});
- if(G.R3D.ok&&G.R3D.preview&&G.R3D.preview(cv,o))return;G.R2D.preview(cv,L,charT);}
-{const cv=$('charCv');cv.addEventListener('pointerdown',e=>{pvDrag={x:e.clientX};cv.setPointerCapture&&cv.setPointerCapture(e.pointerId);e.preventDefault();});cv.addEventListener('pointermove',e=>{if(!pvDrag)return;G._pvRot+=(e.clientX-pvDrag.x)*.015;pvDrag.x=e.clientX;});const up=()=>pvDrag=null;cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);}
-$('charRnd').addEventListener('click',()=>{const p=a=>{const o=a[Math.floor(Math.random()*a.length)];return Array.isArray(o)?o[0]:o;};const g=charLook.gender||'m';charLook={gender:g,skin:p(LOOKOPT.skin),hair:p(LOOKOPT.hair.slice(0,13)),style:p(g==='f'?LOOKOPT.styleF:LOOKOPT.styleM),eyes:p(LOOKOPT.eyes),brows:p(LOOKOPT.brows),beard:g==='m'&&Math.random()<.5?p(LOOKOPT.beard):null,lips:p(LOOKOPT.lips),mark:Math.random()<.35?p(LOOKOPT.mark):'none',ear:Math.random()<.3?p(LOOKOPT.ear):'none',build:p(LOOKOPT.build),height:p(LOOKOPT.height),bust:p(LOOKOPT.bust),tunic:p(LOOKOPT.tunic),cut:Math.random()<(g==='f'?.4:.1)?'skirt':'pants',cape:Math.random()<.3?p(LOOKOPT.cape):'none'};buildChar();});
-$('charClose').addEventListener('click',()=>{show('charSel',0);if(!charEdit)show('diffSel',1);});
-$('charGo').addEventListener('click',()=>{show('charSel',0);if(charEdit){G.P.look=Object.assign({},charLook);G.save();toast('🎨 Aussehen gespeichert','#ffd54a');return;}show('menu',0);G.wipe();G.newGame(pickDiff);G.P.look=Object.assign({},charLook);G.save();cutscene(G.SAH?'intro_s':G.MOR?'intro_m':'intro',()=>enterGame(false));});
+// Charakter-Editor: Oberfläche und Auswahl stehen in held.js
+const held=window.AKHeld({G,el:$('charSel'),toast,init3d(){try{G.R3D.init(c3d);}catch(e){}},
+ cancel(edit){show('charSel',0);if(!edit)show('diffSel',1);},
+ done(look,edit){show('charSel',0);if(edit){G.P.look=look;G.save();toast('Aussehen gespeichert','#ffd54a');return;}show('menu',0);G.wipe();G.newGame(pickDiff);G.P.look=look;G.save();cutscene(G.SAH?'intro_s':G.MOR?'intro_m':'intro',()=>enterGame(false));}});
+function openChar(edit){show('charSel',1);held.open(edit&&G.P&&G.P.look||null,edit);}
 $('pLook').addEventListener('click',()=>{pauseOpen=false;show('pause',0);openChar(true);});
 function enterGame(cont){perfGrace=8;fogLoad();{const w=G.settings.win;if(w==='full'||w==='borderless')applyWin(w,1);}state='game';$('hud').style.display='block';show('menu',0);applyMode();G.invDirty=true;G.S=G.calc();
  if(cont)toast(`Willkommen zurück! ${G.chapter()}`,'#ffd54a',true);else if(G.P.main===0)toast('📜 Folge dem goldenen ★ im Kompass zu Heilerin Mara','#ffd54a',true);}
@@ -932,7 +900,7 @@ let fpsAcc=0;function loop(now){{const lim=+(G.settings.fps||60);if(lim>0&&last)
   drawOverlay();try{fogTick(dt);}catch(e){}hudT-=dt;if(hudT<=0){hudT=.1;try{hud();}catch(e){if(!ui._hudErr){ui._hudErr=1;console.error('HUD',e);}}}saveT-=dt;if(saveT<=0){saveT=+G.settings.autosave||10;if(!G.P.dead)idleSave();}}
  else if(state==='menu'){if(G.setMood)G.setMood('menu');mt+=dt;ctx.setTransform(DPR,0,0,DPR,0,0);SCN.menu(ctx,VW,VH,mt);}
  else if(state==='cutscene'&&cs)drawCS(dt);
- if(charLook&&$('charSel').classList.contains('show')){charT+=dt;charPreview(dt);}
+ if($('charSel').classList.contains('show'))held.tick(dt);
  }catch(err){console.error(err);}
  requestAnimationFrame(loop);}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='game')G.save();});
@@ -1210,5 +1178,5 @@ ui.openCasino=function(game){const P=G.P,T={roulette:'🎡 Roulette',slots:'🎰
 // v52: nach einem Weltwechsel (Neu laden) direkt dort weitermachen, wo der Spieler war
 setTimeout(()=>{let pd=null;try{pd=JSON.parse(sessionStorage.getItem('aschen_pend')||'null');sessionStorage.removeItem('aschen_pend');}catch(e){}if(!pd||!pd.a)return;if(pd.slot)G.setSlot(pd.slot);
  if(pd.a==='load'){if(G.load()){show('menu',0);show('slotSel',0);enterGame(true);}}else if(pd.a==='new'){G._pickRealm=pd.realm;show('menu',0);buildDiff();show('diffSel',1);}},60);
-window.__ui={enterGame,cutscene,get state(){return state;},applyMode,openChar,setLook:l=>{Object.assign(charLook,l);buildChar();}};
+window.__ui={enterGame,cutscene,get state(){return state;},applyMode,openChar,setLook:held.setLook};
 })();
