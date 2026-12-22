@@ -125,6 +125,7 @@ function renderInfo(){if(!invOpen)return;const P=G.P,info=$('itemInfo');const k=
  if(it.id==='hammer')btn('📦 Möbellager öffnen',()=>{closeInv();ui.openFurnBox();});
  if(it.id==='hammer'&&idx>=9)btn('In die Hand nehmen',()=>{const o=P.inv[P.sel];P.inv[P.sel]=it;P.inv[idx]=o;invSel=null;G.invDirty=true;renderInv();});
  if(!inEq&&!shopId&&(it.type==='furn'||it.type==='tool'))btn('🗑 Wegwerfen',()=>{if(!confirmDrop){confirmDrop=k;toast('Nochmal tippen zum Wegwerfen','#ffcc80');return;}confirmDrop=null;setS(k,null);invSel=null;G.sfx('click');renderInv();},'warn');
+ if(it.stack&&!shopId&&G.craftUses(it.id).length)btn('🔨 Handwerk',()=>ui.openCraft());
  if(it.stack&&DOCS[it.id])btn(DOCS[it.id].map?'🗺 Ansehen':'📜 Lesen',()=>ui.openDoc(it.id));
  if(it.type==='barding'&&!inEq)btn('🐎 Dem Pferd anlegen',()=>{if(G.equipBarding(idx)){invSel=null;renderInv();}});
  if(!inEq&&P.eq[it.type]!==undefined)btn('Anlegen',()=>{if(!lvOK(it)){toast(`Benötigt Stufe ${G.reqLvl(it)}`,'#ff8a80');return;}let sl=it.type;if((sl==='ring'||sl==='amulet')&&P.eq[sl]&&!P.eq[sl+'2']&&fits('e:'+sl+'2',it))sl=sl+'2';const old=P.eq[sl];P.eq[sl]=it;P.inv[idx]=old;invSel=null;G.invDirty=true;G.xslotCheck&&G.xslotCheck();renderInv();});
@@ -149,7 +150,7 @@ function renderInv_(){if(!invOpen)return;const P=G.P;ensureBag();for(const k of 
  $('statBox').innerHTML=`Stufe <b>${P.level}</b><br>❤ Leben <b>${Math.ceil(P.hp)}/${S.maxhp}</b><br>⚡ Ausdauer <b>${S.maxSta}</b><br>🔷 Mana <b>${S.maxMp}</b><br>⚔ Schaden <b>${Math.round(S.total)}</b><br>🛡 Rüstung <b>${S.def}</b><br>🗡/🏹/🔮 <b>${S.melee}/${S.ranged}/${S.spell}%</b><br>✚ Resist. <b>${S.res}%</b><br>🎯 Krit <b>${S.crit}%</b><br>💨 Tempo <b>+${S.spd}%</b><br>🍀 Glück <b>+${S.luck}%</b><div style="clear:both;font-size:10px;margin-top:2px;color:#5a3d1e">In der Hand: ${w?G.iname(w):'nichts'}${S.tooHigh?' <b style="float:none;color:#c62828">(Stufe zu niedrig!)</b>':''}</div>`;
  renderMarks();renderInfo();}
 let confirmDrop=null;
-function setInvTab(t){invTab=t;document.querySelectorAll('#invTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$('qBook').style.display=t==='quest'?'block':'none';$('skBook').style.display=t==='skill'?'block':'none';document.querySelector('#inv .invWrap').style.display=t!=='inv'?'none':'';if(t==='quest')renderQBook();if(t==='skill')renderSkills();$('stBook').style.display=t==='stat'?'block':'none';if(t==='stat')renderStats();$('gBook').style.display=t==='guide'?'block':'none';if(t==='guide')renderGuide();}
+function setInvTab(t){invTab=t;document.querySelectorAll('#invTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$('qBook').style.display=t==='quest'?'block':'none';$('skBook').style.display=t==='skill'?'block':'none';document.querySelector('#inv .invWrap').style.display=t!=='inv'?'none':'';if(t==='quest')renderQBook();if(t==='skill')renderSkills();$('stBook').style.display=t==='stat'?'block':'none';if(t==='stat')renderStats();$('gBook').style.display=t==='guide'?'block':'none';if(t==='guide')renderGuide();$('crBook').style.display=t==='craft'?'block':'none';if(t==='craft')renderCraft();}
 
 // --- v23: Guide-Buch (wird nur beim Öffnen bzw. beim Blättern neu aufgebaut)
 let gSec='mech',gSub=null,gNpc=null,gDay=null,gMob=null;
@@ -208,6 +209,21 @@ function renderQBook(){const QL=G.questLog(),m=QL.main;let h=`<div class="qbh">�
  h+=`<div class="qbh">⚜ Die Reiche</div><div class="qbc realmList">`+G.repList().map(r=>`<div class="rrow"><canvas class="crest" data-k="${r.k}" width="44" height="54"></canvas><div><b>${r.n}</b>${r.own?' <small>(deine Heimat)</small>':''}<br><span class="rst rst${r.st==='Verbündet'?'g':r.st==='Feindlich'?'r':'n'}">${r.st}</span></div></div>`).join('')+`</div>`;
  if(QL.done.length)h+=`<div class="qbh">✔ Abgeschlossen</div><div class="qbc qbe">${QL.done.join(' · ')}</div>`;
  $('qBook').innerHTML=h;$('qBook').querySelectorAll('canvas.crest').forEach(c=>G.drawCrest(c.getContext('2d'),c.dataset.k,22,27,40));}
+// --- v70: Handwerk
+let crCat='all';
+function renderCraft(){const _sv=saveScroll();try{return renderCraft_();}finally{restoreScroll(_sv);}}
+function renderCraft_(){const el=$('crBook'),cats=[['all','Alle'],['ok','✔ Machbar'],['a','🏹 Munition'],['v','🧪 Tränke & Salben'],['g','⚔ Ausrüstung']];
+ const list=G.CRAFT.filter(r=>crCat==='all'||(crCat==='ok'?!G.craftWhy(r):r.cat===crCat));
+ let h=`<div class="gtoc">${cats.map(([k,l])=>`<button data-c="${k}" class="${crCat===k?'on':''}">${l}</button>`).join('')}</div>`;
+ if(!list.length)h+='<div class="qbc qbe">Dafür fehlen dir noch Materialien. Unter „Alle“ siehst du, was du brauchst.</div>';
+ for(const r of list){const it=G.craftItem(r),S=it.stack&&G.STACK[it.id],why=G.craftWhy(r),R=G.RAR[it.rarity||0],low=r.lv&&G.P.level<r.lv[0];
+  const eff=S?S.desc:`${R.n} · Stufe ${it.ilvl}${it.dmg?' · '+it.dmg+' Schaden':''}${it.def?' · '+it.def+' Rüstung':''}${r.f?' · '+G.AFX[r.f](it.af[r.f]):''}${r.rar?' · dazu zufällige Boni':''}${r.set?' · '+G.SETS[r.set].b2:''}`;
+  const ing=Object.keys(r.in).map(k=>{const c=G.countItem(k),n=r.in[k];return `<span class="cri ${c>=n?'ok':''}">${G.STACK[k].ic||'🌿'} ${G.STACK[k].name} ${c}/${n}</span>`;}).join('');
+  h+=`<div class="shopI crr"><span class="slot sm" style="background-image:url(${G.icon(it).url});border-color:${R.c}"></span><span class="sn">${it.name}${it.stack&&it.count>1?' ×'+it.count:''}<small>${eff}</small><span class="cris">${ing}</span></span><span class="crb"><button class="btn ${why?'dis':''}" data-r="${r.id}" data-n="1">${low?'Ab Stufe '+r.lv[0]:'Herstellen'}</button>${r.out&&!G.craftWhy(r,5)?`<button class="btn" data-r="${r.id}" data-n="5">5-mal</button>`:''}</span></div>`;}
+ h+=`<div class="hint" style="margin-top:6px">Holz, Stöcke und Harz bekommst du, wenn du mit einer Axt Bäume fällst. Trophäen lassen Monster selten fallen.</div>`;
+ el.innerHTML=h;el.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{crCat=b.dataset.c;renderCraft();});
+ el.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{if(G.craft(b.dataset.r,+b.dataset.n)){renderInv();renderCraft();}});}
+ui.openCraft=()=>{if(!invOpen)openInv();setInvTab('craft');};
 ui.openQuests=()=>{if(!invOpen)openInv();setInvTab('quest');};
 function openInv(mode){if(G.P.dead)return;ui._ovT=performance.now();closeDialog();if(mode!=='shop')shopId=null;invMode=mode||'normal';invOpen=true;$('invTabs').style.display=mode==='shop'?'none':'flex';setInvTab('inv');skBadge();invSel=null;hoverK=null;marked.clear();markMode=false;G.attackHeld=false;$('inv').classList.add('show');renderInv();}
 function closeInv(){invOpen=false;invSel=null;shopId=null;marked.clear();markMode=false;$('inv').classList.remove('show');G.invDirty=true;}
@@ -224,6 +240,7 @@ const TIPS=[
  {k:'sell',c:P=>P.level>=2,t:()=>NPCTIP.greta[1]},
  {k:'sleep',c:P=>P.level>=2,t:()=>'💡 Schlafe nachts im Bett deines Hauses: volle LP und ein Ausgeruht-Bonus für den nächsten Tag.'},
  {k:'dodge',c:P=>P.level>=3,t:()=>pcMode?'💡 Mit Leertaste springst du, mit Shift (gedrückt) sprintest du. Ausweichen macht dich kurz unverwundbar.':'💡 Doppeltippe rechts auf den Bildschirm, um auszuweichen – das macht dich kurz unverwundbar.'},
+ {k:'craft',c:P=>G.CRAFT.some(r=>!G.craftWhy(r)),t:()=>'💡 Aus deinen Materialien kannst du etwas herstellen: Inventar → 🔨 Handwerk.'},
  {k:'farm',c:P=>P.level>=4,t:()=>'💡 Saat von Greta kannst du nahe Wasser pflanzen und später ernten.'},
  {k:'beer',c:P=>P.level>=5,t:()=>'💡 In der Taverne schenkt Wirt Bodo Bier aus – aber Vorsicht, zu viel davon haut dich um.'},
  {k:'law',c:P=>P.level>=4,t:()=>'💡 Stehlen und Angriffe auf Bürger geben Kopfgeld. Die Wachen verstehen da keinen Spaß!'},
@@ -797,7 +814,7 @@ $('bCam').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagatio
 $('bInv').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(state!=='game')return;invOpen?closeInv():openInv();});
 // Fokus behalten: Maus wieder einfangen & versteckte Eingabefelder freigeben
 // ===== Tastenbelegung =====
-const KACT=[['up','Vorwärts','w'],['down','Rückwärts','s'],['left','Links','a'],['right','Rechts','d'],['jump','Springen',' '],['sprint','Sprinten','shift'],['dodge','Ausweichen','c'],['act','Reden / Benutzen','f'],['inv','Inventar','e'],['heal','Schnellheilung','q'],['map','Karte','m'],['quest','Questbuch','j'],['skill','Fähigkeiten','k'],['help','Hilfe','h'],['cam','Kamera wechseln','v']];
+const KACT=[['up','Vorwärts','w'],['down','Rückwärts','s'],['left','Links','a'],['right','Rechts','d'],['jump','Springen',' '],['sprint','Sprinten','shift'],['dodge','Ausweichen','c'],['act','Reden / Benutzen','f'],['inv','Inventar','e'],['heal','Schnellheilung','q'],['map','Karte','m'],['quest','Questbuch','j'],['skill','Fähigkeiten','k'],['craft','Handwerk','b'],['help','Hilfe','h'],['cam','Kamera wechseln','v']];
 let keyCap=null;
 function mapKey(k){const B=G.settings.keys||{};for(const [id,,def] of KACT){if((B[id]||def)===k)return def;}for(const [id,,def] of KACT){if(def===k&&(B[id]||def)!==k)return '';}return k;}
 const keyName=k=>({' ':'Leertaste','shift':'Shift','control':'Strg','alt':'Alt','tab':'Tab','enter':'Enter','arrowup':'↑','arrowdown':'↓','arrowleft':'←','arrowright':'→','capslock':'Feststell','backspace':'⌫'})[k]||k.toUpperCase();
@@ -828,6 +845,7 @@ addEventListener('keydown',e=>{if(e.target&&(e.target.tagName==='INPUT'||e.targe
  if(k==='e'&&!e.repeat){if(invOpen)closeInv();else if(!G.paused())openInv();return;}
  if(k==='k'&&!e.repeat){if(invOpen&&invTab==='skill')closeInv();else if(!G.paused()||invOpen)ui.openSkills();return;}
  if(k==='j'&&!e.repeat){if(invOpen&&invTab==='quest')closeInv();else if(!G.paused()||invOpen)ui.openQuests();return;}
+ if(k==='b'&&!e.repeat){if(invOpen&&invTab==='craft')closeInv();else if(!G.paused()||invOpen)ui.openCraft();return;}
  if(k==='h'&&!e.repeat){if(helpOpen){helpOpen=false;show('help',0);}else if(!G.paused())openHelp();return;}
  if(G.paused())return;
  if(k==='shift')G.sprintHeld=true;
