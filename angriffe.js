@@ -20,6 +20,7 @@ const MOVES={
  clawL: [{z:-.15,p:-.12,r:-.2,w:-.5},{z:.5,p:.18,r:.18,w:.55}],
  clawR: [{z:-.15,p:-.12,r:.2,w:.5},{z:.5,p:.18,r:-.18,w:-.55}],
  rear:  [{z:-.1,y:.08,p:-.5},{z:.4,p:.3,s:.14}],
+ gore:  [{z:-.2,p:.14,s:.1},{z:.45,y:.04,p:-.26,s:-.05}],
  hop:   [{z:-.1,s:.32},{z:.7,y:.45,s:-.22}],
  swoop: [{z:-.4,y:.5,p:-.3},{z:.95,y:-.15,p:.45}],
  slashL:[{z:-.12,p:-.08,w:-.45},{z:.35,p:.16,w:.4}],
@@ -49,7 +50,7 @@ const zero=()=>{T.z=T.y=T.p=T.r=T.w=T.s=0;},set=(o,k)=>{T.z=(o.z||0)*k;T.y=(o.y|
 function poseTick(m,dt){let rate=9,arm=0,sw=0,spin=0;zero();const A=m.act;
  if(A){A.t+=dt;const M=MOVES[A.k];
   if(A.t<A.w){const u=A.t/A.w;set(M[0],eOut(Math.min(1,u*1.25)));if(u>.75){T.p+=Math.sin(G.time*44)*.012;}arm=eOut(Math.min(1,u*1.2));rate=10;}
-  else{const v=(A.t-A.w)/A.rec;if(A.k==='spin')spin=eIO(Math.min(1,v))*TAU*(A.rec>1?2:1);if(v<.55||A.hold){set(M[1],1);rate=v<.35?30:12;sw=A.hold?0:.22*(1-v/.55);if(A.hold)arm=1;}else rate=8;
+  else{const v=(A.t-A.w)/A.rec;if(A.k==='spin')spin=eIO(Math.min(1,v))*TAU*(A.rec>2.2?Math.round(A.rec*1.6):A.rec>1?2:1);if(v<.55||A.hold){set(M[1],1);rate=v<.35?30:12;sw=A.hold?0:.22*(1-v/.55);if(A.hold)arm=1;}else rate=8;
    if(v>=1&&!A.hold){const nx=A.next;m.act=null;if(nx&&nx.length){const n=nx[0];act(m,n[0],n[1],n[2]);m.act.next=nx.slice(1);}}}}
  else if(m.wind>0){if(!m._bw){m._bw=1;const L=basicMoves(m);m._bn=(m._bn||0)+1;m._bk=L[(m._bn+(m._bs||(m._bs=1+Math.floor(Math.random()*9))))%L.length];m.sdir=DIR[m._bk]!=null?DIR[m._bk]:1;}
   const u=1-m.wind/(m.windMax||.42);set(MOVES[m._bk][0],eOut(Math.min(1,u*1.3)));arm=eOut(Math.min(1,u*1.25));rate=14;}
@@ -95,7 +96,10 @@ function hazTick(dt){const P=G.P;if(kn){const s=520*dt,nx=P.x+kn.x*s,ny=P.y+kn.y
 const FX=[];const fp=(...a)=>{FX.push(a);};
 const FIRE=u=>u<.35?[1.9,1.5,.55]:u<.7?[1.8,.75,.15]:[.75,.22,.08];
 G.hazFx=h=>{FX.length=0;const t=G.time,al=h.live===2?Math.max(0,1-h.lt/h.af):1,ca=Math.cos(h.a),sa=Math.sin(h.a),H=(i,k)=>G.h2(i,Math.floor(h.seed*31),k);
- if(h.vis==='breath'&&h.live>0){const n=64;for(let i=0;i<n;i++){const u=(t*1.7+i/n+H(i,3)*.2)%1,a=h.a+(H(i,5)-.5)*h.h*1.7*(.35+u*.65),d=26+u*(h.r-20);fp('b',h.x+Math.cos(a)*d,h.y+Math.sin(a)*d,(1-u)*h.mz+8+Math.sin(u*5+i)*4,7+u*30,FIRE(u),(.85-u*.45)*al);}}
+ if(h.vis==='breath'&&h.live>0){const n=64;for(let i=0;i<n;i++){const u=(t*1.7+i/n+H(i,3)*.2)%1,a=h.a+(H(i,5)-.5)*h.h*1.7*(.35+u*.65),d=26+u*(h.r-20);const z=(1-u)*h.mz+8+Math.sin(u*5+i)*4;
+   // Meldet das Modell sein Maul (m.maul = [x,y,höhe,zeit]), kommt das Feuer genau von dort
+   const q=h.m.maul;if(q&&t-q[3]<.2){const ex=h.x+Math.cos(a)*h.r,ey=h.y+Math.sin(a)*h.r;fp('b',q[0]+(ex-q[0])*u,q[1]+(ey-q[1])*u,(1-u)*q[2]+8+Math.sin(u*5+i)*4*u,6+u*31,FIRE(u),(.85-u*.45)*al);}
+   else fp('b',h.x+Math.cos(a)*d,h.y+Math.sin(a)*d,z,7+u*30,FIRE(u),(.85-u*.45)*al);}}
  else if(h.vis==='flames'&&h.live>0){const n=Math.min(34,Math.max(3,Math.round(h.len/15)));for(let i=0;i<n;i++){const u=(i+.5)/n*h.len,v=(H(i,7)-.5)*h.w*.8,f=.65+.35*Math.sin(t*9+i*2.1),q=(t*1.5+H(i,9))%1;const x=h.x+ca*u-sa*v,y=h.y+sa*u+ca*v;fp('b',x,y,9,17*f*al+3,FIRE(.5),.85*al);fp('b',x+Math.sin(t*5+i)*3,y,14+q*34,14*(1-q*.7)*al+1,FIRE(.25+q*.6),.8*(1-q)*al);}}
  else if(h.vis==='roots'&&h.live>0){const up=h.live===2?(h.lt<.07?h.lt/.07:1-Math.max(0,(h.lt-.3)/(h.af-.3))):1;for(let i=0;i<6;i++){const a=i*1.05+h.seed,d=i?h.r*(.3+H(i,3)*.35):0;fp('s',h.x+Math.cos(a)*d,h.y+Math.sin(a)*d,(i?34:52)*(.75+H(i,4)*.5)*up,i?6:9,i?Math.cos(a)*.35:0,i?Math.sin(a)*.35:0,i%2?[.2,.15,.09]:[.27,.2,.11]);}}
  else if(h.vis==='sand'&&h.live===1){const n=Math.max(4,Math.round(h.len/15)),e=Math.min(1,h.lt*5)*Math.min(1,(h.life-h.lt)*4),dx=Math.cos(h.dir),dy=Math.sin(h.dir);for(let i=0;i<n;i++){const u=(i+.5)/n*h.len,b=Math.sin(t*7+i*1.7)*4,x=h.x+ca*u,y=h.y+sa*u;fp('b',x-dx*20,y-dy*20,10,26*e,[.62,.47,.27],.6);fp('b',x,y,14+b,30*e,[.78,.6,.35],.95);fp('b',x+dx*12,y+dy*12,34+b,21*e,[.97,.83,.56],.9);}}
@@ -190,12 +194,14 @@ const SETS={
  sandking:{abil:['sandwelle','grabplatten','summon','sonnenauge'],wild:['grabplatten','cage'],far:'sandwelle'},
  hueter:{abil:['faeuste','wurzeln','moorschlund','summon'],wild:['wurzeln'],far:'wurzeln'},
  dragon:{abil:['feueratem','schwanz','sturzflug','schwingen','summon'],wild:['inferno','sturzflug'],far:'schwingen'}};
-for(const k in SETS)if(G.BOSSES[k])G.BOSSES[k].abil=SETS[k].abil;
-for(const k in SIG){BX.ABN[k]=SIG[k].n;if(G.GAB)G.GAB[k]=SIG[k].tip;}
+// Meldet Fähigkeiten und Boss-Listen an. Weitere Dateien (angriffe2.js) hängen sich hier ein.
+G.sigAdd=(sig,sets)=>{Object.assign(SIG,sig);Object.assign(SETS,sets);for(const k in sets)if(G.BOSSES[k])G.BOSSES[k].abil=sets[k].abil;for(const k in sig){BX.ABN[k]=sig[k].n;if(G.GAB)G.GAB[k]=sig[k].tip;}};
+G.sigAdd(SIG,SETS);G.ATK={haz,act,face,toP,distP,free,reach,move,lunge,shake,slash,thud,dust,brood};
 function start(m,k){const S=SIG[k];if(!S)return false;m.wind=0;m.st=null;m.swing=0;m.kx=m.ky=0;m.sg={k,t:0,i:0};const d=S.go(m);Object.assign(m.sg,d);
- G.floats.push({x:m.x,y:m.y-m.r-30,t:S.n,c:'#ffe082',life:1.3});return true;}
+ if(S.n)G.floats.push({x:m.x,y:m.y-m.r-30,t:S.n,c:'#ffe082',life:1.3});return true;}
 G.sigDo=start;G.SIG=SIG;G.SIGSETS=SETS;
 function stop(m){m.sg=null;m.jump=0;if(m.act)m.act.hold=0;m.lpx=null;}
+G.sigStop=stop;
 function sigTick(m,dt){const s=m.sg,P=G.P;if(P.dead||m.evade||(G.inSafe(P.x,P.y)&&!m.sahWave&&!G.room)){for(const h of G.haz)if(h.m===m)h.gone=1;stop(m);if(!G.canMove(m.x,m.y,m.cr)){m.x=m.home.x;m.y=m.home.y;}return false;}
  s.t+=dt;m.kx=m.ky=0;m.wind=0;m.aggro=true;
  while(s.i<s.steps.length&&s.steps[s.i][0]<=s.t)s.steps[s.i++][1]();
