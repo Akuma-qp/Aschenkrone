@@ -48,12 +48,16 @@ G.atkAct=(m,a)=>{const A=ACTS[a];if(A){act(m,A[0],A[1],A[2]);if(a==='combo')m.ac
 const T={z:0,y:0,p:0,r:0,w:0,s:0},KEYS=['z','y','p','r','w','s'];
 const zero=()=>{T.z=T.y=T.p=T.r=T.w=T.s=0;},set=(o,k)=>{T.z=(o.z||0)*k;T.y=(o.y||0)*k;T.p=(o.p||0)*k;T.r=(o.r||0)*k;T.w=(o.w||0)*k;T.s=(o.s||0)*k;};
 function poseTick(m,dt){let rate=9,arm=0,sw=0,spin=0;zero();const A=m.act;
+ // zi: Schütze zielt gleich (kurz vor dem Schuss). m.zielt dreht ihn unten in G.update zum Spieler
+ const sh=!m.boss&&m.t&&m.t.shot&&m.aggro&&!(m.stun>0),zi=sh&&!A&&m.shotCd>0&&m.shotCd<.4&&!(m.swing>0)&&Math.hypot(G.P.x-m.x,G.P.y-m.y)<340;
+ m.zielt=!!(sh&&(zi||m.swing>0||A&&(A.k==='shot'||A.k==='cast')));
  if(A){A.t+=dt;const M=MOVES[A.k];
   if(A.t<A.w){const u=A.t/A.w;set(M[0],eOut(Math.min(1,u*1.25)));if(u>.75){T.p+=Math.sin(G.time*44)*.012;}arm=eOut(Math.min(1,u*1.2));rate=10;}
   else{const v=(A.t-A.w)/A.rec;if(A.k==='spin')spin=eIO(Math.min(1,v))*TAU*(A.rec>2.2?Math.round(A.rec*1.6):A.rec>1?2:1);if(v<.55||A.hold){set(M[1],1);rate=v<.35?30:12;sw=A.hold?0:.22*(1-v/.55);if(A.hold)arm=1;}else rate=8;
    if(v>=1&&!A.hold){const nx=A.next;m.act=null;if(nx&&nx.length){const n=nx[0];act(m,n[0],n[1],n[2]);m.act.next=nx.slice(1);}}}}
  else if(m.wind>0){if(!m._bw){m._bw=1;const L=basicMoves(m);m._bn=(m._bn||0)+1;m._bk=L[(m._bn+(m._bs||(m._bs=1+Math.floor(Math.random()*9))))%L.length];m.sdir=DIR[m._bk]!=null?DIR[m._bk]:1;}
   const u=1-m.wind/(m.windMax||.42);set(MOVES[m._bk][0],eOut(Math.min(1,u*1.3)));arm=eOut(Math.min(1,u*1.25));rate=14;}
+ else if(zi){const u=1-m.shotCd/.4;set(MOVES.shot[0],eOut(u));arm=eOut(u);rate=14;}
  else if(m.st==='wind'){set(MOVES.dash[0],1);rate=12;arm=.7;}
  else if(m.st==='dash'){set(MOVES.dash[1],1);rate=26;}
  else if(m.st==='charge'){set(MOVES.dash[m.stT>.28?0:1],1);rate=m.stT>.28?12:30;}
@@ -207,7 +211,9 @@ function sigTick(m,dt){const s=m.sg,P=G.P;if(P.dead||m.evade||(G.inSafe(P.x,P.y)
  while(s.i<s.steps.length&&s.steps[s.i][0]<=s.t)s.steps[s.i++][1]();
  const v=s.mv;if(v){v.t+=dt;const u=Math.min(1,v.t/v.d);m.x=v.x0+(v.x-v.x0)*u;m.y=v.y0+(v.y-v.y0)*u;if(v.j)m.jump=Math.sin(u*Math.PI)*v.j;if(u>=1){s.mv=null;if(v.j)m.jump=0;}}
  if(s.upd)s.upd(s.t,dt);if(s.t>=s.dur){stop(m);m.abT=m.enraged?1.5:1.9;m.atkCd=Math.max(m.atkCd,.5);m.farT=0;}return true;}
-const pre0=G.v58Pre,frame0=G.v58Frame;
+const pre0=G.v58Pre,frame0=G.v58Frame,update0=G.update;
+// Schützen schauen beim Zielen und Schießen zum Spieler, auch wenn sie gerade zurückweichen. Erst nach der Gegner-KI, die setzt die Laufrichtung
+G.update=function(dt){update0(dt);const P=G.P;for(const m of G.mons)if(m.zielt&&!m.dead){const dx=P.x-m.x,dy=P.y-m.y,l=Math.hypot(dx,dy)||1;m.fx=dx/l;m.fy=dy/l;}};
 G.v58Pre=(m,dt)=>{if(m.sg&&sigTick(m,dt))return true;const S=m.boss&&SETS[m.boss];
  if(S){if(!m._ex)m._ex=S.wild;if(m.farT>1.9&&G.time>(m._farN||0)&&m.aggro&&!m.st&&!m.evade&&!G.P.dead&&distP(m)<520){m.farT=0;m._farN=G.time+8;if(start(m,S.far)){sigTick(m,dt);return true;}}}
  return pre0?pre0(m,dt):false;};
