@@ -78,7 +78,7 @@ const tail=o=>m=>{for(let i=0;i<4;i++){const p=[m.x+(m.sg.pt[0]-m.x)*(i+.5)/4,m.
 // [Name, Handbuchtext, Mindestabstand, Höchstabstand, Ablauf]
 const NV={
  rat:['Nagebiss','Beißt dreimal schnell hintereinander. Einen Schritt zurück, dann trifft nichts davon.',0,60,S(1.5,[0,.38,.76].map((t,i)=>[t,m=>{cone(m,'bite',.34,.5,26,.4,{dir:i%2?-1:1});}]))],
- boar:['Hauerstoß','Reißt den Kopf hoch und stößt dich weg. Seitlich stehen.',0,70,S(1.3,[0,m=>{cone(m,'rear',.65,.55,36,.9,{knock:.12});}])],
+ boar:['Hauerstoß','Reißt den Kopf hoch und stößt dich weg. Seitlich stehen.',0,70,S(1.3,[0,m=>{cone(m,'gore',.65,.55,36,.9,{knock:.12});}])],
  fox:['Haken schlagen','Springt erst zur Seite und beißt dann zu.',40,170,S(1.6,[0,m=>{const s=Math.random()<.5?1:-1,p=at(G.P.x,G.P.y,toP(m)+PI+s*1,42);act(m,'dash',.15,.2);if(free(m,p[0],p[1]))move(m,p[0],p[1],.28,.1);}],[.4,m=>{cone(m,'bite',.5,.5,34,.9);}])],
  wolf:['Kehlenbiss','Duckt sich und schießt durch dich hindurch. Zur Seite gehen.',60,190,S(1.4,...rush(0,.62,210,.95))],
  steppenwolf:['Doppelter Satz','Zwei kurze Sprünge hintereinander.',50,190,S(2,...rush(0,.6,150,.6),...rush(.95,.45,150,.6))],
@@ -137,7 +137,7 @@ const NV={
  irrlicht:['Lichtblitz','Leuchtet auf und entlädt sich rundum.',0,85,S(1.4,[0,m=>{ring(m,'cast',.7,0,56,.75,{type:'magic',slow:1,vis:'cloud',col:[.9,1.5,1.3],c:'160,255,225',af:.4});}])],
  glutgeist:['Glutring','Ein Feuerring entsteht um dich. Drinnen stehen bleiben oder früh hinaus.',30,180,S(2.3,[0,m=>{const P=G.P;act(m,'cast',.8,.6);fireRing(m,P.x,P.y,66,6,{t:.85,life:1.1,mul:.4*DMG,cd:.9,w:22});}])],
  irrjaeger:['Fanglicht','Ein Lichtkreis zieht dir langsam nach und schnappt dann zu.',40,240,S(2,[0,m=>{const P=G.P;act(m,'cast',1.1,.4);A(m,{k:'dot',x:P.x,y:P.y,r:32,t:1.1,mul:.8,type:'magic',root:.5,vis:'pillar',col:[.8,1.7,1],c:'150,255,190',up:(h,dt)=>{if(h.live||h.t<.4)return;const dx=G.P.x-h.x,dy=G.P.y-h.y,d=Math.hypot(dx,dy)||1,v=Math.min(d,75*dt);h.x+=dx/d*v;h.y+=dy/d*v;}});}])],
- dornhirsch:['Geweihstoß','Wirft das Geweih hoch und schleudert dich weg.',0,85,S(1.5,[0,m=>{cone(m,'rear',.7,.75,48,.85,{knock:.16});}])],
+ dornhirsch:['Geweihstoß','Wirft das Geweih hoch und schleudert dich weg.',0,85,S(1.5,[0,m=>{cone(m,'gore',.7,.75,48,.85,{knock:.16});}])],
  buffalo:['Hufstampfer','Bäumt sich auf und stampft. Weg von den Vorderhufen.',0,100,S(1.7,[0,m=>{const a=toP(m),p=at(m.x,m.y,a,m.r+22);face(m,a);act(m,'rear',.8,.4);A(m,{k:'dot',x:p[0],y:p[1],r:50,t:.8,mul:1.05,knock:.1,fx:h=>{thud(h.x,h.y,.2);dust(h.x,h.y,10,140);}});}])],
  schrecke:['Stampfsprung','Springt sehr hoch und landet auf deiner Stelle.',50,220,S(1.8,...jump(0,1,38,.9,{far:230,j:.8}))],
  guerteltier:['Panzerprall','Rollt sich ein und prallt zweimal ab.',50,200,S(2.3,...rush(0,.6,190,.6,{pose:'spin',over:70}),...rush(1,.5,190,.6,{pose:'spin',over:70}))]};
