@@ -11,6 +11,7 @@ const FILES = [
   './core.js',
   './dialoge.js',
   './dungeon.js',
+  './angriffe.js',
   './sound.js',
   './r2d.js',
   './r3d.js',
