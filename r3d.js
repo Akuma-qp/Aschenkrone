@@ -42,13 +42,14 @@ const FS='#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprec
  ' else{e=vor(p*2.6,rr,cid);c*=0.42+0.55*f1+0.2*(f4-0.5);c=mix(c,c*0.25,(1.0-smoothstep(0.0,0.05,e))*km);em+=vec3(1.0,0.3,0.05)*step(0.996,hs(floor(p*20.0)))*kf*(0.5+0.5*sin(uTime*3.0+p.x*7.0));}'+
  // v70: Detail-Relief je Bodentyp – w0/w1 wählen die Höhenkarten, cv = Kavitäts-Abdunklung, nk = Normalenstärke
  ' \n#if Q>=1\n vec4 w0=vec4(0.0),w1=vec4(0.0);float cv=0.45,nk=9.0;'+
- ' if(id<1.5){w0.r=0.8;w1.g=0.2;}else if(id<2.5){w0.g=0.45;w1.b=0.55;cv=0.6;nk=12.0;}else if(id<3.5){w0.g=0.85;w1.b=0.15;cv=0.55;nk=11.0;}else if(id<4.5){w0.b=0.45;w1.a=0.55;cv=0.4;nk=7.0;}'+
+ ' if(id<1.5){w0.r=0.85;w1.g=0.15;nk=4.5;}else if(id<2.5){w0.g=0.45;w1.b=0.55;cv=0.6;nk=12.0;}else if(id<3.5){w0.g=0.85;w1.b=0.15;cv=0.55;nk=11.0;}else if(id<4.5){w0.b=0.45;w1.a=0.55;cv=0.4;nk=7.0;}'+
  ' else if(id<5.5){w0.a=1.0;cv=0.35;nk=8.0;}else if(id<6.5){w0.a=0.35;w1.a=0.65;cv=0.26;nk=6.0;}else if(id<7.5){w0.g=0.3;w0.b=0.7;cv=0.55;nk=10.0;}else if(id<8.5){w0.b=0.85;w1.a=0.15;cv=0.7;nk=15.0;}'+
  ' else if(id<9.5){w0.r=0.3;w0.g=0.7;cv=0.5;nk=8.0;}else if(id<10.5){w0.g=1.0;cv=0.5;nk=10.0;}else if(id<11.5){w0.g=0.5;w0.b=0.5;cv=0.55;nk=10.0;}else if(id<12.5){w1.a=1.0;cv=0.12;nk=2.5;}else if(id<13.5){w1.g=0.8;w0.g=0.2;cv=0.6;nk=12.0;}else{w0.b=0.6;w1.a=0.4;cv=0.65;nk=10.0;}'+
- ' vec2 dg;float dh=dmix(w0,w1,dg);GH=dh;c*=mix(1.0,0.5+dh,cv*km);bn-=dg*nk*3.2*km;'+
+ // Offene Sumpfpfützen (gsp hoch) bleiben glatt, sonst glitzert jede Kieselkante als weißer Punkt
+ ' vec2 dg;float dh=dmix(w0,w1,dg);GH=dh;if(id>8.5&&id<9.5)nk*=1.0-clamp(gsp*0.6,0.0,1.0);c*=mix(1.0,0.5+dh,cv*km);bn-=dg*nk*3.2*km;'+
  // Wiese: sonnige Halmspitzen gelblich, Senken satter; Erde/Pfad: feuchte Mulden dunkler; Sumpf: Pfützen glänzen; Waldboden: bunte Blätter; Schnee: bläuliche Mulden; Sand: helle Grate
  ' if(id<1.5)c=mix(c*vec3(0.85,0.95,0.8),c*vec3(1.16,1.1,0.78),smoothstep(0.35,0.8,dh));else if(id<3.5||(id>9.5&&id<10.5))c*=mix(0.78,1.0,smoothstep(0.2,0.5,dh));'+
- ' else if(id>8.5&&id<9.5){float wt=smoothstep(0.42,0.25,dh);c*=1.0-wt*0.4;gsp=max(gsp,wt*1.4);bn*=1.0-wt*0.8;}'+
+ ' else if(id>8.5&&id<9.5){float wt=smoothstep(0.42,0.25,dh);c*=1.0-wt*0.4;gsp=max(gsp,wt*0.35);bn*=1.0-wt*0.8;}'+
  ' else if(id>12.5&&id<13.5){float lv=fract(dh*11.0);c=mix(c,c*mix(vec3(1.35,0.95,0.55),vec3(0.8,0.7,0.6),step(0.5,lv)),step(0.45,dh)*0.55);}'+
  ' else if(id>5.5&&id<6.5)c=mix(c*vec3(0.82,0.9,1.08),c,smoothstep(0.3,0.65,dh));else if(id>4.5&&id<5.5)c*=0.9+0.22*smoothstep(0.55,0.9,dh);\n#else\n GH=0.5;\n#endif\n'+
  ' return c;}'+
@@ -56,7 +57,7 @@ const FS='#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprec
  // v70: gefiltertes Mikrorelief je Objektmaterial (nur Struktur, die Grundfarbe bleibt – Kreaturen bleiben erkennbar)
  ' \n#if Q>=1\n vec4 w0=vec4(0.0),w1=vec4(0.0);float cv=0.0,nk=0.0;'+
  ' if(id<6.9){w0.b=0.4;w1.a=0.6;cv=0.35;nk=4.0;}else if(id<7.9){w1.a=1.0;cv=0.25;nk=3.0;}else if(id<8.9){w1.r=0.4;w1.a=0.6;cv=0.16;nk=2.0;}else if(id<9.9){w0.b=1.0;cv=0.45;nk=7.0;}'+
- ' else if(id<10.9){w1.a=1.0;cv=0.12;nk=1.5;}else if(id<11.9){w1.a=1.0;cv=0.1;nk=1.0;gs*=0.6+0.8*DH1.a;}else if(id<12.9){w1.a=1.0;cv=0.06;nk=0.8;}else if(id<13.9){}else if(id<14.9){w1.a=1.0;cv=0.12;nk=1.6;}'+
+ ' else if(id<10.9){w1.a=1.0;cv=0.12;nk=1.5;}else if(id<11.9){w1.a=1.0;cv=0.08;nk=0.12;gs*=0.85+0.3*DH1.a;}else if(id<12.9){w1.a=1.0;cv=0.05;nk=0.2;}else if(id<13.9){}else if(id<14.9){w1.a=1.0;cv=0.12;nk=1.6;}'+
  ' else if(id<15.9){w0.b=0.4;w1.a=0.6;cv=0.25;nk=3.5;}else if(id<16.9){w1.a=1.0;cv=0.2;nk=2.5;}else if(id<18.9){}else if(id<20.9){w1.r=1.0;cv=0.7;nk=12.0;}else{w1.a=1.0;cv=0.1;nk=1.2;}'+
  ' vec2 dg;float dh=dmix(w0,w1,dg);vec3 dn=top?vec3(dg.x,0.0,dg.y):an.x>an.z?vec3(0.0,dg.y,dg.x):vec3(dg.x,dg.y,0.0);'+
  // Rinde: 19 = gefurcht (Eiche, Linde, Erle, Weide, Akazie, Totholz), 20 = Nadelbaum-Schuppenplatten (rötlich), 21 = glatt (Birke: weiß mit dunklen Lentizellen, Buche: grau gefleckt, Kirsche: glänzende Querbänder)
@@ -247,9 +248,12 @@ function genDetail(){const S=DS,N=S*S,inv=1/S;
  // Laubstreu: viele gedrehte, spitze Blätter übereinander gestempelt (spätere liegen oben)
  {const L=ch[5];L.fill(.15);const n=1500;for(let k=0;k<n;k++){const cx=hsh(k,1,901)*S,cy=hsh(k,2,901)*S,a=(18+hsh(k,3,901)*26),b=a*(.38+hsh(k,4,901)*.22),an=hsh(k,5,901)*6.2832,ca=Math.cos(an),sa=Math.sin(an),lay=.3+.55*k/n,R=Math.ceil(a);
   for(let dy=-R;dy<=R;dy++)for(let dx=-R;dx<=R;dx++){const u=(dx*ca+dy*sa)/a,v=(-dx*sa+dy*ca)/b;const w=1-u*u;if(w<=0)continue;const lim=Math.pow(w,.75);if(Math.abs(v)>lim)continue;const bul=Math.sqrt(1-Math.min(1,(v*v)/(lim*lim)));const vein=Math.abs(v)<.07?-.05:0;const i=md(Math.round(cy)+dy,S)*S+md(Math.round(cx)+dx,S);L[i]=lay+.15*bul+vein;}}}
+ // Wiese: viele kurze, leicht gebogene Halme übereinander; jeder zur Spitze hin schmaler und heller
+ {const L=ch[0];L.fill(.1);const n=6500;for(let k=0;k<n;k++){const len=22+hsh(k,3,903)*34,wd=1.6+hsh(k,4,903)*1.6,bend=(hsh(k,6,903)-.5)*.05,lay=.15+.5*k/n;let x=hsh(k,1,903)*S,y=hsh(k,2,903)*S,an=hsh(k,5,903)*6.2832;
+  for(let t=0;t<len;t++){const f=t/len,w=wd*(1-f*.8),ca=Math.cos(an),sa=Math.sin(an),h=lay+.35*f;for(let o=-w;o<=w;o+=.8)L[(Math.round(y+ca*o)&(S-1))*S+(Math.round(x-sa*o)&(S-1))]=h-.1*Math.abs(o)/w;x+=ca;y+=sa;an+=bend;}}}
  for(let y=0;y<S;y++){const fy=y*inv;for(let x=0;x<S;x++){const fx=x*inv,i=y*S+x;
-  // R0 Wiese: kleine Grasbüschel + feine Halmstruktur + weiche Wellen
-  let v=vor(fx,fy,40,40,11,.9);const tuft=1-Math.min(1,v[0]*1.35);ch[0][i]=tuft*.45+fbm(fx,fy,64,64,2,21)*.3+fbm(fx,fy,4,4,4,23)*.25;
+  // R0 Wiese: gestempelte Halme (siehe oben) + weiche Wellen
+  let v;ch[0][i]=Math.pow(ch[0][i]*.7+fbm(fx,fy,4,4,4,23)*.3,1.5);
   // G0 Erde mit Kieseln und Krümeln
   v=vor(fx,fy,44,44,31,.85);const peb=v[2]>.7?Math.sqrt(Math.max(0,1-v[0]/.42))*(.6+.4*v[2]):0;ch[1][i]=fbm(fx,fy,8,8,5,33)*.6+Math.max(0,peb-.15)*.55+vn(fx,fy,160,160,35)*.12;
   // B0 Fels: gratige Struktur, Risse, leichte Schichtung
@@ -267,9 +271,10 @@ function genDetail(){const S=DS,N=S*S,inv=1/S;
  return out;}
 function buildDetTex(){try{if(!detPix){const t0=performance.now();detPix=genDetail();R._detMs=Math.round(performance.now()-t0);}
  const an=gl.getExtension('EXT_texture_filter_anisotropic')||gl.getExtension('WEBKIT_EXT_texture_filter_anisotropic');detTex=[];
+ const anMax=window.matchMedia&&matchMedia('(pointer:coarse)').matches?2:4;// Handys: weniger Filterproben, spart spürbar Füllrate
  for(let k=0;k<2;k++){const t=gl.createTexture();gl.activeTexture(gl.TEXTURE5+k);gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,DS,DS,0,gl.RGBA,gl.UNSIGNED_BYTE,detPix[k]);gl.generateMipmap(gl.TEXTURE_2D);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);
-  if(an)gl.texParameterf(gl.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(8,gl.getParameter(an.MAX_TEXTURE_MAX_ANISOTROPY_EXT)||1));detTex.push(t);}
+  if(an)gl.texParameterf(gl.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(anMax,gl.getParameter(an.MAX_TEXTURE_MAX_ANISOTROPY_EXT)||1));detTex.push(t);}
  gl.activeTexture(gl.TEXTURE0);}catch(e){console.warn('Detailtexturen',e);gl.activeTexture(gl.TEXTURE0);}}
 // Gemeinsame Licht-/Kamera-Werte: einmal setzen und merken, damit der Modell-Shader (r3m.js) dieselben Werte bekommt
 const UVAL={},UB={};const ub=(k,n)=>UB[k]||(UB[k]=UVAL[k]=new Float32Array(n));
@@ -278,18 +283,19 @@ const MD=window.AKM?window.AKM({G,R,C,fs:q=>FSQ(q),sfs:SFS,uv:UVAL,q:()=>({low:0
 const FAPI={G,R,C,fs:q=>FSQ(q),sfs:SFS,uv:UVAL,q:()=>({low:0,mid:1,high:2}[G.settings.quality]||0),progS:()=>progS,progM:()=>progM},FD=window.AKF?window.AKF(FAPI,'moebel'):null,HD=window.AKF?window.AKF(FAPI,'hausrat'):null,HM=window.AKH?window.AKH({G,T,h2,FD,HD}):null;R.FD=FD;R.HD=HD;
 const fEnd=mb=>FD&&(mb.f_moebel||mb.f_hausrat)?[FD.end(mb),HD.end(mb)]:null,fDraw=f=>{if(f){FD.draw(f[0]);HD.draw(f[1]);}},fFree=f=>{if(f){FD.free(f[0]);HD.free(f[1]);}};
 const UN=['uMO','uVP','uM','uT','uCam','uSun','uSunC','uFog','uFogR','uA','uE','uFl','uAmbS','uAmbG','uTime','uSVP','uSh','uSOn','uSTx','uRes','uExp','uWat','uPL','uPLR','uMS','uStat','uCut','uCutY','uHX','uHF','uGn'];
-function getProg(){const q=G.settings.quality==='high'?2:G.settings.quality==='low'?0:1;let p=R._progs[q];if(!p){p=R._mk(VS,FSQ(q));R._progs[q]=p;gl.useProgram(p);gl.uniform1i(gl.getUniformLocation(p,'uSh'),1);gl.uniform1i(gl.getUniformLocation(p,'uMat'),2);gl.uniform1i(gl.getUniformLocation(p,'uD0'),5);gl.uniform1i(gl.getUniformLocation(p,'uD1'),6);gl.uniform1i(gl.getUniformLocation(p,'uG0'),11);gl.uniform1i(gl.getUniformLocation(p,'uG1'),12);gl.uniform2f(gl.getUniformLocation(p,'uMS'),WW,H);gl.uniform3f(gl.getUniformLocation(p,'uSun'),SUN[0],SUN[1],SUN[2]);}return p;}
+// Detailkarten nur erzeugen, wenn die Qualität sie nutzt (Niedrig spart Startzeit und Speicher)
+function getProg(){const q=G.settings.quality==='high'?2:G.settings.quality==='low'?0:1;if(q&&!detTex)buildDetTex();let p=R._progs[q];if(!p){p=R._mk(VS,FSQ(q));R._progs[q]=p;gl.useProgram(p);gl.uniform1i(gl.getUniformLocation(p,'uSh'),1);gl.uniform1i(gl.getUniformLocation(p,'uMat'),2);gl.uniform1i(gl.getUniformLocation(p,'uD0'),5);gl.uniform1i(gl.getUniformLocation(p,'uD1'),6);gl.uniform1i(gl.getUniformLocation(p,'uG0'),11);gl.uniform1i(gl.getUniformLocation(p,'uG1'),12);gl.uniform2f(gl.getUniformLocation(p,'uMS'),WW,H);gl.uniform3f(gl.getUniformLocation(p,'uSun'),SUN[0],SUN[1],SUN[2]);}return p;}
 // ---------- Init ----------
 R.init=function(canvas){cv=canvas;if(!R._lh){R._lh=1;canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();R.lost=true;R.ok=false;PST=null;chunks.clear();roomMeshes.clear();G.ui&&G.ui.onGLLost&&G.ui.onGLLost();});canvas.addEventListener('webglcontextrestored',()=>{R.lost=false;});}gl=null;R.noCtx=false;const tries=[['webgl',{antialias:(window.devicePixelRatio||1)<1.5,alpha:false,powerPreference:'high-performance',stencil:false,preserveDrawingBuffer:false}],['webgl',{alpha:false,stencil:false}],['webgl',{}],['experimental-webgl',{}],['webgl',{failIfMajorPerformanceCaveat:false,powerPreference:'low-power'}]];for(const [n,o] of tries){try{gl=canvas.getContext(n,o);}catch(e){gl=null;}if(gl)break;}if(!gl){R.noCtx=true;return false;}
  try{const mts=gl.getParameter(gl.MAX_TEXTURE_SIZE)||0;if(mts&&mts<Math.max(WW,H)){console.warn('MAX_TEXTURE_SIZE zu klein',mts);}}catch(_){}
  try{const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o;};
   const mk=(v,f)=>{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,v));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,f));['aP','aN','aC','aM'].forEach((a,i)=>gl.bindAttribLocation(p,i,a));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));return p;};
-  R._mk=mk;R._progs={};PST=null;R.postFail=false;const p=progM=getProg();progS=mk(SVS,SFS);gl.useProgram(p);for(let i=0;i<4;i++)gl.enableVertexAttribArray(i);
+  R._mk=mk;R._progs={};PST=null;detTex=null;R.postFail=false;const p=progM=getProg();progS=mk(SVS,SFS);gl.useProgram(p);for(let i=0;i<4;i++)gl.enableVertexAttribArray(i);
   for(const u of UN)L[u]=gl.getUniformLocation(p,u);
   for(const u of ['uSVP','uM'])LS[u]=gl.getUniformLocation(progS,u);gl.uniform1i(L.uSh,1);shFB=null;shSize=0;
   gl.enable(gl.DEPTH_TEST);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
   const s=SUN;su3f('uSun',s[0],s[1],s[2]);
-  unitMeshes();buildHV();matTex=null;buildMatTex();buildDetTex();
+  unitMeshes();buildHV();matTex=null;buildMatTex();
   if(MD){MD.initGL(gl);MD.load();}if(FD){FD.initGL(gl);FD.load();HD.initGL(gl);HD.load();}
  progPf=null;progSky=mk(SKVS,SKFS);LK={};for(const u of ['uF','uR','uU','uSun','uHor','uZen','uSC','uTime','uNight','uHalo'])LK[u]=gl.getUniformLocation(progSky,u);{const mb=new MB();const z=[0,0,1];mb.triV([-1,-1,0],[3,-1,0],[-1,3,0],z,z,z,[1,1,1]);skyMesh=upload(mb);}
   R.ok=true;return true;}catch(e){console.error(e);if(!R._safe&&G.settings.quality!=='low'){R._safe=1;G.settings.quality='low';try{G.saveSettings();}catch(_){}R._progs={};return R.init(canvas);}gl=null;return false;}};
