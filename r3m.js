@@ -16,13 +16,13 @@ const MAIN='uniform sampler2D uMF;uniform sampler2D uMN;uniform vec4 uShl;void m
  'vec3 tx=texture2D(uMF,vL.xy).rgb,nt=texture2D(uMN,vL.xy).rgb;vec3 n=normalize(vN);if(!gl_FrontFacing&&rg>3.5&&rg<4.5)n=-n;{'+
  'bool hair=rg>3.5&&rg<4.5;if(hair&&nt.b<0.32+0.3*hs(gl_FragCoord.xy))discard;'+
  'vec3 l=tx*tx*vC*vC;float occ=1.0;'+
- 'if(rg>4.5){float q=distance(vL.xy,vec2(0.8125,0.0625)),g=dot(tx,vec3(0.34));l=q<0.0235&&g<0.85?g*g*vC*vC*3.4:tx*tx;}'+
+ 'if(rg>4.5){float q=distance(vL.xy,vec2(0.8125,0.0625)),g=dot(tx,vec3(0.34));if(q<0.0235)l=g<0.85?g*g*vC*vC*3.4:tx*tx;else if(q<0.09)l=tx*tx;}'+
  'if(uShl.y>0.0){'+   // Fell-Schalen: feine Haare als Muster, unten dunkler
  ' vec2 q=vL.xy*uShl.z;float h=vn(q*0.42)*0.4+vn(q)*0.6;h=smoothstep(0.18,0.82,h);if(uShl.x>0.0&&h<uShl.x*(0.92+0.1*uShl.x))discard;occ=mix(0.42,1.12,uShl.x);l*=occ*(0.8+0.4*h);wrap=0.35;gs=0.05;gx=10.0;}'+
  'else if(!hair){vec3 T=normalize(vLN-n*dot(n,vLN)),b=cross(n,T)*(vL.z>0.0?1.0:-1.0);vec2 nm=nt.xy*2.0-1.0;n=normalize(T*nm.x+b*nm.y+n*sqrt(max(0.05,1.0-dot(nm,nm))));}'+
  'if(rg<0.5){wrap=0.28;gs=0.16;gx=18.0;float th=dot(n,uSun);l*=mix(vec3(1.0),vec3(1.16,0.93,0.86),smoothstep(0.55,0.0,abs(th-0.08)));}'+  // Haut: rötlicher Übergang ins Dunkle
  'else if(hair){vec3 t=normalize(cross(n,vec3(n.z,0.0,-n.x)+1e-4)),hh=normalize(uSun+V);float th=dot(t,hh);gem+=l*uSunC*pow(max(0.0,1.0-th*th),36.0)*0.55*sh;wrap=0.35;gs=0.02;}'+
- 'else if(rg>2.5&&rg<3.5){gs=0.22;gx=26.0;if(tx.r>0.6&&tx.g>0.6){gs=0.9;gx=160.0;}}else if(rg>4.5){gs=0.9;gx=160.0;}';
+ 'else if(rg>2.5&&rg<3.5){gs=0.22;gx=26.0;if(tx.r>0.6&&tx.g>0.6){gs=0.9;gx=160.0;}}else if(rg>4.5){gs=0.9;gx=160.0;gem+=l*uShl.w;}else if(uShl.w>1.5){float bk=max(0.0,dot(-V,uSun));wrap=0.45;gem+=l*vec3(1.5,0.75,0.4)*uSunC*(0.35*max(0.0,-dot(n,uSun))+bk*bk*0.8)*sh;}';
 function initGL(g){gl=g;prog={};LU={};GPU={};ng=null;np={};ix=g.getExtension('ANGLE_instanced_arrays');if(g.getParameter(g.MAX_VERTEX_ATTRIBS)<8||g.getParameter(g.MAX_COMBINED_TEXTURE_IMAGE_UNITS)<16)ix=null;}
 function getP(q,sh){const k=(sh?'s':'m')+q;if(prog[k]!==undefined)return prog[k];try{const FS=api.fs(q);let f;if(sh)f=api.sfs;else{const i=FS.indexOf('void main()'),j=FS.indexOf('  float ndl=max(');if(i<0||j<0)throw new Error('Shader');f=FS.slice(0,i)+MAIN+FS.slice(j);}
  const mk=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o;};const p=gl.createProgram();gl.attachShader(p,mk(gl.VERTEX_SHADER,sh?VSS:VSM));gl.attachShader(p,mk(gl.FRAGMENT_SHADER,f));['aP','aN','aT','aU','aJ','aW'].forEach((a,i)=>gl.bindAttribLocation(p,i,a));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));
@@ -36,7 +36,7 @@ async function loadHair(n){const r=await fetch('./modelle/'+n+'.bin'+(api.ver||'
  const P=new Int16Array(b,o,v*3);o+=v*6;const U=new Uint16Array(b,o,v*2);o+=v*4;const ib=new Uint8Array(b,o,h.i*2);o+=h.i*2;const N=new Int8Array(b,o,v*3);o+=v*3;const J=new Uint8Array(b,o,v*2);o+=v*2;const W=new Uint8Array(b,o,v);
  const vb=new ArrayBuffer(v*28),s=new Int16Array(vb),u=new Uint16Array(vb),c=new Int8Array(vb),d=new Uint8Array(vb);for(let i=0;i<v;i++){const a=i*14,e=i*28;s[a]=P[i*3];s[a+1]=P[i*3+1];s[a+2]=P[i*3+2];s[a+3]=4;c[e+8]=N[i*3];c[e+9]=N[i*3+1];c[e+10]=N[i*3+2];c[e+12]=127;c[e+15]=127;u[a+8]=U[i*2];u[a+9]=U[i*2+1];d[e+20]=J[i*2];d[e+21]=J[i*2+1];d[e+24]=W[i];d[e+25]=255-W[i];}
  DATA[n]={h,vb:d,ib};M.ok[n]=true;}
-let lp=null;M.load=()=>lp||(lp=Promise.all(['mensch','frau','kleid','wolf'].map(n=>load(n).catch(e=>console.warn('Modell fehlt:',n,e&&e.message))).concat(['frisur_m','frisur_f'].map(n=>loadHair(n).catch(e=>console.warn('Modell fehlt:',n,e&&e.message)))).concat(loadNat().catch(e=>console.warn('Modell fehlt: natur',e&&e.message)))));
+let lp=null;M.load=()=>lp||(lp=Promise.all(['mensch','frau','kleid','wolf','drache'].map(n=>load(n).catch(e=>console.warn('Modell fehlt:',n,e&&e.message))).concat(['frisur_m','frisur_f'].map(n=>loadHair(n).catch(e=>console.warn('Modell fehlt:',n,e&&e.message)))).concat(loadNat().catch(e=>console.warn('Modell fehlt: natur',e&&e.message)))));
 function gpu(n){let g=GPU[n];if(g)return g;const d=DATA[n];g=GPU[n]={h:d.h,vb:gl.createBuffer(),ib:gl.createBuffer(),t:[]};gl.bindBuffer(gl.ARRAY_BUFFER,g.vb);gl.bufferData(gl.ARRAY_BUFFER,d.vb,gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,g.ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,d.ib,gl.STATIC_DRAW);
  if(!d.f)return g;const an=gl.getExtension('EXT_texture_filter_anisotropic');for(const i of [d.f,d.r]){const t=gl.createTexture();gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,i);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);if(an)gl.texParameterf(gl.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,4);g.t.push(t);}gl.activeTexture(gl.TEXTURE0);return g;}
 // ---------- Zeichnen (gesammelt am Ende der Szene) ----------
@@ -46,7 +46,7 @@ M.flush=function(sh,cut){natFlush(sh,cut);const Q=queue;if(!Q.length)return;queu
  setU(l,sh);
  if(!sh){gl.uniform1f(l.uStat,0);gl.uniform1f(l.uE,0);}let last=null;
  for(const e of Q){const g=gpu(e.n);if(g!==last){bind(g);last=g;gl.uniform1f(l.uSc,g.h.s);if(!sh){gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,g.t[0]);gl.activeTexture(gl.TEXTURE8);gl.bindTexture(gl.TEXTURE_2D,g.t[1]);gl.activeTexture(gl.TEXTURE0);}}
-  gl.uniformMatrix4fv(l.uM,false,e.M);gl.uniform4fv(l.uB,e.B);if(!sh){gl.uniform3fv(l.uTi,e.T);gl.uniform1f(l.uFl,e.fl);gl.uniform4f(l.uShl,0,0,1,0);}
+  gl.uniformMatrix4fv(l.uM,false,e.M);gl.uniform4fv(l.uB,e.B);if(!sh){gl.uniform3fv(l.uTi,e.T);gl.uniform1f(l.uFl,e.fl);gl.uniform4f(l.uShl,0,0,1,e.gl||0);}
   for(const [s,c] of e.rg)gl.drawElements(gl.TRIANGLES,c,gl.UNSIGNED_SHORT,s*2);
   if(e.hr){const hg=gpu(e.hr[0]);for(const k of e.hr[1]){const x=hg.h.r[k];bind(hg,x[2]);if(!sh&&e.T2&&k[0]==='b')gl.uniform3fv(l.uTi,e.T2);gl.drawElements(gl.TRIANGLES,x[1],gl.UNSIGNED_SHORT,x[0]*2);}bind(g);}
   if(sh&&e.fur)gl.drawElements(gl.TRIANGLES,e.fur.rg[1],gl.UNSIGNED_SHORT,e.fur.rg[0]*2);
@@ -137,4 +137,28 @@ M.wolf=function(m,W,col,k){if(!M.on||!M.ok.wolf||!api.q())return false;const h=D
  const T=new Float32Array(18).fill(1);const ec=m.t&&m.t.eye?api.C(m.t.eye):m.boss?[1.5,.5,.3]:[1.15,1.1,1];T.set(col.map(v=>v*1.78),3);T.set(ec,15);const r=h.r,q=api.q();
  const d=Math.hypot(W[12]-api.uv.uCam[0],W[13]-api.uv.uCam[1],W[14]-api.uv.uCam[2]),n=Math.max(4,Math.round((q>1?18:10)*Math.min(1,7/d)));
  queue.push({n:'wolf',M:W,B:O,T,fl:m.hitT>0?1:0,rg:[[r.eyel[0],r.eyel[1]+r.eyer[1]+r.nose[1]]],fur:{n,rg:r.fell,len:.1*(m.type==='jackal'?.6:m.type==='icewolf'?1.25:1),dens:430}});return true;};
+// ---------- Drache ----------
+// Körper und Flügel haben eigene Knochenlisten (je Aufruf passen 19), beide aus drache.bin. k = Größe. Haltungen aus angriffe.js (m.act, m.arm) werden mitbenutzt.
+const lp3=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t],cl=(v,a,b)=>v<a?a:v>b?b:v,ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x);};
+M.dragon=function(m,W,col,k){if(!M.on||!M.ok.drache||!api.q())return false;const h=DATA.drache.h,J=h.j,Q=h.w,t=G.time,mv_=m.mvg!=null?cl(m.mvg,0,1):m.moving?1:0,ph=(m.anim||0)*(m.boss?4.2:7),sd=(m.x0||(m.x0=Math.random()*9)),air=ss(.02,.35,m.jump||0);
+ const dt=cl(t-(m._dt||t),0,.1);m._dt=t;const ak=m.act?m.act.k:m.wind>0||m.swing>0?m._bk||'bite':'',wu0=m.arm?m.arm.w:m.wind>0?1-m.wind/(m.windMax||.4):0,st0=m.arm?(m.arm.s>0?1:0):m.swing>0?1:0;
+ const Z=m._dz||(m._dz={wu:0,hit:0,jaw:0,sp:0,cl:0,ag:0,fr:0});const go=(n,v,r)=>{Z[n]+=(v-Z[n])*(1-Math.exp(-dt*r));return Z[n];};
+ const fire=ak==='breath'||ak==='cast'||ak==='shot',claw=ak==='clawL'?1:ak==='clawR'?-1:0,wu=go('wu',wu0,12),hit=go('hit',st0,24),fr=fire&&(st0||m.act&&m.act.t>m.act.w)?1:0;
+ const jaw=go('jaw',fr?.75:ak==='howl'||ak==='wings'?.6:wu0>.2?.42:st0?.12:.05+.03*Math.sin(t*1.3+sd),14),sp=go('sp',Math.max(air,ak==='wings'||ak==='howl'?1:ak==='stomp'||ak==='rear'?.7:wu0*.35),7),cw=go('cl',claw*(wu0+st0),16),ag=go('ag',m.aggro?1:0,3);
+ const br=Math.sin(t*1.35+sd),O=new Float32Array(228),s=Math.sin(ph),bob=mv_*Math.sin(ph*2)*.018;
+ const bd=bone(null,mm(Ry(mv_*s*.04),mm(Rx(-air*.18-wu*.05+hit*.05),Rz(mv_*s*.025))),J.body);bd.t[1]+=bob+br*.006-wu*.05;
+ const hp=bone(bd,mm(bd.R,mm(Ry(-mv_*s*.09),Rz(-mv_*s*.03))),J.hips),lk=(1-mv_)*Math.sin(t*.42+sd)*.30*(1-ag*.7),bk=wu*(1-Math.abs(cw)*.6);
+ // Hals: beim Ausholen zurück in ein enges S, beim Zubeißen und Feuerspeien nach vorn und unten; im Kampf etwas gesenkt
+ const lo=ag*.16+.42*go('fr',fr,9)+hit*.42*(fire?0:1)+air*.15,n1=bone(bd,mm(bd.R,mm(Ry(lk*.4+mv_*s*.03),Rx(lo*.9-bk*.38+br*.010))),J.n1),n2=bone(n1,mm(n1.R,mm(Ry(lk*.5),Rx(lo*.9-bk*.10+br*.012))),J.n2),n3=bone(n2,mm(n2.R,mm(Ry(lk*.5),Rx(lo*.25+bk*.30))),J.n3),hd=bone(n3,mm(n3.R,mm(Ry(lk*.4),Rx(-lo*1.35+bk*.22-jaw*.16+br*.012))),J.head),jw=bone(hd,mm(hd.R,Rx(jaw)),J.jaw);
+ const ts=t*(mv_>.3?2.6:.9)+sd,tw=i=>Math.sin(ts-i*.75)*(.10+.05*i)*(1+ag*.35),tu=air*.12;let p=hp;const tl=['t1','t2','t3','t4'].map((n,i)=>p=bone(p,mm(p.R,mm(Ry(tw(i)),Rx((i?.035:-.02)*Math.sin(ts*.6-i)+(i>1?-1:1)*.04*ag+tu*(i<2?1:-.6)))),J[n]));
+ [bd,hp,n1,n2,n3,hd,jw,...tl].forEach((b,i)=>put(O,i,b));const mx=(a,q)=>[a[0]*q,a[1],a[2]];
+ for(const q of [1,-1]){const L=q>0?0:1,pf=ph+(q>0?0:Math.PI),sw=mv_*Math.sin(pf)*.34,lf=mv_*Math.max(0,Math.cos(pf)),c=q*cw>0?Math.abs(cw):0,cu=c*(wu0>0&&!st0?1:-.35);
+  const u=bone(bd,mm(bd.R,mm(Rx(-sw-lf*.16+wu*.10-cu*1.0-air*.5),Rz(q*cu*.18))),mx(J.fu,q)),l=bone(u,mm(u.R,Rx(sw*.35-lf*.45+cu*.35+air*.9)),mx(J.fl,q));put(O,11+L,u);put(O,13+L,l);
+  const p2=ph+(q>0?Math.PI:0)+.35,s2=mv_*Math.sin(p2)*.30,l2=mv_*Math.max(0,Math.cos(p2)),u2=bone(hp,mm(hp.R,Rx(-s2-l2*.18+air*.55)),mx(J.hu,q)),b2=bone(u2,mm(u2.R,Rx(s2*.4+l2*.42+air*.35)),mx(J.hl,q));put(O,15+L,u2);put(O,17+L,b2);}
+ // Flügel: zwischen angelegt (0) und gespreizt (1)
+ const F=new Float32Array(228),fl=air>.05||ak==='wings'?Math.sin(t*(m.boss?7:12)+sd)*(.30+.25*sp)*sp:Math.sin(t*1.35+sd)*.02+mv_*s*.03,FD=[[.48,.40,-.78],[.04,.26,.96],[.10,-.10,-.99],[.12,-.30,-.95],[.10,-.55,-.84],[.03,-.80,-.60]];put(F,0,bd);
+ for(const q of [1,-1]){const o=q>0?1:7,f=sp,mr=v=>[v[0]*q,v[1],v[2]],dr=(a,b,i,e,c)=>{const r=nrm(sub(b,a)),v=nrm(lp3(FD[i],r,ss(0,1,f*1.15-c)));return mm(mm(bd.R,Rz(q*e*fl)),align(nrm(mr(r)),nrm(mr(v))));};
+  const ua=bone(bd,dr(Q.s,Q.e,0,1,0),mr(Q.s)),fa=bone(ua,dr(Q.e,Q.h,1,1.25,.05),mr(Q.e));put(F,o,ua);put(F,o+1,fa);for(let i=0;i<4;i++)put(F,o+2+i,bone(fa,dr(Q.h,Q.f[i],2+i,.8-i*.1,.1),mr(Q.h)));}
+ const T=new Float32Array(30).fill(1),b0=[.76,.155,.135],tn=col.map((v,i)=>cl(.12+.88*v/b0[i],.35,2.6));T.set(tn,9);T.set(tn.map(v=>.35+v*.65),6);T.set([1.25,1.15,1],15);const r=h.r,W2=W.slice?W.slice():W;for(let i=0;i<12;i++)W2[i]=W[i]*k;
+ const e={n:'drache',M:W2,T,fl:m.hitT>0?1:0};queue.push(Object.assign({B:O,gl:1.4,rg:[[0,r.auger[0]+r.auger[1]]]},e),Object.assign({B:F,gl:2,rg:[[r.fluegelarm[0],r.haut[0]+r.haut[1]-r.fluegelarm[0]]]},e));return true;};
 Object.assign(M,{initGL,DATA,push:e=>queue.push(e),mat:{Rx,Ry,Rz,mm,mv,bone,at,put,align,sub}});return M;};

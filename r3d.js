@@ -1383,7 +1383,7 @@ function drawMonster3b(m){const rq=m.squash>0?Math.sin(m.squash/.18*Math.PI)*.22
   const bp=.9+Math.sin(sw*2)*.08+wd*.3;part(U.sph,0,1.2*R0,0,0,0,0,.75*R0*bp,.85*R0*bp,.75*R0*bp,mulc(col,.9));for(let i=0;i<5;i++){const an=i/5*6.283+G.time*.3;part(U.rbox,Math.cos(an)*.55*R0,1.75*R0,Math.sin(an)*.55*R0,Math.cos(an)*-.8,an,Math.sin(an)*.8,.42*R0,.06*R0,.75*R0,[.75,.15,.35]);}part(U.sph,0,1.85*R0,0,0,0,0,.3*R0,.25*R0,.3*R0,[1.2,.9,.2],.6);break;}
  case'penguin':{const w=Math.sin(a*10)*.15;B=mMul(B,mTRS(0,0,0,0,0,w,1,1,1));part(U.sph,0,R0*1.2,0,0,0,0,1.5*R0,2.2*R0,1.3*R0,[.12,.13,.16]);part(U.sph,0,R0*1.1,R0*.35,0,0,0,1.1*R0,1.7*R0,.8*R0,[.95,.95,.95]);part(U.cone,0,R0*1.9,R0*.75,-1.57,0,0,.14*R0,.4*R0,.1*R0,[.95,.6,.12]);
   part(U.rbox,-.25*R0,R0*2.05,R0*.6,0,0,0,.1*R0,.1*R0,.04*R0,[0,0,0]);part(U.rbox,.25*R0,R0*2.05,R0*.6,0,0,0,.1*R0,.1*R0,.04*R0,[0,0,0]);part(U.rbox,-.3*R0,.05,R0*.3,0,0,0,.35*R0,.08*R0,.5*R0,[.95,.6,.12]);part(U.rbox,.3*R0,.05,R0*.3,0,0,0,.35*R0,.08*R0,.5*R0,[.95,.6,.12]);part(U.rbox,-.85*R0,R0*1.2,0,0,0,.3+w*2,.15*R0,1.1*R0,.5*R0,[.12,.13,.16]);part(U.rbox,.85*R0,R0*1.2,0,0,0,-.3-w*2,.15*R0,1.1*R0,.5*R0,[.12,.13,.16]);break;}
- case'dragon':{const fp=Math.sin(a*4)*.45,l=Math.sin(a*5)*.25;for(const [lx,lz,ph] of [[-.6,.6,1],[.6,.6,-1],[-.6,-.6,-1],[.6,-.6,1]])part(U.rbox,lx*R0,.5*R0,lz*R0,l*ph,0,0,.4*R0,1*R0,.4*R0,mulc(col,.7));
+ case'dragon':{if(MD&&MD.dragon(m,B,col,R0*(m.boss?2.05:1.6)))break;const fp=Math.sin(a*4)*.45,l=Math.sin(a*5)*.25;for(const [lx,lz,ph] of [[-.6,.6,1],[.6,.6,-1],[-.6,-.6,-1],[.6,-.6,1]])part(U.rbox,lx*R0,.5*R0,lz*R0,l*ph,0,0,.4*R0,1*R0,.4*R0,mulc(col,.7));
   part(U.sph,0,R0*1.2,0,0,0,0,1.8*R0,1.35*R0,2.5*R0,col);part(U.sph,0,R0*.95,.2*R0,0,0,0,1.2*R0,.8*R0,1.8*R0,[.85,.6,.3]);
   part(U.rbox,0,R0*1.65,R0*1.35,-.7,0,0,.6*R0,.6*R0,1.3*R0,col);part(U.rbox,0,R0*2.05,R0*2.05,0,0,0,.85*R0,.6*R0,1.1*R0,col);part(U.rbox,0,R0*1.8,R0*2.2,.15,0,0,.7*R0,.2*R0,.9*R0,mulc(col,.7));
   part(U.cone,-.3*R0,R0*2.3,R0*1.7,-.9,0,0,.18*R0,.7*R0,.18*R0,[.9,.85,.7]);part(U.cone,.3*R0,R0*2.3,R0*1.7,-.9,0,0,.18*R0,.7*R0,.18*R0,[.9,.85,.7]);
@@ -1639,7 +1639,7 @@ function buildGrassHi(cx,cy){const x0=cx*CH,y0=cy*CH,mb=new MB(),up=[0,1,0];cons
    mb.mat=5.0;mb.v([gx-cx2,gy,gz-cz2],up,cb);mb.v([gx+cx2,gy,gz+cz2],up,cb);mb.mat=5.95;mb.v([gx+lx,gy+hh,gz+lz],up,ct);n++;}}
  mb.mat=0;return n?upload(mb):null;}
 R.toScreen=function(px,py,h){if(!VP)return null;const x=px/TILE,z=py/TILE,y=groundH(x,z)+(h||0);const v=VP;const cx=v[0]*x+v[4]*y+v[8]*z+v[12],cy=v[1]*x+v[5]*y+v[9]*z+v[13],cw=v[3]*x+v[7]*y+v[11]*z+v[15];if(cw<=0.01)return null;return{x:(cx/cw+1)/2*VW,y:(1-cy/cw)/2*VH};};
-R.monTop=m=>m.shape==='worm'?m.r/TILE*5.6*(m.emerge||0)+.8:m.shape==='hum'?1.15*m.scale:m.shape==='dragon'?m.r/TILE*2.8:m.shape==='golem'?m.r/TILE*2.7:m.shape==='ghost'?m.r/TILE*3.5:m.r/TILE*2.3+.2;
+R.monTop=m=>m.shape==='worm'?m.r/TILE*5.6*(m.emerge||0)+.8:m.shape==='hum'?1.15*m.scale:m.shape==='dragon'?m.r/TILE*(MD&&MD.ok.drache&&G.settings.quality!=='low'?(m.boss?4.0:3.1):2.8):m.shape==='golem'?m.r/TILE*2.7:m.shape==='ghost'?m.r/TILE*3.5:m.r/TILE*2.3+.2;
 R.stats=()=>{let n=0,bt=0;for(const c of chunks.values()){if(c.main)n+=c.main.n;if(c.water)n+=c.water.n;}return {chunks:chunks.size,verts:n,mb:Math.round(n*36/1e6)};};
 
 // ---------- 3D-Vorschau im Charakter-Editor ----------
