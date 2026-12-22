@@ -1,8 +1,9 @@
+import os;WK=os.environ.get('WK','/tmp/work/');FR=os.environ.get('SEX')=='f'
 exec(open('/tmp/work/bl/export.py').read());import os;os.makedirs(OUT,exist_ok=True)
-D=pickle.load(open('/tmp/work/hum.pkl','rb'));bpy.ops.wm.open_mainfile(filepath='/tmp/work/hum.blend');J=D['J'];BN=D['BN'];WB=D['WB'];B0=D['B0'];tr=cKDTree(B0);trB=cKDTree(D['B'])
+D=pickle.load(open(WK+'hum.pkl','rb'));bpy.ops.wm.open_mainfile(filepath=WK+'hum.blend');J=D['J'];BN=D['BN'];WB=D['WB'];B0=D['B0'];tr=cKDTree(B0);trB=cKDTree(D['B'])
 def wfrom(p,k,t=tr):
     d,i=t.query(p,k=max(k,2));w=1/(d+.012)**1.5;w/=w.sum(1,keepdims=True);return (WB[i]*w[...,None]).sum(1)
-parts=[]
+parts=[];NAME='kleid' if os.environ.get('KL') else 'frau' if FR else 'mensch'
 for n,reg,k in(('head',0,3),('hands',0,2),('eyes',3,1),('tunika',1,24),('hose',2,14),('stiefel',3,10),('guertel',3,60),('schnalle',3,60),('beutel',3,60)):
     vi,p,nr,tg,uv,T=split(bpy.data.objects[n+'_low']);W=wfrom(p,k,trB if n=='hands' else tr)
     if n=='eyes':W=np.zeros((len(p),19));W[:,BN.index('head')]=1
@@ -10,17 +11,21 @@ for n,reg,k in(('head',0,3),('hands',0,2),('eyes',3,1),('tunika',1,24),('hose',2
         W=np.where((W[:,11]+W[:,12]>.5)[:,None],W,W)
     if n in('schnalle','beutel'):W[:]=W.mean(0)
     if n=='tunika':  # Saum: Beine ziehen nur teilweise mit
-        q=p[:,2]<.17;f=np.clip((.16-p[:,2])/.17,0,1)*.97;W0=W.copy();th=np.zeros_like(W);x=np.clip(p[:,0]/.06,-1,1)*.5+.5;th[:,BN.index('thigh_l')]=x;th[:,BN.index('thigh_r')]=1-x;pe=np.zeros_like(W);pe[:,0]=1;W[q]=(pe*(1-f[:,None])+th*f[:,None])[q]
+        q=p[:,2]<.17;f=np.clip((.16-p[:,2])/.17,0,1)*.97;W0=W.copy();th=np.zeros_like(W);x=np.clip(p[:,0]/.06,-1,1)*.5+.5;th[:,BN.index('thigh_l')]=x;th[:,BN.index('thigh_r')]=1-x;pe=np.zeros_like(W);pe[:,0]=1
+        if os.environ.get('KL'):   # langes Kleid: unterhalb der Knie ziehen die Unterschenkel mit, zur Mitte hin weich gemischt
+            ca=np.zeros_like(W);x2=np.clip(p[:,0]/.07,-1,1)*.5+.5;ca[:,BN.index('calf_l')]=x2;ca[:,BN.index('calf_r')]=1-x2;kz=np.clip((-.30-p[:,2])/.25,0,1)[:,None]*.85;th=th*(1-kz)+ca*kz;f=f*.96
+        W[q]=(pe*(1-f[:,None])+th*f[:,None])[q]
     r=np.full(len(p),reg)
-    if n=='eyes':pass
+    if n=='hose' and os.environ.get('KL'):continue
     j,w=top4(W);tg2=np.c_[yup(tg[:,:3]),tg[:,3]];parts.append((n,yup(p),yup(nr),tg2,np.c_[uv[:,0],1-uv[:,1]],r,j,w,T))
 c=D['cards'];V,N,U,Fc=c['V'],c['N'],c['UV'],c['F'];pt=c['part'];U=np.c_[.75+U[:,0]*.25,1-U[:,1]*.5]
-N=N.copy();kb=np.unique(Fc[pt=='bart']);N[kb]=N[kb]*[1,1,.4]+[0,-.1,.45];N/=np.linalg.norm(N,axis=1,keepdims=True)
-for n in('haar','braue','bart'):
+N=N.copy();kb=np.unique(Fc[pt=='bart']).astype(int);N[kb]=N[kb]*[1,1,.4]+[0,-.1,.45];N/=np.linalg.norm(N,axis=1,keepdims=True)
+for n in('haar','braue') if FR else ('haar','braue','bart'):
     f=Fc[pt==n];ids,inv=np.unique(f,return_inverse=True);f=inv.reshape(f.shape);T=np.r_[f[:,[0,1,2]],f[:,[0,2,3]]];W=np.zeros((len(ids),19));W[:,BN.index('head')]=1
     if n=='bart':W=wfrom(V[ids],8)
+    if n=='haar' and FR:k_=np.clip((V[ids][:,2]-.62)/.09,0,1)[:,None];W=W*k_+wfrom(V[ids],8,trB)*(1-k_)
     j,w=top4(W);tg=np.tile([1.,0,0,1],(len(ids),1));parts.append((n,yup(V[ids]),yup(N[ids]),tg,U[ids],np.full(len(ids),4),j,w,T))
-bo=pickle.load(open('/tmp/work/borten.pkl','rb'));VV=[];NN=[];UU=[];TT=[];TG=[];b0=0
+bo=pickle.load(open(WK+'borten.pkl','rb'));VV=[];NN=[];UU=[];TT=[];TG=[];b0=0
 for p,nn,iw,w,t in bo:
     n=len(p);tgx=np.gradient(p,axis=0);tgx/=np.linalg.norm(tgx,axis=1,keepdims=True)
     for r,(a,h,v) in enumerate([(-.0025,-.002,0),(-.0025,.0035,.06),(w*.5,.0052,.5),(w,.0035,.94),(w,-.002,1)]):
@@ -36,10 +41,10 @@ jt=lambda n:yup(J['joint-'+n]).round(4).tolist()
 sd=lambda n:{'l':jt('l-'+n),'r':jt('r-'+n)}
 low=min(x[1][:,1].min() for x in parts);hpalm={s:yup((J['joint-%s-finger-3-1'%s]*.75+J['joint-%s-hand'%s]*.25)).round(4).tolist() for s in'lr'}
 meta=dict(boden=round(float(low),4),j=dict(pelvis=jt('pelvis'),spine=jt('spine-3') if 'joint-spine-3' in J else jt('pelvis'),chest=jt('spine-2') if 'joint-spine-2' in J else jt('neck'),neck=jt('neck'),head=jt('head'),clav=sd('clavicle'),uarm=sd('shoulder'),larm=sd('elbow'),hand=sd('hand'),thigh=sd('upper-leg'),calf=sd('knee'),foot=sd('ankle'),palm=hpalm),auge=yup(D['ey']).round(4).tolist())
-pack(OUT+'mensch.bin',base+[x for x in parts if x[0] in('braue','haar','bart')],BN,meta)
+pack(OUT+NAME+'.bin',base+[x for x in parts if x[0] in('braue','haar','bart')],BN,meta)
 # Texturen: Farbe*Verdeckung, Relief xy + Deckkraft
 rng=np.random.default_rng(3)
-f=np.array(Image.open('/tmp/work/hum_farbe.png').convert('RGB')).astype(np.float32);ao=np.array(Image.open('/tmp/work/hum_ao.png').convert('L').filter(ImageFilter.GaussianBlur(1.6))).astype(np.float32)/255;n=np.array(Image.open('/tmp/work/hum_normal.png').convert('RGB'))
+f=np.array(Image.open(WK+'hum_farbe.png').convert('RGB')).astype(np.float32);ao=np.array(Image.open(WK+'hum_ao.png').convert('L').filter(ImageFilter.GaussianBlur(1.6))).astype(np.float32)/255;n=np.array(Image.open(WK+'hum_normal.png').convert('RGB'))
 aos=np.where((np.mgrid[0:1024,0:1024][0]<512)&(np.mgrid[0:1024,0:1024][1]<512),.62+.38*ao,.38+.62*ao);f*=aos[...,None];n[...,2]=255
 # Iris
 H=1024;ex0,ey0,s=int(.75*H),0,128;yy,xx=np.mgrid[0:s,0:s];x=(xx+.5)/s-.5;y=(yy+.5)/s-.5;r=np.hypot(x,y)/30;an=np.arctan2(y,x)  # Meter
@@ -55,4 +60,4 @@ for c in range(8):
         for yv in range(int(st),int(min(h,st+ln))):
             t=yv/h;cx=x+dx*t*t*2+np.sin(t*5+ph)*1.1;cx=np.clip(cx,c*32+2,c*32+29.5);w=wd*(1-t**3*.75);i0=int(cx-2);ii=np.arange(max(c*32,i0),min(c*32+32,i0+5));a=np.clip(w-np.abs(ii+.5-cx)+.35,0,1);m=a>A[yv,ii]*.6;Cc[yv,ii]=np.where(m,br*(.62+.38*min(1,t*2.5)),Cc[yv,ii]);A[yv,ii]=np.maximum(A[yv,ii],a)
 f[H-h:H,x0:]=Cc[...,None];n[H-h:H,x0:,:2]=128;n[H-h:H,x0:,2]=np.clip(A*255,0,255)
-Image.fromarray(np.clip(f,0,255).astype(np.uint8)).save(OUT+'mensch_f.webp',quality=88,method=6);Image.fromarray(n).save(OUT+'mensch_n.webp',quality=90,method=6);Image.fromarray(np.clip(f,0,255).astype(np.uint8)).save('/tmp/work/hum_final.png')
+Image.fromarray(np.clip(f,0,255).astype(np.uint8)).save(OUT+NAME+'_f.webp',quality=88,method=6);Image.fromarray(n).save(OUT+NAME+'_n.webp',quality=90,method=6);Image.fromarray(np.clip(f,0,255).astype(np.uint8)).save(WK+'hum_final.png')

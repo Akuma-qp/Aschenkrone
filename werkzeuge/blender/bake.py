@@ -1,8 +1,9 @@
+import os;WK=os.environ.get('WK','/tmp/work/');FR=os.environ.get('SEX')=='f'
 # Backt Farbe, Relief und Verdeckung je Teil: python bake.py <art> ; art = farbe|normal|ao
 import sys;sys.path.insert(0,'/tmp/work/bl')
 import bpy,rend,numpy as np,pickle,time
 A=sys.argv[1];RES=1024;T0=time.time()
-bpy.ops.wm.open_mainfile(filepath='/tmp/work/hum.blend');sc=bpy.context.scene;D=pickle.load(open('/tmp/work/hum.pkl','rb'));J=D['J'];ey=D['ey']
+bpy.ops.wm.open_mainfile(filepath=WK+'hum.blend');sc=bpy.context.scene;D=pickle.load(open(WK+'hum.pkl','rb'));J=D['J'];ey=D['ey']
 sc.render.engine='CYCLES';sc.cycles.device='CPU';sc.cycles.samples={'farbe':8,'normal':8,'ao':20}[A];sc.cycles.use_denoising=False;sc.render.threads_mode='FIXED';sc.render.threads=2
 img=bpy.data.images.new('b',RES,RES,float_buffer=False);img.colorspace_settings.name='Non-Color' if A!='farbe' else 'sRGB'
 names=['head','hands','eyes','tunika','hose','stiefel','guertel','schnalle','beutel']
@@ -46,7 +47,9 @@ for n in names:
         sm=D['seam'];o_=np.argsort(np.abs(sm[:,0]));sx=np.abs(sm[o_,0]);wm=sx.max();bx=np.linspace(0,wm,9);sz=np.interp(ax,(bx[1:]+bx[:-1])/2,[sm[o_,2][(sx>=a-.001)&(sx<=b_+.001)].mean() for a,b_ in zip(bx,bx[1:])]);t=np.clip(ax/(wm*1.03),0,1);front=(Y<-.09)
         hu=.0088*(1-t**2.4)**.8*(1-.20*np.exp(-(ax/.0035)**2));hd_=.0100*(1-t**2.2)**.9;dz=Z-sz;h_=np.where(dz>0,hu,hd_)+1e-5;lip=((1/(1+np.exp((np.abs(dz)-h_)/.0009)))*front*(ax<wm*1.03))[:,None]
         bl(lip,np.where(dz[:,None]>0,[[.60,.27,.24]],[[.69,.33,.29]]),.86);bl((np.exp(-(dz/.0013)**2)*front*(ax<wm*1.05))[:,None],[.20,.075,.07],.9);bl((np.exp(-((dz+.0145)/.004)**2-(ax/.016)**2)*front)[:,None],[.60,.40,.32],.4)
-        az=np.degrees(np.arctan2(ax,-(Y+.045)));el=np.degrees(np.arctan2(Z-.80,np.hypot(X,Y+.045)));hl=np.interp(az,[0,25,45,62,80,95,110,125,150,180],[50,49,40,26,14,18,8,-22,-38,-41]);D['hl']=1
+        if FR:   # Wimpernkranz und zartes Rouge
+            de=np.hypot((ax-ey[0]),(Z-ey[2]-.001)*1.75);bl((np.exp(-((de-.0150)/.0022)**2)*(Y<-.08)*np.clip((Z-ey[2]-.001)/.006,.0,1))[:,None],[.10,.065,.055],.8);bl(gs(d3(.050,-.115,ey[2]-.045),.02),[.80,.40,.34],.25)
+        az=np.degrees(np.arctan2(ax,-(Y+.045)));el=np.degrees(np.arctan2(Z-.80,np.hypot(X,Y+.045)));hl=np.interp(az,[0,25,45,62,80,95,110,125,150,180],[45,44,36,22,12,16,6,-24,-40,-43] if FR else [50,49,40,26,14,18,8,-22,-38,-41]);D['hl']=1
         bl((1/(1+np.exp(-(el-hl-1)/1.6)))[:,None]*(~((ax>.067)&(Z<.835)&(Y>-.065)&(Y<.0)))[:,None],[.16,.11,.085],.93)
         vcol(hi,c);k=q.ramp(q.noise(38,8),.3,.72,g(.86,.80,.78),g(1.0));k2=q.ramp(q.noise(420,3),.35,.6,g(.93,.90,.88),g(1.0));q.col(q.mix(q.mix(q.attr('vc'),k),k2));q.bump(q.noise(900,3),.22,.0006);q.bump(q.noise(110,6),.22,.0012)
         q.bump(q.noise(1400,2,typ='edge'),.12,.0005)
@@ -79,4 +82,4 @@ for n in names:
     bpy.ops.object.select_all(action='DESELECT');hi.select_set(True);lo.select_set(True);bpy.context.view_layer.objects.active=lo
     ce=.004 if n not in('tunika','hose','stiefel') else .009
     bpy.ops.object.bake(type={'farbe':'DIFFUSE','normal':'NORMAL','ao':'AO'}[A],cage_extrusion=ce,max_ray_distance=ce*2.5,use_clear=clear,margin=6,use_selected_to_active=True);clear=False;lo.hide_render=True
-img.filepath_raw='/tmp/work/hum_%s.png'%A;img.file_format='PNG';img.save();print(A,round(time.time()-T0),'s')
+img.filepath_raw=WK+'hum_%s.png'%A;img.file_format='PNG';img.save();print(A,round(time.time()-T0),'s')

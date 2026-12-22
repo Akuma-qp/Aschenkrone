@@ -1,3 +1,4 @@
+import os;WK=os.environ.get('WK','/tmp/work/');FR=os.environ.get('SEX')=='f'
 # Kleidung: Hülle aus dem Körpermodell, danach Stoffsimulation für echte Falten
 import sys;sys.path.insert(0,'/tmp/work/bl')
 import bpy,bmesh,mh,rend,numpy as np,time,pickle
@@ -46,7 +47,7 @@ def sim(o,frames,shrink,groups=None,mass=.25,bend=.4,tens=12,pin=None,smax=.16):
 body=sub(['body'],'body');act(body);cm=body.modifiers.new('col','COLLISION');body.collision.thickness_outer=.006;body.collision.cloth_friction=12
 hand=mh.toB(J['joint-l-hand']);elb=mh.toB(J['joint-l-elbow']);ax=(hand-elb)/np.linalg.norm(hand-elb)
 wr=lambda c:((np.array([abs(c[0]),c[1],c[2]])-hand)@ax)
-HEM=-.17
+KL=os.environ.get('KL');HEM=-.57 if KL else -.17
 W=sys.argv[1]
 # Tunika
 if W=='tunika':
@@ -65,4 +66,4 @@ if W=='stiefel':
       q=np.sign(co[:,0])==sd;c=mh.toB(J['joint-l-knee'])*[sd,1,1];co[q,0]+= (co[q,0]-co[q&(co[:,2]>-.46),0].mean())*.10*top[q];co[q,1]+=(co[q,1]-co[q&(co[:,2]>-.46),1].mean())*.10*top[q]
   s.data.vertices.foreach_set('co',co.ravel());s.data.update();cut(s,lambda c:c.z>-.425)
   o=s
-m=o.data;pickle.dump((np.array([v.co[:] for v in m.vertices]),[list(p.vertices) for p in m.polygons]),open('/tmp/work/c_%s.pkl'%W,'wb'))
+m=o.data;pickle.dump((np.array([v.co[:] for v in m.vertices]),[list(p.vertices) for p in m.polygons]),open(WK+'c_%s.pkl'%W,'wb'))

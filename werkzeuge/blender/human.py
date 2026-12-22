@@ -1,9 +1,11 @@
+import os;WK=os.environ.get('WK','/tmp/work/');FR=os.environ.get('SEX')=='f'
 import sys;sys.path.insert(0,'/tmp/work/bl')
 import bpy,bmesh,mh,rend,numpy as np,pickle,time,json
 from scipy.spatial import cKDTree
 rng=np.random.default_rng(7);T0=time.time()
 FACE=[('head/head-age-incr',.25),('chin/chin-bones-incr',.35),('cheek/l-cheek-bones-incr',.4),('cheek/r-cheek-bones-incr',.4),('nose/nose-curve-convex',.25),('expression/units/caucasian/mouth-corner-puller',.42),('mouth/mouth-lowerlip-volume-incr',.3),('mouth/mouth-upperlip-volume-incr',.3),('expression/units/caucasian/eye-left-opened-up',.25),('expression/units/caucasian/eye-right-opened-up',.25),('expression/units/caucasian/eyebrows-left-up',.25),('expression/units/caucasian/eyebrows-right-up',.25)]
 import os
+if FR:FACE=[('expression/units/caucasian/mouth-corner-puller',.32),('mouth/mouth-lowerlip-volume-incr',.45),('mouth/mouth-upperlip-volume-incr',.45),('mouth/mouth-scale-horiz-decr',.25),('chin/chin-width-decr',.45),('chin/chin-jaw-drop-decr',.3),('nose/nose-scale-horiz-decr',.45),('nose/nose-scale-vert-decr',.25),('nose/nose-hump-decr',.4),('expression/units/caucasian/eye-left-closure',.13),('expression/units/caucasian/eye-right-closure',.13),('cheek/l-cheek-volume-decr',.5),('cheek/r-cheek-volume-decr',.5),('cheek/l-cheek-bones-incr',.3),('cheek/r-cheek-bones-incr',.3),('head/head-scale-horiz-decr',.3),('head/head-age-decr',.3),('head/head-oval',.4)]
 FACE=[(n,w) for n,w in FACE if os.path.exists(mh.D+'targets/'+n+'.target.gz')]
 V,VT,F,FT,G,J=mh.male(FACE);B=mh.toB(V);rend.reset();sc=bpy.context.scene
 J={k:mh.toB(v) for k,v in J.items()}
@@ -58,15 +60,16 @@ head,_=sub('head',inhead)
 hl,_=sub('hands',lambda a:WB[a][:,[11,12]].sum(1).mean()>.25)
 eyes,_=sub('eyes',lambda a:True,('helper-l-eye','helper-r-eye'))
 def load(n):
-    v,p=pickle.load(open('/tmp/work/c_%s.pkl'%n,'rb'));return np.array(v),p
+    v,p=pickle.load(open(WK+'c_%s.pkl'%n,'rb'));return np.array(v),p
 def filt(v,p,fn):
     p=[f for f in p if fn(v[f].mean(0))];ids=sorted({i for f in p for i in f});m={i:k for k,i in enumerate(ids)};return v[ids],[[m[i] for i in f] for f in p]
 tv,tp=load('tunika');hv,hp=load('hose');sv,sp=load('stiefel')
+if os.environ.get('KL'):sv,sp=filt(sv,sp,lambda c:c[2]<-.515)   # unter dem Kleid nur Schuhe
 hv,hp=filt(hv,hp,lambda c:-.50<c[2]<-.02)
 for sdx in(-1,1):   # Hose im Schaft und unter dem Saum schlanker
     q=np.sign(hv[:,0])==sdx;kn=J['joint-l-knee'].copy();an=J['joint-l-ankle'];up=J['joint-l-upper-leg'];kn=kn*[sdx,1,1];an=an*[sdx,1,1];up=up*[sdx,1,1]
     z=hv[:,2];t=np.clip((kn[2]-z)/(kn[2]-an[2]),0,1)[:,None];axl=kn+(an-kn)*t;t2=np.clip((up[2]-z)/(up[2]-kn[2]),0,1)[:,None];axu=up+(kn-up)*t2;ax=np.where((z<kn[2])[:,None],axl,axu)
-    k=np.clip((-.40-z)/.04,0,1)*.42+np.clip((z+.17)/.05,0,1)*.10;hv[q]=(hv+(ax-hv)*k[:,None]*[1,1,0])[q]
+    k=np.clip((-.40-z)/.04,0,1)*.42+(np.clip((z+.25)/.06,0,1)*.38 if FR else np.clip((z+.17)/.05,0,1)*.10);hv[q]=(hv+(ax-hv)*k[:,None]*[1,1,0])[q]
 tun=rend.mesh('tunika',tv,tp);hos=rend.mesh('hose',hv,hp);sti=rend.mesh('stiefel',sv,sp)
 # Gürtel
 zb=.172;ang=np.linspace(0,2*np.pi,49)[:-1];band=[]
@@ -90,19 +93,27 @@ C=np.array([0,-.045,.80]);hs=B[[i for i in range(NB) if hw[i]>.6]];ht=cKDTree(hs
 co=np.array([v.co[:] for v in head.data.vertices]);nm=np.array([v.normal[:] for v in head.data.vertices])
 def elev(p):
     d=p-C;az=np.degrees(np.arctan2(np.abs(d[...,0]),-d[...,1]));el=np.degrees(np.arctan2(d[...,2],np.hypot(d[...,0],d[...,1])));return az,el
-def hairline(az):return np.interp(az,[0,25,45,62,80,95,110,125,150,180],[50,49,40,26,14,18,8,-22,-38,-41])
+def hairline(az):return np.interp(az,[0,25,45,62,80,95,110,125,150,180],[45,44,36,22,12,16,6,-24,-40,-43] if FR else [50,49,40,26,14,18,8,-22,-38,-41])
 def tri_sample(o,fn,n):
     me=o.data;me.calc_loop_triangles();t=np.array([x.vertices[:] for x in me.loop_triangles]);c=co[t].mean(1);k=fn(c);t=t[k];a=np.linalg.norm(np.cross(co[t[:,1]]-co[t[:,0]],co[t[:,2]]-co[t[:,0]]),axis=1);i=rng.choice(len(t),n,p=a/a.sum());u=rng.random((n,2));m=u.sum(1)>1;u[m]=1-u[m];w=np.c_[1-u.sum(1),u];return (co[t[i]]*w[...,None]).sum(1),(nm[t[i]]*w[...,None]).sum(1)
 cards={'V':[],'N':[],'UV':[],'F':[],'part':[]}
-def grow(P,N,flow,L,wd,seg,lift,part,grav=.35,strip=None):
+bk_=np.array([v.normal[:] for v in rend.mesh('kn',B[:NB],[a for a,g in zip(F,G) if g=='body']).data.vertices]);bt_=cKDTree(B[:NB]);bpy.data.objects.remove(bpy.data.objects['kn'])
+def grow(P,N,flow,L,wd,seg,lift,part,grav=.35,strip=None,fk=.25,body=0):
     for p,n in zip(P,N):
         n=n/np.linalg.norm(n);f=flow(p,n);l=L(p)*(.8+.4*rng.random());d=f*(1-lift)+n*lift;d/=np.linalg.norm(d);q=p-n*.002;pts=[q]
         for s in range(seg):
-            d=d+f*.25+np.array([0,0,-grav*.35]);d/=np.linalg.norm(d);q=q+d*l/seg;dist,ix=ht.query(q);o=(q-C);o/=np.linalg.norm(o);need=.0045+.006*min(1,(s+1)/seg*2)*lift*2
+            if body and s>0:o=(q-C)*[1,1,.25];o/=np.linalg.norm(o);d=d-o*max(0,d@o-.05);d/=np.linalg.norm(d)
+            d=d+f*fk+np.array([0,0,-grav*.35]);d/=np.linalg.norm(d);q=q+d*l/seg;dist,ix=ht.query(q);o=(q-C);o/=np.linalg.norm(o);need=.0045+.006*min(1,(s+1)/seg*2)*lift*2
             r=np.linalg.norm(hs[ix]-C)
             if np.linalg.norm(q-C)<r+need:q=C+o*(r+need)
+            if body:   # langes Haar liegt auf Nacken, Schultern und Rücken auf
+                for _ in range(2):
+                    ds,i4=bt_.query(q,k=4);nb=bk_[i4].mean(0);nb/=np.linalg.norm(nb);h_=(q-B[i4].mean(0))@nb;nd=body*(.6+.8*rng.random())+(.014 if q[2]<.66 else 0)
+                    if h_<nd:q=q+nb*(nd-h_)
             pts.append(q)
-        pts=np.array(pts);w=wd*(.75+.5*rng.random());col=strip if strip is not None else rng.integers(0,8);fl=rng.random()<.5;b0=len(cards['V'])
+        pts=np.array(pts)
+        if body and (pts[:,2].max()>hs[:,2].max()+.011 or np.abs(pts[:,0]).max()>.17):continue
+        w=wd*(.75+.5*rng.random());col=strip if strip is not None else rng.integers(0,8);fl=rng.random()<.5;b0=len(cards['V'])
         for s,q in enumerate(pts):
             tg=pts[min(s+1,seg)]-pts[max(s-1,0)];tg/=np.linalg.norm(tg)+1e-9;o=(q-C)/np.linalg.norm(q-C);sdv=np.cross(tg,o);sdv/=np.linalg.norm(sdv)+1e-9;k=w*(1 if s<seg else .55)/2
             for e in(-1,1):
@@ -114,9 +125,18 @@ def flowhair(p,n):
     fr=np.clip((-p[1]-.06)/.08,0,1);sw=np.array([.75*np.sign(p[0]+.012),.25,-.05]);d=d*(1-fr*.85)+sw*fr*.85;d=d-n*(d@n);d+=rng.normal(0,.16,3);return d/(np.linalg.norm(d)+1e-6)
 on=lambda c:(lambda a,e:e>hairline(a))(*elev(c))
 P,N=tri_sample(head,lambda c:on(c)&(c[:,2]>.72),430)
-grow(P,N,flowhair,lambda p:np.interp(p[2],[.74,.80,.86,.93],[.022,.038,.058,.060]),.019,4,.17,'haar')
-e=elev(np.array(co));k=np.abs(e[1]-hairline(e[0]))<3.5;ids=np.where(k&(co[:,2]>.73))[0];ids=rng.choice(ids,min(90,len(ids)),replace=False)
-grow(co[ids],nm[ids],flowhair,lambda p:np.interp(p[2],[.74,.80,.86,.93],[.012,.022,.05,.055]),.015,3,.22,'haar')
+if FR:   # schulterlang mit Scheitel
+    def ff(p,n):
+        s_=np.sign(p[0]+.012+rng.normal(0,.004));bk0=np.clip((p[1]+.03)/.07,0,1);d=np.array([s_*(.9-.78*bk0),.5-.2*bk0,-.35-.5*bk0]);d=d-n*(d@n);d+=rng.normal(0,.07,3);return d/np.linalg.norm(d)
+    P,N=tri_sample(head,lambda c:on(c)&(c[:,2]>.745),620);grow(P,N,ff,lambda p:np.interp(p[2],[.74,.80,.87,.93],[.17,.215,.265,.30]),.024,9,.10,'haar',grav=1.15,fk=.10,body=.007)
+    P,N=tri_sample(head,lambda c:on(c)&(np.abs(c[:,0]+.012)<.016)&(c[:,2]>.85),110);grow(P,N,ff,lambda p:.29,.026,9,.06,'haar',grav=1.15,fk=.10,body=.008)
+    ea=elev(np.array(co));ids=np.where((np.abs(ea[1]-hairline(ea[0]))<4)&(co[:,2]>.77))[0];ids=rng.choice(ids,min(80,len(ids)),replace=False)
+    grow(co[ids],nm[ids],ff,lambda p:np.interp(p[2],[.76,.80,.87,.93],[.16,.20,.25,.27]),.018,9,.14,'haar',grav=1.15,fk=.10,body=.006)
+else:
+  grow(P,N,flowhair,lambda p:np.interp(p[2],[.74,.80,.86,.93],[.022,.038,.058,.060]),.019,4,.17,'haar')
+if not FR:
+  e=elev(np.array(co));k=np.abs(e[1]-hairline(e[0]))<3.5;ids=np.where(k&(co[:,2]>.73))[0];ids=rng.choice(ids,min(90,len(ids)),replace=False)
+  grow(co[ids],nm[ids],flowhair,lambda p:np.interp(p[2],[.74,.80,.86,.93],[.012,.022,.05,.055]),.015,3,.22,'haar')
 # Brauen
 ey=J['joint-l-eye'];
 for sd in(-1,1):
@@ -124,7 +144,7 @@ for sd in(-1,1):
     for x,z in zip(px,pz):
         m=np.abs(co[:,0]-x)+np.abs(co[:,2]-z)*1.0+(co[:,1]>-.05)*9;i=np.argsort(m)[:4];y=co[i,1].mean();p=np.array([x,y-.0008,z]);n=nm[i].mean(0);b0=len(cards['V']);d=np.array([sd*.85,0,.38-abs(x)*9]);d/=np.linalg.norm(d);s2=np.cross(d,n);s2/=np.linalg.norm(s2)
         for a in(0,1):
-            for e2 in(-1,1):cards['V'].append(p+d*(a-.4)*.0125+n*.0012+s2*e2*.0042*(1-.3*abs(x)/.058));cards['N'].append(n/np.linalg.norm(n));cards['UV'].append([(rng.integers(0,2)+(.1 if e2<0 else .9))/8,1-a])
+            for e2 in(-1,1):cards['V'].append(p+d*(a-.4)*.0125+n*.0012+s2*e2*(.0027 if FR else .0042)*(1-.3*abs(x)/.058));cards['N'].append(n/np.linalg.norm(n));cards['UV'].append([(rng.integers(0,2)+(.1 if e2<0 else .9))/8,1-a])
         cards['F'].append([b0,b0+1,b0+3,b0+2]);cards['part'].append('braue')
 # Bart
 def beardmask(c):
@@ -132,8 +152,8 @@ def beardmask(c):
     k=(z<np.interp(az,[0,20,35,60,85],[.737,.737,.752,.785,.835]))&(z>np.interp(az,[0,40,90],[.700,.708,.75]))&(c[:,1]<-.045)&(az<92)
     m=(np.abs(z-(lipz-x*.25))<.0050)&(x<.034)&(c[:,1]<-.10);return k|m
 FY=co[(np.abs(co[:,0])<.02)&(np.abs(co[:,2]-.81)<.02),1].min();print('nase',FY)
-P,N=tri_sample(head,beardmask,620)
-grow(P,N,lambda p,n:np.array([np.sign(p[0])*1.1*(p[2]>.787),.04,-1.0])+rng.normal(0,.16,3),lambda p:.013 if p[2]>.787 else np.interp(p[2],[.72,.75,.83],[.024,.022,.010]),.0115,2,.13,'bart',grav=.3)
+if not FR:P,N=tri_sample(head,beardmask,620)
+if not FR:grow(P,N,lambda p,n:np.array([np.sign(p[0])*1.1*(p[2]>.787),.04,-1.0])+rng.normal(0,.16,3),lambda p:.013 if p[2]>.787 else np.interp(p[2],[.72,.75,.83],[.024,.022,.010]),.0115,2,.13,'bart',grav=.3)
 hc=np.array(cards['V']);print('Karten',len(cards['F']))
 haar=rend.mesh('haar',hc,cards['F'])
 # ---- vereinfachen, UV, Gewichte
@@ -171,7 +191,7 @@ for n,(k,r) in PL.items():
     uv=l.data.uv_layers[0].data;pad=.004
     for d in uv:u,v=d.uv;d.uv=(r[0]+pad+u*(r[2]-r[0]-2*pad),r[1]+pad+v*(r[3]-r[1]-2*pad))
 bpy.context.view_layer.update()
-pickle.dump(dict(J=J,BN=BN,cards={k:np.array(v) for k,v in cards.items()},B0=B0[:NB],B=B[:NB],WB=WB,ey=ey,zb=zb,hair=None,seam=SEAM),open('/tmp/work/hum.pkl','wb'))
+pickle.dump(dict(J=J,BN=BN,cards={k:np.array(v) for k,v in cards.items()},B0=B0[:NB],B=B[:NB],WB=WB,ey=ey,zb=zb,hair=None,seam=SEAM),open(WK+'hum.pkl','wb'))
 bm=bmesh.new();bm.from_mesh(tun.data);ed={}
 for e in bm.edges:
     if e.is_boundary:
@@ -193,5 +213,5 @@ for s0 in ed:
     inner=np.array([bm.verts[bm.verts[i].link_edges[0].other_vert(bm.verts[i]).index].co[:] for i in lp]).mean(0)
     vv=np.array([v.co[:] for v in bm.verts]);kd=cKDTree(vv);s1=kd.query(p+iw*.012)[0].mean();s2=kd.query(p-iw*.012)[0].mean();iw=iw if s1<s2 else -iw
     w=.020;tr.append((p,nn,iw,w,t/ .04))
-bm.free();print('Borten',len(tr),[len(x[0]) for x in tr]);pickle.dump(tr,open('/tmp/work/borten.pkl','wb'))
-bpy.ops.wm.save_as_mainfile(filepath='/tmp/work/hum.blend');print({n:len(l.data.polygons) for n,l in LO.items()},round(time.time()-T0),'s')
+bm.free();print('Borten',len(tr),[len(x[0]) for x in tr]);pickle.dump(tr,open(WK+'borten.pkl','wb'))
+bpy.ops.wm.save_as_mainfile(filepath=WK+'hum.blend');print({n:len(l.data.polygons) for n,l in LO.items()},round(time.time()-T0),'s')
