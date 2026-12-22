@@ -2,14 +2,14 @@
 // Mit Internet: holt immer die neueste Version (Updates kommen sofort an).
 // Ohne Internet: startet das Spiel aus dem Speicher.
 // Bei jedem Spiel-Update die Versionsnummer hier um 1 erhöhen.
-const CACHE = 'aschenkrone-v74';
+const CACHE = 'aschenkrone-v77';
 
 const FILES = [
   './',
   './index.html',
   './icons.js',
   './core.js',
-  './dungeon.js',
+  './dungeon-themen.js', './dungeon.js',
   './sound.js',
   './r2d.js',
   './r3d.js',

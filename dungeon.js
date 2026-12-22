@@ -1,4 +1,4 @@
-// ===== v74: Lange Dungeons – viele Räume, Gitter, Wellen, Zwischenboss, Abkürzung =====
+// ===== v77: Lange Dungeons – viele Räume, Gitter, Wellen, Zwischenboss, Abkürzung =====
 // Ein Dungeon mit Eintrag in PLAN bekommt einen eigenen, festen Grundriss statt des Standards aus core.js (dungeonMulti).
 // Koordinaten sind relativ zum Raum. Die Bosskammer muss die Mitte oben (w/2, 2.5) enthalten, dort setzt core.js den Endboss hin.
 (()=>{
@@ -9,7 +9,7 @@ const KEEP=45*60*1000;// so lange (ms) bleiben gesäuberte Räume nach dem Verla
 // hp/dmg: Leben und Schaden der Gegner · mobs: Anzahl je Welle · waves: zusätzliche (+) oder weniger (-) Wellen je Raum · traps: Anzahl der Fallen
 const TUNE={hp:1,dmg:1,mobs:1,waves:0,traps:1};
 const PLAN={
- hut:{at:[G.WW+8,1015],w:58,h:50,
+ hut:{w:58,h:50,
   // r: [x0,y0,x1,y1] · f: Boden · waves: Gegnergruppen nacheinander, '*' = Elite · rest: Rastfeuer · opt: freiwillig · tr: Anzahl Fallen (Plätze sucht placeTraps)
   rooms:[
    {id:'ent',n:'Stube',r:[24,42,34,49],f:'WOOD',tr:1,waves:[['zombie','spider']],props:['BARREL','CRATE','SHELF','TABLE'],pn:7},
@@ -34,7 +34,7 @@ const PLAN={
   rock:'tun',tk:{gan:['pendel','spike','gas','dart']},
   fixed:[['HEARTH',29,42],['BED',24,48],['BED',24,49],['PILLAR',18,18],['PILLAR',23,18],['PILLAR',28,18],['PILLAR',18,22],['PILLAR',23,22],['PILLAR',28,22],['PILLAR',21,3],['PILLAR',37,3],['PILLAR',21,8],['PILLAR',37,8],['ALTAR',29,0],['ALTAR',45,14],['CRYPT',39,17],['CRYPT',39,22],['CRYPT',51,22],['STALL',29,30],['STALL',30,30],['STALL',33,30],['STALL',34,30],['STALL',30,36],['STALL',31,36]]},
  // Saharim: Mittelpunkt mit Rastfeuer. Erst beide Schöpfwerke (West und Ost), dann hebt sich das Schleusentor.
- zisterne:{at:[G.WW+8,1070],w:62,h:46,
+ zisterne:{w:62,h:46,
   rooms:[
    {id:'ent',n:'Brunnenschacht',r:[25,38,37,45],f:'STONEF',tr:1,waves:[['skorpling','rat','rat']],props:['BARREL','SACK','ROCK','BONES'],pn:9},
    {id:'hub',n:'Große Zisterne',r:[20,22,42,34],f:'STONEF',tr:2,rest:[31,28],waves:[['skorpling','skorpling','tarantel'],['krabbler','rat','rat']],props:['BONES','ROCK','BARREL'],pn:8,msg:'Zwei Gitter heben sich. Räume beide Schöpfwerke, dann öffnet sich das Schleusentor.'},
@@ -55,7 +55,7 @@ const PLAN={
   rock:'wka',
   fixed:[['WATER',23,25,28,31],['WATER',34,25,39,31],['WATER',8,16,11,20],['WATER',51,16,54,20],['PILLAR',21,22],['PILLAR',41,22],['PILLAR',21,34],['PILLAR',41,34],['PILLAR',24,2],['PILLAR',38,2],['PILLAR',24,7],['PILLAR',38,7],['WATER',19,0,21,1],['WATER',41,0,43,1],['WHEEL',12,14],['WHEEL',50,14]]},
  // Morhaven: Weggabelung. Links wenige harte Gegner, rechts viele schwache und Fallen. Ein Weg genügt, beide lohnen sich.
- pestgruft:{at:[G.WW+8,1070],w:60,h:52,
+ pestgruft:{w:60,h:52,
   rooms:[
    {id:'ent',n:'Pesttor',r:[24,44,36,51],f:'STONEF',tr:1,waves:[['zombie','rat','rat']],props:['CRYPT','BONES','SACK'],pn:9},
    {id:'bei',n:'Beinhaus',r:[22,31,38,41],f:'STONEF',tr:2,rest:[30,33],waves:[['skeleton','skeleton','rat'],['skeleton','skarcher','rat']],props:['BONES','BONES','SHELF','CRYPT'],pn:18,msg:'Zwei Wege: links das Siechenhaus mit wenigen harten Gegnern, rechts der Rattengang mit vielen kleinen und Fallen.'},
@@ -74,12 +74,15 @@ const PLAN={
   tk:{rat:['spike','dart','bear']},
   fixed:[['ALTAR',30,15],['PEW',26,20],['PEW',27,20],['PEW',33,20],['PEW',34,20],['PEW',26,23],['PEW',27,23],['PEW',33,23],['PEW',34,23],['BED',4,32],['BED',4,33],['BED',4,38],['BED',4,39],['BED',14,31],['BED',14,32],['PILLAR',22,4],['PILLAR',38,4],['PILLAR',22,8],['PILLAR',38,8],['PILLAR',25,34],['PILLAR',35,34],['PILLAR',25,38],['PILLAR',35,38]]}};
 const need=(g,ok)=>g.any?g.need.some(ok):g.need.every(ok);
-G.DPLAN=PLAN;
+if(G.dungeonThemen)G.dungeonThemen(PLAN);G.DPLAN=PLAN;
 const at=(r,x,y)=>(r.y0+y)*W+r.x0+x;
 // Fallen verteilen: an Durchgängen, neben Truhen, an Wänden und auf Laufwegen, nie in der Raummitte.
 // Jede Falle lässt einen fallenfreien Weg zu allen Räumen und Truhen offen (bad = gefährliche Felder).
 const TPLACE={door:['spike','bear','ice','rune','fire','pit'],chest:['bear','gas','spike','thorn','rune','raven'],wall:['dart','fire','gas','spike','ice'],path:['pendel','spike','sand','raven','rune','thorn','pit','dart']};
 const foot=(k,x,y)=>{const o=[],a=k==='gas'||k==='raven'?[-1,-1,1,1]:k==='pendel'?[-1,0,1,0]:k==='sand'||k==='thorn'?[0,0,1,1]:[0,0,0,0];for(let j=a[1];j<=a[3];j++)for(let i=a[0];i<=a[2];i++)o.push([x+i,y+j]);return o;};
+// Schnelltest: Hängen die freien Nachbarn ringsum zusammen, kann ein gesperrtes Feld nichts abschneiden (spart die große Suche)
+const RING=[[0,-1],[1,-1],[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1]];
+const harmlos=(x,y,fr)=>{let n=0,geraden=0;const f=RING.map(([i,j])=>fr(x+i,y+j));for(let i=0;i<8;i++){if(f[i]&&!f[(i+1)%8])n++;if(!(i%2)&&f[i])geraden++;}return geraden>0&&(n===0||n===1&&![0,2,4,6].some(i=>f[i]&&!f[(i+7)%8]&&!f[(i+1)%8]&&geraden>1));};
 function placeTraps(r,D,Z,bad,kp){const {w,h}=D,b=r.b,dx=Math.floor(w/2);let sd=0;const rn=()=>h2(b.x*5+(sd++)*17,b.y*11+sd*3,4409);
  const fr=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&!SOLIDS[map[at(r,x,y)]];const no=[[dx,h-1,3],[dx,2,2]];
  for(const q of D.rooms){if(q.rest)no.push([q.rest[0],q.rest[1],3]);if(q.mini)no.push([q.mini.at[0],q.mini.at[1],2]);}
@@ -87,7 +90,7 @@ function placeTraps(r,D,Z,bad,kp){const {w,h}=D,b=r.b,dx=Math.floor(w/2);let sd=
   for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(fr(x,y)&&!bad.has(x+','+y)&&!seen.has(x+','+y))return false;
   return D.chests.every(([x,y])=>[[1,0],[-1,0],[0,1],[0,-1]].some(([i,j])=>seen.has((x+i)+','+(y+j))));};
  const put=(k,x,y,z)=>{const F=foot(k,x,y);if(F.some(([X,Y])=>!fr(X,Y)||no.some(n=>Math.max(Math.abs(X-n[0]),Math.abs(Y-n[1]))<n[2]))||r.traps.some(t=>Math.max(Math.abs(t.x-r.x0-x),Math.abs(t.y-r.y0-y))<3))return false;
-  for(const p of F)bad.add(p+'');if(!free()){for(const p of F)bad.delete(p+'');return false;}
+  const lk=F.length===1&&harmlos(x,y,(X,Y)=>fr(X,Y)&&!bad.has(X+','+Y))&&!D.chests.some(c=>Math.abs(c[0]-x)+Math.abs(c[1]-y)===1);for(const p of F)bad.add(p+'');if(!lk&&!free()){for(const p of F)bad.delete(p+'');return false;}
   const tr={k,x:r.x0+x,y:r.y0+y,ph:h2(x,y,77)*6,z:{x0:r.x0+z[0],y0:r.y0+z[1],x1:r.x0+z[2],y1:r.y0+z[3]}};
   if(k==='dart'){tr.dir=x-z[0]>z[2]-x?1:-1;tr.sx=r.x0+(tr.dir>0?z[0]:z[2]);tr.ex=r.x0+(tr.dir>0?z[2]:z[0]);}r.traps.push(tr);for(const p of F)kp(p[0],p[1],1);return true;};
  const all=(D.kinds||G.DTRAP[r.id]||['spike','dart','gas']).filter(k=>k!=='rock');
@@ -110,8 +113,6 @@ function placeTraps(r,D,Z,bad,kp){const {w,h}=D,b=r.b,dx=Math.floor(w/2);let sd=
 function build(r,D){const tu=r.tune=Object.assign({},TUNE,D.tune);
  for(const q of D.rooms){if(!q.waves.length||q.mini)continue;const n=Math.max(1,q.waves.length+tu.waves),a=q.waves;q.waves=Array.from({length:n},(_,i)=>{const v=a[Math.min(i,a.length-1)];return Array.from({length:Math.max(1,Math.round(v.length*tu.mobs))},(_,j)=>v[j%v.length]);});}
  const {w,h}=D,b=r.b,wl=T.SWALL;
- // Alten Platz leeren, damit dort nichts Unerreichbares übrig bleibt
- for(let y=-1;y<=r.h;y++)for(let x=-1;x<=r.w;x++)map[at(r,x,y)]=T.VOID;
  r.x0=D.at[0]+1;r.y0=D.at[1]+1;r.w=w;r.h=h;r.floor=T.STONEF;r.chests=[];r.traps=[];r.long=D;r.multi=1;r.sp=[];
  for(let y=-1;y<=h;y++)for(let x=-1;x<=w;x++)map[at(r,x,y)]=wl;
  const dx=Math.floor(w/2);r.door={tx:r.x0+dx,ty:r.y0+h};map[at(r,dx,h)]=T.DOOR;
@@ -135,7 +136,7 @@ function build(r,D){const tu=r.tune=Object.assign({},TUNE,D.tune);
  let sd=0;const rn=()=>h2(b.x*7+(sd++)*13,b.y*3+sd*5,2973);
  for(const q of D.rooms){const z=Z[q.id];for(let i=0;i<q.pn*1.7;i++){let x=z.x0+Math.floor(rn()*(z.x1-z.x0+1)),y=z.y0+Math.floor(rn()*(z.y1-z.y0+1));const t=T[q.props[Math.floor(rn()*q.props.length)]];
    if(SOLIDS[t]&&rn()<.7){if(rn()<.5)x=rn()<.5?z.x0:z.x1;else y=rn()<.5?z.y0:z.y1;}// das meiste steht an der Wand
-   if(keep.has(x+','+y)||solid(x,y))continue;const old=map[at(r,x,y)];S(x,y,t);if(SOLIDS[t]&&!whole())S(x,y,old);}}
+   if(keep.has(x+','+y)||solid(x,y))continue;const old=map[at(r,x,y)];const lk=!SOLIDS[t]||harmlos(x,y,(X,Y)=>X>=0&&Y>=0&&X<w&&Y<h&&!solid(X,Y)&&!bad.has(X+','+Y));S(x,y,t);if(!lk&&!whole())S(x,y,old);}}
  r.okReach=whole();
  // Sichtbarkeit: Wände gehören zu allen Räumen, an die sie grenzen
  const vm2=vm.slice();for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(vm[y*w+x])continue;let m=0;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const nx=x+i,ny=y+j;if(nx>=0&&ny>=0&&nx<w&&ny<h)m|=vm[ny*w+nx];}vm2[y*w+x]=m;}
@@ -143,7 +144,10 @@ function build(r,D){const tu=r.tune=Object.assign({},TUNE,D.tune);
  r.vmask=vm2;r.zid=zid;r.zrect=D.rooms.map(q=>Z[q.id]);r.zones=D.rooms.map(q=>[...q.r,q.n]);
  r.rests=D.rooms.filter(q=>q.rest).map(q=>({x:r.x0+q.rest[0],y:r.y0+q.rest[1]}));
  delete r._f;delete r._fk;}
-for(const id in PLAN){const b=BUILD.find(q=>q.id===id);if(b&&b.room&&b.room.dungeon)build(b.room,PLAN[id]);}
+// Alte Plätze erst alle leeren, dann die langen Dungeons in einem Raster rechts neben der Welt anlegen (4 Spalten, je 64x54 Felder)
+const DA=Object.keys(PLAN).map(id=>BUILD.find(q=>q.id===id)).filter(b=>b&&b.room&&b.room.dungeon);
+for(const {room:r} of DA)for(let y=-1;y<=r.h;y++)for(let x=-1;x<=r.w;x++)map[at(r,x,y)]=T.VOID;
+DA.forEach((b,i)=>{const D=PLAN[b.id];D.at=[G.WW+8+(i%4)*64,790+Math.floor(i/4)*54];build(b.room,D);});
 
 // ---- Ablauf
 const zoneAt=(r,px,py)=>{const x=Math.floor(px/TILE)-r.x0,y=Math.floor(py/TILE)-r.y0;return x<0||y<0||x>=r.w||y>=r.h?-1:r.zid[y*r.w+x];};
@@ -164,6 +168,9 @@ const puff=(x,y)=>{for(let i=0;i<10;i++)G.parts.push({x:x+rnd(-12,12),y:y+rnd(-8
 function spawnWave(r,k,i){const kinds=r.long.rooms[k].waves[i],sp=spots(r,k,kinds.length);kinds.forEach((kk,j)=>{const el=kk[0]==='*',t=el?kk.slice(1):kk,m=G.mkMonster(t,r.lvl,sp[j][0],sp[j][1]);
   m.room=r.id;m.passive=false;m.flee=0;m.hid=0;m.dz=k;m.xp=Math.max(1,Math.round(m.xp*.6));m.maxhp=m.hp=Math.round(m.maxhp*r.tune.hp);m.dmg*=r.tune.dmg;// mehr Gegner als früher, deshalb weniger Erfahrung je Gegner
   if(el){m.elite=1;m.maxhp=m.hp=Math.round(m.maxhp*1.7);m.dmg*=1.15;m.xp=Math.round(m.xp*1.8);m.scale*=1.18;m.r=Math.round(m.r*1.15);m.name='Elite-'+m.name;}
+  // Sehr zähe Arten (Golem, Troll) etwas zurücknehmen, weil hier viele nacheinander kommen
+  const mt=G.MT[t],cap=r.long.cap&&r.long.cap[t]||[1.6,1.35];if(mt.hp>cap[0])m.maxhp=m.hp=Math.round(m.maxhp*cap[0]/mt.hp);if(mt.dmg>cap[1])m.dmg*=cap[1]/mt.dmg;
+  if(mt.ai==='ranged'&&m.spd>85)m.spd=85;// sonst laufen flinke Schützen im geschlossenen Raum endlos davon
   if(i>0){m.aggro=true;m.provoked=true;puff(m.x,m.y);}G.mons.push(m);});}
 function wake(r,k){const s=r.st[k],q=r.long.rooms[k];s.on=true;
  if(q.mini){const c=q.mini,m=G.mkMini(c.base,r.lvl+1,(r.x0+c.at[0]+.5)*TILE,(r.y0+c.at[1]+.5)*TILE);m.name=c.name;m.maxhp=m.hp=Math.round(m.maxhp*c.hp*r.tune.hp);m.dmg*=c.dmg*r.tune.dmg;Object.assign(m.B,{abil:c.abil,minion:c.minion});m.room=r.id;m.dz=k;m.dmini=1;G.mons.push(m);G.toast(`${c.name} versperrt dir den Weg!`,'#ff8a65',true);G.sfx('aggro',{type:'boss'});}
