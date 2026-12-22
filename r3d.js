@@ -975,17 +975,20 @@ function drawChar(px,py,o){const lnG=o.mon?0:o.swing>0?Math.sin((1-o.swing/.22)*
  B=Bb;
  // Arme
  const arm=o.skel?skin:C(o.arm||o.plate||o.body);const aw=(o.skel?.024:.046)*(o.fem?.9:1)*(o.build==='broad'?1.12:1)*(btp==='musc'?1.38:btp==='fat'?1.3:btp==='slim'?.86:1);const shX=TW[0]*tsX+aw*(o.plate?1.35:1.05),abd=o.skel?.06:Math.max(.08,Math.min(.5,Math.atan2(TW[1]*tsX*(o.plate||btp==='fat'?1.18:1.08)+aw*1.4-shX,.47)));
- const laR=zf||o.robe?-1.1:o.sitLegs?-.9:-sw*.5,laA=o.climb?-2.7+Math.sin(G.time*6)*.4:o.mon?(o.windup>0?laR+((o.sdir===0||o.wkind==='none'||!o.wkind?-2.5:-1.5)-laR)*o.windup:o.swing>0?-.9:laR):o.windup?-2.5:laR;const la=mTRS(-shX,shY-.05,hunch*.05,0,laA,o.robe||zf?0:abd,1,1,1);
+ // Gegner mit Bogen: bo läuft beim Spannen von 0 bis 1, ein Arm hält den Bogen hoch, der andere zieht die Sehne ans Kinn
+ const lh=o.wkind==='bow'||o.wkind==='longbow',bo=o.mon&&lh?o.swing>0?1:Math.max(+o.windup||0,(o.settle||0)**2):0;
+ const laR=zf||o.robe?-1.1:o.sitLegs?-.9:-sw*.5,laA=bo?laR+(-1.5-laR)*bo:o.climb?-2.7+Math.sin(G.time*6)*.4:o.mon?(o.windup>0?laR+((o.sdir===0||o.wkind==='none'||!o.wkind?-2.5:-1.5)-laR)*o.windup:o.swing>0?-.9:laR):o.windup?-2.5:laR;const la=mTRS(-shX,shY-.05,hunch*.05,0,laA,o.robe||zf?0:abd,1,1,1);
  const drawArm=(piv,eb,sd)=>{const Bs=B;B=mMul(Bs,piv);if(o.skel)segF(0,.02,0,0,-.25,0,aw,arm);else segM(U.uarm,0,.03,0,0,-.25,0,aw*1.08,arm);part(U.sph,0,-.25,0,0,0,0,aw*1.55,aw*1.6,aw*1.6,arm);const W=[0,-.25-.235*Math.cos(eb),.235*Math.sin(eb)];if(o.skel)segF(0,-.25,0,W[0],W[1],W[2],aw*.86,arm);else segM(U.farm,0,-.25,0,W[0],W[1],W[2],aw*.98,arm);
   const hd=[0,-Math.cos(eb),Math.sin(eb)];if(o.skel)seg(U.sph,W[0],W[1],W[2],W[0]+hd[0]*.1,W[1]+hd[1]*.1,W[2]+hd[2]*.1,.07,.055,skin);else{const gl=o.glove?C(o.glove):skin;seg(U.sph,W[0],W[1]+hd[1]*.005,W[2],W[0],W[1]+hd[1]*.075,W[2]+hd[2]*.075,.045,.07,gl);seg(U.rbox,W[0],W[1]+hd[1]*.06,W[2]+hd[2]*.06,W[0],W[1]+hd[1]*.13,W[2]+hd[2]*.13+.008,.034,.062,gl);seg(U.sph,W[0]-sd*.012,W[1]+hd[1]*.03,W[2]+hd[2]*.03+.035,W[0]-sd*.016,W[1]+hd[1]*.085,W[2]+hd[2]*.085+.045,.026,.026,gl);}B=Bs;return W;};
- const ebL=o.climb?.2:zf||o.robe?.35:o.sitLegs?.6:mv?.25+Math.max(0,sw)*.35:.18;const WL=drawArm(la,ebL,-1);
- const lh=o.wkind==='bow'||o.wkind==='longbow';if(lh)weapon(mMul(la,mTRS(0,WL[1],WL[2]+.05,0,-1.2-ebL,0,1,1,1)),o.wkind,o.wc);
+ const ebL=bo>.5?.06:o.climb?.2:zf||o.robe?.35:o.sitLegs?.6:mv?.25+Math.max(0,sw)*.35:.18;const WL=drawArm(la,ebL,-1);
+ if(lh)weapon(mMul(la,mTRS(0,WL[1],WL[2]+.05,0,-1.2-ebL+(2.7+ebL)*bo,0,1,1,1)),o.wkind,o.wc);
  let rx=.15+sw*.5,sweep=0,wrx=-1.2;const thr=o.wkind==='spear'||o.wkind==='halberd'||(o.wkind&&o.wkind.indexOf('tome')===0)||o.wkind==='crossbow';if(thr&&!o.swing)rx=-.6;if(zf&&!o.swing)rx=-1.45;if(o.windup&&!o.mon){rx=-2.6;sweep=.3;}if(o.swing>0){const p=1-o.swing/.22,wk=o.wkind;rx=-1.45;sweep=thr?0:1.2-p*2.6;wrx=0;if(wk==='axe'||wk==='mace'||wk==='warhammer'){sweep=.15;rx=p<.35?-1.45-p/.35*1.5:-2.95+(p-.35)/.65*2.3;wrx=-.3;}else if(wk==='dagger'){sweep=.5-p;rx=-1.5+Math.sin(p*Math.PI)*-.2;}else if(wk==='greatsword'||wk==='scythe'||wk==='flail'){sweep=1.7-p*3.4;rx=-1.3;}
   if(o.sdir===-1&&!thr)sweep=-sweep;else if(o.sdir===0&&!thr){sweep=.1;rx=p<.3?-1.45-p/.3*1.6:-3.05+(p-.3)/.7*2.6;wrx=-.3;}}
  // Gegner: Ausholen und Ausklang gehen fließend ineinander über (o.windup und o.settle laufen von 0 bis 1)
- if(o.mon&&!thr){const top=o.sdir===0||o.wkind==='axe'||o.wkind==='mace'||o.wkind==='warhammer',sd=o.sdir===-1?-1:1;if(o.swing>0){if(top){const p=1-o.swing/.22;rx=-3+p*2.5;sweep=.12;wrx=-.3;}}else if(o.windup>.01){const k=o.windup;rx+=((top?-3:-1.45)-rx)*k;sweep=(top?.12:1.35*sd)*k;wrx=-1.2+(top?.9:1.2)*k;}else if(o.settle>0){const k=o.settle*o.settle;rx+=((top?-.5:-1.45)-rx)*k;sweep=(top?.12:-1.3*sd)*k;wrx=-1.2+(top?.9:1.2)*k;}}
+ if(bo){rx+=(-1.05-rx)*bo;sweep=-.25*bo;}
+ else if(o.mon&&!thr){const top=o.sdir===0||o.wkind==='axe'||o.wkind==='mace'||o.wkind==='warhammer',sd=o.sdir===-1?-1:1;if(o.swing>0){if(top){const p=1-o.swing/.22;rx=-3+p*2.5;sweep=.12;wrx=-.3;}}else if(o.windup>.01){const k=o.windup;rx+=((top?-3:-1.45)-rx)*k;sweep=(top?.12:1.35*sd)*k;wrx=-1.2+(top?.9:1.2)*k;}else if(o.settle>0){const k=o.settle*o.settle;rx+=((top?-.5:-1.45)-rx)*k;sweep=(top?.12:-1.3*sd)*k;wrx=-1.2+(top?.9:1.2)*k;}}
  if(o.climb){rx=-2.7-Math.sin(G.time*6)*.4;sweep=0;}if(o.sitLegs&&!(o.swing>0)){rx=-.9;}const tz=thr&&o.swing>0?Math.sin((1-o.swing/.22)*Math.PI)*.42:0;const ra=mMul(mTRS(shX,shY-.05,tz+hunch*.05,sweep,0,0,1,1,1),mTRS(0,0,0,0,rx,o.robe||zf||o.swing>0?0:-abd,1,1,1));
- const ebR=o.swing>0||o.windup?.08:o.wkind&&o.wkind!=='none'?.3:(zf||o.robe?.35:mv?.25+Math.max(0,-sw)*.35:.18);const WR=drawArm(ra,ebR,1);
+ const ebR=bo?.3+1.6*bo:o.swing>0||o.windup?.08:o.wkind&&o.wkind!=='none'?.3:(zf||o.robe?.35:mv?.25+Math.max(0,-sw)*.35:.18);const WR=drawArm(ra,ebR,1);
  if(o.wkind&&!lh&&o.wkind!=='none'){const pole=o.wkind==='spear'||o.wkind==='halberd',tm=o.wkind.indexOf('tome')===0||o.wkind==='crossbow';weapon(mMul(ra,mTRS(0,WR[1]+.02,WR[2],0,(o.wkind==='staff'?1.25:(pole||tm)?-1.5:wrx)-ebR,0,1,1,1)),o.wkind,o.wc||'#9aa0a6',o.guard);}
  curFl=0;CMA=_cma;}
 
