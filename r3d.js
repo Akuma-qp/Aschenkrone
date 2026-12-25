@@ -1715,6 +1715,7 @@ function drawGhost(m){const vr=m.var||(m.t&&m.t.var);if(vr==='dust'||vr==='ember
 function inView(cx,cy){const v=VP,x0=cx*CH,z0=cy*CH,x1=Math.min(x0+CH,W),z1=Math.min(z0+CH,H);let l=0,r=0,b=0,t=0,n=0,cnt=0;
  for(const x of [x0,x1])for(const z of [z0,z1])for(const y of [-2,5]){cnt++;const cX=v[0]*x+v[4]*y+v[8]*z+v[12],cY=v[1]*x+v[5]*y+v[9]*z+v[13],cW=v[3]*x+v[7]*y+v[11]*z+v[15];if(cW<=0.01){n++;continue;}if(cX<-cW*1.1)l++;if(cX>cW*1.1)r++;if(cY<-cW*1.1)b++;if(cY>cW*1.1)t++;}
  return !(l===cnt||r===cnt||b===cnt||t===cnt||n===cnt);}
+R.grafik=()=>{if(!gl)return'';const e=gl.getExtension('WEBGL_debug_renderer_info');return gl.getParameter(e?e.UNMASKED_RENDERER_WEBGL:gl.RENDERER)+', gezeichnet '+cv.width+' x '+cv.height;};
 R.render=function(){if(!gl||R.lost)return;const P=G.P;if(++bildNr%600===0)haltungen.clear();{const np=getProg();if(np!==progM){progM=np;for(const u of UN)L[u]=gl.getUniformLocation(np,u);}gl.useProgram(progM);lastMO=-1;gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,nzTex);}
  const q=G.settings.quality;fogFar={low:24,mid:34,high:46}[q]||34;const RDs=G.settings.rd,RDv=RDs&&RDs!=='auto'?(RDs==='0'?160:+RDs):0;if(RDv)fogFar=RDv;
  const asp=VW/VH,zm={near:.78,normal:1,far:1.3}[G.settings.zoom]||1,k=zm*(asp<1?1+(1-asp)*.85:1),fov=asp<1?Math.min(1.3,2*Math.atan(Math.tan(.45)/asp)):.8;

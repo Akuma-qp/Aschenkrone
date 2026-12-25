@@ -427,6 +427,10 @@ body:not(.pc) #bRotL,body:not(.pc) #bRotR,body:not(.pc) #bTiltU,body:not(.pc) #b
   <div class="slabel">Dynamische Auflösung</div>
   <div class="seg" data-k="dynres"><button data-v="1">An</button><button data-v="0">Aus</button></div>
   <div class="snote">Senkt die Auflösung kurz automatisch, wenn das Spiel ruckelt.</div>
+  <div class="slabel">📊 Leistungstest</div>
+  <button class="btn" id="ltStart">Test starten (20 Sekunden)</button>
+  <div class="snote" style="margin-top:6px">Misst, wie flüssig das Spiel auf deinem Gerät läuft. Lauf dabei ganz normal herum, danach erscheint hier das Ergebnis.</div>
+  <div id="ltErg" class="snote" style="display:none"><textarea readonly rows="7" style="width:100%;box-sizing:border-box;font:12px monospace"></textarea><button class="btn" id="ltCopy">📋 Kopieren</button></div>
 <div class="slabel">👁 Sichtweite (Render-Distanz)</div>
   <div class="seg" data-k="rd"><button data-v="auto">Auto</button><button data-v="25">25 m</button><button data-v="50">50 m</button><button data-v="100">100 m</button><button data-v="0">Unbegrenzt</button></div>
   <div class="snote">Alles außerhalb wird nicht gezeichnet und Gegner dort ruhen im Energiesparmodus. Weniger Sichtweite = flüssiger. „Auto“ richtet sich nach der Grafikqualität.</div>
