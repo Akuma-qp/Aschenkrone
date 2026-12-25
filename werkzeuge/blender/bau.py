@@ -47,6 +47,11 @@ class Teil:
         s.n += o.n
         return s
 
+    def farben_ab_eins(s):
+        """Platz 0, 1, 2 beim Bauen wird zu den drei wählbaren Farben (1, 2, 3); sonst ist Platz 0 die feste Farbe der Textur"""
+        s.G = [g + 1 for g in s.G]
+        return s
+
     # ---- Flächen
     def fl(s, f, nu, nv, feld, ur=(0, 1), vr=(0, 1), stoff=None, platz=0, glatt=True):
         """Netz f(u,v) (u rechts, v nach UNTEN 0..1), Textur ur x vr im Feld"""
@@ -1119,6 +1124,95 @@ def kiste():
 T['kiste'] = kiste
 
 
+def bandeisen(t, P, q, d=.012, platz=1):
+    """flaches Eisenband entlang der Punkte P = (y, z) an der Stelle q = (x0, x1), steht d über"""
+    P = np.array(P, float); n = np.gradient(P, axis=0); n = np.stack([n[:, 1], -n[:, 0]], -1); n /= np.linalg.norm(n, axis=1, keepdims=True); A = P + n * d
+    x0, x1 = q
+    for i in range(len(P) - 1):
+        (y0, z0), (y1, z1), (b0, c0), (b1, c1) = A[i], A[i + 1], P[i], P[i + 1]
+        t.quad([(x0, y0, z0), (x0, y1, z1), (x1, y1, z1), (x1, y0, z0)], 'misc', (.1, .4), (.1, .4), METALL, platz)
+        t.quad([(x0, b0, c0), (x0, b1, c1), (x0, y1, z1), (x0, y0, z0)], 'misc', (.1, .2), (.1, .2), METALL, platz)
+        t.quad([(x1, y0, z0), (x1, y1, z1), (x1, b1, c1), (x1, b0, c0)], 'misc', (.1, .2), (.1, .2), METALL, platz)
+
+
+TB, TH, TD = .70, .34, .46                                                      # Truhe: Breite, Höhe, Tiefe
+
+
+def truhe():
+    """offener Kasten mit Eisenbändern und Schloss, Front nach +z. 1 Holz, 2 Eisen, 3 Schloss"""
+    t = Teil(); w, h, d = TB / 2, TH, TD / 2
+    for a, (b, e) in enumerate(((w, d), (d, w), (w, d), (d, w))):
+        u = Teil()
+        u.fl(lambda p, v: ((p * 2 - 1) * b, h * (1 - v) + .02 * v, e - .012 * v), 6, 3, 'bretter', (.05, .05 + b * 1.7), (.1, .1 + h * 1.6), platz=0)
+        u.fl(lambda p, v: ((1 - p * 2) * (b - .035), h * (1 - v) + .05 * v, e - .035), 1, 1, 'bretter', (.05, .5), (.2, .6), platz=0)
+        u.quad([(-b, h, e - .035), (-b, h, e), (b, h, e), (b, h, e - .035)], 'balken', (.1, .2), (.1, .8), None, 0)
+        u.balken((-b, .035, e), (b, .035, e), .035, .07, 0, krumm=0)
+        for q in (-1, 1):
+            bandeisen(u, [(h, e), (h * .5, e - .006), (0, e + .008)], (q * b - (.05 if q > 0 else 0), q * b + (0 if q > 0 else .05)))
+        if a % 2 == 0:
+            for q in (-.17, .17):
+                bandeisen(u, [(h, e), (h * .5, e - .006), (0, e + .010)], (q - .025, q + .025))
+        else:
+            u.rohr([(-.07, h * .66, e), (-.065, h * .60, e + .035), (0, h * .56, e + .045), (.065, h * .60, e + .035), (.07, h * .66, e)], .011, n=5, platz=1)
+        c, si = math.cos(a * PI / 2), math.sin(a * PI / 2)
+        t.merge(u, [[c, 0, si], [0, 1, 0], [-si, 0, c]])
+    bandeisen(t, [(h * .95, d + .012), (h * .70, d + .012), (h * .45, d + .012)], (-.075, .075), .012, 2)
+    t.quad([(-.075, h * .95, d), (-.075, h * .95, d + .024), (.075, h * .95, d + .024), (.075, h * .95, d)], 'misc', (.1, .4), (.1, .2), METALL, 2)
+    t.block((0, h * .66, d + .031), (.022, .05, .008), 'misc', 1, GLAS, fase=.002)
+    t.quad([(-w + .03, .05, -d + .03), (-w + .03, .05, d - .03), (w - .03, .05, d - .03), (w - .03, .05, -d + .03)], 'bretter', (.1, .8), (.1, .6), None, 0)
+    return t
+
+
+def truhendeckel():
+    """gewölbter Deckel, Scharnier im Ursprung, reicht nach +z. Farben wie truhe"""
+    t = Teil(); w, D, H = TB / 2 + .012, TD + .024, .17
+    P = lambda v: (.05 * min(1, v * 9, (1 - v) * 9) + (H - .05) * math.sin(PI * v) ** .8, D / 2 - D / 2 * math.cos(PI * v) ** 1 if 0 < v < 1 else (0. if v <= 0 else D))
+    t.fl(lambda u, v: ((u * 2 - 1) * w,) + P(v), 8, 14, 'bretter', (.05, 1.2), (.05, 1.1), platz=0)
+    t.fl(lambda u, v: ((1 - u * 2) * (w - .03),) + tuple(np.array(P(v)) * [.80, .90] + [0, D * .05]), 2, 8, 'bretter', (.05, .9), (.1, .8), platz=0)
+    for q in (-1, 1):
+        for i in range(10):
+            a, b = P(i / 10), P((i + 1) / 10); m = (0, D / 2)
+            K = [(q * w,) + a, (q * w,) + m, (q * w,) + m, (q * w,) + b]; K = K if q < 0 else K[::-1]
+            t.quad(K, 'bretter', (.1 + a[1] * 1.5, .1 + b[1] * 1.5), (.2, .5), None, 0)
+        bandeisen(t, [P(v) for v in np.linspace(0, 1, 13)], (q * w - (.05 if q > 0 else 0), q * w + (0 if q > 0 else .05)))
+        bandeisen(t, [P(v) for v in np.linspace(0, 1, 13)], (q * .17 - .025, q * .17 + .025))
+    bandeisen(t, [(.075, D - .004), (0, D + .012), (-.055, D + .034)], (-.035, .035), .010, 2)
+    return t
+
+
+T['truhe'], T['truhendeckel'] = lambda: truhe().farben_ab_eins(), lambda: truhendeckel().farben_ab_eins()
+
+
+def briefkasten():
+    """Holzkasten mit Schindeldach auf einem Pfosten, Einwurf vorn (+z). 1 Kasten, 2 Holz, 3 Eisen"""
+    t = Teil(); b, d, y0, y1 = .17, .12, .74, .98
+    t.balken((0, -.25, 0), (0, y0, 0), .085, .085, 1, up=(1, 0, 0))
+    t.balken((0, .50, .02), (0, .72, .12), .045, .05, 1, up=(1, 0, 0), krumm=0)
+    t.block((0, y0 - .012, .01), (.42, .03, .32), 'bretter', 1, fase=.008)
+    for a, (p, e) in enumerate(((b, d), (d, b), (b, d), (d, b))):
+        u = Teil(); u.fl(lambda q, v: ((q * 2 - 1) * p, y1 * (1 - v) + y0 * v, e), 3, 3, 'bretter', (.1, .1 + p * 2.4), (.1, .6), platz=0)
+        for q in (-1, 1):
+            u.balken((q * p, y0, e), (q * p, y1, e), .028, .028, 1, up=(1, 0, 0), krumm=0, enden=False, seg=1)
+        if a % 2:
+            u.add([(-p, y1, e), (p, y1, e), (0, y1 + .10, e)], uvc('bretter', [.1, .5, .3], [.5, .5, .2]), [(0, 1, 2)], HOLZ, 0)
+        c, s = math.cos(a * PI / 2), math.sin(a * PI / 2); t.merge(u, [[c, 0, s], [0, 1, 0], [-s, 0, c]])
+    for q in (1, -1):
+        for i in range(2):
+            z0, z1 = (.005 + i * .085, .11 + i * .085); f = lambda z: y1 + .125 - z * .74 + .012 * (1 - i)
+            K = [(-.225, f(z0), q * z0), (-.225, f(z1), q * z1), (.225, f(z1), q * z1), (.225, f(z0), q * z0)]
+            K2 = [(-.225, f(z1), q * z1), (-.225, f(z1) - .02, q * z1), (.225, f(z1) - .02, q * z1), (.225, f(z1), q * z1)]
+            for Q in (K, K2):
+                t.quad(Q if q > 0 else Q[::-1], 'schindel', (.05, .5), (.1 + .3 * i, .38 + .3 * i), HOLZ, 1)
+            t.quad(([(x, y - .02, z) for x, y, z in K])[::-1] if q > 0 else [(x, y - .02, z) for x, y, z in K], 'bretter', (.1, .6), (.1, .3), HOLZ, 1)
+    t.block((0, y1 - .055, d + .004), (.19, .022, .014), 'misc', 2, GLAS, fase=.003)
+    t.block((0, y1 - .030, d + .012), (.23, .035, .012), 'misc', 2, METALL, fase=.004)
+    t.dreh([(0, .022), (.016, .014), (.018, 0)], 'misc', 8, wdh=1, stoff=METALL, platz=2, c=(.10, y0 + .09, d + .006))
+    return t
+
+
+T['briefkasten'] = lambda: briefkasten().farben_ab_eins()
+
+
 def holzstoss():
     """Scheitholz 1,2 breit, 0,7 hoch, Stirnseiten nach +z"""
     t = Teil()
@@ -1990,6 +2084,119 @@ def ortstor(art='holz'):
 
 T['tor_holz'], T['tor_stein'], T['tor_lehm'] = (lambda: ortstor('holz')), (lambda: ortstor('stein')), (lambda: ortstor('lehm'))
 
+
+# ---------------------------------------------------------------- Innenräume: Böden, Wände, Türrahmen
+IH = 2.12                                                                       # Wandhöhe innen
+
+
+def dielen(art):
+    """Holzdielen in x-Richtung, eine Kachel. Jede zweite Reihe stößt in der Mitte der Kachel, so läuft der Boden über Kacheln weiter. 1, 2, 3 drei Holztöne"""
+    t = Teil(); n = 5; b = 1 / n
+    for i in range(n):
+        z0 = -.5 + i * b; halb = (i + art) % 2
+        for x0, x1 in ((-.5, 0), (0, .5)) if halb else ((-.5, .5),):
+            r = np.random.default_rng(i * 17 + (0 if halb else art * 5)); v0 = r.uniform(0, .72); u0 = 0 if not halb else (.5 if x0 < 0 else 0)
+            pl = 1 + (i * 2 + art + (1 if halb and x0 >= 0 else 0)) % 3
+            f = .008 if FEIN else 0; h = r.uniform(-.0035, .0015) if FEIN else 0
+            e0, e1 = (0 if halb and x0 < 0 else f), (0 if halb and x0 >= 0 else f)
+            a, c, p, q = x0 + e0, x1 - e1, z0 + f, z0 + b - f
+            U = lambda x, z: (u0 + (x - x0), v0 + (z - z0) * 1.15)
+            E = [(a, h, p), (a, h, q), (c, h, q), (c, h, p)]
+            t.add(E, uvc('balken', [U(x, z)[0] for x, _, z in E], [U(x, z)[1] for x, _, z in E]), [(0, 1, 2), (0, 2, 3)], HOLZ, pl)
+            if FEIN:                                                            # Fugen
+                for A, B_ in (((a, q), (c, q)), ((c, p), (a, p))):
+                    s = 1 if A[1] > p + .01 else -1
+                    G = [(A[0], h, A[1]), (A[0], -.022, A[1] + s * f), (B_[0], -.022, B_[1] + s * f), (B_[0], h, B_[1])]
+                    t.add(G, uvc('balken', [.1, .1, .6, .6], [v0, v0 + .02, v0 + .02, v0]), [(0, 1, 2), (0, 2, 3)], HOLZ, pl)
+                for x, s in ((a, -1), (c, 1)):
+                    if (s < 0 and e0) or (s > 0 and e1):
+                        G = [(x, h, p), (x + s * f, -.022, p), (x + s * f, -.022, q), (x, h, q)]
+                        t.add(G if s < 0 else G[::-1], uvc('balken', [.1, .12, .12, .1], [v0, v0, v0 + .2, v0 + .2]), [(0, 1, 2), (0, 2, 3)], HOLZ, pl)
+    return t
+
+
+for _i in range(2):
+    T['dielen%d' % _i] = lambda i=_i: dielen(i)
+
+
+def platte(feld, n=1):
+    def bau():
+        t = Teil(); t.fl(lambda u, v: (-.5 + u, 0, -.5 + v), n, n, feld, platz=1)
+        return t
+    return bau
+
+
+T['steinboden'], T['bruchboden'], T['fliesenboden'], T['kappe'] = platte('quader'), platte('bruch'), platte('fliesen'), platte('lehm')
+
+
+def innenwand(art):
+    """Wand eines Zimmers, eine Kachel breit, Vorderseite nach +z. 1 Fläche, 2 Holzleisten"""
+    t = Teil(); o = (0, 1)
+    if art == 'holz':                                                           # Täfelung: unten gerahmte Felder, oben Bretter
+        t.quad([(-.5, IH, .0), (-.5, .92, .0), (.5, .92, .0), (.5, IH, .0)], 'bretter', o, (0, 1), None, 1)
+        t.quad([(-.5, .92, .012), (-.5, .12, .012), (.5, .12, .012), (.5, .92, .012)], 'bretter', o, (.1, .8), None, 1)
+        if FEIN:
+            for x in (-.5, 0, .5):
+                b = .05 if abs(x) > .4 else .09
+                t.block((x - math.copysign(.025, x) * (abs(x) > .4), .52, .026), (b, .78, .03), 'balken', 2, fase=.007, sicht='xXZ')
+            for y in (.17, .87):
+                t.block((0, y, .024), (1, .10, .028), 'balken', 2, fase=.007, sicht='yYZ')
+    else:                                                                       # Putz zwischen Balken
+        t.wand(-.5, .5, 0, IH, lambda x, y: .007 * math.sin(x * TAU) * math.sin(y * 3), 'putz', 4 if FEIN else 1, 5 if FEIN else 1, platz=1)
+        if art == 'balken':
+            t.balken((0, .10, .02), (0, IH - .08, .02), .13, .07, 2, up=(1, 0, 0), enden=False, krumm=.008)
+        elif art == 'strebe':
+            t.balken((-.42, .14, .016), (.42, IH - .12, .016), .11, .05, 2, up=(0, 0, 1), enden=False, krumm=.012)
+    t.block((0, .07, .03), (1, .14, .055), 'balken', 2, fase=.012, sicht='YZ')   # Fußleiste
+    if art == 'holz':
+        t.block((0, .94, .035), (1, .055, .075), 'balken', 2, fase=.012, sicht='yYZ')
+    t.block((0, IH - .06, .04), (1, .13, .09), 'balken', 2, fase=.018, sicht='yYZ')
+    return t
+
+
+T['taefelwand'], T['putzwand0'], T['putzwand1'], T['putzwand2'] = (lambda: innenwand('holz')), (lambda: innenwand('glatt')), (lambda: innenwand('balken')), (lambda: innenwand('strebe'))
+
+
+def eckholz():
+    """Pfosten an vorspringenden Ecken"""
+    t = Teil(); t.balken((0, 0, 0), (0, IH, 0), .13, .13, 1, up=(1, 0, 0), enden=False, krumm=.004)
+    return t
+
+
+def deckenbalken():
+    """Balken unter der Zimmerdecke, eine Kachel lang in z, Mitte im Ursprung"""
+    t = Teil(); t.balken((0, 0, -.5), (0, 0, .5), .17, .21, 1, enden=False, krumm=0)
+    return t
+
+
+T['deckenbalken'] = deckenbalken
+
+
+def tuerrahmen():
+    """offener Türrahmen, 1 breit, Mitte im Ursprung, Durchgang in z. 1 Holz, 2 Schwelle"""
+    t = Teil()
+    for q in (-1, 1):
+        t.balken((q * .44, 0, 0), (q * .44, 1.78, 0), .13, .20, 1, up=(1, 0, 0), enden=False, krumm=.004)
+        t.block((q * .44, .09, 0), (.17, .18, .25), 'balken', 1, fase=.014)
+    t.balken((-.56, 1.84, 0), (.56, 1.84, 0), .15, .24, 1, krumm=.006)
+    t.block((0, .012, 0), (.78, .05, .34), 'quader', 2, fase=.012, sicht='zZY')
+    return t
+
+
+def fussmatte():
+    """geflochtene Strohmatte mit Fransen"""
+    t = Teil(); w, d = .33, .23
+    t.fl(lambda u, v: (-w + 2 * w * u, .012 + .004 * math.sin(u * 40) * math.sin(v * 30), -d + 2 * d * v), 6, 4, 'stroh', (.05, .9), (.40, .60), platz=1)
+    if FEIN:
+        for q in (-1, 1):
+            for i in range(14):
+                z = -d + (i + .5) / 14 * 2 * d + rng.uniform(-.006, .006); L = rng.uniform(.04, .07)
+                t.quad([(q * w, .012, z - .006), (q * (w + L), .004, z - .004), (q * (w + L), .004, z + .004), (q * w, .012, z + .006)][::-q], 'stroh', (.1, .2), (.45, .5), None, 1)
+    return t
+
+
+T['eckholz'], T['tuerrahmen'], T['fussmatte'] = eckholz, tuerrahmen, fussmatte
+
 if __name__ == '__main__':
     ziel = sys.argv[1]
     nur = sys.argv[2:]
@@ -1999,7 +2206,7 @@ if __name__ == '__main__':
             continue
         FEIN = k[-2:] != '_1'
         rng = np.random.default_rng(sum(map(ord, k.replace('_1', ''))))
-        P, N, TT, U, G, F, a = f().fertig(boden=0 if k.replace('_1', '') in ('brunnen', 'fass', 'fasswasser', 'kiste', 'marktstand', 'backofen', 'esse', 'amboss', 'karren', 'heuballen', 'holzstoss', 'zaunpfahl', 'krug', 'waffenstaender') else None)
+        P, N, TT, U, G, F, a = f().fertig(boden=0 if k.replace('_1', '') in ('brunnen', 'fass', 'fasswasser', 'kiste', 'marktstand', 'backofen', 'esse', 'amboss', 'karren', 'heuballen', 'holzstoss', 'zaunpfahl', 'krug', 'waffenstaender', 'truhe', 'briefkasten') else None)
         assert np.abs(P).max() < SC, k
         A = np.zeros(len(P), dtype=[('p', '<i2', 3), ('g', '<u2'), ('n', 'i1', 3), ('a', 'u1'), ('t', 'i1', 4), ('u', '<u2', 2)])
         A['p'], A['g'], A['n'], A['a'], A['t'], A['u'] = np.round(P / SC * 32767), G, np.round(N * 127), np.round(np.clip(a, 0, 1) * 255), np.round(np.c_[TT[:, :3], TT[:, 3]] * 127), np.round(np.clip(U, 0, 1) * 65535)

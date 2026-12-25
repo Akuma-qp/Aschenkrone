@@ -6,13 +6,15 @@
 window.AKAUS=function(M,api){const {G}=api;let gl=null,FL=[],P=null,bf=null;
 const A={ok:{},tri:0,calls:0,initGL(){},load:()=>Promise.resolve(),flush(){}};window.AKBAU(A,Object.assign({},api,{datei:'aussen'}));
 const {initGL,load,flush,bauNew,bauEnd,bauDraw,bauFree,flushGh}=M;
-M.initGL=g=>{gl=g;P=bf=null;initGL(g);A.initGL(g);};
+M.initGL=g=>{gl=g;P=bf=null;initGL(g);A.initGL(g);};A.schneeig=(x,z)=>!!M.schneeig&&M.schneeig(x,z);
 M.load=()=>Promise.all([load(),A.load()]);
 M.flush=(sh,cut)=>{A.flush(sh,cut);M.tri+=A.tri;M.calls+=A.calls;A.tri=A.calls=0;flush(sh,cut);};
 M.bauNew=nah=>{const o=bauNew(nah);if(o)o.aus=A.bauNew(nah);return o;};
 M.bauEnd=o=>{const l=bauEnd(o),a=o&&o.aus?A.bauEnd(o.aus):null;return a?{b:l,a}:l;};
 M.bauDraw=(l,mat,fern)=>{if(l&&l.a){bauDraw(l.b,mat,fern);A.bauDraw(l.a,mat,fern);}else bauDraw(l,mat,fern);};
 M.bauFree=l=>{if(l&&l.a){bauFree(l.b);A.bauFree(l.a);}else bauFree(l);};
+M.ausDa=()=>!!A.ok.bau;
+M.ausTeil=(k,mat,f)=>!!A.bauTeil&&A.bauTeil(k,mat,f);
 M.aus=(o,k,x,y,z,e)=>{if(!o||!o.aus)return false;A.bau(o.aus,k,x,y,z,e);return true;};
 
 // ---------- Flammen: eine zur Kamera gedrehte Fläche, Form aus aufsteigendem Rauschen ----------

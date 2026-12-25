@@ -14,18 +14,18 @@ M.load=()=>{lad=lad||laden().catch(e=>console.warn('Modell fehlt: '+DN,e&&e.mess
 // nah = 1: feine Teile, sonst die sparsamen (Teilname + '_1')
 M.bauNew=nah=>{if(!an())return null;const o=[];o.nah=nah&&api.q()>1;return o;};
 const W1=[1,1,1],HZ=[.80,.66,.52];
-M.bau=(o,k,x,y,z,e)=>{const g=D.h.r[k+'_1'],r=!o.nah&&g||D.h.r[k];if(!r){console.warn('Bauteil fehlt:',k);return;}o.push([r,x,y,z,e||{},g||r]);};
+M.bau=(o,k,x,y,z,e)=>{const g=D.h.r[k+'_1'],r=!o.nah&&g||D.h.r[k];if(!r){console.warn('Bauteil fehlt:',k);return;}o.push([r,x,y,z,e||{},g||r,!o.eins&&M.schneeig&&M.schneeig(x,z)?10:0]);};
 // Farbe je Stoff an die Grundhelligkeit der Texturen angleichen (0 matt,1 Holz,2 Glas,3 Metall,4 Licht,5 Dach,6 glasiert,7 Stein)
 const HELL=[1.10,1.85,1.4,1.2,1,1.62,1.25,1.12];
 // Feine Stücke bekommen zusätzlich ein sparsames Netz (l.grob) für Ferne und Schatten
-M.bauEnd=o=>{if(!o||!o.length)return null;const l=netz(o);if(o.nah&&!o.eins)l.grob=netz(o.map(e=>[e[5],e[1],e[2],e[3],e[4]]));return l;};
+M.bauEnd=o=>{if(!o||!o.length)return null;const l=netz(o);if(o.nah&&!o.eins)l.grob=netz(o.map(e=>[e[5],e[1],e[2],e[3],e[4],0,e[6]]));return l;};
 const netz=o=>{const out=[];let a=0;while(a<o.length){let n=0,m=0,b=a;while(b<o.length&&n+o[b][0][3]<65535){n+=o[b][0][3];m+=o[b][0][1];b++;}
   const buf=new ArrayBuffer(n*SZ),f=new Float32Array(buf),i8=new Int8Array(buf),u8=new Uint8Array(buf),u16=new Uint16Array(buf),ix=new Uint16Array(m);let v=0,q=0;const sc=D.h.s/32767;
-  for(let i=a;i<b;i++){const [r,x,y,z,e]=o[i],c=Math.cos(e.r||0),s=Math.sin(e.r||0),S=e.s==null?1:e.s,sx=S.length?S[0]:S,sy=S.length?S[1]:S,sz=S.length?S[2]:S,sh=e.sch||0,F=e.f||[],mo=e.moos;
+  for(let i=a;i<b;i++){const [r,x,y,z,e,,sn]=o[i],c=Math.cos(e.r||0),s=Math.sin(e.r||0),S=e.s==null?1:e.s,sx=S.length?S[0]:S,sy=S.length?S[1]:S,sz=S.length?S[2]:S,sh=e.sch||0,F=e.f||[],mo=e.moos;
    for(let j=0;j<r[1];j++)ix[q++]=D.ib[r[0]+j]+v;
    for(let j=r[2],J=r[2]+r[3];j<J;j++,v++){const p=j*10,p8=j*20,w=v*7,w8=v*SZ,X=D.i16[p]*sc*sx,Y=D.i16[p+1]*sc*sy+X*sh,Z=D.i16[p+2]*sc*sz,g=D.u16[p+3],st=g>>2,pl=g&3;
     f[w]=x+c*X+s*Z;f[w+1]=y+Y;f[w+2]=z+c*Z-s*X;let nx=D.i8[p8+8]/sx,ny=D.i8[p8+9]/sy,nz=D.i8[p8+10]/sz;nx-=ny*sh;const l=127/Math.hypot(nx,ny,nz);nx*=l;ny*=l;nz*=l;
-    i8[w8+12]=c*nx+s*nz;i8[w8+13]=ny;i8[w8+14]=c*nz-s*nx;i8[w8+15]=mo&&(st===5||st===7)?st===5?8:9:st;const tx=D.i8[p8+12],tz=D.i8[p8+14];i8[w8+16]=c*tx+s*tz;i8[w8+17]=D.i8[p8+13];i8[w8+18]=c*tz-s*tx;i8[w8+19]=D.i8[p8+15];
+    i8[w8+12]=c*nx+s*nz;i8[w8+13]=ny;i8[w8+14]=c*nz-s*nx;i8[w8+15]=sn&&st!==2&&st!==4?st+sn:mo&&(st===5||st===7)?st===5?8:9:st;const tx=D.i8[p8+12],tz=D.i8[p8+14];i8[w8+16]=c*tx+s*tz;i8[w8+17]=D.i8[p8+13];i8[w8+18]=c*tz-s*tx;i8[w8+19]=D.i8[p8+15];
     u16[w8/2+10]=D.u16[p+8];u16[w8/2+11]=D.u16[p+9];const cl=pl?F[pl-1]||W1:st===1||st===2?HZ:W1,hk=pl?HELL[st]:1;for(let k=0;k<3;k++)u8[w8+24+k]=Math.min(255,cl[k]*hk*127.5);u8[w8+27]=D.u8[p8+11];}}
   const e={v:gl.createBuffer(),i:gl.createBuffer(),n:m};gl.bindBuffer(gl.ARRAY_BUFFER,e.v);gl.bufferData(gl.ARRAY_BUFFER,buf,gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,e.i);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,ix,gl.STATIC_DRAW);out.push(e);a=b;}return out;};
 M.bauFree=l=>{if(l&&gl)for(const e of l.grob?l.concat(l.grob):l){gl.deleteBuffer(e.v);gl.deleteBuffer(e.i);}};
@@ -35,12 +35,14 @@ M.bauDraw=(l,mat,fern)=>{if(l)for(const e of fern&&l.grob||l)Q.push([e,mat||null
 const fest={};M.bauTeil=(k,mat,f,far)=>{if(!an())return false;const key=k+(f?f.join():'');let e=fest[key];if(!e||e.gl!==gl){const o=[];o.nah=o.eins=1;M.bau(o,k,0,0,0,{f});e=fest[key]={gl,l:M.bauEnd(o)};}M.bauDraw(e.l,mat);return true;};
 const VS='attribute vec3 aP;attribute vec4 aN;attribute vec4 aT;attribute vec2 aU;attribute vec4 aC;uniform mat4 uM;uniform mat4 uVP;uniform mat4 uSVP;varying vec3 vC;varying vec3 vN;varying vec3 vW;varying float vM;varying vec4 vS;varying vec3 vL;varying vec3 vLN;varying float vA;void main(){vec4 w=uM*vec4(aP,1.0);vW=w.xyz;vN=mat3(uM)*aN.xyz;vLN=mat3(uM)*aT.xyz;vL=vec3(aU,aT.w);vM=floor(aN.w*127.0+0.5);vC=aC.rgb*2.0;vA=aC.a;vS=uSVP*w;gl_Position=uVP*w;}';
 const VSH='attribute vec3 aP;uniform mat4 uM;uniform mat4 uSVP;void main(){gl_Position=uSVP*uM*vec4(aP,1.0);}';
-const FSB='varying float vA;uniform float uNa;uniform sampler2D uMF;uniform sampler2D uMN;void main(){vec3 V=normalize(uCam-vW),gem=vec3(0.0);float m=7.0,a=1.0,wrap=0.0,gs=0.03,gx=14.0,rg=floor(vM+0.5),d=distance(vW,uCam);vec3 col,alb=vC;'+
+const FSB='varying float vA;uniform float uNa;uniform sampler2D uMF;uniform sampler2D uMN;void main(){vec3 V=normalize(uCam-vW),gem=vec3(0.0);float m=7.0,a=1.0,wrap=0.0,gs=0.03,gx=14.0,rg=floor(vM+0.5),d=distance(vW,uCam);vec3 col,alb=vC;float sn=step(9.5,rg);rg-=sn*10.0;'+
  'if(uCut.z>0.0&&vW.y>uCutY){vec2 cq=(gl_FragCoord.xy-uCut.xy)/vec2(uCut.z*1.1,uCut.z*1.4);float cr=dot(cq,cq);if(cr<1.0&&1.0/gl_FragCoord.w<uCut.w){float dth=hs(floor(gl_FragCoord.xy*0.5));if(cr<0.6||dth>(cr-0.6)/0.4)discard;}}'+
  'float sh=uSOn>0.5?shadow():1.0;vec3 tx=texture2D(uMF,vL.xy).rgb,n=normalize(vN),nt=texture2D(uMN,vL.xy).xyz*2.0-1.0;vec3 T=normalize(vLN-n*dot(n,vLN)),b=cross(n,T)*(vL.z>0.0?1.0:-1.0);float ny0=n.y;n=normalize(T*nt.x*1.35+b*nt.y*1.35+n*max(0.25,nt.z));vec3 l=tx*tx*vC*vC;'+
  // große, ruhige Helligkeitsunterschiede und Schmutz, damit sich nichts sichtbar wiederholt
  'float gr=vn(vec2(vW.x+vW.z,vW.y)*1.3)*0.6+vn(vec2(vW.x-vW.z*0.7,vW.y*0.8)*4.1+7.0)*0.4;l*=0.80+0.40*gr;if(rg<0.5){float st=vn(vec2((vW.x+vW.z)*7.0,vW.y*0.9));l=mix(l,l*vec3(0.78,0.70,0.60),smoothstep(0.55,0.9,st)*0.45);}'+
  'if(rg>7.5){bool da=rg<8.5;float mk=smoothstep(0.52,0.80,vn(da?vW.xz*1.1:vec2(vW.x+vW.z,vW.y)*1.4)*0.62+vn(da?vW.xz*6.0:vec2(vW.x+vW.z,vW.y)*7.0)*0.38+(da?0.05:-0.10)+0.20*(n.y-ny0)+(da?0.0:0.14*n.y));l=mix(l,vec3(0.050,0.062,0.024)*(0.45+1.1*vn(vW.xz*31.0+vW.y*23.0)),mk*0.66);}'+
+ // Schnee auf allem, was nach oben zeigt
+ 'float skn=sn*smoothstep(0.50,0.78,ny0+0.42*(vn(vW.xz*2.3+vW.y)-0.45)+0.16*(vn(vW.xz*13.0)-0.5));l=mix(l,vec3(0.68,0.74,0.83),skn*0.95);'+
  'l*=mix(0.26,1.0,vA*vA*(3.0-2.0*vA));'+
  'if(rg>0.5&&rg<1.5){gs=0.07;gx=18.0;}else if(rg>1.5&&rg<2.5){float gl=1.0-smoothstep(0.30,0.46,max(tx.r,max(tx.g,tx.b)));vec3 R=reflect(-V,n);float fr=0.16+0.70*pow(1.0-max(0.0,dot(n,V)),4.0);gem+=gl*(mix(uAmbG,uFog,smoothstep(-0.2,0.5,R.y))*fr*(1.0-0.7*uNa)+uNa*vec3(1.0,0.56,0.20)*(0.55+0.75*vn(vW.xy*3.1+vW.z))*(0.5+0.5*tx.g/0.2));gs=mix(0.05,0.9,gl);gx=mix(16.0,120.0,gl);}'+
  'else if(rg>2.5&&rg<3.5){gs=0.55;gx=36.0;}else if(rg>3.5&&rg<4.5){gem+=vec3(1.0,0.60,0.22)*(0.22+2.0*uNa)*(0.92+0.08*sin(uTime*9.0+vW.x*3.0));}else if(rg>4.5&&rg<5.5||rg>7.5&&rg<8.5){gs=0.07;gx=14.0;}else if(rg>5.5&&rg<6.5){gs=0.55;gx=60.0;}{';

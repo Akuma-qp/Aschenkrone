@@ -199,16 +199,16 @@ tb('spal','sand',-4,-8,8,3,{roof:'#c9a060',name:'Palast der Fürstin',sign:'🌙
 tb('s1','sand',-9,0,3,3,{roof:'#b89050',flat:1,annex:'barrels'});tb('s2','sand',5,0,4,3,{roof:'#c0a070',flat:1,name:'Basar',sign:'⚖️'});
 // Update 13: Jede Stadt bekommt Markt, Bauernhof mit Feld und mehr Wohnhäuser
 const TADD={
- frost:{stall:[-4,-4],farm:[3,-14],field:[6,-8],houses:[[-7,7,4,3,'Fischerkate'],[-9,-8,3,3,'Holzhauerhütte'],[4,7,3,3,'Webstube'],[-12,2,3,3,'Sigruns Haus']],roof:'#5a4a3a',snow:1},
- glut:{stall:[-4,-4],farm:[-6,-13],field:[4,-11],houses:[[-11,2,4,3,'Mannschaftshaus'],[8,2,3,3,'Quartiermeisterei'],[-11,-8,3,3,'Wachstube'],[-8,8,3,3,'Hannes Kate']],roof:'#4a3a34',stone:1},
- moor:{stall:[-4,3],farm:[9,-4],field:[4,-10],houses:[[-8,-8,4,3,'Flößerhaus'],[2,7,3,3,'Reetkate'],[-4,8,3,3,'Gesas Kate'],[-9,5,3,3,'Torfstecherhütte']],roof:'#4a5a3a',stilt:1},
- wald:{stall:[-5,-3],farm:[9,-4],field:[5,5],houses:[[-8,5,4,3,'Holzfällerhaus'],[-10,-4,3,3,'Jägerkate'],[-7,-10,3,3,'Ansgars Haus'],[5,-10,3,3,'Kräuterhütte']],roof:'#5a3a1a'},
- sand:SAH?{stall:[-2,-4],farm:[0,-14],field:[5,-8],houses:[[-6,7,4,3,'Weberei'],[-9,-7,3,3,'Brunnenhaus'],[6,4,3,3,'Liesels Haus'],[0,8,3,3,'Fachwerkhaus']],roof:'#7a4a2a'}:{stall:[-2,-4],farm:[0,-14],field:[5,-8],houses:[[-6,7,4,3,'Weberei'],[-9,-7,3,3,'Wasserträgerhaus'],[6,4,3,3,'Leylas Haus'],[0,8,3,3,'Lehmhaus']],roof:'#b89050',flat:1},
- fell:{stall:[-4,-4],farm:[8,-6],field:[4,5],houses:[[-9,4,4,3,'Bau der Jäger'],[-10,-5,3,3,'Kräuterbau'],[-6,-11,3,3,'Webstube'],[9,0,3,3,'Schnitzerhütte']],roof:'#8a4a22'},
- schild:{stall:[-4,-4],farm:[8,-5],field:[4,5],houses:[[-9,4,4,3,'Federhalle'],[-10,-5,3,3,'Schildschmiede'],[-6,-11,3,3,'Rabenhorst'],[8,1,3,3,'Wachhaus']],roof:'#5a5a6a',snow:1,stone:1},
+ frost:{stall:[-4,-4],farm:[3,-14],field:[6,-8],houses:[[-5,7,4,3,'Fischerkate'],[-9,-9,3,3,'Holzhauerhütte'],[3,7,3,3,'Webstube'],[-13,2,3,3,'Sigruns Haus']],roof:'#5a4a3a',snow:1},
+ glut:{stall:[-4,-4],farm:[-6,-13],field:[4,-11],houses:[[-12,2,4,3,'Mannschaftshaus'],[8,2,3,3,'Quartiermeisterei'],[-11,-9,3,3,'Wachstube'],[-8,8,3,3,'Hannes Kate']],roof:'#4a3a34',stone:1},
+ moor:{stall:[-4,3],farm:[9,-4],field:[4,-10],houses:[[-8,-8,4,3,'Flößerhaus'],[2,7,3,3,'Reetkate'],[-4,8,3,3,'Gesas Kate'],[-9,6,3,3,'Torfstecherhütte']],roof:'#4a5a3a',stilt:1},
+ wald:{stall:[-5,-3],farm:[9,-4],field:[7,5],houses:[[-8,7,4,3,'Holzfällerhaus'],[-10,-5,3,3,'Jägerkate'],[-7,-10,3,3,'Ansgars Haus'],[5,-10,3,3,'Kräuterhütte']],roof:'#5a3a1a'},
+ sand:SAH?{stall:[-4,-4],farm:[0,-14],field:[5,-8],houses:[[-6,7,4,3,'Weberei'],[-9,-7,3,3,'Brunnenhaus'],[8,4,3,3,'Liesels Haus'],[0,8,3,3,'Fachwerkhaus']],roof:'#7a4a2a'}:{stall:[-4,-4],farm:[0,-14],field:[5,-8],houses:[[-6,7,4,3,'Weberei'],[-9,-7,3,3,'Wasserträgerhaus'],[8,4,3,3,'Leylas Haus'],[0,8,3,3,'Lehmhaus']],roof:'#b89050',flat:1},
+ fell:{stall:[-4,-4],farm:[10,-6],field:[4,5],houses:[[-9,4,4,3,'Bau der Jäger'],[-10,-5,3,3,'Kräuterbau'],[-6,-11,3,3,'Webstube'],[9,0,3,3,'Schnitzerhütte']],roof:'#8a4a22'},
+ schild:{stall:[-4,-4],farm:[8,-5],field:[4,5],houses:[[-9,4,4,3,'Federhalle'],[-10,-5,3,3,'Schildschmiede'],[-6,-11,3,3,'Rabenhorst'],[11,2,3,3,'Wachhaus']],roof:'#5a5a6a',snow:1,stone:1},
  schwarz:{stall:[-5,2],farm:[-5,9],field:[3,8],houses:[[-11,3,4,3,'Gesindehaus'],[-11,-6,3,3,'Köhlerkate'],[-8,-12,3,3,'Kerkerturm'],[9,3,3,3,'Hehlerei']],roof:'#2a2a32',stone:1}};
 if(SAH)TADD.palm={stall:[-4,-4],farm:[6,-10],field:[4,5],houses:[[-9,4,4,3,'Palmholzhütte'],[-10,-5,3,3,'Kräuterhaus'],[-5,-11,3,3,'Dattelspeicher'],[9,1,3,3,'Brunnenhaus']],roof:'#c8a060',flat:1};
-if(MOR)TADD.dorn={stall:[-4,3],farm:[8,-6],field:[4,5],houses:[[-9,4,4,3,'Köhlerei'],[-10,-5,3,3,'Holzfällerhaus'],[-6,-11,3,3,'Kate der Witwe'],[8,1,3,3,'Krämerei']],roof:'#2e2a2a'};
+if(MOR)TADD.dorn={stall:[-4,3],farm:[8,-6],field:[2,5],houses:[[-9,4,4,3,'Köhlerei'],[-10,-5,3,3,'Holzfällerhaus'],[-6,-11,3,3,'Kate der Witwe'],[7,1,3,3,'Krämerei']],roof:'#2e2a2a'};
 const TFIELDS=[],JOBS_ADD={},SHOP_ADD={};
 for(const tid in TADD){const a=TADD[tid],ex={};for(const k of ['snow','stone','stilt','flat'])if(a[k])ex[k]=1;
  tb(tid+'_mkt',tid,a.stall[0],a.stall[1],3,2,{kind:'stall',roof:'#b03a2a',name:'Markt',sign:'⚖️'});
@@ -219,9 +219,11 @@ tb('fhall','fell',2,-9,6,3,{roof:'#7a3a1a',name:'Rotfellhalle',sign:'🦊',annex
 tb('shall','schild',1,-10,8,4,{kind:'keep',roof:'#4a4a5a',name:'Walkürenburg',sign:'🪽',stone:1,snow:1,status:3,tx22:'keep'});
 tb('dornkeep','schwarz',3,-13,8,4,{roof:'#1a1a22',name:'Dornenfeste',sign:'🥀',stone:1});
 // v22: Tavernen, Burgen, Schmieden & Trankläden in den Städten – freie Plätze werden gesucht
-function townSpot(tid,w,h){const t=TOWNS.find(q=>q.id===tid);const occ=(x,y)=>{for(const b of BUILD)if(x>=b.x-1&&x<=b.x+b.w&&y>=b.y-1&&y<=b.y+b.h+1)return true;for(const f of TFIELDS)if(f[0]===x&&f[1]===y)return true;return false;};
+function townSpot(tid,w,h){return w>7&&townSpot0(tid,w,h,1,3)||townSpot0(tid,w,h,1,1)||townSpot0(tid,w,h,0,1);}
+// eng=1: drei Felder vor jeder Tür bleiben frei, rand: Abstand zum Nachbarhaus (Burgen brauchen mehr)
+function townSpot0(tid,w,h,eng,rand){const t=TOWNS.find(q=>q.id===tid);const occ=(x,y)=>{for(const b of BUILD)if(x>=b.x-rand&&x<b.x+b.w+rand&&y>=b.y-rand&&y<=b.y+b.h+1+eng)return true;for(const f of TFIELDS)if(f[0]===x&&f[1]===y)return true;return false;};
  let best=null;for(let rr=t.r-4;rr>=5&&!best;rr-=.5)for(let a=0;a<96;a++){const an=a/96*6.283+.2;{const x0=Math.round(t.x+Math.cos(an)*rr-w/2),y0=Math.round(t.y+Math.sin(an)*rr-h/2);let ok=true;
-  for(let y=y0-1;y<=y0+h+2&&ok;y++)for(let x=x0-1;x<=x0+w&&ok;x++){const dx=x-t.x,dy=y-t.y;if(Math.hypot(dx,dy)>t.r-1.8||Math.abs(dx)<=1||Math.abs(dy)<=1||occ(x,y))ok=false;const aa=Math.atan2(dy,dx);if(ok&&t.gates.some(g=>Math.abs(((aa-g)+Math.PI*3)%(Math.PI*2)-Math.PI)<.35))ok=false;}
+  for(let y=y0-1;y<=y0+h+2+eng&&ok;y++)for(let x=x0-1;x<=x0+w&&ok;x++){const dx=x-t.x,dy=y-t.y;if(Math.hypot(dx,dy)>t.r-1.8||Math.abs(dx)<=1||Math.abs(dy)<=1||occ(x,y))ok=false;const aa=Math.atan2(dy,dx);if(ok&&t.gates.some(g=>Math.abs(((aa-g)+Math.PI*3)%(Math.PI*2)-Math.PI)<.35))ok=false;}
   if(ok){best={x:x0,y:y0};break;}}if(best)break;}return best;}
 const TEXTRA={glut:['tav','smith'],moor:['tav'],wald:['tav','keep','potion'],nebel:['tav','smith'],sand:['tav','potion'],fell:['tav','keep'],schild:['tav','smith'],frost:[]};if(SAH)TEXTRA.palm=['tav'];if(MOR)TEXTRA.dorn=['tav'];
 const TXN={tav:['Taverne','🍺','#8b3a3a',6,3],keep:['Burg','🏰','#555b66',8,4],smith:['Schmiede','⚒️','#59606b',5,3],potion:['Trankladen','🧪','#3a6a5a',4,3]};
@@ -248,7 +250,7 @@ if(SAH)WILD.push({id:'zisterne',kind:'hut',x:536,y:676,w:4,h:3,roof:'#b8a070',na
 WILD.push({id:'kristall',kind:'cave',x:520,y:206,w:4,h:3,snow:1,name:'Kristallhöhle',def:'golem'},{id:'huegelgrab',kind:'cave',x:1100,y:658,w:4,h:3,name:'Hügelgrab',def:'skeleton'});
 WILD.forEach(s=>{s.wild=1;BUILD.push(s);});
 BUILD.forEach(b=>{b.door={tx:b.x+Math.floor(b.w/2),ty:b.y+b.h-1};});
-const FIELD_POS=TFIELDS.slice();if(SAH){for(let y=-5;y<=-4;y++)for(let x=-17;x<=-15;x++)FIELD_POS.push([VCX+x,VCY+y]);for(let y=12;y<=16;y++)for(let x=-40;x<=-36;x++)FIELD_POS.push([VCX+x,VCY+y]);}else{for(let y=-6;y<=-5;y++)for(let x=-14;x<=-12;x++)FIELD_POS.push([VCX+x,VCY+y]);for(let y=12;y<=16;y++)for(let x=-25;x<=-21;x++)FIELD_POS.push([VCX+x,VCY+y]);}
+const FIELD_POS=TFIELDS.slice();if(SAH){for(let y=-5;y<=-4;y++)for(let x=-17;x<=-15;x++)FIELD_POS.push([VCX+x,VCY+y]);for(let y=12;y<=16;y++)for(let x=-40;x<=-36;x++)FIELD_POS.push([VCX+x,VCY+y]);}else{for(let y=-6;y<=-5;y++)for(let x=-9;x<=-7;x++)FIELD_POS.push([VCX+x,VCY+y]);for(let y=12;y<=16;y++)for(let x=-25;x<=-21;x++)FIELD_POS.push([VCX+x,VCY+y]);}
 const WAYS=[{id:'city',name:CAPN,tx:VCX+3,ty:VCY+3}];TOWNS.forEach(t=>WAYS.push({id:t.id,name:t.name,tx:t.x+2,ty:t.y+2}));
 WAYS.push({id:'w_ash',name:'Ruinen von Aschental',tx:ASHVALE.x+4,ty:ASHVALE.y+17,wild:1},{id:'w_gob',name:'Goblinlager',tx:CAMP.x-14,ty:CAMP.y+3,wild:1},{id:'w_cry',name:'Krypta im Nebelmoor',tx:CRYPT.x+12,ty:CRYPT.y-4,wild:1},{id:'w_leg',name:'Kriegslager',tx:LEGION.x+3,ty:LEGION.y+18,wild:1},{id:'w_lair',name:'Fuß des Goldbergs',tx:LAIR.x+3,ty:LAIR.y+22,wild:1},{id:'w_cit',name:'Vor der Nebelzitadelle',tx:CITADEL.x+3,ty:CITADEL.y+19,wild:1});
 const ROADS=[
@@ -313,9 +315,11 @@ function gen(){
   map[y*W+x]=t;}
  const set=(x,y,t)=>{if(x>=3&&y>=3&&x<WW-3&&y<H-3)map[y*W+x]=t;};
  const get=(x,y)=>map[y*W+x];
- const road=(x,y)=>{if(dV(x,y)<RV-.5||inCastle(x,y)||townAt(x,y))return;const t=get(x,y),b=biome(x,y);if(t===T.FWALL||t===T.BARRIER)return;
+ const road=(x,y)=>{if(dV(x,y)<RV-.5||inCastle(x,y)||townAt(x,y))return;const t=get(x,y),b=biome(x,y);if(t===T.FWALL||t===T.BARRIER||t===T.BRIDGE)return;// Brücke bleibt Brücke, der breite Pinsel kommt an jedem Feld mehrmals vorbei
   set(x,y,t===T.WATER||t===T.ICE||t===T.LAVA?T.BRIDGE:(b==='desert'?T.PATH:T.PATH));};
  for(const R of ROADS)for(let i=0;i<R.length-1;i++){const [ax,ay]=R[i],[bx,by]=R[i+1];const L=Math.hypot(bx-ax,by-ay),nx=-(by-ay)/L,ny=(bx-ax)/L;for(let s=0;s<=L*2;s++){const u=s/(L*2),wb=Math.round(Math.sin((ax+ay+s*.5)*.12)*1.6*Math.min(1,s/6,(L*2-s)/6));const x=Math.round(ax+(bx-ax)*u+nx*wb),y=Math.round(ay+(by-ay)*u+ny*wb);road(x,y);road(x+1,y);road(x,y+1);road(x+1,y+1);RLIST.push(x,y);}}
+ // Pfützen am Wegrand sind keine Brücke wert: Stücke unter vier Feldern werden aufgeschüttet
+ {const war=new Set();for(let y=3;y<H-3;y++)for(let x=3;x<WW-3;x++){if(get(x,y)!==T.BRIDGE||war.has(y*W+x))continue;const c=[[x,y]];war.add(y*W+x);for(let i=0;i<c.length;i++)for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const p=c[i][0]+dx,q=c[i][1]+dy;if(get(p,q)===T.BRIDGE&&!war.has(q*W+p)){war.add(q*W+p);c.push([p,q]);}}if(c.length<4)for(const [p,q] of c)set(p,q,T.PATH);}}
  // Städte
  for(const tw of TOWNS){const gt={snow:T.SNOW,ash:T.ASH,swamp:T.SWAMP,forest:T.GRASS,sand:T.SAND,mist:T.DGRASS}[tw.gnd];
   for(let dy=-tw.r-3;dy<=tw.r+3;dy++)for(let dx=-tw.r-3;dx<=tw.r+3;dx++){const dd=Math.hypot(dx,dy),x=tw.x+dx,y=tw.y+dy;if(dd>=tw.r+2.6)continue;let t=gt;const a=Math.atan2(dy,dx);
@@ -370,13 +374,21 @@ function gen(){
  // Anbauten & Höfe
  for(const b of BUILD){if(b.wild)continue;const by=b.y+b.h;if(b.annex==='forge'){set(b.x+b.w,b.y+b.h-1,T.ANVIL);}else if(b.annex==='garden'){for(let x=b.x-1;x<b.x+b.w+1;x++){if(x===b.door.tx)continue;const t=get(x,by+1);if(!SOLIDS[t]&&t!==T.COBBLE&&t!==T.PATH)set(x,by+1,T.HERBS);}}else if(b.annex==='barrels'){set(b.x-1,b.y+b.h-1,T.BARREL);}else if(b.annex==='woodpile'){set(b.x+b.w,b.y+1,T.CRATE);}else if(b.annex==='rack'){set(b.x-1,b.y+b.h-1,T.CRATE);}}
  for(const [x,y] of FIELD_POS)map[y*W+x]=T.FIELD;
- for(let y=12;y<=15;y++)for(let x=-16;x<=-12;x++)map[(VCY+y)*W+VCX+x]=T.CROP;
+ {const kx=MOR?-10:-16,ky=MOR?16:SAH?19:12;for(let y=ky;y<ky+4;y++)for(let x=kx;x<kx+5;x++)map[(VCY+y)*W+VCX+x]=T.CROP;}
  // v61: Meer am Ostrand (alle Reiche) mit Strand
  for(let y=0;y<H;y++){const c=seaCoast(y);for(let x=c-3;x<WW;x++){if(x<c){const t=get(x,y);if(t===T.HOUSE||t===T.CWALL||t===T.WALL||t===T.COBBLE||t===T.TOWER||t===T.WATER)continue;set(x,y,h2(x,y,5)<.025?T.ROCK:T.SAND);}else set(x,y,T.WATER);}}
  if(MOR)morTown(get,set);
  map[VCY*W+VCX]=T.WELL;
  for(const w of WAYS){map[w.ty*W+w.tx]=T.WAYSTONE;if(SOLIDS[map[(w.ty+1)*W+w.tx]])map[(w.ty+1)*W+w.tx]=T.COBBLE;}
+ trampelpfade();
 }
+// Von jeder Haustür führt ein ausgetretener Pfad zur nächsten Straße. Pfade laufen zusammen, wo es passt, und umgehen Beete, Felder und Bäume.
+function trampelpfade(){const R=13,S=2*R+1,frei=new Set([T.GRASS,T.GRASS2,T.DGRASS,T.FLOWER,T.DIRT,T.SAND,T.SNOW,T.ASH,T.SWAMP]),ziel=new Set([T.COBBLE,T.BRIDGE]),neu=new Set();
+ for(const b of BUILD){if(b.wild||b.kind==='keep')continue;const x0=b.door.tx,y0=b.y+b.h,at=(x,y)=>x<1||y<1||x>=W-1||y>=H-1?-1:map[y*W+x];if(!frei.has(at(x0,y0)))continue;
+  const D=new Float32Array(S*S).fill(1e9),V=new Int32Array(S*S).fill(-1),zu=new Uint8Array(S*S),off=[];let end=-1;const st=R*S+R;D[st]=0;off.push(st);
+  while(off.length){let k=0;for(let i=1;i<off.length;i++)if(D[off[i]]<D[off[k]])k=i;const c=off.splice(k,1)[0];if(zu[c])continue;zu[c]=1;const cx=c%S,cy=(c/S)|0,x=x0+cx-R,y=y0+cy-R,t=at(x,y);if(ziel.has(t)||t===T.PATH&&!neu.has(y*W+x)){end=c;break;}
+   for(const [dx,dy] of [[0,1],[1,0],[-1,0],[0,-1]]){const nx=cx+dx,ny=cy+dy;if(nx<0||ny<0||nx>=S||ny>=S)continue;const X=x+dx,Y=y+dy,u=at(X,Y),n=ny*S+nx;if(!(frei.has(u)||ziel.has(u)||u===T.PATH))continue;const w=u===T.PATH?.35:1+h2(X,Y,1717)*.7+(at(X-1,Y)===T.HOUSE||at(X+1,Y)===T.HOUSE||at(X,Y+1)===T.HOUSE?.8:0);if(D[c]+w<D[n]){D[n]=D[c]+w;V[n]=c;off.push(n);}}}
+  for(let c=end<0?-1:V[end];c>=0;c=V[c]){const i=(y0+((c/S)|0)-R)*W+x0+c%S-R;if(map[i]!==T.PATH){map[i]=T.PATH;neu.add(i);}}}}
 gen();
 
 // ===================== Innenräume =====================
@@ -574,7 +586,13 @@ const solidPx=(px,py)=>{const tx=Math.floor(px/TILE),ty=Math.floor(py/TILE),t=ti
 // Kreis gegen Stamm: zwischen zwei benachbarten Bäumen passt man immer hindurch
 const trunkNear=(x,y,r)=>{const tx=Math.floor(x/TILE),ty=Math.floor(y/TILE),lim=r*.6+5;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const qx=tx+dx,qy=ty+dy;const tq=qx<WW?tileAt(qx,qy):0;if(tq!==T.TREE&&tq!==T.DEAD)continue;const ex=x-(qx+.5)*TILE,ey=y-(qy+.62)*TILE;if(ex*ex+ey*ey<lim*lim)return true;}return false;};
 // v37: Schafkoppeln mit festen Zäunen + echte Schafe
-let PENS=null;function pens(){if(PENS)return PENS;PENS=[];for(const b of BUILD){if(b.annex!=='pen')continue;const px=(b.x-4.2)*TILE,pz=(b.y+.2)*TILE,pw=3.4*TILE,pd=3*TILE;const segs=[[px,pz,px+pw,pz],[px,pz+pd,px+pw,pz+pd],[px,pz,px,pz+pd],[px+pw,pz,px+pw,pz+pd*.5]];PENS.push({b,px,pz,pw,pd,segs,gx:px+pw,gy:pz+pd*.75});}return PENS;}
+// Platz für das Gehege eines Hofs: links neben dem Haus, sonst rechts, dahinter oder in der Nähe. Nie auf Wegen, Beeten oder vor einer Haustür.
+function gehegePlatz(b){if(b.pen)return b.pen;const frei=new Set([T.GRASS,T.GRASS2,T.DGRASS,T.FLOWER,T.DIRT,T.SAND,T.SNOW,T.ASH,T.SWAMP]),ok=(ox,oy)=>{const x0=Math.floor(b.x+ox),x1=Math.floor(b.x+ox+3.4),y0=Math.floor(b.y+oy),y1=Math.floor(b.y+oy+3);for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)if(!frei.has(map[y*W+x]))return false;for(let y=y0-1;y<=y1+1;y++)for(let x=x0-1;x<=x1+1;x++)if(map[y*W+x]===T.WATER)return false;
+  for(const q of BUILD)if(q!==b&&!q.wild&&x0<=q.door.tx+1&&x1>=q.door.tx-1&&y0<=q.y+q.h+(q.kind==='keep'?6:2)&&y1>=q.y+q.h)return false;return true;};
+ const L=[[-4.2,.2],[b.w+.8,.2],[-4.2,-1.8],[b.w+.8,-1.8],[.2,-3.8],[-4.2,1.2],[b.w+.8,1.2]];for(let r=2;r<13;r++)for(let k=0;k<24;k++){const a=k/24*6.283;L.push([Math.round(b.w/2-1.7+Math.cos(a)*(r+3))+.2,Math.round(Math.sin(a)*(r+3))+.2]);}
+ for(const [x,y] of L)if(ok(x,y))return b.pen=[x,y];return b.pen=[-4.2,.2];}
+G.gehegePlatz=gehegePlatz;
+let PENS=null;function pens(){if(PENS)return PENS;PENS=[];for(const b of BUILD){if(b.annex!=='pen')continue;const gp=gehegePlatz(b),px=(b.x+gp[0])*TILE,pz=(b.y+gp[1])*TILE,pw=3.4*TILE,pd=3*TILE;const segs=[[px,pz,px+pw,pz],[px,pz+pd,px+pw,pz+pd],[px,pz,px,pz+pd],[px+pw,pz,px+pw,pz+pd*.5]];PENS.push({b,px,pz,pw,pd,segs,gx:px+pw,gy:pz+pd*.75});}return PENS;}
 G.pens=pens;
 const penSegD=(x,y,s)=>{const dx=s[2]-s[0],dy=s[3]-s[1],l=dx*dx+dy*dy||1;let t=((x-s[0])*dx+(y-s[1])*dy)/l;t=Math.max(0,Math.min(1,t));return Math.hypot(x-s[0]-t*dx,y-s[1]-t*dy);};
 function penBlock(x,y,r){if(x>=WW*TILE)return false;for(const p of pens()){if(x<p.px-r-6||x>p.px+p.pw+r+6||y<p.pz-r-6||y>p.pz+p.pd+r+6)continue;for(const s2 of p.segs)if(penSegD(x,y,s2)<r+3)return true;}return false;}
@@ -2183,6 +2201,11 @@ function oreAt(tx,ty){if(tx<0||ty<0||tx>=WW||ty>=H)return null;const q=QORE.get(
 // Steinkreise und Steinmännchen bleiben stehen
 function oldStone(tx,ty){return POI.some(p=>(p.kind==='stones'||p.kind==='cairn'||p.kind==='rune')&&Math.abs(p.tx-tx)<5&&Math.abs(p.ty-ty)<5);}
 const ORECOL={kohle:'#26262b',kupfererz:'#c8703a',eisenerz:'#8a4a34',silbererz:'#d4dce6',golderz:'#f0b83a',glutstein:'#ff7a2a'};
+// Läuft die Brücke an dieser Stelle in x-Richtung? Klar längere Seite zuerst, sonst die Richtung des ganzen Stücks, damit die Bohlen einheitlich liegen
+let BRX=new Map();const istBr=(x,y)=>tileAt(x,y)===T.BRIDGE;
+G.brueckeX=(x,y)=>{const k0=x+','+y;if(BRX.has(k0))return BRX.get(k0);const c=[[x,y]],war=new Set([k0]);let x0=x,x1=x,y0=y,y1=y;for(let i=0;i<c.length&&i<400;i++)for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const p=c[i][0]+dx,q=c[i][1]+dy,k=p+','+q;if(war.has(k)||!istBr(p,q))continue;war.add(k);c.push([p,q]);x0=Math.min(x0,p);x1=Math.max(x1,p);y0=Math.min(y0,q);y1=Math.max(y1,q);}
+ const nass=(p,q)=>{const t=tileAt(p,q);return t===T.WATER||t===T.ICE||t===T.LAVA;},ganz=x1-x0!==y1-y0?x1-x0>y1-y0:!nass(x0-1,y)||!nass(x1+1,y);
+ for(const [p,q] of c){const n=(dx,dy)=>{let k=0;for(const s of [1,-1])for(let i=1;i<9&&istBr(p+dx*i*s,q+dy*i*s);i++)k++;return k;},d=n(1,0)-n(0,1);BRX.set(p+','+q,Math.abs(d)>=6?d>0:ganz);}return BRX.get(k0);};
 G.oreAt=oreAt;G.floorAt=(x,y)=>{const t=map[y*W+x];return t===T.ROCK&&QORE.has(fk(x,y))?QFLOOR:t;};// Boden unter den Felsen im Steinbruch
 G.ORECOL=ORECOL;
 const rockGround=(x,y)=>{if(QORE.has(fk(x,y)))return QFLOOR;const b=biome(x,y);return b==='winter'?T.SNOW:b==='swamp'?T.SWAMP:b==='dark'||b==='mist'||b==='heath'?T.DGRASS:b==='desert'||b==='dune'?T.SAND:b==='waste'||b==='peaks'?T.DIRT:b==='ash'?T.ASH:T.GRASS;};
@@ -4039,7 +4062,7 @@ G.compTick=dt=>{if(!P.comp||P.dead){G.COMP=null;return;}if(G.room){if(G.COMP)G.C
 let STEG=null;const stegSites=()=>{if(STEG)return STEG;STEG=[];const okL=(x,y)=>{const t=tileAt(x,y);return t!==T.WATER&&!SOLIDS[t];};for(let y=30;y<H-30&&STEG.length<10;y+=3)for(let x=30;x<WW-30&&STEG.length<10;x+=2){if(tileAt(x,y)!==T.WATER||okL(x-1,y)===false)continue;
   let L=0;while(tileAt(x+L,y)===T.WATER&&L<6)L++;if(L<2||L>4||!okL(x+L,y)||!okL(x-1,y))continue;const b=biome(x,y);if(b==='village'||townAt(x,y)||dV(x,y)<RV+20||h2(x,y,77)>.06)continue;
   if(STEG.some(s=>Math.hypot(s.x-x,s.y-y)<90))continue;let br=false;for(let yy=y-25;yy<=y+25&&!br;yy++)for(let xx=x-25;xx<=x+25;xx++)if(tileAt(xx,yy)===T.BRIDGE){br=true;break;}if(br)continue;STEG.push({id:x+'_'+y,x,y,L});}return STEG;};
-const stegBuild=s=>{for(let i=0;i<s.L;i++){setTileMod(s.x+i,s.y,T.BRIDGE);G.dirtyTile(s.x+i,s.y);}};
+const stegBuild=s=>{BRX.clear();for(let i=0;i<s.L;i++){setTileMod(s.x+i,s.y,T.BRIDGE);G.dirtyTile(s.x+i,s.y);}};
 G.v57Sites=()=>[stegSites(),hidSites()];G.v57Steg=()=>{const S=stegSites();P.stege=P.stege||{};for(const s of S)if(P.stege[s.id]&&tileAt(s.x,s.y)===T.WATER)stegBuild(s);};
 // --- Verborgene Schätze in den Nebellanden ---
 let HID=null;const hidSites=()=>{if(HID)return HID;HID=[];for(let i=0;i<4000&&HID.length<8;i++){const x=40+Math.floor(h2(i,5,91)*(WW-80)),y=40+Math.floor(h2(i,7,93)*(H-80));if(biome(x,y)!=='mist'||townAt(x,y))continue;const t=tileAt(x,y);if(SOLIDS[t]||t===T.WATER)continue;if(HID.some(s=>Math.hypot(s.x-x,s.y-y)<40))continue;HID.push({id:'h'+x+'_'+y,x,y});}return HID;};
