@@ -1,0 +1,24 @@
+/* Name des Helden (name.js): Schild unter der Figur im Editor und das Eingabefenster */
+.hname{position:absolute;left:50%;transform:translateX(-50%);bottom:78px;z-index:1;max-width:min(300px,calc(100% - 24px));display:flex;align-items:center;gap:9px;min-height:44px;padding:4px 16px;border-radius:8px;border:1px solid var(--l);background:rgba(28,24,21,.82);cursor:pointer}
+.held .hname b{font:800 21px/1.2 Alegreya,Georgia,serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.held .hname.leer b{font:700 16px/1.2 'Alegreya Sans',system-ui,sans-serif;color:var(--g)}
+.hname svg{color:var(--g)}
+@media (hover:hover){.hname:hover{border-color:var(--g)}}
+.m-quer .hname,.m-hoch .hname{bottom:10px;padding:4px 13px}
+.m-quer .hint{bottom:60px}
+/* Hochkant am Handy rechts unten, damit die Füße frei bleiben */
+@media (max-width:599px){.m-hoch .hname{left:auto;right:12px;transform:none;max-width:45%}}
+@media (min-width:600px){.m-hoch .hname{bottom:78px}}
+/* Oben statt mittig, damit die Tastatur am Handy nichts verdeckt */
+.nfen{position:fixed;inset:0;z-index:90;display:flex;justify-content:center;align-items:flex-start;padding:calc(max(12px,9vh) + env(safe-area-inset-top)) 12px 12px;background:rgba(0,0,0,.66);overflow-y:auto;--g:#e2b44f;--t:#f3ead9;--m:#b9ab94;--l:#4a3f35;color:var(--t);font:500 16px/1.4 'Alegreya Sans',system-ui,sans-serif}
+.nfen form{width:min(430px,100%);background:#28221d;border:1px solid var(--l);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:12px;box-shadow:0 12px 40px #000}
+.nfen label{font:800 25px/1.15 Alegreya,Georgia,serif}
+.nfen p{margin:0;color:var(--m);font-size:15px}
+.nfen .nz{display:flex;gap:8px}
+.nfen input{flex:1;min-width:0;height:50px;padding:0 14px;border-radius:8px;border:2px solid var(--l);background:#1c1815;color:var(--t);font:700 20px 'Alegreya Sans',system-ui,sans-serif;outline:0}
+.nfen input:focus{border-color:var(--g)}
+.nfen button{min-height:50px;padding:0 16px;border-radius:8px;border:1px solid var(--l);background:#352d26;color:var(--t);font:700 16px/1.2 'Alegreya Sans',system-ui,sans-serif}
+.nfen .go{flex:1;background:var(--g);border-color:var(--g);color:#1c1815;font-size:18px}
+.nfen button:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+@media (max-height:420px){.nfen{padding-top:8px}.nfen form{padding:12px 16px;gap:8px}.nfen p{display:none}}
+.mlA{margin-top:4px;font-size:13px;font-style:italic;color:#6b5233}
