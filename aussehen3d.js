@@ -47,7 +47,7 @@ const gelenk=(J,i)=>i<5?J[SK[i]]:J[GL[(i-5)>>1]][i%2?'l':'r'];
 const SCHOSS=.92;
 function masse(k){const v=n=>k[n]||0,w=v('gewicht'),m=v('muskel'),ru=1+v('rumpf')*.14,al=1+v('arml')*.16,bl=1+v('beinl')*.16;
  const z={becken:[1+v('huefte')*.20+w*.22,1,1+v('huefte')*.14+w*.30],bauch:[1+v('taille')*.16+v('bauch')*.08+w*.34-m*.02,ru,1+v('bauch')*.50+v('taille')*.06+w*.50],brust:[1+v('brustk')*.18+m*.09+w*.16,ru,1+v('brustk')*.22+m*.11+w*.20],
-  hals:[1+v('hals')*.32+m*.20+w*.22,1+v('halsl')*.50],kopf:1+v('kopf')*.20,glied:[[1+m*.12+w*.05,1+v('schulter')*.32+m*.10],[1+v('ober')*.32+m*.24+w*.24,al],[1+v('unter')*.30+m*.15+w*.15,al],[1+v('hand')*.26,1+v('hand')*.26],[1+v('schenkel')*.28+m*.14+w*.26,bl],[1+v('wade')*.30+m*.12+w*.12,bl],[1+v('fuss')*.22,1+v('fuss')*.22]]};
+  hals:[1+v('hals')*.32+m*.20+w*.22,1+v('halsl')*.50],kopf:1+v('kopf')*.20,glied:[[1+m*.12+w*.05,1+v('schulter')*.32+m*.10+Math.max(0,w)*.20],[1+v('ober')*.32+m*.24+w*.24,al],[1+v('unter')*.30+m*.15+w*.15,al],[1+v('hand')*.26,1+v('hand')*.26],[1+v('schenkel')*.28+m*.14+w*.26,bl],[1+v('wade')*.30+m*.12+w*.12,bl],[1+v('fuss')*.22,1+v('fuss')*.22]]};
  // Nach unten sanft begrenzen (mehrere Regler auf Minimum dürfen den Körper nicht einklappen lassen)
  const eng=x=>x<1?1-(1-x)/(1+(1-x)*1.2):x;for(const n of ['becken','bauch','brust','hals'])z[n]=z[n].map(eng);z.glied=z.glied.map(q=>q.map(eng));
  // Der Schoß hängt am Becken: es bleibt weit genug für die Oberschenkel, sonst sticht die Hose beim Gehen durch. Bauch und Becken treffen sich am Gürtel
