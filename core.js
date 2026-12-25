@@ -18,7 +18,7 @@ const sfx=(n,o)=>{if(G.sfx)G.sfx(n,o);};
 
 // ===================== Einstellungen & Schwierigkeit =====================
 const SETK='eichenhain_settings_v2',SAVEK='eichenhain_save_v5',SAVEK4='eichenhain_save_v4';
-G.settings={mode:'3d',quality:'mid',diff:'normal',dmgNums:true,zoom:'normal',cam:'top',invX:'0',invY:'0',sens:'1',rd:'auto',win:'window',fps:'60',gui:'112',mini:'140',vMaster:80,vSfx:80,vMusic:55,vVoice:85,voices:'speech',rscale:'1',dynres:'1',parts:'1',bright:100,contrast:100,sat:100,fov:'60',clock:'1',qbox:'1',showFps:'0',joy:'1',vib:'1',muteBg:'1',autosave:'10',cb:'none',flash:'1',arach:'0'};
+G.settings={mode:'3d',quality:'mid',diff:'normal',dmgNums:true,zoom:'normal',cam:'top',invX:'0',invY:'0',sens:'1',rd:'auto',win:'window',fps:'60',gui:'112',klar:'1',mini:'140',vMaster:80,vSfx:80,vMusic:55,vVoice:85,voices:'speech',rscale:'1',dynres:'1',parts:'1',bright:100,contrast:100,sat:100,fov:'60',clock:'1',qbox:'1',showFps:'0',joy:'1',vib:'1',muteBg:'1',autosave:'10',cb:'none',flash:'1',arach:'0'};
 try{const s=JSON.parse(localStorage.getItem(SETK)||'null');if(s)Object.assign(G.settings,s);else if((navigator.deviceMemory||8)<=3)G.settings.quality='low';}catch(e){}// v81: Handys mit wenig Speicher starten auf Niedrig
 // v23: alte GUI-Stufen auf die neue (etwas größere) Skala heben
 if(!G.settings.guiV){G.settings.gui=({'85':'95','100':'112','120':'128','140':'145'})[G.settings.gui]||G.settings.gui;G.settings.guiV=23;}

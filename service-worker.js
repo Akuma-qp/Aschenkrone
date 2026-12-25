@@ -31,6 +31,8 @@ const FILES = [
   './aussehen3d.js',
   './r3d.js',
   './held.js',
+  './handy.css',
+  './handy.js',
   './held.css',
   './name.js',
   './name.css',

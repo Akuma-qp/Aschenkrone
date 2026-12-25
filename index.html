@@ -100,7 +100,7 @@ body:not(.pc) #quests.qc{padding-bottom:4px;min-height:30px}
 #bossbar{position:fixed;left:50%;transform:translateX(-50%);top:calc(166px + env(safe-area-inset-top));width:min(72vw,330px);display:none;text-align:center;pointer-events:none;color:#ffcdd2;font-weight:bold;font-size:13px;text-shadow:0 1px 3px #000}
 #bossbar .bar{height:13px;border-color:#5a0000}body:not(.pc) #bossbar{top:calc(6px + env(safe-area-inset-top));z-index:7;width:min(52vw,300px);font-size:12px;line-height:1.15}body:not(.pc) #bossbar .bar{height:11px}body:not(.pc).bossOn #skyclock{display:none}
 #bbf{background:linear-gradient(#ff5252,#8b0000)}
-.overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:10;padding:calc(8px + env(safe-area-inset-top)) 6px calc(8px + env(safe-area-inset-bottom))}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:10;padding:calc(8px + env(safe-area-inset-top)) 6px calc(8px + env(safe-area-inset-bottom))}#help{z-index:11}
 .overlay.show{display:flex}
 .panel{width:min(440px,100%);max-height:100%;overflow-y:auto;padding:10px;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain}
 .ph{display:flex;justify-content:space-between;align-items:center;font-size:18px;font-weight:bold;border-bottom:2px solid #8a6a3a;padding-bottom:5px;margin-bottom:8px;letter-spacing:1px;color:#4a2a10}
@@ -125,7 +125,7 @@ body:not(.pc) #quests.qc{padding-bottom:4px;min-height:30px}
 .shopL{max-height:190px;overflow-y:auto;display:flex;flex-direction:column;gap:3px}.shopI{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.35);border:1px solid #a88a5a;border-radius:5px;padding:3px 5px}.slot.sm{--s:34px}.sn{flex:1;font-weight:bold;font-size:12.5px;line-height:1.15}.sn small{display:block;font-weight:normal;font-size:10.5px;color:#6b5233}
 .btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
 .btn{font-family:inherit;font-size:13px;font-weight:bold;padding:8px 12px;border-radius:6px;border:2px solid #5a3d1e;background:linear-gradient(#ecd08a,#b8893a);color:#2b1a0a}
-.btn.red{background:linear-gradient(#e57373,#b23b3b);color:#fff}
+.btn.red{background:linear-gradient(#b84040,#8f2626);color:#fff}
 .btn.blue{background:linear-gradient(#bfe3ff,#5a9ad0)}
 .btn.big{font-size:17px;padding:12px 18px;width:100%}
 #dialog{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));width:min(480px,96vw);padding:10px 12px;display:none;z-index:9;max-height:70vh;overflow-y:auto}
@@ -194,6 +194,7 @@ body:not(.pc) #bRotL,body:not(.pc) #bRotR,body:not(.pc) #bTiltU,body:not(.pc) #b
 </style>
 <link rel="stylesheet" href="held.css?v=96">
 <link rel="stylesheet" href="name.css?v=96">
+<link rel="stylesheet" href="handy.css?v=96">
 <!-- PWA: App-Infos & Icons -->
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#3b2410">
@@ -345,7 +346,7 @@ body:not(.pc) #bRotL,body:not(.pc) #bRotR,body:not(.pc) #bTiltU,body:not(.pc) #b
   <h3>Die Geschichte</h3>
   <p>Folge dem goldenen ★ im Kompass oben. Er zeigt immer zum nächsten Ziel der Hauptgeschichte. Bevor du dich dem Drachen stellen kannst, musst du Ignaroks drei Herolde besiegen: Vael den Schnitter, Mortholz den Baumhirten und Khepri den Sandkönig. Jeder trägt einen Glutsiegel-Splitter. Nebenquests bekommst du bei Dorfbewohnern mit einem <b>!</b>. Ein graues ! bedeutet: Du brauchst eine höhere Stufe.</p>
   <h3>Kämpfen</h3>
-  <p>Gegner über deiner Stufe teilen mehr Schaden aus und stecken mehr ein. Je nach Schwierigkeit ist das deutlich spürbar! Achte auf die Farbe der Stufe: <span style="color:#d32f2f">rot</span> = sehr gefährlich, <span style="color:#e65100">orange</span> = schwer. Schützen und Schamanen schießen aus der Ferne, Wildschweine und Lavaechsen stürmen auf dich zu, und Spinnen, Hexen und Moorleichen vergiften dich. Heiltränke heilen auch Gift. Fliehst du ins Dorf oder läufst zu weit weg, geben Monster auf, kehren heim und heilen sich vollständig.</p>
+  <p>Gegner über deiner Stufe teilen mehr Schaden aus und stecken mehr ein. Je nach Schwierigkeit ist das deutlich spürbar! Achte auf die Farbe der Stufe: <span style="color:#a01818">rot</span> = sehr gefährlich, <span style="color:#8f3300">orange</span> = schwer. Schützen und Schamanen schießen aus der Ferne, Wildschweine und Lavaechsen stürmen auf dich zu, und Spinnen, Hexen und Moorleichen vergiften dich. Heiltränke heilen auch Gift. Fliehst du ins Dorf oder läufst zu weit weg, geben Monster auf, kehren heim und heilen sich vollständig.</p>
   <h3>Beute &amp; Seltenheiten (aktuelle Schwierigkeit)</h3>
   <p id="dropInfo"></p>
   <table class="dr" id="dropTable"></table>
@@ -413,6 +414,9 @@ body:not(.pc) #bRotL,body:not(.pc) #bRotR,body:not(.pc) #bTiltU,body:not(.pc) #b
   <div class="snote">Vollbild fängt auch Esc und die Windows-Taste ab (Esc gedrückt halten zum Verlassen). Randlos: Vollbild, das du mit Esc/Alt+Tab normal verlässt. Falls der Browser Vollbild blockiert, öffne das Spiel in einem eigenen Tab.</div>
   <div class="slabel">GUI-Größe (Hotbar, Inventar, Knöpfe)</div>
   <div class="seg" data-k="gui"><button data-v="95">Klein</button><button data-v="112">Normal</button><button data-v="128">Groß</button><button data-v="145">Sehr groß</button><button data-v="165">Riesig</button></div>
+  <div class="slabel">Spielansicht am Handy</div>
+  <div class="seg" data-k="klar"><button data-v="1">Aufgeräumt</button><button data-v="0">Alles anzeigen</button></div>
+  <div class="snote">Aufgeräumt: Gold und Ort erscheinen nur kurz, wenn sich etwas ändert, und leere Plätze der Schnellleiste sind ausgeblendet. Tippe oben links auf deine Stufe, um alle Werte zu sehen.</div>
   <div class="slabel">Minimap-Größe</div>
   <div class="seg" data-k="mini"><button data-v="96">Klein</button><button data-v="140">Mittel</button><button data-v="190">Groß</button><button data-v="240">Riesig</button><button data-v="0">Aus</button></div>
   <div class="slabel">Schadenszahlen</div>
@@ -567,6 +571,7 @@ body:not(.pc) #bRotL,body:not(.pc) #bRotR,body:not(.pc) #bTiltU,body:not(.pc) #b
 <script src="name.js?v=96"></script>
 <script src="filmbild.js?v=96"></script>
 <script src="ui.js?v=96"></script>
+<script src="handy.js?v=96"></script>
 <script>(function(){window.__boot&&__boot(100,"Bereit!");setTimeout(function(){var b=document.getElementById("boot");if(b){b.style.opacity=0;b.style.pointerEvents="none";setTimeout(function(){b.remove();},650);}},450);})();</script>
 <!-- PWA: Service Worker starten (für Offline-Betrieb) -->
 <script>
