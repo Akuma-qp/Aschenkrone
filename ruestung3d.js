@@ -8,6 +8,12 @@ const {G}=api,can0=M.can,char0=M.char,W1=[1,1,1],DA={ritter:1,waldlaeufer:1,umha
 const ERSATZ={helm:['helm','hood','hat','witch','turban','beak','beakHat','diadem'],chest:['plate','coat','feath'],legs:[],boots:[],cape:['cape']};
 const WEG={ritter_helm:['head','eyes'],ritter_chest:['hands','tunika','borte','guertel','schnalle','beutel'],ritter_boots:['stiefel'],waldlaeufer_chest:['borte','guertel','schnalle','beutel'],waldlaeufer_boots:['stiefel'],waldlaeufer_legs:['hose']};
 const KOERPER=['head','hands','eyes','tunika','borte','hose','stiefel','guertel','schnalle','beutel'],OHNE_HAAR={ritter_helm:1};
+// Kopfbedeckungen: Haare über der Krempe fallen weg, sonst stechen sie durch. Ebene y = a + b·x + c·z im Ruhezustand
+const HUT={waldlaeufer_helm:[.850,-.145,0]};
+function hutHaar(n,k){const z=n+'|'+k;if(M.data[z])return z;const d=M.data[n],[a,b,c]=HUT[k],S=d.h.s/32767,P=new Int16Array(d.vb.buffer,d.vb.byteOffset,d.h.v*14),I=new Uint16Array(d.ib.buffer.slice(d.ib.byteOffset,d.ib.byteOffset+d.ib.byteLength));
+ const drin=v=>{const i=v*14;return P[i+1]*S>a+b*P[i]*S+c*P[i+2]*S;},ib=[],vs=[],r={};
+ for(const s in d.h.r){const [i0,m,v0]=d.h.r[s],neu=new Map(),st=ib.length,sv=vs.length;for(let i=i0;i<i0+m;i+=3){const t=[I[i]+v0,I[i+1]+v0,I[i+2]+v0];if(t.some(drin))continue;for(const v of t){let q=neu.get(v);if(q===undefined){q=neu.size;neu.set(v,q);vs.push(v);}ib.push(q);}}r[s]=[st,ib.length-st,sv];}
+ const vb=new Uint8Array(vs.length*28);vs.forEach((v,i)=>vb.set(d.vb.subarray(v*28,v*28+28),i*28));M.data[z]={h:{v:vs.length,i:ib.length,s:d.h.s,r},vb,ib:new Uint8Array(Uint16Array.from(ib).buffer)};return z;}
 let wo=null,wk=null;
 // Teile dieser Figur: [[Modellname, Farbe], …] oder null, wenn etwas fehlt
 function teile(o){if(wo===o)return wk;wo=o;wk=null;const rs=o.rs;if(!rs&&!o.cape||!M.on||o.dress||o.robe||o.skirt)return null;const L=[];
@@ -16,7 +22,7 @@ function teile(o){if(wo===o)return wk;wo=o;wk=null;const rs=o.rs;if(!rs&&!o.cape
 const ohne=(o,L)=>{const q=Object.assign({},o);for(const t of L)for(const k of ERSATZ[t[2]])q[k]=null;return q;};
 M.can=o=>{const L=teile(o);return L?can0(ohne(o,L)):can0(o);};
 M.char=function(o,W,s,px){const L=teile(o);if(!L)return char0(o,W,s,px);const ws=char0(ohne(o,L),W,s,px),Q=M.queue(),e=Q[Q.length-1],r=M.data[e.n].h.r,weg={};
- for(const t of L){for(const k of WEG[t[0]]||[])weg[k]=1;if(OHNE_HAAR[t[0]]){e.hr=null;e.rg=e.rg.slice(0,1);}}
+ for(const t of L){for(const k of WEG[t[0]]||[])weg[k]=1;if(HUT[t[0]]&&e.hr){const i=e.rg.indexOf(r.haar),z=e.hr[1].slice();if(i>0){e.rg.splice(i,1);z.push(o.fem?'shoulder':'side');}e.hr=[hutHaar(e.hr[0],t[0]),z];}if(OHNE_HAAR[t[0]]){e.hr=null;e.rg=e.rg.slice(0,1);}}
  if(weg.tunika===undefined&&L.some(t=>t[0]==='waldlaeufer_chest'))e.T.set([.78,.70,.56],3);if(L.some(t=>t[0]==='ritter_legs'))e.T.set([.42,.33,.27],6);
  const rg=[];for(const k of KOERPER)if(!weg[k]){const a=r[k],l=rg[rg.length-1];if(!a)continue;if(l&&l[0]+l[1]===a[0])l[1]+=a[1];else rg.push(a.slice());}
  e.rg=rg.concat(e.rg.slice(1));

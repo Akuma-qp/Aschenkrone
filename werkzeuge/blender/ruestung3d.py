@@ -105,12 +105,12 @@ def modelle(R, N, M, K):
         return (solid(o, dick, 1) if dick else o), f
 
     def huelle(name, m, ab, maske, *namen, ziel=700, glatt=0, unten=None, seiten=None):
-        """Kopie eines Körperteils, nach außen versetzt: sitzt wie Kleidung"""
+        """Kopie eines Körperteils, um ab (Zahl oder Funktion der Punkte) nach außen versetzt: sitzt wie Kleidung"""
         P, T, n, W = K.teil(*namen)
         T = T[maske(P, W)[T].all(1)]
         i, T = np.unique(T, return_inverse=True)
         T = T.reshape(-1, 3)
-        o = R.obj(name, P[i] + n[i] * ab, [tuple(t) for t in T], m)
+        o = R.obj(name, P[i] + n[i] * (ab(P[i])[:, None] if callable(ab) else ab), [tuple(t) for t in T], m)
         if unten is not None or seiten:
             import bmesh
             bm = bmesh.new()
@@ -208,11 +208,11 @@ def modelle(R, N, M, K):
             return g + .045 * math.exp(-(x / .012) ** 2) - .05 * math.exp(-((y - .335) / .022) ** 2)
         ys = [.135, .165, .20, .26, .31, .36, .41, .46, .505, .545, .575, .597]
         breit = lambda y: ip(y, (.40, .30), (.46, .172), (.52, .160), (.56, .150), (.60, .118))
-        o, f = schale('brust', m, ys, .024 if K.fem else .016, 32, 2.5, mus, breit=breit, w=lambda y: ip(y, (.1, 1), (.545, 1), (.575, .92), (.6, .80)))
+        o, f = schale('brust', m, ys, .024 if K.fem else .016, 32, 2.5, mus, dick=0, breit=breit, w=lambda y: ip(y, (.1, 1), (.545, 1), (.575, .92), (.6, .80)))
         kn(o, 'rumpf')
         kn([saum(f, 1, .010, b, 21)], 'rumpf')
         # Gürtel mit Schnalle
-        o, g = schale('guertel', ledd(), [.128, .148, .168], .026, 28)
+        o, g = schale('guertel', ledd(), [.128, .148, .168], .036 if K.fem else .026, 28)
         kn(o, 'rumpf')
         z = g(.25, .5)[2]
         kn([box('schnalle', (0, .148, z + .006), (.062, .050, .012), b, .004), box('s', (0, .148, z + .012), (.034, .026, .008), ledd(), .003)], {'pelvis': .5, 'spine': .5})
@@ -220,7 +220,7 @@ def modelle(R, N, M, K):
         for k in range(4):
             y1 = .118 - .046 * k
             for a0 in (0, PI):
-                o, g = schale('schurz', m, [y1 - .056, y1 - .028, y1], .026 + .012 * k, 15, 2.3, lambda a, v, x, y, z: .05 * (1 - v), a0=a0 + .04, a1=a0 + PI - .04, dick=0, messen=False)
+                o, g = schale('schurz', m, [y1 - .056, y1 - .028, y1], (.032 if K.fem else .026) + .012 * k, 15, 2.3, lambda a, v, x, y, z: .05 * (1 - v), a0=a0 + .04, a1=a0 + PI - .04, dick=0, messen=False)
                 kn(o, 'becken')
                 kn([tube('rand', [g(u, 0) for u in np.linspace(0, 1, 9)], .0045, b if k == 3 else m)], 'becken')
         for s, q in seite.items():
@@ -238,7 +238,8 @@ def modelle(R, N, M, K):
                     b_ = (.35 if k else -.55) + (1.25 - (.35 if k else -.55)) * v
                     rr = r * math.cos(b_ - 1.05)
                     return tuple(c + d * (r * math.sin(b_ - 1.05) * .95 + .055) + (e2 * math.cos(a) * 1.02 + e1 * math.sin(a) * 1.08) * rr)
-                o = solid(grid('schulter', sp, 15, 7, m, raw=True), .006, 1 if q > 0 else -1)
+                o = grid('schulter', sp, 13, 5, m, raw=True)
+                o['schale'] = 1
                 kk = {'clav_' + s: .45 - .12 * k, 'uarm_' + s: .55 + .12 * k}
                 kn([o, tube('rand', [sp(u, 1) for u in np.linspace(0, 1, 11)], .0048, b if k == 3 else m)], kk)
             kn([rivet(tuple(S + V((q * .035, .062, .070))), .010, b, (q * .3, .5, .8))], {'clav_' + s: .4, 'uarm_' + s: .6})
@@ -252,7 +253,7 @@ def modelle(R, N, M, K):
             o, g = rohr('unterarm', glied['arm' + s], E, H, .26, .98, m, .009, 14, 5, lambda a, v: .006 * (1 - v) + (.012 if v == 1 else 0))
             kn([o] + [tube('rand', [g(u, v) for u in np.linspace(0, 1, 13)], .004, b) for v in (0, 1)], 'larm_' + s)
         ke = R.mat('m6_kette', [(.35, (.05, .052, .058)), (.55, (.20, .205, .22)), (.75, (.42, .43, .45))], scale=26, detail=2, rough=.4, metal=.8, bump=.9, bscale=30, ao=.6)
-        kn(huelle('kettenhemd', ke, .002, lambda P, W: np.ones(len(P), bool), 'tunika', ziel=1700, unten=-.115), 'haut')
+        kn(huelle('kettenhemd', ke, .002, lambda P, W: (arm(W) > .3) | (P[:, 1] > .53) | (P[:, 1] < .06), 'tunika', ziel=1100, unten=-.115), 'haut')
         o = huelle('handschuh', m, .0045, lambda P, W: np.ones(len(P), bool), 'hands', ziel=760)
         kn(o, 'haut')
 
@@ -264,14 +265,14 @@ def modelle(R, N, M, K):
             kn([o, tube('rand', [g(u, 0) for u in np.linspace(0, 1, 11)], .0045, b)], 'thigh_' + s)
             c = K0 + V((0, .004, .012))
             rk = max(strahl(glied['bein' + s], c, (math.cos(a), 0, math.sin(a)), .2) for a in np.linspace(0, PI, 7))
-            for k, (y, r) in enumerate(((.050, rk + .012), (-.050, rk + .012), (0, rk + .020))):
+            for k, (y, r) in enumerate(((.050, rk + .017), (-.050, rk + .017), (0, rk + .025))):
                 def kp(u, v, y=y, r=r, c=c):
                     a, t = -.15 + (PI + .3) * u, (v - .5) * 2
                     rr = r * math.sqrt(1 - .22 * t * t)
                     return c.x + rr * math.cos(a) * .98, c.y + y + t * .045, c.z + rr * math.sin(a) * 1.02 + .006 * max(0, math.sin(a)) ** 10
                 kn([solid(grid('knie', kp, 13, 5, m, raw=True), .006, 1)], {'thigh_' + s: .5, 'calf_' + s: .5} if k == 2 else ('calf_' if k else 'thigh_') + s)
-            kn([rivet((c.x, c.y, c.z + rk + .026), .013, b)], {'thigh_' + s: .5, 'calf_' + s: .5})
-            o, g = rohr('schiene', glied['bein' + s], K0, F0, .13, .88, m, .010, 16, 6, lambda a, v: .010 * max(0, math.sin(a)) ** 14, R0=.2)
+            kn([rivet((c.x, c.y, c.z + rk + .031), .013, b)], {'thigh_' + s: .5, 'calf_' + s: .5})
+            o, g = rohr('schiene', glied['bein' + s], K0, F0, .13, .88, m, .010, 16, 6, lambda a, v: .010 * max(0, math.sin(a)) ** 14 + .012 * max(0, -math.sin(a)) * (1 - v), R0=.2)
             kn([o] + [tube('rand', [g(u, 1) for u in np.linspace(0, 1, 15)], .0045, b)], 'calf_' + s)
 
     def ritter_boots():
@@ -284,7 +285,7 @@ def modelle(R, N, M, K):
             # Folgen: Blechstreifen quer über den Spann
             F0 = V(J['foot'][s])
             zs = P[(P[:, 0] * q > 0) & (P[:, 1] < -.76)][:, 2]
-            for i in range(1, 5):
+            for i in range(2 if K.fem else 1, 5):
                 z = F0.z + .045 + (zs.max() - .03 - F0.z - .045) * i / 4
                 g = P[(P[:, 0] * q > 0) & (np.abs(P[:, 2] - z) < .012)]
                 if len(g) < 4:
@@ -301,7 +302,7 @@ def modelle(R, N, M, K):
     def wald_helm():
         alt = RU.hide
         RU.hide = lambda n='leder': alt('c1_' + n)
-        icon(RU.cap, 'head', (0, KOPF[1] + .062, KOPF[2] - .006), (.112, .118, .134))
+        icon(RU.cap, 'head', (0, KOPF[1] + .062, KOPF[2] + .014), (.118, .122, .148))   # Krempe: siehe HUT in ruestung3d.js
         RU.hide = alt
 
     def wald_chest():
@@ -366,8 +367,9 @@ def modelle(R, N, M, K):
 
     def wald_legs():
         d, m = ledd(), led()
-        o = huelle('hose', RU.cloth('c1_hose'), .006, lambda P, W: P[:, 1] > -.60, 'hose', ziel=900)
-        kn(o, 'haut')
+        # unter dem Hemd liegt die Hose enger an und bewegt sich mit dem Stoff, sonst blitzt sie beim Laufen durch
+        o = huelle('hose', RU.cloth('c1_hose'), lambda P: .006 - .009 * unterm_saum(K, P[:, 1]), lambda P, W: P[:, 1] > -.60, 'hose', ziel=900)
+        kn(o, 'hose')
         for s, q in seite.items():
             A0, K0, F0 = J['thigh'][s], J['calf'][s], J['foot'][s]
             o, g = rohr('knie', glied['bein' + s], A0, K0, .84, 1.0, d, .014, 11, 3, lambda a, v: .006 * math.sin(v * PI), a0=.25, a1=PI - .25, R0=.2)
@@ -436,6 +438,12 @@ def modelle(R, N, M, K):
     return T
 
 
+def unterm_saum(K, y):
+    """1 = vom Hemd verdeckt, 0 = deutlich unterhalb des Hemdsaums"""
+    s = K.teil('tunika')[0][:, 1].min()
+    return np.clip((y - s + .09) / .08, 0, 1)
+
+
 def gewicht(K, art, P):
     """Knochengewichte (19 Spalten) für die Punkte P"""
     from scipy.spatial import cKDTree
@@ -455,6 +463,12 @@ def gewicht(K, art, P):
         r = np.clip(.5 - P[:, 0] / .30, 0, 1)
         W[:, ix('thigh_l')], W[:, ix('thigh_r')] = (1 - c) * .55 * p * (1 - r), (1 - c) * .55 * p * r
         return W / W.sum(1, keepdims=True)
+    if art == 'hose':
+        d, i = cKDTree((A := K.teil('tunika'))[0]).query(P, k=6)
+        g = 1 / (d + .004)
+        t = (A[3][i] * g[..., None]).sum(1) / g.sum(1)[:, None]
+        f = unterm_saum(K, P[:, 1])[:, None]
+        return t * f + gewicht(K, 'haut', P) * (1 - f)
     A, _, _, w = K.teil('hands', 'tunika', 'hose', 'stiefel') if art == 'haut' else K.teil('tunika')
     if art in ('rumpf', 'becken'):            # Blech am Rumpf: Arme zählen nicht mit
         w = w.copy()
