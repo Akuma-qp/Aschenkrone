@@ -1705,7 +1705,7 @@ R.render=function(){if(!gl||R.lost)return;const P=G.P;{const np=getProg();if(np!
  // Transparenz
  gl.enable(gl.BLEND);gl.depthMask(false);
  const shadow=(wx,wz,r)=>{B=mTRS(wx,groundH(wx,wz)+.03,wz,0,0,0,1,1,1);part(U.disc,0,0,0,0,0,0,r,1,r,[0,0,0],0,.3);};
- if(!fp)shadow(P.x/TILE,P.y/TILE,.65);for(const m of G.mons)if(!m.dead&&vis(m.x/TILE,m.y/TILE,2))shadow(m.x/TILE,m.y/TILE,m.r/TILE*2.2);for(const c of G.leichen)if(c.t<c.dauer&&vis(c.x/TILE,c.y/TILE,2))shadow(c.x/TILE,c.y/TILE,c.r/TILE*2.4);for(const n of G.NPCS)if(G.npcVisible(n)&&!n.lie&&(inRoom?n.loc===G.room:!n.loc)&&vis(n.x/TILE,n.y/TILE,2))shadow(n.x/TILE,n.y/TILE,.6);
+ if(!fp)shadow(P.x/TILE,P.y/TILE,.65);for(const m of G.mons)if(!m.dead&&vis(m.x/TILE,m.y/TILE,2))shadow(m.x/TILE,m.y/TILE,m.r/TILE*2.2);for(const c of G.leichen)if(c.tot<c.dauer&&vis(c.x/TILE,c.y/TILE,2))shadow(c.x/TILE,c.y/TILE,c.r/TILE*2.4);for(const n of G.NPCS)if(G.npcVisible(n)&&!n.lie&&(inRoom?n.loc===G.room:!n.loc)&&vis(n.x/TILE,n.y/TILE,2))shadow(n.x/TILE,n.y/TILE,.6);
  // v20: kein roter Nahkampf-Kreis mehr (Ausholen ist an der Animation erkennbar)
  su1f('uWat',1);for(const w of waters)draw(w,I4,WHITE,.8,0);su1f('uWat',0);
  for(const m of ghosts)drawGhost(m);if(MD&&MD.flushGh)MD.flushGh();

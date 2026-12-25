@@ -73,7 +73,7 @@ G.puppeBau=function(c,typ,art,J,namen,O,W,boden){
  const A=new Float64Array(namen.length*12);for(let i=0;i<namen.length;i++)for(let r=0;r<3;r++)for(let s=0;s<4;s++)A[i*12+r*4+s]=W[r]*O[i*12+s]+W[4+r]*O[i*12+4+s]+W[8+r]*O[i*12+8+s]+(s===3?W[12+r]-[X,Y,Z][r]:0);
  for(let i=0;i<n;i++){const q=P[i].p,b=Ni[P[i].b.replace('_','')]*12;for(let r=0;r<3;r++)p[i*3+r]=(A[b+r*4]*q[0]+A[b+r*4+1]*q[1]+A[b+r*4+2]*q[2]+A[b+r*4+3])/k;}
  const d=(a,b)=>Math.hypot(p[I[a]*3]-p[I[b]*3],p[I[a]*3+1]-p[I[b]*3+1],p[I[a]*3+2]-p[I[b]*3+2]),d0=(a,b)=>{const A=P[I[a]].p,B=P[I[b]].p;return Math.hypot(A[0]-B[0],A[1]-B[1],A[2]-B[2]);};
- const D={c,P,I,n,p,q:null,k,X,Y,Z,boden,V:binden(P,I,d,d0,zwei),KN:zwei?KNIE2:I.cl!=null?KNIE4:KNIE3,MU:zwei?DAUER2:DAUER4,kette:[],h:new Float64Array(n),t:0,rest:0,ruhe:0,schlaf:0,A,p0:p.slice(),O:new Float32Array(A.length),D:{},neu:1,auf:0,druck:new Float64Array(n)};
+ const D={c,P,I,n,p,q:null,k,X,Y,Z,boden,V:binden(P,I,d,d0,zwei),KN:zwei?KNIE2:I.cl!=null?KNIE4:KNIE3,MU:zwei?DAUER2:DAUER4,kette:[],h:new Float64Array(n),t:0,rest:0,ruhe:0,schlaf:0,A,p0:p.slice(),O:new Float32Array(A.length),D:{},neu:1,auf:0,druck:new Float64Array(n),seit:0,zwei};
  // Welcher Knochen folgt welchem Punktepaar, der Rest hängt starr an seinem Nachbarn
  const N=NAMEN[typ],um=a=>{const s=/[lr]$/.test(a)&&a.length>2?a.slice(-1):'',r=s?a.slice(0,-1):a;if(N)for(const x in N)if(N[x]===r)return x+s;return N&&N[a]?a:N&&a===N.hips?'hips':N&&a===N.body?'body':a;},weg={body:-1,hips:-1};
  namen.forEach((a,i)=>{const nm=um(a.replace('_','')),e=/[lr]$/.test(nm)?nm.slice(-1):'',r=e?nm.slice(0,-1):nm,K=(zwei?KETTE2:KETTE4).find(q=>q[0]===nm||q[0]===r&&e);let f=null;if(K){const x=K[1]+(K[0]===nm?'':e);let y=K[2]+(K[0]===nm?'':e);if(I[y]==null)y=(r==='fl'?'v':r==='hl'?'z':'')+e;if(I[x]!=null&&I[y]!=null)f=[I[x]*3,I[y]*3,K[3]+(K[3]==='body'||K[3]==='hips'||K[3]==='neck'||K[3]==='t1'?'':e)];}
@@ -83,11 +83,16 @@ G.puppeBau=function(c,typ,art,J,namen,O,W,boden){
  // Schwung: der Schlag trifft oben, die Füße stehen noch. Dazu der eigene Lauf und eine kleine Unwucht, damit kein Sturz dem anderen gleicht
  const f=1/TILE/k,s=c.stoss||{x:0,y:0,lx:0,ly:0},hoch=p[I.n*3+1]||1,seit=Math.random()<.5?-1:1,sx=p[I.sl*3]-p[I.sr*3],sz=p[I.sl*3+2]-p[I.sr*3+2],sl=Math.hypot(sx,sz)||1,u=.35*seit*(Math.hypot(s.x,s.y)>30?.4:1);
  for(let i=0;i<n;i++){const y=cl(p[i*3+1]/hoch,0,1.2),g=y*y,vorn=zwei?1:P[i].p[2]>0?1.12:.88;v[i*3]=(s.x*g*vorn+s.lx*(.35+.65*y))*f+sx/sl*u*g;v[i*3+2]=(s.y*g*vorn+s.ly*(.35+.65*y))*f+sz/sl*u*g;v[i*3+1]=Math.hypot(s.x,s.y)*f*.12*g;}
- D.q=p.map((a,i)=>a-v[i]*H);boeden(D);return D;};
+ D.seit=seit;D.q=p.map((a,i)=>a-v[i]*H);boeden(D);return D;};
 function boeden(D){const p=D.p;for(let i=0;i<D.n;i++)D.h[i]=(D.boden(D.X+p[i*3]*D.k,D.Z+p[i*3+2]*D.k)-D.Y)/D.k+D.P[i].r;}
 const L=[0,0,0];
+// Auf geknickten Beinen bleibt kein schwerer Rumpf stehen: ohne Muskeln kippt er zu der Seite, zu der er schon hängt
+function rollen(D,g){const {p,I,t}=D;for(let e=0;e<2;e++){const o=(e?I.t:I.n)*3,u=(e?I.g:I.b)*3,l=(e?I.hl:I.sl)*3,r=(e?I.hr:I.sr)*3,x=p[l]-p[r],z=p[l+2]-p[r+2],b=Math.hypot(x,z);if(b<1e-4)continue;
+  const auf=(p[o+1]-p[u+1])/(Math.hypot(p[o]-p[u],p[o+1]-p[u+1],p[o+2]-p[u+2])||1),hang=((p[o]-p[u])*x+(p[o+2]-p[u+2])*z)/b;if(e&&Math.abs(hang)>.04)D.seit=hang<0?-1:1;
+  const k=g*1.1*ein(.12,.5,t)*ein(-.05,.3,auf)*D.seit/b;p[o]+=x*k;p[o+2]+=z*k;p[u]-=x*k*.6;p[u+2]-=z*k*.6;}}
 function schritt(D,runden){const {p,q,P,V,n,h,I,druck,KN}=D,g=13/D.k*H*H,t=D.t+=H,MU=[1,...D.MU.map(a=>1-ein(a[0],a[1],t))],zaeh=.996;
  for(let i=0;i<n*3;i++){const a=p[i];p[i]+=(a-q[i])*zaeh-(i%3===1?g:0);q[i]=a;}
+ if(!D.zwei)rollen(D,g);
  druck.fill(0);
  for(let r=0;r<runden;r++){
   for(let j=0;j<V.length;j++){const c=V[j],mu=c[5]?MU[c[5]]:1;if(mu<.01)continue;const a=c[0]*3,b=c[1]*3,x=p[b]-p[a],y=p[b+1]-p[a+1],z=p[b+2]-p[a+2],l=Math.sqrt(x*x+y*y+z*z)||1e-6,o=l<c[2]?c[2]:l>c[3]?c[3]:l;if(o===l)continue;
