@@ -280,7 +280,7 @@ def modelle(R, N, M, K):
                 o['schale'] = 1
                 kk = {'clav_' + s: .45 - .12 * k, 'uarm_' + s: .55 + .12 * k}
                 kn([o, tube('rand', [sp(u, 1) for u in np.linspace(0, 1, 11)], .0048, b if k == 3 else m)], kk)
-            kn([rivet(tuple(S + V((q * .035, .062, .070))), .010, b, (q * .3, .5, .8))], {'clav_' + s: .4, 'uarm_' + s: .6})
+            kn([rivet(tuple(S + V((q * .042, .037, .0575))), .010, b, (q * .3, .5, .8))], {'clav_' + s: .45, 'uarm_' + s: .55})     # wie die oberste Platte, auf der sie sitzt
             # Oberarm, Ellbogen, Unterarm
             o, g = rohr('oberarm', glied['arm' + s], S, E, .50, .86, m, .010, 14, 4)
             kn([o, tube('rand', [g(u, 1) for u in np.linspace(0, 1, 13)], .004, b)], 'uarm_' + s)
@@ -1168,6 +1168,11 @@ def pack(wer, d, satz):
         v, W = z['v'].copy(), z['w']
         if os.path.basename(f)[:-4] in GRIFF:
             v[:, :3] = schlank(v[:, :3], z['t'].reshape(-1, 3), *GRIFF[os.path.basename(f)[:-4]])
+        if f.endswith('stange_spear.npz'):       # Speerblatt des Icons ist an der Figur zu groß: schmaler und kürzer
+            y = v[:, 1].copy()
+            q = np.clip((-.84 - y) / .09, 0, 1)
+            v[:, [0, 2]] *= (1 - .58 * q * q * (3 - 2 * q))[:, None]
+            v[:, 1] = np.where(y < -.92, -.92 + (y + .92) * .66, y)
         a = np.zeros(len(v), DT)
         a['p'], a['r'] = np.round(v[:, :3] / 2 * 32767), v[:, 12]
         a['n'][:, :3], a['t'][:, :3], a['t'][:, 3] = np.round(v[:, 3:6] * 127), np.round(v[:, 6:9] * 127), np.sign(v[:, 9]) * 127
