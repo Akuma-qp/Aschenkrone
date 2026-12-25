@@ -134,7 +134,7 @@ M.hand=function(o,W,E,seite,art,oben){if(!HD||!M.on||G.settings.quality==='low')
 const W1M=new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);
 // Waffe in der Hand: starr, W = Lage der Hand (Griff im Ursprung, Klinge nach unten). false = alte Form
 const STARR=new Float32Array(228);for(let i=0;i<19;i++)for(let k=0;k<3;k++)STARR[i*12+k*5]=1;
-const WAFFE={sword:'waffe',bow:'waffe',longbow:'waffe',dagger:'waffe',greatsword:'gross',crossbow:'gross',spear:'stange',halberd:'stange',scythe:'stange',axe:'stange',mace:'wucht',warhammer:'wucht',flail:'wucht',tome_fire:'buch',tome_frost:'buch',tome_storm:'buch',tome_light:'buch'};
+const WAFFE={sword:'waffe',bow:'waffe',longbow:'waffe',dagger:'waffe',greatsword:'gross',crossbow:'gross',spear:'stange',halberd:'stange',scythe:'stange',axe:'stange',axt:'werkzeug',spitzhacke:'werkzeug',mace:'wucht',warhammer:'wucht',flail:'wucht',tome_fire:'buch',tome_frost:'buch',tome_storm:'buch',tome_light:'buch'};
 // Bogen mit beweglicher Sehne: Knochen 1 zieht die Mitte zurück, dazu ein Pfeil (nur gespannt gezeichnet)
 function bogen(n,k){const z=n+'|'+k;if(M.data[z])return z;const d=M.data[n],S=d.h.s/32767,P=new Int16Array(d.vb.buffer.slice(d.vb.byteOffset,d.vb.byteOffset+d.h.v*28)),I=new Uint16Array(d.ib.buffer.slice(d.ib.byteOffset,d.ib.byteOffset+d.ib.byteLength)),[i0,m]=d.h.r[k],vb=[],ib=[],neu=new Map(),roh=new Uint8Array(P.buffer);
  let yo=0,uv=null,holz=null;const sehne=v=>Math.abs(P[v*14]*S)<.008&&P[v*14+2]*S<-.165,innen=v=>Math.abs(P[v*14+1]*S)<yo*.8;for(let i=i0;i<i0+m;i++)yo=Math.max(yo,Math.abs(P[I[i]*14+1]*S));
