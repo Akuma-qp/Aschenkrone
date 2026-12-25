@@ -110,7 +110,7 @@ function schritt(D,runden){const {p,q,P,V,n,h,I,druck,KN}=D,g=13/D.k*H*H,t=D.t+=
  for(let j=0;j<V.length;j++){const c=V[j];if(c[5]||c[2]!==c[3])continue;const a=c[0]*3,b=c[1]*3;for(let i=0;i<3;i++){const d=((p[b+i]-q[b+i])-(p[a+i]-q[a+i]))*.03;q[a+i]-=d;q[b+i]+=d;}}
  D.ruhe=tempo<.0012?D.ruhe+H:0;}
 const wand=(x,z)=>G.isSolidT(G.tileAt(Math.floor(x),Math.floor(z)));
-G.puppeTick=function(D,dt){if(D.schlaf)return;D.rest=Math.min(D.rest+dt,H*6);boeden(D);const r=G.settings.quality==='low'?4:7;while(D.rest>=H){schritt(D,r);D.rest-=H;}D.neu=1;
+G.puppeTick=function(D,dt){if(D.schlaf)return;D.rest=Math.min(D.rest+dt,H*6);boeden(D);const r=G.settings.quality==='low'||G.leichen.length>5?4:7;while(D.rest>=H){schritt(D,r);D.rest-=H;}D.neu=1;
  const p=D.p,I=D.I,c=D.c,h=D.h;if(!D.auf&&(D.druck&&(D.druck[I.b]>0||D.druck[I.sl]>0||D.druck[I.sr]>0))){D.auf=1;if(c.aufprall)c.aufprall();}
  let mx=0,mz=0;for(const m of ['n','t','b','g']){mx+=p[I[m]*3]/4;mz+=p[I[m]*3+2]/4;}c.x=(D.X+mx*D.k)*TILE;c.y=(D.Z+mz*D.k)*TILE;
  if(D.ruhe>.2)D.schlaf=1;};

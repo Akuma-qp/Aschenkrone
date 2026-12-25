@@ -1176,7 +1176,7 @@ function hair3b(o,hy,hz,px,backOnly){const part=haarTeil(o,hy),hc=C(o.hair),hd=m
  case 'mohawk':for(let i=0;i<6;i++){const zz=.11-i*.06,yy=hy+.13+Math.cos(i*.5)*.02-(i>3?.05*(i-3):0);seg(U.sph,0,yy-.03,zz,0,yy+.13-i*.012,zz-.05,.05,.11,i%2?hd:hc);}break;
  }}
 // Gegner in Menschengestalt mit eigenem Modell (r3m.js, GEST)
-const GEST3={goblin:'goblin',shaman:'goblin',orc:'ork',skeleton:'skelett',skarcher:'skelett',zombie:'zombie',ghoul:'zombie',grabghul:'zombie',mummy:'mumie',kobold:'kobold',trapper:'kobold',greydwarf:'grauzwerg'};
+const GEST3={goblin:'goblin',shaman:'goblin',orc:'ork',skeleton:'skelett',skarcher:'skelett',zombie:'zombie',ghoul:'zombie',grabghul:'zombie',mummy:'mumie',wmumie:'mumie',moorleiche:'zombie',kobold:'kobold',trapper:'kobold',greydwarf:'grauzwerg'};
 // Menschliche Gegner mit den Kleidern und Rüstungen aus ruestung3d.js: Kopf, Oberkörper, Beine, Stiefel, dazu eigene Merkmale
 const KLUFT={bandit:['heiler','nomade','waldlaeufer','waldlaeufer'],archer:['waldlaeufer','waldlaeufer','waldlaeufer','waldlaeufer'],
  witch:['magier','magier','','waldlaeufer',{fem:1,hair:'#8a9080',hairStyle:'long'}],icewitch:['magier','magier','','waldlaeufer',{fem:1,hair:'#e8f0f4',hairStyle:'long',eyeC:'#9be7ff',glut:1}],
