@@ -2,7 +2,7 @@
 // Mit Internet: holt immer die neueste Version (Updates kommen sofort an).
 // Ohne Internet: startet das Spiel aus dem Speicher.
 // Bei jedem Spiel-Update die Versionsnummer hier um 1 erhöhen.
-const CACHE = 'aschenkrone-v98';
+const CACHE = 'aschenkrone-v101';
 
 const FILES = [
   './',
@@ -30,6 +30,7 @@ const FILES = [
   './modelle/bau.bin',
   './modelle/bau_f.webp',
   './modelle/bau_n.webp',
+  './haut.js',
   './aussehen3d.js',
   './r3d.js',
   './held.js',
