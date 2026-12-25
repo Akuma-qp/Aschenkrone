@@ -46,9 +46,12 @@ function boss(m,dt){
   m.emerge+=((m.tief?0:1)-m.emerge)*Math.min(1,dt*(m.schnell?13:m.tief?6:5));m.under=m.emerge<.3?1:0;return true;}
  const r=tick0(m,dt);if(m._wa==null)m._wa=1.2;m._wa-=dt;
  if(m._wa>0||!m.aggro||G.P.dead||m.biteT>0||m.bitePend>0||distP(m)>440)return r;
- const tief=m.ws==='under';if(!tief&&!(m.ws==='up'&&m.wt>.4&&m.emerge>.85))return r;
+ const tief=m.ws==='under';
+ // Höchstens zwei Fähigkeiten am Stück draußen, dann taucht er von selbst ab
+ if(tief)m._ob=0;else if((m._ob||0)>=2)return r;
+ if(!tief&&!(m.ws==='up'&&m.wt>.4&&m.emerge>.85))return r;
  const L=tief?m.enraged?TIEF.concat('ausbruch'):TIEF:OBEN,z=tief?'_wt':'_wo';let k=L[(m[z]=(m[z]||0)+1)%L.length];if(!tief&&k==='rundumschlag'&&distP(m)>m.r+150)k='sandspeien';
- m.tief=tief?1:0;m.ws='sig';if(!G.sigDo(m,k)){m.ws=tief?'under':'up';m._wa=2;}return r;}
+ if(!tief)m._ob=(m._ob||0)+1;m.tief=tief?1:0;m.ws='sig';if(!G.sigDo(m,k)){m.ws=tief?'under':'up';m._wa=2;}return r;}
 // Der gewöhnliche Sandwurm spuckt einen Sandklumpen, wenn man außer Bissweite steht
 function wurm(m,dt){const r=tick0(m,dt),d=distP(m);if(m.ws!=='up'||!m.aggro||G.P.dead)return r;m._sp=(m._sp==null?.8:m._sp)-dt;
  if(m._sp<=0&&d>95&&d<330&&!(m.biteT>0)&&m.wt>1){m._sp=2.6;const P=G.P;act(m,'breath',.3,.4);area(m,{k:'dot',x:P.x,y:P.y,r:32,t:1.15,mul:.7,slow:1,sx:m.x,sy:m.y,vis:'lob',obj:'glob',col:KORN,hi:95,c:SAND,fx:h=>dust(h.x,h.y,9,120,HELL)});}
