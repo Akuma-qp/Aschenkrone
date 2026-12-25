@@ -11,7 +11,7 @@ M.load=()=>Promise.all([load(),A.load()]);
 M.flush=(sh,cut)=>{A.flush(sh,cut);M.tri+=A.tri;M.calls+=A.calls;A.tri=A.calls=0;flush(sh,cut);};
 M.bauNew=nah=>{const o=bauNew(nah);if(o)o.aus=A.bauNew(nah);return o;};
 M.bauEnd=o=>{const l=bauEnd(o),a=o&&o.aus?A.bauEnd(o.aus):null;return a?{b:l,a}:l;};
-M.bauDraw=(l,mat)=>{if(l&&l.a){bauDraw(l.b,mat);A.bauDraw(l.a,mat);}else bauDraw(l,mat);};
+M.bauDraw=(l,mat,fern)=>{if(l&&l.a){bauDraw(l.b,mat,fern);A.bauDraw(l.a,mat,fern);}else bauDraw(l,mat,fern);};
 M.bauFree=l=>{if(l&&l.a){bauFree(l.b);A.bauFree(l.a);}else bauFree(l);};
 M.aus=(o,k,x,y,z,e)=>{if(!o||!o.aus)return false;A.bau(o.aus,k,x,y,z,e);return true;};
 

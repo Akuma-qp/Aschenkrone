@@ -20,7 +20,7 @@ const FILES = [
   './ruestung3d.js',
   './bau3d.js',
   './aussen3d.js',
-  './modelle/aussen.bin',
+  './modelle/aussen.bin','./modelle/spar.bin',
   './modelle/aussen_f.webp',
   './modelle/aussen_n.webp',
   './modelle/bau.bin',
