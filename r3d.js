@@ -301,7 +301,7 @@ R.init=function(canvas){cv=canvas;if(!R._lh){R._lh=1;canvas.addEventListener('we
   const s=SUN;su3f('uSun',s[0],s[1],s[2]);
   unitMeshes();buildHV();matTex=null;buildMatTex();
   if(MD){MD.initGL(gl);MD.load();}if(FD){FD.initGL(gl);FD.load();HD.initGL(gl);HD.load();}
- progPf=null;progSky=mk(SKVS,SKFS);LK={};for(const u of ['uF','uR','uU','uSun','uHor','uZen','uSC','uTime','uNight','uHalo'])LK[u]=gl.getUniformLocation(progSky,u);{const mb=new MB();const z=[0,0,1];mb.triV([-1,-1,0],[3,-1,0],[-1,3,0],z,z,z,[1,1,1]);skyMesh=upload(mb);}
+ progPf=progFu=null;progSky=mk(SKVS,SKFS);LK={};for(const u of ['uF','uR','uU','uSun','uHor','uZen','uSC','uTime','uNight','uHalo'])LK[u]=gl.getUniformLocation(progSky,u);{const mb=new MB();const z=[0,0,1];mb.triV([-1,-1,0],[3,-1,0],[-1,3,0],z,z,z,[1,1,1]);skyMesh=upload(mb);}
   R.ok=true;return true;}catch(e){console.error(e);if(!R._safe&&G.settings.quality!=='low'){R._safe=1;G.settings.quality='low';try{G.saveSettings();}catch(_){}R._progs={};return R.init(canvas);}gl=null;return false;}};
 R.resize=function(vw,vh,pr){VW=vw;VH=vh;PR=pr;if(!gl)return;cv.width=Math.round(vw*pr);cv.height=Math.round(vh*pr);cv.style.width=vw+'px';cv.style.height=vh+'px';gl.viewport(0,0,cv.width,cv.height);};
 // ---------- Höhen & Gelände ----------
@@ -1675,8 +1675,8 @@ R.render=function(){if(!gl||R.lost)return;const P=G.P;{const np=getProg();if(np!
  res=scene();const waters=res.waters,ghosts=res.ghosts;
  // Transparenz
  gl.enable(gl.BLEND);gl.depthMask(false);
- const shadow=(wx,wz,r)=>{B=mTRS(wx,groundH(wx,wz)+.03,wz,0,0,0,1,1,1);part(U.disc,0,0,0,0,0,0,r,1,r,[0,0,0],0,.3);};
- if(!fp)shadow(P.x/TILE,P.y/TILE,.65);for(const m of G.mons)if(!m.dead&&vis(m.x/TILE,m.y/TILE,2))shadow(m.x/TILE,m.y/TILE,m.r/TILE*2.2);for(const n of G.NPCS)if(G.npcVisible(n)&&!n.lie&&(inRoom?n.loc===G.room:!n.loc)&&vis(n.x/TILE,n.y/TILE,2))shadow(n.x/TILE,n.y/TILE,.6);
+ {const L0=[],shadow=(x,z,r)=>L0.push([x,z,r]);
+ if(!fp)shadow(P.x/TILE,P.y/TILE,.65);for(const m of G.mons)if(!m.dead&&vis(m.x/TILE,m.y/TILE,2))shadow(m.x/TILE,m.y/TILE,m.r/TILE*2.2);for(const n of G.NPCS)if(G.npcVisible(n)&&!n.lie&&(inRoom?n.loc===G.room:!n.loc)&&vis(n.x/TILE,n.y/TILE,2))shadow(n.x/TILE,n.y/TILE,.6);drawFuss(L0,shOn?.46:.56);}
  // v20: kein roter Nahkampf-Kreis mehr (Ausholen ist an der Animation erkennbar)
  su1f('uWat',1);for(const w of waters)draw(w,I4,WHITE,.8,0);su1f('uWat',0);
  for(const m of ghosts)drawGhost(m);if(MD&&MD.flushGh)MD.flushGh();
@@ -1709,6 +1709,16 @@ function drawPuffs(L0,LT){if(!L0.length)return;if(!progPf){progPf=R._mk(PFVS,PFF
  const a=new Float32Array(L0.length*60),C6=[[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]];let k=0;for(const p of L0){const sd=p.s*2+Math.min(.99,p.a);for(const [u,v] of C6){a[k++]=p.x;a[k++]=p.y;a[k++]=p.z;a[k++]=u;a[k++]=v;a[k++]=p.r;a[k++]=p.c[0];a[k++]=p.c[1];a[k++]=p.c[2];a[k++]=sd;}}
  gl.bindBuffer(gl.ARRAY_BUFFER,pfB.buf);gl.bufferData(gl.ARRAY_BUFFER,a,gl.DYNAMIC_DRAW);pfB.n=L0.length*6;gl.useProgram(progPf);gl.uniformMatrix4fv(LP.uVP,false,VP);gl.uniform3f(LP.uR,R3[0],R3[1],R3[2]);gl.uniform3f(LP.uU,U3[0],U3[1],U3[2]);gl.uniform1f(LP.uT,G.time%100);gl.uniform1f(LP.uL,LT);
  gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);bindMesh(pfB);gl.drawArrays(gl.TRIANGLES,0,pfB.n);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.useProgram(progM);}
+// ---------- Weicher Schatten am Boden unter Figuren ----------
+// Alle zusammen in einem Zeichenaufruf. Je Figur ein kleines Netz aus 2 mal 2 Feldern, das dem Boden folgt; dunkel in der Mitte, läuft zum Rand aus.
+let progFu=null,LF=null,fuB=null;
+const FUFS='precision mediump float;varying vec2 vU;varying vec3 vC;void main(){float d=length(vU),a=1.0-smoothstep(0.0,1.0,d);if(a<0.01)discard;gl_FragColor=vec4(0.0,0.0,0.0,a*vC.r);}';
+const FUVS='attribute vec3 aP;attribute vec3 aN;attribute vec3 aC;uniform mat4 uVP;varying vec2 vU;varying vec3 vC;void main(){vU=aN.xy;vC=aC;gl_Position=uVP*vec4(aP,1.0);}';
+function drawFuss(L0,st){if(!L0.length)return;if(!progFu){progFu=R._mk(FUVS,FUFS);LF=gl.getUniformLocation(progFu,'uVP');fuB={buf:gl.createBuffer(),n:0};}
+ const a=new Float32Array(L0.length*240),I=[0,1,4,0,4,3,1,2,5,1,5,4,3,4,7,3,7,6,4,5,8,4,8,7],V=[];let k=0;
+ for(const [x,z,r] of L0){const h=r*.72,al=st*clamp01((fogFar-Math.hypot(x-camE[0],z-camE[2]))/8);for(let i=0;i<9;i++){const u=i%3-1,v=(i/3|0)-1;V[i]=[x+u*h,groundH(x+u*h,z+v*h)+.035,z+v*h,u,v];}
+  for(const i of I){const q=V[i];a[k]=q[0];a[k+1]=q[1];a[k+2]=q[2];a[k+3]=q[3];a[k+4]=q[4];a[k+6]=al;k+=10;}}
+ gl.bindBuffer(gl.ARRAY_BUFFER,fuB.buf);gl.bufferData(gl.ARRAY_BUFFER,a,gl.DYNAMIC_DRAW);fuB.n=L0.length*24;gl.useProgram(progFu);gl.uniformMatrix4fv(LF,false,VP);bindMesh(fuB);gl.drawArrays(gl.TRIANGLES,0,fuB.n);gl.useProgram(progM);}
 // ---------- Angriffsflächen aus angriffe.js ----------
 // Jede Fläche wird als Gitter über das Gelände gelegt: Füllung und Rand sind je ein Zeichenaufruf. Bewegte Flächen füllen denselben Puffer neu.
 const hzB=new Map(),NUP=[0,1,0];
