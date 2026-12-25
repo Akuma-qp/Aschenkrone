@@ -1040,7 +1040,7 @@ def brunnen():
     for i in range(9):
         a = (i + .3) / 9 * TAU
         t.block((math.sin(a) * .46, .525, math.cos(a) * .46), (.335, .08, .28), 'quader', fase=.022, rauh=.005, yaw=a)
-    t.dreh([(0, .30), (.36, .30)], 'misc', 16, wdh=1, stoff=GLAS, kv=9)
+    wasser(t, .36, .30)
     t.dreh([(.36, .50), (.36, .05)], 'bruch', 12, wdh=2)
     t.F[-1] = t.F[-1][:, [0, 2, 1]]; t.F[-2] = t.F[-2][:, [0, 2, 1]]
     for q in (1, -1):
@@ -1058,7 +1058,7 @@ def brunnen():
     t.rohr([(.10, 1.10, .07), (.10, .86, .07)], .010, (0, 1), 5, 0, MATT)
     c = (.10, .60, .07)
     t.dreh([(.105, .20), (.115, .20), (.085, 0), (0, 0)], 'bretter', 10, c=c, wdh=2, platz=2, stoff=HOLZ)
-    t.dreh([(.100, .20), (.090, .14), (0, .14)][::1], 'misc', 10, c=c, wdh=1, stoff=GLAS, kv=9)
+    wasser(t, .093, .15, 10, c)
     for y in (.05, .15):
         t.dreh([(.112 - (.2 - y) * .13 + .004, y + .012), (.112 - (.2 - y) * .13 + .004, y - .012)], 'misc', 10, c=c, wdh=1, stoff=METALL, kv=9)
     t.rohr([(c[0] + .11 * math.cos(a), c[1] + .20 + .11 * math.sin(a), c[2]) for a in np.linspace(0, PI, 7)], .006, n=4)
@@ -1090,7 +1090,7 @@ def fass(h=.62, offen=False):
     y = h - .035
     t.dreh([(pr(1), h), (pr(1) - .022, h), (pr(1) - .022, y)], 'bretter', 18, wdh=3, stoff=HOLZ, platz=2, kv=4)
     if offen:
-        t.dreh([(0, y - .05), (.19, y - .05)], 'misc', 14, wdh=1, stoff=GLAS, kv=9)
+        wasser(t, .19, y - .05, 14)
     else:
         P = [(0, y, 0)] + [(math.sin(a) * .19, y, math.cos(a) * .19) for a in np.linspace(0, TAU, 15)]
         t.add(P, uvc('bretter', [.4 + p[0] * 1.8 for p in P], [.4 + p[2] * 1.8 for p in P]), [(0, i, i + 1) for i in range(1, 15)], HOLZ, 2, [(0, 1, 0)] * 16)
@@ -1581,7 +1581,7 @@ T['fluegel'] = fluegel
 def krug():
     t = Teil()
     t.dreh([(.085, .60), (.115, .60), (.075, .54), (.085, .48), (.19, .38), (.22, .28), (.18, .12), (.10, .0)], 'lehm', 16, wdh=2, platz=1, kv=1, stoff=MATT)
-    t.dreh([(0, .50), (.08, .50)], 'misc', 10, wdh=1, stoff=GLAS, kv=9)
+    wasser(t, .08, .50, 10)
     for q in (1, -1):
         t.rohr([(q * .085, .56, 0), (q * .16, .57, 0), (q * .20, .50, 0), (q * .17, .41, 0)], .018, (0, 1), 5, 0, MATT)
     return t
@@ -2191,13 +2191,22 @@ def beutel():
     return t
 
 
+def muenze(t, p, n, r=.038, k=9, platz=1, rs=None):
+    """Münze: gewölbte Scheibe mit Rand, Mitte p, Richtung n"""
+    n = Vector(n).normalized(); a = n.cross(Vector((1, 0, 0))).normalized(); b = n.cross(a); p = Vector(p); K = [a * math.cos(i * TAU / k) + b * math.sin(i * TAU / k) for i in range(k)]
+    P = [tuple(p + n * .006)] + [tuple(p + d * r * .86 + n * .008) for d in K] + [tuple(p + d * r - n * .004) for d in K]
+    U = [.75] + [.75 + .1 * math.cos(i * TAU / k) for i in range(k)] * 2; V = [.25] + [.25 + .1 * math.sin(i * TAU / k) for i in range(k)] * 2
+    F = [(0, 1 + i, 1 + (i + 1) % k) for i in range(k)] + [q for i in range(k) for q in ((1 + i, 1 + k + i, 1 + (i + 1) % k), (1 + (i + 1) % k, 1 + k + i, 1 + k + (i + 1) % k))]
+    t.add(P, uvc('misc', U, V), F, METALL, platz)
+
+
 def muenzen():
     """kleiner Haufen Münzen"""
     t = Teil(); r = np.random.default_rng(4)
     for i in range(17):
         a, d = r.uniform(0, TAU), .17 * math.sqrt(i / 17); y = .012 + max(0, .055 - d * .35) * r.uniform(.3, 1.2); k = r.uniform(-.35, .35, 2) * (d > .05)
         n = Vector((k[0], 1, k[1])).normalized() * .007; p = Vector((math.cos(a) * d, y, math.sin(a) * d))
-        t.rohr([tuple(p - n), tuple(p + n)], .040, quad4=(1, 0), n=10, platz=1)
+        muenze(t, p, n, .042)
     return t
 
 
@@ -2350,6 +2359,43 @@ def schwimmer():
     return t
 
 
+def goldhaufen(seed):
+    """eine Kachel Goldschatz: Münzen, Barren, ein Kelch. 1 Gold"""
+    def bau():
+        t = Teil(); r = np.random.default_rng(seed); n = 95 if FEIN else 34; W = r.uniform(0, 1, (9, 9))
+        H = lambda x, z: .21 * (1 - (x * x + z * z) * 4.6)
+        t.fl(lambda u, v: (u * 1.08 - .54, H(u * 1.08 - .54, v * 1.08 - .54) - .012 + .012 * W[int(v * 8)][int(u * 8)], v * 1.08 - .54), 8, 8, 'misc', (.56, .94), (.06, .44), MATT, 2)
+        for i in range(n):
+            w, d = r.uniform(0, TAU), .47 * math.sqrt(r.random()); x, z = math.cos(w) * d, math.sin(w) * d; q = Vector((r.uniform(-.5, .5) + x, 1, r.uniform(-.5, .5) + z)).normalized() * .007; p = Vector((x, H(x, z) + .012, z))
+            muenze(t, p, q, .040, 7 if FEIN else 5)
+        for i in range(2):
+            x, z = r.uniform(-.35, .35, 2); t.block((x, H(x, z) + .03, z), (.17, .05, .075), 'misc', 1, METALL, k=.2, fase=.012, yaw=r.uniform(0, 3))
+        x, z = r.uniform(-.25, .25, 2); y = H(x, z)
+        t.rohr([(x, y - .01, z), (x, y + .01, z), (x, y + .03, z), (x, y + .09, z), (x, y + .12, z), (x, y + .20, z)], [.055, .05, .014, .012, .05, .062], quad4=(1, 0), n=10, platz=1)
+        return t
+    return bau
+
+
+def wasser(t, r, y, n=16, c=(0, 0, 0)):
+    """runde Wasserfläche: nur das Eisen-Viertel von misc, das spiegelt grau und blau (quer übers Feld wäre die halbe Fläche golden)"""
+    if not FEIN:
+        n = max(6, n // 2)
+    P = [(c[0], c[1] + y, c[2])] + [(c[0] + math.sin(i * TAU / n) * r, c[1] + y, c[2] + math.cos(i * TAU / n) * r) for i in range(n)]
+    t.add(P, uvc('misc', [.25] + [.25 + .18 * math.sin(i * TAU / n) for i in range(n)], [.25] + [.25 + .18 * math.cos(i * TAU / n) for i in range(n)]), [(0, 1 + i, 1 + (i + 1) % n) for i in range(n)], GLAS)
+
+
+def springbrunnen():
+    """zweistöckiger Zierbrunnen, 1.7 hoch. 1 Stein"""
+    t = Teil()
+    t.dreh([(.16, 1.02), (.10, .98), (.09, .50), (.17, .40), (.30, .30), (.34, -.30)], 'quader', 16, wdh=2, platz=1, stoff=STEIN)
+    for R, y in ((.62, .62), (.36, 1.12)):
+        t.dreh([(R * .86, y - .02), (R * .92, y + .05), (R, y + .05), (R, y), (R * .72, y - .11), (.10, y - .17)], 'quader', 22 if FEIN else 12, wdh=3, platz=1, stoff=STEIN)
+        wasser(t, R * .88, y)
+    t.dreh([(0, 1.52), (.05, 1.49), (.09, 1.42), (.05, 1.34), (.045, 1.22), (.09, 1.10)], 'quader', 12, wdh=1, platz=1, stoff=STEIN)
+    return t
+
+
+T.update(goldhaufen0=goldhaufen(31), goldhaufen1=goldhaufen(32), springbrunnen=springbrunnen)
 T.update(dornen=dornen, steinbrocken=steinbrocken, schwimmer=schwimmer)
 T.update(beutel=beutel, muenzen=muenzen, beet=beet, moehre=moehre, stachelplatte=lochplatte(3, .05, .88), stacheln=stacheln, rost=rost, druckplatte=druckplatte, bruchplatte=bruchplatte, pendelklinge=pendelklinge, falle_auf=fangeisen(0), falle_zu=fangeisen(1), pfeil=pfeil)
 
