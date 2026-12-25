@@ -1732,23 +1732,27 @@ const VM={sword:'slash',dagger:'stab',axe:'chop',mace:'smash',warhammer:'smash',
 function drawViewModel(){const _c=CMA;try{const po0=G.playerLook();CMA={skin:C(po0.skin||'#f1c27d')};drawViewModel0();}finally{CMA=_c;}}
 // Waffe in der Ich-Ansicht: neues Modell, sonst die alte Form
 function waffeIch(piv,k,wc,guard){if(!MD||!MD.waffe||!MD.waffe(k,mMul(B,piv),wc))weapon(piv,k,wc,guard);}
+// Hand und Ärmel der neuen Figur in der Ich-Ansicht; false = alte Form
+function neuHand(o,p,ex,ey,ez,seite){if(!MD||!MD.hand)return false;const e=mMul(B,mTRS(ex,ey,ez,0,0,0,1,1,1));return MD.hand(o,mMul(B,p),[e[12],e[13],e[14]],seite);}
 function drawViewModel0(){const P=G.P,po=G.playerLook(),k=po.wkind||'sword',t=G.time;const mv=P.moving?1:0,bb=R._bob||0;const ba=R._bobA||0,sx=Math.sin(bb)*.007*ba+Math.sin(t*1.1)*.002,sy=-Math.abs(Math.cos(bb))*.006*ba+Math.sin(t*1.5)*.002;
  const sw=P.swing>0?1-P.swing/.22:-1,thr=k==='spear'||k==='halberd',bow=k==='bow'||k==='longbow',tome=k.indexOf('tome')===0,xb=k==='crossbow';const arm=C(po.plate||po.arm||po.body||'#3d6fb6'),skin=C(po.skin||'#f1c27d');curFl=0;const I=mTRS(0,0,0,0,0,0,1,1,1);
+ // Hand um den Griff piv auf Höhe y, Ellbogen bei (ex, ey, ez), seite -1 = linke Hand
+ const handIch=(piv,y,ex,ey,ez,seite)=>{const p=mMul(piv,mTRS(0,y,0,0,0,0,1,1,1));if(neuHand(po,p,ex,ey,ez,seite))return;fistAt(piv,y,skin);armTo2([p[12],p[13],p[14]],ex,ey,ez,arm,skin);};
  const ease=x=>x<0?0:x>1?1:x*x*(3-2*x);
  if(bow||xb){const dr=G.attackHeld?1:0;R._dr=(R._dr||0)+(dr-(R._dr||0))*.25;const d=R._dr;
-  if(bow){B=camMat(-.2+d*.12+sx,-.1+d*.03+sy,.7-d*.04,.34);const piv=mTRS(0,0,0,0,0,.38-d*.22,1,1,1);waffeIch(mMul(piv,mTRS(0,.1,0,0,0,0,1,1,1)),k,po.wc);fistAt(piv,0,skin);armTo(-.7,-1.1,1.25,arm,skin);
-   B=camMat(.2-d*.16+sx,-.24+d*.12+sy,.62-d*.2,.34);const p2=mTRS(0,0,0,0,1.5,0,1,1,1);fistAt(p2,0,skin);armTo(.6,-1,1.2,arm,skin);if(d>.2){B=camMat(-.08+d*.04+sx,-.1+d*.02+sy,.66-d*.12,.34);partP(U.cyl,mTRS(0,0,0,0,1.5708,0,1,1,1),0,0,0,.016,1.5*d,.016,[.5,.34,.18]);partP(U.box,I,0,0,-.75*d,.04,.05,.09,[.6,.6,.62]);}}
-  else{B=camMat(.13+sx,-.16+sy,.5+(sw>=0?Math.sin(sw*Math.PI)*-.08:0));const piv=mTRS(0,0,0,0,1.5,0,1,1,1);waffeIch(piv,k,po.wc);fistAt(mMul(piv,mTRS(0,.0,.02,0,0,0,1,1,1)),0,skin);armTo(.45,-.8,1.1,arm,skin);fistAt(mMul(piv,mTRS(0,-.3,0,0,0,0,1,1,1)),0,skin);armTo(-.35,-.75,1.4,arm,skin);}return;}
- if(tome){B=camMat(.16+sx,-.18+sy,.45+(sw>=0?Math.sin(sw*Math.PI)*.08:0));const piv=mTRS(0,0,0,0,1.1-(sw>=0?Math.sin(sw*Math.PI)*.5:0),0,1,1,1);waffeIch(piv,k,po.wc);partP(U.rbox,I,0,-.09,.02,.2,.05,.22,skin);armTo(.4,-.8,1.1,arm,skin);if(sw>=0)partP(U.sph,I,0,.05,-.25,.18*Math.sin(sw*Math.PI),.18*Math.sin(sw*Math.PI),.18*Math.sin(sw*Math.PI),[1.6,1.2,.6],1,.6);return;}
- if(thr){const p=sw>=0?Math.sin(Math.min(1,sw*1.6)*Math.PI*.5)*(sw<.6?1:1-(sw-.6)/.4):0;B=camMat(.15+sx,-.2+sy,.36+p*.45);const piv=mTRS(0,0,-.2,0,1.57,0,1,1,1);waffeIch(piv,k,po.wc);fistAt(piv,.0,skin);armTo(.45,-.75,1.0,arm,skin);fistAt(piv,.32,skin);const m2=mMul(piv,mTRS(0,.32,0,0,0,0,1,1,1));armTo2([m2[12],m2[13],m2[14]],-.5,-.7,1.6,arm,skin);return;}
+  if(bow){B=camMat(-.2+d*.12+sx,-.1+d*.03+sy,.7-d*.04,.34);const piv=mTRS(0,0,0,0,0,.38-d*.22,1,1,1);waffeIch(mMul(piv,mTRS(0,.1,0,0,0,0,1,1,1)),k,po.wc);handIch(piv,0,-.7,-1.1,1.25,-1);
+   B=camMat(.2-d*.16+sx,-.24+d*.12+sy,.62-d*.2,.34);const p2=mTRS(0,0,0,0,1.5,0,1,1,1);handIch(p2,0,.6,-1,1.2,1);if(d>.2){B=camMat(-.08+d*.04+sx,-.1+d*.02+sy,.66-d*.12,.34);partP(U.cyl,mTRS(0,0,0,0,1.5708,0,1,1,1),0,0,0,.016,1.5*d,.016,[.5,.34,.18]);partP(U.box,I,0,0,-.75*d,.04,.05,.09,[.6,.6,.62]);}}
+  else{B=camMat(.13+sx,-.16+sy,.5+(sw>=0?Math.sin(sw*Math.PI)*-.08:0));const piv=mTRS(0,0,0,0,1.5,0,1,1,1);waffeIch(piv,k,po.wc);handIch(mMul(piv,mTRS(0,.0,.02,0,0,0,1,1,1)),0,.45,-.8,1.1,1);handIch(mMul(piv,mTRS(0,-.3,0,0,0,0,1,1,1)),0,-.35,-.75,1.4,-1);}return;}
+ if(tome){B=camMat(.16+sx,-.18+sy,.45+(sw>=0?Math.sin(sw*Math.PI)*.08:0));const piv=mTRS(0,0,0,0,1.1-(sw>=0?Math.sin(sw*Math.PI)*.5:0),0,1,1,1);waffeIch(piv,k,po.wc);if(!neuHand(po,mMul(piv,mTRS(.15,.10,0,0,0,0,1,1,1)),.4,-.8,1.1,1)){partP(U.rbox,I,0,-.09,.02,.2,.05,.22,skin);armTo(.4,-.8,1.1,arm,skin);}if(sw>=0)partP(U.sph,I,0,.05,-.25,.18*Math.sin(sw*Math.PI),.18*Math.sin(sw*Math.PI),.18*Math.sin(sw*Math.PI),[1.6,1.2,.6],1,.6);return;}
+ if(thr){const p=sw>=0?Math.sin(Math.min(1,sw*1.6)*Math.PI*.5)*(sw<.6?1:1-(sw-.6)/.4):0;B=camMat(.15+sx,-.2+sy,.36+p*.45);const piv=mTRS(0,0,-.2,0,1.57,0,1,1,1);waffeIch(piv,k,po.wc);handIch(piv,.0,.45,-.75,1.0,1);handIch(piv,.32,-.5,-.7,1.6,-1);return;}
  const st=VM[k]||'slash';let rz=-.35,rx=2.25,ox=.2,oy=-.2,ry=0,oz=.42;
  if(st==='slash'){if(sw>=0){const e=ease(sw/.45);rz=-1.3+e*2.6;rx=1.75;ox=.26-e*.4;oy=-.08-e*.12;ry=.3-e*.6;if(sw>=.45){const r=ease((sw-.45)/.55);rz=1.3-r*1.65;rx=1.75+r*.5;ox=-.14+r*.34;oy=-.2;}}}
  else if(st==='stab'){rz=-.2;rx=1.9;ox=.18;oy=-.17;if(sw>=0){const p=Math.sin(sw*Math.PI);oz=.42+p*.22;rx=1.62;ox=.18-p*.1;oy=-.17+p*.04;rz=-.2+p*.4;}}
  else if(st==='chop'||st==='smash'){rz=st==='chop'?-.35:-.1;rx=2.3;if(sw>=0){if(sw<.35){const e=ease(sw/.35);rx=2.3+e*.75;oy=-.2+e*.18;ox=.2+e*.05;}else{const e=ease((sw-.35)/.65);rx=3.05-e*2.1;oy=-.02-e*.26;ox=.25-(st==='chop'?e*.3:e*.08);rz=(st==='chop'?-.35+e*.7:-.1);}}}
  else{rz=-.5;rx=2.0;ox=.22;oy=-.22;if(sw>=0){const e=ease(sw);const w=st==='reap'?1.9:st==='whirl'?2.2:1.7;rz=-w+e*w*2;rx=st==='reap'?1.5:1.62;ox=.36-e*.7;oy=st==='reap'?-.28:-.15;ry=.5-e;}}
  const two=k==='greatsword'||k==='warhammer'||k==='scythe';B=camMat(ox+sx,oy+sy-(two?.03:0),oz+(two?.06:0));const piv=mTRS(0,0,0,ry,rx,rz,1,1,1);waffeIch(piv,k,po.wc||'#9aa0a6',po.guard);
- const gy=k==='greatsword'?-.08:k==='warhammer'?-.05:k==='scythe'?-.05:k==='flail'?-.04:-.02;fistAt(piv,gy,skin);armTo(.42,-.8,1.05,arm,skin);
- if(two){const g2=k==='greatsword'?.06:-.33;fistAt(piv,g2,skin);const p=mMul(piv,mTRS(0,g2,0,0,0,0,1,1,1));const ex=-.5-ox*1.4,ey=-.75,ez=1.3;const v=[p[12],p[13],p[14]];armTo2(v,ex,ey,ez,arm,skin);}}
+ const gy=k==='greatsword'?-.08:k==='warhammer'?-.05:k==='scythe'?-.05:k==='flail'?-.04:-.02;handIch(piv,gy,.42,-.8,1.05,1);
+ if(two){const g2=k==='greatsword'?.06:-.33;handIch(piv,g2,-.5-ox*1.4,-.75,1.3,-1);}}
 function armTo2(v,ex,ey,ez,arm,skin){const save=B;B=mMul(B,mTRS(v[0],v[1],v[2],0,0,0,1,1,1));armTo(ex-v[0],ey-v[1],ez-v[2],arm,skin);B=save;}
 function buildGrassHi(cx,cy){const x0=cx*CH,y0=cy*CH,mb=new MB(),up=[0,1,0];const dens=G.settings.quality==='high'?34:18;let n=0;
  for(let ty=y0;ty<Math.min(y0+CH,H);ty++)for(let tx=x0;tx<Math.min(x0+CH,WW);tx++){const t=G.map[ty*W+tx];if(!(t===T.GRASS||t===T.GRASS2||t===T.FLOWER||t===T.TREE||t===T.DGRASS||t===T.STUMP))continue;const bio=G.biome(tx,ty);if(bio==='ash'||bio==='winter'||bio==='desert'||bio==='waste')continue;
