@@ -388,3 +388,77 @@ def teile(T, g):
                     stuecke.append(feder_(c + V((0, .012 * reihe, 0)), d, aus, (L0 + (L1 - L0) * t ** 1.2) * z.uniform(.96, 1.04), b, m, nv=7 if reihe < 2 else 4, biegen=.05 * (1 if reihe else .6)))
             kn(stuecke, {'chest': 1})
     T['tier/fluegel'] = fluegel
+
+    # ================================================================ Sattel und Rossharnisch, gemessen am fertigen Tier (Maße wie im Tiermodell)
+    def reittier(name):
+        from mathutils.bvhtree import BVHTree
+        import ruestung3d
+        try:
+            P, F, N, W = (Q := ruestung3d.Koerper(name)).teil(*[k for k in Q.h['r'] if k != 'augen'])
+        except FileNotFoundError:
+            return None
+        ix = [Q.B.index(k) for k in ('body', 'hips')]
+        g_ = W[:, ix].sum(1) > .35
+        return BVHTree.FromPolygons([tuple(p) for p in P], [tuple(t) for t in F if g_[t].any()])
+
+    def sattelzeug(name, hoch, z0, tief, mitte, harnisch):
+        b = reittier(name)
+        if b is None:
+            return
+        c0 = lambda z: V((0, mitte, z))
+
+        def haut(w, z, ab):                               # w: 0 = Rücken, +-PI/2 = Flanke
+            d = V((math.sin(w), math.cos(w), 0))
+            h = b.ray_cast(c0(z) + d * 1.2, -d, 1.2)
+            r = 1.2 - h[3] if h[0] is not None else .2
+            return c0(z) + d * (r + ab + (.030 if name == 'kamel' and not harnisch else 0))    # über dem Fell
+
+        def glatt(w, z, ab):                              # über Unebenheiten gemittelt
+            return sum((haut(w + dw, z + dz, ab) for dw in (-.09, 0, .09) for dz in (-.04, 0, .04)), V((0, 0, 0))) / 9
+
+        def feld(n_, m, wm, za, ze, ab, nu, nv, saum_=None, form=lambda u, v: 0):
+            f = lambda u, v: tuple(glatt((u - .5) * 2 * wm, za + (ze - za) * v, ab + form(u, v)))
+            o = fest(grid(n_, f, nu, nv, m, raw=True))
+            t = [o]
+            if saum_:
+                rand = [f(0, v) for v in np.linspace(0, 1, 9)] + [f(u, 1) for u in np.linspace(0, 1, 17)[1:]] + [f(1, v) for v in np.linspace(1, 0, 9)[1:]] + [f(u, 0) for u in np.linspace(1, 0, 17)[1:]]
+                t.append(tube('saum', rand, .009, saum_))
+            return t
+
+        if harnisch:
+            m = R.mat('m1_platte', [(.3, (.60, .61, .64)), (.52, (.74, .76, .79)), (.8, (.86, .88, .91))], scale=5, rough=.36, metal=.85, bump=.14, bscale=16, ao=.6)
+            for k in range(3):                            # Flankenplatten in drei Lagen, vorn und hinten
+                for za, ze in ((z0 + .16, z0 + .50), (z0 - .72, z0 - .30)):
+                    for q in (1, -1):
+                        wa, we = .42 + .42 * k, .92 + .42 * k
+                        f = lambda u, v, q=q, wa=wa, we=we, za=za, ze=ze, k=k: tuple(glatt(q * (wa + (we - wa) * v), za + (ze - za) * u, .034 + .010 * k + .012 * v))
+                        o = fest(grid('platte', f, 8, 5, m, raw=True))
+                        kn([o, tube('rand', [f(u, 1) for u in np.linspace(0, 1, 9)], .008, RU.BRASS())] + [rivet(f(u, .85), .011, RU.BRASS(), (q, .2, 0)) for u in (.12, .5, .88)], 'chest')
+            return
+        dk, le, br = RU.hide_dark(), RU.hide('leder'), RU.BRASS()
+        decke = R.mat('c1_decke', [(.3, (.62, .60, .57)), (.6, (.86, .84, .80))], scale=7, rough=.95, bump=.5, bscale=55, ao=.4)
+        kn(feld('decke', decke, 1.18, z0 - .40, z0 + .34, .016, 25, 11, RU.cloth('borte')), 'chest')
+        kn(feld('blatt', le, .98, z0 - .24, z0 + .20, .032, 19, 8, dk), 'chest')
+        # Sitz: vorn Knauf, hinten hoher Zwiesel
+        def sitz(u, v):
+            w, z = (u - .5) * 1.24, z0 - .27 + .50 * v
+            h = .050 + hoch * (.80 * math.exp(-((v - .02) / .13) ** 2) * math.cos(w * 1.1) ** 2 + .62 * math.exp(-((v - .98) / .10) ** 2) * math.exp(-(w / .34) ** 2)) - .012 * math.sin(v * PI)
+            return tuple(glatt(w, z, h * (1 - (abs(u - .5) * 2) ** 5 * .6)))
+        kn([fest(grid('sitz', sitz, 15, 15, le, raw=True)), tube('naht', [sitz(u, .985) for u in np.linspace(.1, .9, 11)], .012, dk), tube('naht', [sitz(u, .015) for u in np.linspace(.06, .94, 13)], .012, dk)], 'chest')
+        k = V(sitz(.5, .99))
+        kn([rivet(tuple(k + V((0, .012, .010))), .034, br, (0, 1, .4))], 'chest')
+        for z in (z0 + .10, z0 - .16):                    # Bauchgurte
+            kn(fest(grid('gurt', lambda u, v: tuple(glatt((.90 + u * (TAU - 1.80)), z + (v - .5) * .055, .010)), 25, 3, dk, raw=True)), 'chest')
+        for q in (1, -1):                                 # Bügelriemen und Steigbügel
+            oben, zb = glatt(q * .80, z0 - .02, .050), z0 + .02
+            unten = V((q * (abs(glatt(q * 1.45, zb, 0).x) + .070), mitte - tief, zb))
+            kn(solid(grid('riemen', lambda u, v: tuple(oben.lerp(unten + V((0, .13, 0)), v) + V((q * .045 * math.sin(v * PI), 0, (u - .5) * .042))), 3, 8, dk, raw=True), .008, 0), 'chest')
+            kn(g.box('schnalle', tuple(oben.lerp(unten, .45) + V((q * .050, 0, 0))), (.014, .050, .058), br, .004), 'chest')
+            ei = R.mat('m6_buegel', [(.3, (.36, .36, .38)), (.7, (.66, .67, .70))], scale=9, rough=.4, metal=.85, bump=.2, ao=.4)
+            kn([tube('buegel', [tuple(unten + V((q * -.052 * math.cos(a) * 1.0, .125 * math.sin(a) ** .8, 0))) for a in np.linspace(0, PI, 11)], .0095, ei), g.box('tritt', tuple(unten + V((0, -.004, 0))), (.112, .016, .070), ei, .004)], 'chest')
+    if g.K.fem:
+        return
+    T['sattel/pferd'] = lambda: sattelzeug('pferd', .13, -.02, .42, 1.18, False)
+    T['sattel/panzerpferd'] = lambda: sattelzeug('pferd', 0, -.02, 0, 1.18, True)
+    T['sattel/kamel'] = lambda: sattelzeug('kamel', .13, -.02, .46, 1.24, False)
+    T['sattel/panzerkamel'] = lambda: sattelzeug('kamel', 0, -.02, 0, 1.24, True)
