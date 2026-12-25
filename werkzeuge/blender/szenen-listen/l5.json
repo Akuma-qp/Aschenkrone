@@ -1,0 +1,12 @@
+[{"id":"held_liegt","art":"char","look":{"gender":"m","style":"messy","tunic":"#6a5a44"},"o":{"pose":"lie"}},
+{"id":"held_sitzt","art":"char","look":{"gender":"m","style":"messy","tunic":"#5a4c3c"},"o":{"pose":"sit"}},
+{"id":"r_schild","art":"char","sets":{"helm":["ritter",2],"chest":["ritter",2],"legs":["ritter",2],"boots":["ritter",2]},"look":{"cape":"#24386e","gender":"m"},"o":{"wkind":"sword","guard":1,"block":1}},
+{"id":"r_lauf","art":"char","sets":{"helm":["ritter",2],"chest":["ritter",2],"legs":["ritter",2],"boots":["ritter",2]},"look":{"cape":"#24386e","gender":"m"},"o":{"wkind":"sword","moving":true,"anim":0.15}},
+{"id":"held_ritter","art":"char","sets":{"chest":["ritter",2],"legs":["ritter",2],"boots":["ritter",2]},"look":{"cape":"#24386e","gender":"m","style":"messy"},"o":{"wkind":"sword"}},
+{"id":"kraehe","art":"mon","typ":"wasp","m":{"aggro":1,"moving":true},"schritte":33},
+{"id":"kraehe2","art":"mon","typ":"wasp","m":{"aggro":1,"moving":true},"schritte":37},
+{"id":"flucht1","art":"npc","npc":"greta","n":{"moving":true,"anim":0.3}},
+{"id":"flucht2","art":"npc","npc":"bernd","n":{"moving":true,"anim":0.7}},
+{"id":"flucht3","art":"npc","npc":"mia","n":{"moving":true,"anim":0.5}},
+{"id":"wache","art":"npc","npc":"otto","o":{"wkind":"spear"}},
+{"id":"bernd","art":"npc","npc":"bernd"}]

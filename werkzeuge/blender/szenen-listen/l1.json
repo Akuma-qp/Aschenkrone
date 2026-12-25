@@ -1,0 +1,3 @@
+[{"id":"ignarok","art":"mon","boss":"dragon","m":{"aggro":1},"schritte":60},
+{"id":"ritter","art":"char","sets":{"helm":["ritter",2],"chest":["ritter",2],"legs":["ritter",2],"boots":["ritter",2]},"look":{"cape":"#2a3f7a","gender":"m"},"o":{"wkind":"sword"}},
+{"id":"mara","art":"char","look":{"gender":"f","cut":"skirt","style":"braid","tunic":"#5a7a4a"}}]

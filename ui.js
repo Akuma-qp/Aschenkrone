@@ -3,7 +3,7 @@
 const G=window.G,$=id=>document.getElementById(id),TILE=G.TILE,RAR=G.RAR;
 const ui=G.ui={dlgNpc:null};
 let state='menu',invOpen=false,invMode='normal',invSel=null,helpOpen=false,pauseOpen=false,setOpen=false,chatNpc=null,discardArm=false;
-G.paused=()=>state!=='game'||(typeof furnOpen!=='undefined'&&(furnOpen||buildOpen))||(typeof mapOpen!=='undefined'&&mapOpen)||(typeof travelOpen!=='undefined'&&travelOpen)||invOpen||helpOpen||pauseOpen||setOpen||!!ui.dlgNpc||!!chatNpc||(G.P&&G.P.dead);
+G.paused=()=>state!=='game'||G.laedt||(typeof furnOpen!=='undefined'&&(furnOpen||buildOpen))||(typeof mapOpen!=='undefined'&&mapOpen)||(typeof travelOpen!=='undefined'&&travelOpen)||invOpen||helpOpen||pauseOpen||setOpen||!!ui.dlgNpc||!!chatNpc||(G.P&&G.P.dead);
 const c2d=$('c2d'),ctx=c2d.getContext('2d'),c3d=$('c3d');
 let VW=1,VH=1,DPR=1,use3d=false;
 let RS=1,rsT=0,fpsT=0,fpsN=0;const qPR=()=>{const d=window.devicePixelRatio||1,q=G.settings.quality;let pr={low:Math.min(d,1.5),mid:Math.min(d,2),high:Math.min(d,2.5)}[q]||1;const px=Math.max(1,innerWidth*innerHeight),bud={low:1.3e6,mid:2.6e6,high:3.9e6}[q]||2.6e6;pr=Math.min(pr,Math.sqrt(bud/px));return Math.max(.5,pr)*RS*(+G.settings.rscale||1);};
@@ -411,10 +411,11 @@ const held=window.AKHeld({G,el:$('charSel'),toast,init3d(){try{G.R3D.init(c3d);}
  cancel(edit){show('charSel',0);if(!edit)show('diffSel',1);},
  done(look,edit){if(edit){show('charSel',0);G.P.look=look;AKName.setzen();G.save();toast('Aussehen gespeichert','#ffd54a');return;}
   AKName.vorStart(()=>{show('charSel',0);show('menu',0);G.wipe();G.newGame(pickDiff);G.P.look=look;AKName.setzen();G.save();cutscene(G.SAH?'intro_s':G.MOR?'intro_m':'intro',()=>enterGame(false));});}});
-function openChar(edit){show('charSel',1);held.open(edit&&G.P&&G.P.look||null,edit);AKName.oeffnen($('charSel'),edit);}
+function openChar(edit){show('charSel',1);if(!edit)filmLade(G.SAH?'intro_s':G.MOR?'intro_m':'intro');held.open(edit&&G.P&&G.P.look||null,edit);AKName.oeffnen($('charSel'),edit);}
 $('pLook').addEventListener('click',()=>{pauseOpen=false;show('pause',0);openChar(true);});
-function enterGame(cont){perfGrace=8;fogLoad();{const w=G.settings.win;if(w==='full'||w==='borderless')applyWin(w,1);}state='game';$('hud').style.display='block';show('menu',0);applyMode();G.invDirty=true;G.S=G.calc();
- if(cont)toast(`Willkommen zurück! ${G.chapter()}`,'#ffd54a',true);else if(G.P.main===0)toast('📜 Folge dem goldenen ★ im Kompass zu Heilerin Mara','#ffd54a',true);}
+function enterGame(cont){const los=()=>{if(film)film.ende();perfGrace=8;fogLoad();{const w=G.settings.win;if(w==='full'||w==='borderless')applyWin(w,1);}state='game';$('hud').style.display='block';show('menu',0);applyMode();G.invDirty=true;G.S=G.calc();},gruss=()=>{if(cont)toast(`Willkommen zurück! ${G.chapter()}`,'#ffd54a',true);else if(G.P.main===0)toast('📜 Folge dem goldenen ★ im Kompass zu Heilerin Mara','#ffd54a',true);};
+ // 3D: Ladebildschirm, bis Modelle und Gelände da sind (laden.js). 2D und Prüfskripte starten sofort
+ if(window.AKLaden&&G.settings.mode==='3d'&&!window.__noPerf)AKLaden.welt({los,fertig:gruss});else{los();gruss();}}
 ui.cutscene=(id)=>{G.save();cutscene(id,()=>enterGame(true));};
 // ===================== Zwischensequenzen =====================
 const CUTS={intro_m:[['seals','Eldmar. Drei Siegel hielten die alten Mächte des Landes gebunden: das Feuer, die Dürre und den Fluch. Tausend Jahre lang hielten sie.'],
@@ -444,7 +445,9 @@ const CUTS={intro_m:[['seals','Eldmar. Drei Siegel hielten die alten Mächte des
  ['gates','In jener Nacht öffneten sich die Tore Valhallas für dich. Doch du bliebst. Solange Eldmar dich braucht, braucht es seinen Ritter.'],
  ['dawn','Ende der Hauptgeschichte. Du kannst weiterspielen, Bosse jagen, mythische Beute finden und deine Verbündeten besuchen.']]};
 let cs=null;
-function cutscene(id,cb){state='cutscene';show('menu',0);$('hud').style.display='none';c3d.style.display='none';closeDialog();closeChat();cs={list:CUTS[id].map(([b,t])=>[b,G.nameStellen(t)]),i:0,t:0,chars:0,hold:0,cb,shown:''};show('cs',1);}
+// Gerechnete Filmbilder (filmbild.js). In der 2D-Ansicht und ohne die Bilder bleiben die gemalten Szenen.
+const film=window.AKFILM?window.AKFILM(G):null,filmAn=()=>!!film&&G.settings.mode!=='2d',filmLade=id=>{if(filmAn()&&CUTS[id])film.lade([...new Set(CUTS[id].map(c=>c[0]))]);};
+function cutscene(id,cb){filmLade(id);state='cutscene';show('menu',0);$('hud').style.display='none';c3d.style.display='none';closeDialog();closeChat();cs={list:CUTS[id].map(([b,t])=>[b,G.nameStellen(t)]),i:0,t:0,chars:0,hold:0,cb,shown:''};show('cs',1);}
 function csNext(){cs.i++;cs.t=0;cs.chars=0;cs.hold=0;if(cs.i>=cs.list.length)csEnd();}
 function csEnd(){if(!cs)return;const cb=cs.cb;cs=null;show('cs',0);$('csText').textContent='';cb&&cb();}
 $('cs').addEventListener('click',e=>{if(!cs||e.target.id==='csSkip')return;const txt=cs.list[cs.i][1];if(cs.chars<txt.length)cs.chars=txt.length;else csNext();});
@@ -611,7 +614,12 @@ const SCN={
   knight(g,w*.38,h*.92,m/300,{up:true,col:'#0a0a12',t,rim:'rgba(255,240,200,.9)',blade:'rgba(255,255,230,.9)'});lady(g,w*.48,h*.92,m/330,'#1a0a22',{t,gold:'#d8b030'});post(g,w,h,t,.3);},
  gates(g,w,h,t){SCN.valhalla(g,w,h,99);const m=Math.min(w,h),gw=m*.5,gy=h*.2,gh=h*.45,o=Math.min(1,t/4);g.fillStyle='rgba(255,255,240,1)';g.fillRect(w/2-gw/2*o,gy,gw*o,gh);glow(g,w/2,gy+gh/2,m*.6*o,'255,250,220',.5*o);}};
 window.__SCN=SCN;
-function drawCS(dt){cs.t+=dt;const [scn,text]=cs.list[cs.i];ctx.setTransform(DPR,0,0,DPR,0,0);SCN[scn](ctx,VW,VH,cs.t);
+// Titelbild: Filmbild, sobald es geladen ist (weich eingeblendet), bis dahin die gemalte Landschaft
+let filmT=0;function drawMenu(dt){const an=filmAn();if(an)film.lade(['menu']);const da=an&&film.bereit('menu');filmT=da?filmT+dt:0;if(!da||filmT<1)SCN.menu(ctx,VW,VH,mt);if(da){ctx.globalAlpha=Math.min(1,filmT);film.zeichne(ctx,VW,VH,DPR,'menu',filmT,45);ctx.globalAlpha=1;}}
+function drawCS(dt){const [scn,text]=cs.list[cs.i];ctx.setTransform(DPR,0,0,DPR,0,0);
+ // Beim ersten Bild einer Szene entscheiden: Filmbild, sonst nach kurzem Warten auf das Laden die gemalte Szene
+ if(cs.art!==cs.i){const w=filmAn()&&!film.fehlt(scn)&&!film.bereit(scn);cs.wart=(cs.wart||0)+dt;if(w&&cs.wart<6){ctx.fillStyle='#000';ctx.fillRect(0,0,VW,VH);return;}cs.art=cs.i;cs.wart=0;cs.film=filmAn()&&film.bereit(scn);}
+ cs.t+=dt;if(!(cs.film&&film.zeichne(ctx,VW,VH,DPR,scn,cs.t,text.length/24+5)))SCN[scn](ctx,VW,VH,cs.t);
  const bar=VH*.07;ctx.fillStyle='#000';ctx.fillRect(0,0,VW,bar);ctx.fillRect(0,VH-bar,VW,bar);
  if(cs.t<.8){ctx.fillStyle=`rgba(0,0,0,${1-cs.t/.8})`;ctx.fillRect(0,0,VW,VH);}
  cs.chars+=dt*24;const s=text.slice(0,Math.floor(cs.chars));if(s!==cs.shown){cs.shown=s;$('csText').textContent=s;}
@@ -706,7 +714,7 @@ function drawGuide2D(){const P=G.P,ob=G.objective();if(!ob||!ob.to)return;const 
  const ang=ts?Math.atan2(ts.y-ps.y,ts.x-ps.x):Math.atan2(ob.to.y-P.y,ob.to.x-P.x),R=48+Math.sin(G.time*3)*2,x=ps.x+Math.cos(ang)*R,y=ps.y-8+Math.sin(ang)*R;
  ctx.save();ctx.globalAlpha=.88;ctx.translate(x,y);ctx.rotate(ang);ctx.fillStyle='#ffd54a';ctx.strokeStyle='rgba(0,0,0,.75)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(14,0);ctx.lineTo(-6,-9);ctx.lineTo(-2,0);ctx.lineTo(-6,9);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
  const m=Math.round(d/TILE),tx=ps.x+Math.cos(ang)*(R+20),ty=ps.y-8+Math.sin(ang)*(R+20);ctx.globalAlpha=.85;lbl(tx,ty+4,m+' m','#ffe9a0','bold 10px Georgia');ctx.globalAlpha=1;}
-function drawCompass(){const P=G.P;if(G.room||P.dead)return;if(!use3d&&!(G.R2D&&G.R2D._fp)){drawGuide2D();return;}const port=VH>VW,W=Math.min(440,VW*(pcMode?.36:port?.62:.5)),H=24,cx=VW/2,gu=(+G.settings.gui||100)/100,y0=port?Math.round(254*gu):pcMode?58:Math.round(10+44*gu*.8),half=Math.PI*.55;
+function drawCompass(){const P=G.P;if(G.room||P.dead)return;if(!use3d&&!(G.R2D&&G.R2D._fp)){drawGuide2D();return;}const port=VH>VW,W=Math.min(440,VW*(pcMode?.36:port?.62:.5),G.kompassY&&!port?VW-460:9999),H=24,cx=VW/2,gu=(+G.settings.gui||100)/100,y0=G.kompassY?G.kompassY:port?Math.round(254*gu):pcMode?58:Math.round(10+44*gu*.8),half=Math.PI*.55;
  let hd;if(isFP()){const f=fpDir();hd=Math.atan2(f.x,-f.y);}else hd=use3d?-(G.camRot||0):0;
  const rel=b=>{let r=b-hd;while(r>Math.PI)r-=2*Math.PI;while(r<-Math.PI)r+=2*Math.PI;return r;};const X=r=>cx+r/half*W/2;
  ctx.save();const g=ctx.createLinearGradient(cx-W/2,0,cx+W/2,0);g.addColorStop(0,'rgba(20,12,6,0)');g.addColorStop(.12,'rgba(20,12,6,.62)');g.addColorStop(.88,'rgba(20,12,6,.62)');g.addColorStop(1,'rgba(20,12,6,0)');ctx.fillStyle=g;ctx.fillRect(cx-W/2,y0,W,H);
@@ -900,7 +908,7 @@ let fpsAcc=0;function loop(now){{const lim=+(G.settings.fps||60);if(lim>0&&last)
   stepT-=dt;const P=G.P;if(P.moving&&!P.dead&&!G.paused()&&stepT<=0){stepT=P.dodgeT>0?.12:.31*140/((G.S&&G.S.speed)||140);const tt=G.tileAt(Math.floor(P.x/TILE),Math.floor(P.y/TILE));const T_=G.T;const surf=G.room?(tt===T_.STONEF||G.room.floor===T_.STONEF?'hard':'wood'):[T_.COBBLE,T_.PATH,T_.ASH,T_.DIRT].includes(tt)?'hard':[T_.SWAMP,T_.SAND].includes(tt)?'wet':'soft';G.sfx&&G.sfx('step',{surf});}
   moodT-=dt;if(moodT<=0&&G.setMood){moodT=1;const nb=G.mons.some(m=>m.boss&&!m.dead&&Math.hypot(m.x-P.x,m.y-P.y)<520);const b=G.biome(Math.floor(P.x/TILE),Math.floor(P.y/TILE));const tw=G.townAt&&G.townAt(Math.floor(P.x/TILE),Math.floor(P.y/TILE));G.setMood(nb?'boss':G.room?(G.room.dungeon?'dungeon':'house'):(b==='village'||(tw&&tw.id!=='glut'))?(tw&&tw.id==='frost'?'frost':tw&&tw.id==='sand'?'desert':tw&&tw.id==='nebel'?'mist':'village'):(b==='winter'||b==='peaks')?'frost':(b==='meadow'||b==='forest')?'wild':b==='ash'||tw?'ash':b==='desert'?'desert':b==='mist'?'mist':b==='dark'?'shadow':b==='waste'?'waste':'dark');}
   drawOverlay();try{fogTick(dt);}catch(e){}hudT-=dt;if(hudT<=0){hudT=.1;try{hud();}catch(e){if(!ui._hudErr){ui._hudErr=1;console.error('HUD',e);}}}saveT-=dt;if(saveT<=0){saveT=+G.settings.autosave||10;if(!G.P.dead)idleSave();}}
- else if(state==='menu'){if(G.setMood)G.setMood('menu');mt+=dt;ctx.setTransform(DPR,0,0,DPR,0,0);SCN.menu(ctx,VW,VH,mt);}
+ else if(state==='menu'){if(G.setMood)G.setMood('menu');mt+=dt;ctx.setTransform(DPR,0,0,DPR,0,0);if(!(window.AKLaden&&AKLaden.laeuft))if(!(window.AKLaden&&AKLaden.laeuft))drawMenu(dt);}
  else if(state==='cutscene'&&cs)drawCS(dt);
  if($('charSel').classList.contains('show'))held.tick(dt);
  }catch(err){console.error(err);}
@@ -1180,5 +1188,5 @@ ui.openCasino=function(game){const P=G.P,T={roulette:'🎡 Roulette',slots:'🎰
 // v52: nach einem Weltwechsel (Neu laden) direkt dort weitermachen, wo der Spieler war
 setTimeout(()=>{let pd=null;try{pd=JSON.parse(sessionStorage.getItem('aschen_pend')||'null');sessionStorage.removeItem('aschen_pend');}catch(e){}if(!pd||!pd.a)return;if(pd.slot)G.setSlot(pd.slot);
  if(pd.a==='load'){if(G.load()){show('menu',0);show('slotSel',0);enterGame(true);}}else if(pd.a==='new'){G._pickRealm=pd.realm;show('menu',0);buildDiff();show('diffSel',1);}},60);
-window.__ui={enterGame,cutscene,get state(){return state;},applyMode,openChar,setLook:held.setLook};
+window.__ui={enterGame,cutscene,get state(){return window.AKLaden&&AKLaden.laeuft?'laden':state;},applyMode,openChar,setLook:held.setLook};
 })();
