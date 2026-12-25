@@ -13,4 +13,6 @@ function tick(){if(an!==an0())schalte(!an);const P=G.P;if(!an||!P||!P.inv)return
  const o=$('zone').textContent;if(o!==ort){ort=o;zeig($('zone'),5);}
  // Kompass unter Karte und Uhr (hoch) oder ganz oben (quer)
  G.kompassY=innerHeight>innerWidth?148+(parseFloat(getComputedStyle(b).getPropertyValue('padding-top'))||0):14;}
+// Stufe antippen zeigt alles, was sonst ausgeblendet ist
+$('lvl').addEventListener('pointerdown',()=>{if(!an)return;b.classList.add('zahl');clearTimeout(uhr.zahl);uhr.zahl=setTimeout(()=>b.classList.remove('zahl'),6000);zeig($('gold'),6);zeig($('zone'),6);});
 setInterval(tick,200);})();
