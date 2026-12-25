@@ -158,6 +158,8 @@ def bau(out, names):
     os.makedirs(out, exist_ok=True)
     M.show = lambda ob, *a, **k: R.group(ob, (0, 0, 0), (0, 0, 0), 1)      # Ausgangslage behalten
     M.bpy_light = lambda *a: None
+    import bergbau
+    bergbau.show, bergbau.bpy_light = M.show, M.bpy_light                 # dort sind die Namen schon übernommen
     PX = int(os.environ.get('MOEBEL_PX', 256))
     for name in names:
         R.reset()
