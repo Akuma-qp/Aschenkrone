@@ -21,7 +21,7 @@ ZUG = {
  'kinnl': ((0, .706, .125), (.038, .022, .055), lambda a: (k0(a), k0(a) - .010, k0(a)), 0), 'kinnv': ((0, .714, .145), (.030, .019, .045), lambda a: (k0(a), k0(a), k0(a) + .009), 0),
  'kinnb': ((0, .714, .130), (.042, .019, .050), lambda a: (a[0] * .38, k0(a), k0(a)), 0), 'kiefer': ((.052, .740, .060), (.032, .026, .055), lambda a: (k0(a) + .0085, k0(a), k0(a)), 0),
  'wange': ((.046, .763, .112), (.024, .022, .034), lambda a: (k0(a) + .0055, k0(a), k0(a) + .004), 0), 'wangenk': ((.052, .797, .112), (.024, .013, .034), lambda a: (k0(a) + .0045, k0(a), k0(a) + .004), 0)}
-GRUND = {'m': dict(augg=.42, mundw=.35, brauv=-.55, nasg=-.25, nasb=-.35, wange=.55, wangenk=.15, lippen=.25, mundb=-.10, kinnv=.15, kiefer=.10),
+GRUND = {'m': dict(augg=.24, augn=.12, mundw=.18, brauv=-.15, nasg=-.28, nasb=-.40, wange=.32, wangenk=.30, lippen=.35, mundb=-.15, kinnv=.35, kinnb=.15, kiefer=.35),
          'f': dict(augg=.48, mundw=.95, augn=.22, brauv=-.35, nasg=-.22, nasb=-.18, wange=.85, wangenk=.15, lippen=-.35, mundb=-.05, kiefer=-.75, kinnb=-.35, kinnl=.10, kinnv=.05)}
 HF = lambda n: 0 if n[:3] in ('aug', 'bra') else .001 if n[:3] in ('mun', 'lip') else .005   # so viel höher liegt die Stelle bei der Frau
 def schub(P, g):
@@ -48,7 +48,7 @@ def netz(n, g):
     r = schub(P, g); h_ = .0015; J = [(schub(P + np.eye(3)[c] * h_ * np.where(P[:, :1] < 0, -1, 1) ** (c == 0), g) - r) / h_ for c in range(3)]
     nn = a['n'][:, :3].astype(float); sg = np.where(P[:, 0] < 0, -1, 1); J[0] = J[0] * sg[:, None]; m = np.abs(r).sum(1) > 2e-5; o = nn - np.stack([(j * nn).sum(1) for j in J], 1); o /= np.linalg.norm(o, axis=1, keepdims=True) + 1e-9; a['n'][m, :3] = np.round(o[m] * 127); P = P + r
     # Lider etwas weiter öffnen (nur die Haut, nicht der Augapfel)
-    kn = np.zeros(len(P), bool); kn[np.unique(T)] = True; c = np.array(AU) - [0, .001 if g == 'f' else 0, 0]; ay = P[:, 1] - c[1]; q = gs(np.abs(P[:, 0]) - c[0], .017) * np.exp(-(ay / .0105) ** 4) * (P[:, 2] > .12) * kn; P[:, 1] += q * ay * (.30 if g == 'f' else .30)
+    kn = np.zeros(len(P), bool); kn[np.unique(T)] = True; c = np.array(AU) - [0, .001 if g == 'f' else 0, 0]; ay = P[:, 1] - c[1]; q = gs(np.abs(P[:, 0]) - c[0], .017) * np.exp(-(ay / .0105) ** 4) * (P[:, 2] > .12) * kn; P[:, 1] += q * ay * (.30 if g == 'f' else .14)
     kopf = np.unique(T); aend = (np.abs(P - a['p'] * s).sum(1) > 1e-6); a['p'][aend] = np.round(P[aend] / s); h['ges'] = 1; kk = json.dumps(h, separators=(',', ':')).encode(); kk += b' ' * ((4 - len(kk) % 4) % 4); open(f'{Z}/{n}.bin', 'wb').write(b'AKM1' + struct.pack('<I', len(kk)) + kk + roh[8 + k:])
     e = np.unique(I[h['r']['eyes'][0]:sum(h['r']['eyes'])]); e = P[e]; e = e[e[:, 0] > 0]; q = np.linalg.lstsq(np.c_[2 * e, np.ones(len(e))], (e ** 2).sum(1), rcond=None)[0]
     ml = lambda x: linie(x) + schub(np.stack([x.ravel(), linie(x.ravel()), np.polyval(zz, x.ravel() ** 2)], 1), g)[:, 1].reshape(x.shape)
@@ -100,7 +100,7 @@ def masken(D, alt, reihe):
     N = 1024; pos, da = lage(D, N); pos = pos[AY * 2:(AY + AH) * 2, AX * 2:(AX + AW) * 2]; x, y, z = np.abs(pos[..., 0]), pos[..., 1], pos[..., 2]; f = D['f']; W, H = AW * 2, AH * 2
     t1, t2 = [np.asarray(alt.crop((j * AW, reihe * AH, (j + 1) * AW, (reihe + 1) * AH)).resize((W, H), Image.BICUBIC)) / 255. for j in (0, 1)]; t1 = t1.copy(); li, dz, t = lippen(D, pos, .0007); t1[..., 0] = gaussian_filter(np.maximum(li, spalt(N, 5.0, f)[AY * 2:(AY + AH) * 2, AX * 2:(AX + AW) * 2]), 2.2)
     # Brauen: Feld (1 in der Mitte, 0 außen) mit Haarstrichen, die Breite wählt der Shader über die Schwelle
-    C, R = D['C'], D['R']; by = C[1] + (.0235 if f else .0205); s = (x - (.0135 if f else .0125)) / (.0445 if f else .0465); q = np.clip(s, 0, 1); mitte = by + ((.0075 if f else .0055) * np.sin(np.clip(q / .68, 0, 1) * np.pi / 2) - .0090 * np.clip((q - .62) / .38, 0, 1) ** 1.5) ; hb = (.0032 if f else .0044) * (1 - .10 * q) * (1 - .75 * gl(q, .55, 1))
+    C, R = D['C'], D['R']; by = C[1] + (.0235 if f else .0188); s = (x - (.0135 if f else .0125)) / (.0445 if f else .0465); q = np.clip(s, 0, 1); mitte = by + ((.0075 if f else .0055) * np.sin(np.clip(q / .68, 0, 1) * np.pi / 2) - .0090 * np.clip((q - .62) / .38, 0, 1) ** 1.5) ; hb = (.0032 if f else .0044) * (1 - .10 * q) * (1 - .75 * gl(q, .55, 1))
     fe = 1 - np.abs(y - mitte) / (hb * 2.2); fe *= gl(s, -.05, .10) * (1 - gl(s, .92, 1.04)); rng = np.random.default_rng(8); no = gaussian_filter(rng.normal(size=(H, W)), .6); u = (x * .55 + (y - mitte) * (1.0 - 1.3 * q)) / .00075
     st = .5 + .5 * np.sin(u * 1.9 + gaussian_filter(rng.normal(size=(H, W)), 3) * 18); fe = np.clip(fe + (st - .5) * .15 * (fe > .05) + no * .06 * (fe > .05), 0, 1) * (z > .08)
     # Linien: Wimpernkranz (oben kräftig, unten zart) und Lippenspalt
