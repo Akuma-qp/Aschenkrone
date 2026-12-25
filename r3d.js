@@ -340,7 +340,8 @@ function vNorm(x,y){return norm([(ht(x-1,y)-ht(x+1,y))*.5,1,(ht(x,y-1)-ht(x,y+1)
 const FIRES=[];for(let y=0;y<H;y++)for(let x=0;x<WW;x++)if(G.map[y*W+x]===T.FIRE)FIRES.push([x,y]);
 const RINGS=[{x:G.VCX+.5,y:G.VCY+.5,r:G.RV}].concat(G.TOWNS.map(t=>({x:t.x+.5,y:t.y+.5,r:t.r})),[{x:G.BANDITS.x+.5,y:G.BANDITS.y+.5,r:8}]);
 function ringOf(X,Z){let best=null,bd=1e9;for(const R of RINGS){const d=Math.abs(Math.hypot(X-R.x,Z-R.y)-R.r);if(d<bd){bd=d;best=R;}}return bd<1.6?best:null;}
-const GATES=[[G.VCX-G.RV,G.VCY],[G.VCX+G.RV,G.VCY],[G.VCX,G.VCY+G.RV]].map(([x,y])=>({x,y,R:RINGS[0]}));G.TOWNS.forEach((t,i)=>t.gates.forEach(g=>GATES.push({x:Math.round(t.x+Math.cos(g)*t.r),y:Math.round(t.y+Math.sin(g)*t.r),R:RINGS[i+1]})));
+const GATES=[[G.VCX-G.RV,G.VCY],[G.VCX+G.RV,G.VCY],[G.VCX,G.VCY+G.RV]].concat(G.SAH?[[G.VCX,G.VCY-G.RV]]:[]).map(([x,y])=>({x,y,R:RINGS[0]}));G.TOWNS.forEach((t,i)=>t.gates.forEach(g=>GATES.push({x:Math.round(t.x+Math.cos(g)*t.r),y:Math.round(t.y+Math.sin(g)*t.r),R:RINGS[i+1]})));
+const RSTEIN=R=>{if(R.st==null){let c=0,w=0;for(let i=0;i<72;i++){const a=i/72*6.2832;for(const d of [-.5,.5]){const t=G.tileAt(Math.floor(R.x+Math.cos(a)*(R.r+d)),Math.floor(R.y+Math.sin(a)*(R.r+d)));if(t===T.CWALL)c++;else if(t===T.WALL)w++;}}R.st=c>w;}return R.st;};
 const GATEK=new Set(GATES.map(g=>g.x+','+g.y));
 const ANNEX=new Map();for(const b of G.BUILD){if(b.annex==='forge')ANNEX.set((b.x+b.w)+','+(b.y+b.h-1),'anvil');if(b.annex==='barrels')ANNEX.set((b.x-1)+','+(b.y+b.h-1),'barrels');if(b.annex==='woodpile')ANNEX.set((b.x+b.w)+','+(b.y+1),'woodpile');if(b.annex==='rack')ANNEX.set((b.x-1)+','+(b.y+b.h-1),'rack');}
 const CA=G.CASTLE;
@@ -437,6 +438,9 @@ function objGeo0(mb,tx,ty,t){const b=G.biome(tx,ty),r=h2(tx,ty,11),r2=h2(tx,ty,1
  const a=ht(tx,ty),bb=ht(tx+1,ty),c=ht(tx,ty+1),d=ht(tx+1,ty+1),hc=(a+bb+c+d)/4,X=tx+.5,Z=ty+.5;
  const y=hc,sd=tx*131+ty*7;
  if(GATEK.has(tx+','+ty)){const R=GATES.find(g=>g.x===tx&&g.y===ty).R;const an=Math.atan2(Z-R.y,X-R.x),ry=tangentRY(an),tX=-Math.sin(an),tZ=Math.cos(an);const wd=[.38,.25,.14];
+  if(mb.bau){const k=G.SAH&&(b==='desert'||b==='village'||b==='waste')||b==='desert'?'lehm':RSTEIN(R)?'stein':'holz',oX=Math.cos(an),oZ=Math.sin(an);
+   MD.bau(mb.bau,'tor_'+k,X,y,Z,{r:ry,f:[k==='lehm'?[.90,.80,.64]:bstein(b,0,1),BHOLZ,G.MOR?[.24,.22,.24]:k==='lehm'?[.52,.30,.20]:[.40,.29,.22]],moos:k==='stein'});const zf=(k==='holz'?.16:.47)+.24;
+   for(const sg of [-1,1])for(const io of [1,-1]){const hx=X+tX*1.62*sg+oX*zf*io,hz=Z+tZ*1.62*sg+oZ*zf*io;mb.cyl(hx,y+2.07,hz,.05,0,.30,8,[2.6,1.3,.35]);mb.cyl(hx,y+2.07,hz,.028,0,.2,6,[3,2.3,.9]);}return;}
   const oX=Math.cos(an),oZ=Math.sin(an);for(const sg of [-1,1]){const px=X+tX*1.6*sg,pz=Z+tZ*1.6*sg;mb.cyl(px,y-.2,pz,.2,.18,2.9,8,wd,1);mb.cyl(px,y+2.7,pz,.22,0,.35,8,wd);for(const io of [1,-1]){const hx=px+oX*.24*io,hz=pz+oZ*.24*io;mb.box(hx,y+1.75,hz,.08,.08,.08,[.18,.18,.2]);mb.cyl(hx+oX*.06*io,y+1.72,hz+oZ*.06*io,.035,.05,.42,6,[.3,.2,.1],1);mb.cyl(hx+oX*.06*io,y+2.1,hz+oZ*.06*io,.07,.06,.1,8,[.2,.2,.22],1);mb.cyl(hx+oX*.06*io,y+2.17,hz+oZ*.06*io,.075,0,.3,8,[2.6,1.3,.35]);mb.cyl(hx+oX*.06*io,y+2.17,hz+oZ*.06*io,.04,0,.2,6,[3,2.3,.9]);}}
   mb.box(X,y+2.45,Z,3.6,.22,.26,wd,ry);mb.box(X,y+2.75,Z,3.9,.08,.9,[.45,.22,.14],ry);mb.box(X,y+2.15,Z,1.1,.38,.06,[.6,.45,.25],ry);return;}
  // Burgtor

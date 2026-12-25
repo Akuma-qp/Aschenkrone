@@ -1929,6 +1929,67 @@ def fluke():
 
 T['hai'], T['haischwanz'], T['wal'], T['fluke'] = hai, haischwanz, wal, fluke
 
+
+def ortstor(art='holz'):
+    """Tor im Ortsring, lichte Weite 2,9, läuft entlang x; Platz 1 Holz/Stein, 2 Balken, 3 Dach"""
+    t = Teil()
+    if art == 'holz':
+        for q in (1, -1):
+            t.balken((q * 1.62, -.4, 0), (q * 1.62, 3.0, 0), .30, .30, 2, up=(0, 0, 1), enden=False, krumm=.008)
+            for z in (.50, -.50):                                                 # Streben nach vorn und hinten
+                t.balken((q * 1.62, -.2, z * 1.5), (q * 1.62, 1.55, z * .22), .15, .15, 2, up=(1, 0, 0), enden=False)
+            t.balken((q * 1.62, 1.75, 0), (q * .95, 2.52, 0), .14, .14, 2, up=(0, 0, 1), enden=False)
+            for y in (.55, 1.9):                                                   # Eisenbänder
+                t.block((q * 1.62, y, 0), (.325, .07, .325), 'misc', 0, stoff=METALL, fase=.01, k=8, sicht='xXzZ')
+        for z in (.17, -.17):
+            t.balken((-2.05, 2.62, z), (2.05, 2.62, z), .13, .24, 2, up=(0, 1, 0))
+        t.balken((-1.9, 3.02, 0), (1.9, 3.02, 0), .16, .16, 2)
+    else:
+        feld = 'quader' if art == 'stein' else 'lehm'
+        for q in (1, -1):
+            t.block((q * 1.72, 1.505, 0), (.62, 2.28, .92), feld, 1, fase=.03, k=1.6 if art == 'stein' else 3.2, sicht='xXzZ')
+            t.block((q * 1.72, -.05, 0), (.74, .8, 1.04), feld, 1, fase=.03)
+            t.block((q * 1.72, 2.72, 0), (.76, .12, 1.06), feld, 1, fase=.03)
+        for z in (.26, -.26):
+            t.balken((-1.5, 2.55, z), (1.5, 2.55, z), .16, .22, 2, enden=False)
+    # Schindeldach entlang x
+    nx, r = (12, 5) if FEIN else (4, 2)
+    L, B, y0, y1 = 2.2, .78, 2.86, 3.36
+    n = np.array([0, B, y1 - y0]) / math.hypot(B, y1 - y0)
+    for q in (1, -1):
+        for i in range(r):
+            a, b = i / r, (i + 1) / r + .04
+            h = .03
+            for j in range(4 if FEIN else 2):
+                m = 4 if FEIN else 2
+                x0, x1 = -L + 2 * L * j / m, -L + 2 * L * (j + 1) / m
+                P = lambda x, k, d: (x, y1 + (y0 - y1) * k + n[1] * d, q * (B * k + n[2] * d))
+                E = [P(x0 if q > 0 else x1, a, .01), P(x0 if q > 0 else x1, b, h), P(x1 if q > 0 else x0, b, h), P(x1 if q > 0 else x0, a, .01)]
+                t.quad(E, 'schindel', (0, .999), (i / 7, (i + 1) / 7), None, 3)
+        E = [(-L, y1 - .03, 0), (-L, y0 - .03, q * B), (L, y0 - .03, q * B), (L, y1 - .03, 0)]
+        t.quad(E[::-1] if q > 0 else E, 'bretter', (0, .99), (0, .5), HOLZ, 2)
+        for x in (-L, L):
+            t.balken((x, y1 + .0, 0), (x, y0 - .02, q * (B + .02)), .05, .12, 2, up=(0, 1, 0), enden=False)
+        t.balken((-L, y0 + .0, q * B), (L, y0 + .0, q * B), .05, .07, 2)
+    t.balken((-L - .04, y1 + .045, 0), (L + .04, y1 + .045, 0), .15, .09, 2)
+    # Ortsschild an Ketten
+    for q in (1, -1):
+        t.rohr([(q * .42, 2.52, 0), (q * .42, 2.22, 0)], .012, n=4)
+    t.block((0, 2.03, 0), (1.12, .275, .06), 'bretter', 0, stoff=HOLZ, fase=.012)
+    for y in (1.86, 2.20):
+        t.block((0, y, 0), (1.18, .05, .085), 'balken', 2, fase=.01)
+    # Fackeln in Eisenhaltern
+    for q in (1, -1):
+        for z in (1, -1):
+            zf = z * (.16 if art == 'holz' else .47)
+            t.rohr([(q * 1.62, 1.72, zf), (q * 1.62, 1.66, zf + z * .16), (q * 1.62, 1.78, zf + z * .20)], .014, n=4)
+            t.balken((q * 1.62, 1.55, zf + z * .16), (q * 1.62, 2.02, zf + z * .24), .055, .055, 2, up=(1, 0, 0), enden=False, seg=1)
+            t.dreh([(.05, 2.09), (.062, 2.04), (.045, 1.96)], 'misc', 8, c=(q * 1.62, 0, zf + z * .24), wdh=1, stoff=METALL, platz=0)
+    return t
+
+
+T['tor_holz'], T['tor_stein'], T['tor_lehm'] = (lambda: ortstor('holz')), (lambda: ortstor('stein')), (lambda: ortstor('lehm'))
+
 if __name__ == '__main__':
     ziel = sys.argv[1]
     nur = sys.argv[2:]
