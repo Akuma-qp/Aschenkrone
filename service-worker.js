@@ -7,6 +7,9 @@ const CACHE = 'aschenkrone-v96';
 const FILES = [
   './',
   './index.html',
+  './laden.js',
+  './bilder/laden_grund.webp', './bilder/laden_drache.webp', './bilder/laden_vorn.webp', './bilder/laden_licht.webp',
+  './bilder/intro_sandcity.webp', './bilder/intro_ravencity.webp',
   './icons-art.js',
   './icons.js',
   './core.js',
@@ -325,7 +328,7 @@ const FILES = [
 ];
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))));
+  event.waitUntil(caches.open(CACHE).then(c => c.addAll([...new Set(FILES)].map(f => new Request(f, { cache: 'no-cache' })))));
   self.skipWaiting();
 });
 

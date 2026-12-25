@@ -3,7 +3,7 @@
 const G=window.G,$=id=>document.getElementById(id),TILE=G.TILE,RAR=G.RAR;
 const ui=G.ui={dlgNpc:null};
 let state='menu',invOpen=false,invMode='normal',invSel=null,helpOpen=false,pauseOpen=false,setOpen=false,chatNpc=null,discardArm=false;
-G.paused=()=>state!=='game'||(typeof furnOpen!=='undefined'&&(furnOpen||buildOpen))||(typeof mapOpen!=='undefined'&&mapOpen)||(typeof travelOpen!=='undefined'&&travelOpen)||invOpen||helpOpen||pauseOpen||setOpen||!!ui.dlgNpc||!!chatNpc||(G.P&&G.P.dead);
+G.paused=()=>state!=='game'||G.laedt||(typeof furnOpen!=='undefined'&&(furnOpen||buildOpen))||(typeof mapOpen!=='undefined'&&mapOpen)||(typeof travelOpen!=='undefined'&&travelOpen)||invOpen||helpOpen||pauseOpen||setOpen||!!ui.dlgNpc||!!chatNpc||(G.P&&G.P.dead);
 const c2d=$('c2d'),ctx=c2d.getContext('2d'),c3d=$('c3d');
 let VW=1,VH=1,DPR=1,use3d=false;
 let RS=1,rsT=0,fpsT=0,fpsN=0;const qPR=()=>{const d=window.devicePixelRatio||1,q=G.settings.quality;let pr={low:Math.min(d,1.5),mid:Math.min(d,2),high:Math.min(d,2.5)}[q]||1;const px=Math.max(1,innerWidth*innerHeight),bud={low:1.3e6,mid:2.6e6,high:3.9e6}[q]||2.6e6;pr=Math.min(pr,Math.sqrt(bud/px));return Math.max(.5,pr)*RS*(+G.settings.rscale||1);};
@@ -413,8 +413,9 @@ const held=window.AKHeld({G,el:$('charSel'),toast,init3d(){try{G.R3D.init(c3d);}
   AKName.vorStart(()=>{show('charSel',0);show('menu',0);G.wipe();G.newGame(pickDiff);G.P.look=look;AKName.setzen();G.save();cutscene(G.SAH?'intro_s':G.MOR?'intro_m':'intro',()=>enterGame(false));});}});
 function openChar(edit){show('charSel',1);if(!edit)filmLade(G.SAH?'intro_s':G.MOR?'intro_m':'intro');held.open(edit&&G.P&&G.P.look||null,edit);AKName.oeffnen($('charSel'),edit);}
 $('pLook').addEventListener('click',()=>{pauseOpen=false;show('pause',0);openChar(true);});
-function enterGame(cont){if(film)film.ende();perfGrace=8;fogLoad();{const w=G.settings.win;if(w==='full'||w==='borderless')applyWin(w,1);}state='game';$('hud').style.display='block';show('menu',0);applyMode();G.invDirty=true;G.S=G.calc();
- if(cont)toast(`Willkommen zurück! ${G.chapter()}`,'#ffd54a',true);else if(G.P.main===0)toast('📜 Folge dem goldenen ★ im Kompass zu Heilerin Mara','#ffd54a',true);}
+function enterGame(cont){const los=()=>{if(film)film.ende();perfGrace=8;fogLoad();{const w=G.settings.win;if(w==='full'||w==='borderless')applyWin(w,1);}state='game';$('hud').style.display='block';show('menu',0);applyMode();G.invDirty=true;G.S=G.calc();},gruss=()=>{if(cont)toast(`Willkommen zurück! ${G.chapter()}`,'#ffd54a',true);else if(G.P.main===0)toast('📜 Folge dem goldenen ★ im Kompass zu Heilerin Mara','#ffd54a',true);};
+ // 3D: Ladebildschirm, bis Modelle und Gelände da sind (laden.js). 2D und Prüfskripte starten sofort
+ if(window.AKLaden&&G.settings.mode==='3d'&&!window.__noPerf)AKLaden.welt({los,fertig:gruss});else{los();gruss();}}
 ui.cutscene=(id)=>{G.save();cutscene(id,()=>enterGame(true));};
 // ===================== Zwischensequenzen =====================
 const CUTS={intro_m:[['seals','Eldmar. Drei Siegel hielten die alten Mächte des Landes gebunden: das Feuer, die Dürre und den Fluch. Tausend Jahre lang hielten sie.'],
@@ -907,7 +908,7 @@ let fpsAcc=0;function loop(now){{const lim=+(G.settings.fps||60);if(lim>0&&last)
   stepT-=dt;const P=G.P;if(P.moving&&!P.dead&&!G.paused()&&stepT<=0){stepT=P.dodgeT>0?.12:.31*140/((G.S&&G.S.speed)||140);const tt=G.tileAt(Math.floor(P.x/TILE),Math.floor(P.y/TILE));const T_=G.T;const surf=G.room?(tt===T_.STONEF||G.room.floor===T_.STONEF?'hard':'wood'):[T_.COBBLE,T_.PATH,T_.ASH,T_.DIRT].includes(tt)?'hard':[T_.SWAMP,T_.SAND].includes(tt)?'wet':'soft';G.sfx&&G.sfx('step',{surf});}
   moodT-=dt;if(moodT<=0&&G.setMood){moodT=1;const nb=G.mons.some(m=>m.boss&&!m.dead&&Math.hypot(m.x-P.x,m.y-P.y)<520);const b=G.biome(Math.floor(P.x/TILE),Math.floor(P.y/TILE));const tw=G.townAt&&G.townAt(Math.floor(P.x/TILE),Math.floor(P.y/TILE));G.setMood(nb?'boss':G.room?(G.room.dungeon?'dungeon':'house'):(b==='village'||(tw&&tw.id!=='glut'))?(tw&&tw.id==='frost'?'frost':tw&&tw.id==='sand'?'desert':tw&&tw.id==='nebel'?'mist':'village'):(b==='winter'||b==='peaks')?'frost':(b==='meadow'||b==='forest')?'wild':b==='ash'||tw?'ash':b==='desert'?'desert':b==='mist'?'mist':b==='dark'?'shadow':b==='waste'?'waste':'dark');}
   drawOverlay();try{fogTick(dt);}catch(e){}hudT-=dt;if(hudT<=0){hudT=.1;try{hud();}catch(e){if(!ui._hudErr){ui._hudErr=1;console.error('HUD',e);}}}saveT-=dt;if(saveT<=0){saveT=+G.settings.autosave||10;if(!G.P.dead)idleSave();}}
- else if(state==='menu'){if(G.setMood)G.setMood('menu');mt+=dt;ctx.setTransform(DPR,0,0,DPR,0,0);drawMenu(dt);}
+ else if(state==='menu'){if(G.setMood)G.setMood('menu');mt+=dt;ctx.setTransform(DPR,0,0,DPR,0,0);if(!(window.AKLaden&&AKLaden.laeuft))if(!(window.AKLaden&&AKLaden.laeuft))drawMenu(dt);}
  else if(state==='cutscene'&&cs)drawCS(dt);
  if($('charSel').classList.contains('show'))held.tick(dt);
  }catch(err){console.error(err);}
