@@ -1518,7 +1518,7 @@ function drawMonster3b(m){const rq=m.squash>0?Math.sin(m.squash/.18*Math.PI)*.22
  }curFl=0;}
 // v59: Staubgeist/Glutgeist – drehender Wirbel aus übereinander liegenden Luftbändern
 function drawDevil(m){const x=m.x/TILE,z=m.y/TILE,y=groundH(x,z),R0=m.r/TILE*1.4,em=(m.var||(m.t&&m.t.var))==='ember';B=mTRS(x,y,z,Math.atan2(m.fx||0,m.fy||1),0,0,1,1,1);
- if(MD&&MD.wirbel&&MD.wirbel(em?2:1,m,B,em?C(m.c):[.90,.80,.62],R0*2.0,R0*4.3)){// Steine kreisen im Fuß des Wirbels
+ if(MD&&MD.wirbel&&MD.wirbel(em?2:1,m,B,em?C(m.c):[.70,.55,.37],R0*2.0,R0*4.3)){// Steine kreisen im Fuß des Wirbels
   for(let i=0;i<9;i++){const u=((i*.37+G.time*(.10+.02*(i%3)))%1),a=G.time*(4.6-u*1.6)+i*2.4,rr=(.45+u*.9)*R0,s=(.10+.07*((i*7)%4)/3)*R0*(1-u*.4);part(U.rock||U.sph,Math.cos(a)*rr,(.12+u*2.3)*R0,Math.sin(a)*rr,a*1.3,a,i,s*1.5,s,s*1.2,em?[.16,.10,.08]:[.52,.44,.33],0,1);}curFl=0;return;}
  const c1=em?[1,.5,.15]:[.86,.76,.56],c2=em?[1,.8,.3]:[.95,.88,.7];
  for(let i=0;i<9;i++){const u=i/8,rot=G.time*(4+u*3)+i*.7,rr=(.18+u*.55)*R0,yy=y+u*2.1*R0,wob=Math.sin(G.time*3+i)*.08*R0;B=mTRS(x+wob,yy,z,rot,0,0,1,1,1);

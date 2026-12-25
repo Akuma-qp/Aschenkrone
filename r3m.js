@@ -80,14 +80,23 @@ function wirbelP(q){if(wp[q]!==undefined)return wp[q];try{const FS=api.fs(q),i=F
  const mk=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o;},p=gl.createProgram();gl.attachShader(p,mk(gl.VERTEX_SHADER,WVS));gl.attachShader(p,mk(gl.FRAGMENT_SHADER,FS.slice(0,i)+WFS+FS.slice(j)));gl.bindAttribLocation(p,0,'aP');gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));
  const n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS),l={};for(let i=0;i<n;i++){const a=gl.getActiveUniform(p,i).name;l[a]=gl.getUniformLocation(p,a);}gl.useProgram(p);for(const [u,t] of [['uSh',1],['uD0',5],['uD1',6]])if(l[u])gl.uniform1i(l[u],t);return wp[q]={p,l};}catch(e){console.error('Wirbel-Shader',e);return wp[q]=null;}}
 // art 0..2, W = Lage der Figur, b = halbe Breite, h = Höhe in Metern
-M.wirbel=function(art,m,W,col,b,h){if(!M.on||!gl||!api.q()||wp[api.q()]===null)return false;const H=haltung(m),l=Math.hypot(W[8],W[10])||1;wq.push({art,p:[W[12],W[13],W[14]],f:[W[8]/l,W[10]/l],b,h,col,sd:(H.sd||0)%50,wu:Math.max(H.wu||0,(H.hit||0)*.7),fl:m.hitT>0?1:0});return true;};
+M.wirbel=function(art,m,W,col,b,h){if(!M.on||!gl||!api.q()||wp[api.q()]===null)return false;const dt=cl(G.time-(m._mt||G.time),0,.1),H=haltung(m),l=Math.hypot(W[8],W[10])||1,n=wirbelForm(art,H);
+ // eigene Uhr: beim Ausholen dreht und flackert alles schneller
+ m._wu=(m._wu==null?G.time:m._wu+dt)+dt*n.v;wq.push({art,p:[W[12],W[13],W[14]],f:[W[8]/l,W[10]/l],b:b*n.b,h:h*n.h,n:n.n*h,ti:m._wu%600,col:col.map(v=>v*n.c),sd:(H.sd||0)%50,wu:Math.max(H.wu||0,(H.hit||0)*.7),fl:m.hitT>0?1:0});return true;};
+// Haltung ohne Knochen: b/h = Breite und Höhe, n = Neigung nach vorn (Anteil der Höhe), c = Helligkeit, v = zusätzliches Tempo
+function wirbelForm(art,H){const z=H.sp*(1-H.f),f=H.f*H.sp,dz=Math.max(0,H.tq)/.42,df=Math.max(0,-H.tq)/.62,s=H.sw,allg=Math.max(0,H.wu-z-dz)*(1-H.hit);
+ const o={b:1,h:1,c:1,n:-.10*H.mv-.16*allg+.30*H.hit*(1-f)*(1-df)*(1-s),v:1.6*(z+dz)+2.4*(df+s)};
+ if(art===0){o.b+=-.34*z+.60*f;o.h+=-.30*z+.32*f;o.c+=.05*z+.14*f;o.n-=.45*s;}            // Irrlicht: zieht sich zusammen, blitzt dann auf
+ else if(art===2){o.b+=-.22*z+.38*f;o.h+=.34*z-.16*f;o.n-=.40*s;}                          // Glutgeist: schießt hoch und fällt breit auseinander
+ else{o.b+=-.12*z+.25*f;o.h+=.15*z;}
+ o.b+=-.26*dz+.30*df;o.h+=.30*dz-.10*df;o.n-=.38*df;return o;}
 function wirbelFlush(){const Q=wq;wq=[];if(!Q.length)return;const q=api.q(),P=wirbelP(q);if(!P)return;const l=P.l,c=api.uv.uCam;gl.useProgram(P.p);if(!wvb){wvb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,wvb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,0,1,0,-1,1,1,1]),gl.STATIC_DRAW);}else gl.bindBuffer(gl.ARRAY_BUFFER,wvb);
  setU(l,false);gl.uniform1f(l.uStat,0);gl.uniform1f(l.uE,0);gl.disable(gl.CULL_FACE);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
  const D=e=>(e.p[0]-c[0])**2+(e.p[1]-c[1])**2+(e.p[2]-c[2])**2;Q.sort((a,b)=>D(b)-D(a));
  for(const e of Q){let dx=c[0]-e.p[0],dy=c[1]-e.p[1]-e.h*.5,dz=c[2]-e.p[2],g=Math.hypot(dx,dz)||1e-3;const zx=dx/g,zz=dz/g,ne=Math.min(.75,Math.atan2(Math.max(0,dy),g)*.62),cn=Math.cos(ne),sn=Math.sin(ne);
   // Fläche steht aufrecht und lehnt sich bei steiler Kamera nach hinten, damit sie von oben nicht flach wirkt
-  gl.uniform3f(l.uW0,e.p[0]+zx*.05,e.p[1],e.p[2]+zz*.05);gl.uniform3f(l.uWr,zz*e.b,0,-zx*e.b);gl.uniform3f(l.uWo,-zx*sn*e.h,cn*e.h,-zz*sn*e.h);
-  gl.uniform4f(l.uWi,e.art,e.sd,e.wu,G.time);gl.uniform4f(l.uWb,e.f[0]*zz-e.f[1]*zx,e.f[0]*zx+e.f[1]*zz,e.b,e.h);gl.uniform3fv(l.uWc,e.col);gl.uniform1f(l.uFl,e.fl*.6);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);}
+  gl.uniform3f(l.uW0,e.p[0]+zx*.05,e.p[1],e.p[2]+zz*.05);gl.uniform3f(l.uWr,zz*e.b,0,-zx*e.b);gl.uniform3f(l.uWo,-zx*sn*e.h+e.f[0]*e.n,cn*e.h,-zz*sn*e.h+e.f[1]*e.n);
+  gl.uniform4f(l.uWi,e.art,e.sd,e.wu,e.ti);gl.uniform4f(l.uWb,e.f[0]*zz-e.f[1]*zx,e.f[0]*zx+e.f[1]*zz,e.b,e.h);gl.uniform3fv(l.uWc,e.col);gl.uniform1f(l.uFl,e.fl*.6);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);}
  gl.useProgram(api.progM());}
 function male(Q,sh){if(!Q.length)return;const q=api.q(),p=getP(sh?0:q,sh);if(!p)return;const l=LU[(sh?'s':'m')+(sh?0:q)];gl.useProgram(p);gl.enableVertexAttribArray(4);gl.enableVertexAttribArray(5);
  setU(l,sh);
