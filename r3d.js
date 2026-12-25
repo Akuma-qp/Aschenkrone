@@ -1810,6 +1810,7 @@ function drawHaz(vis){const now=G.haz||[],PF=SCHZ.splice(0);for(const [h,e] of h
   if(al>0.01){curFl=0;DMO=0;draw(e.f,I4,c,al,1);DMO=0;draw(e.r,I4,c,h.live===2?al:wait||h.faint?.3:.55+.4*p,1);}
   for(const f of G.hazFx(h))fxPrim(f,PF);}
  for(const p of prQ)for(const f of G.prFx(p)||[])fxPrim(f,PF);prQ.length=0;
+ for(const p of G.puffs||[])if(vis(p.x/TILE,p.y/TILE,3))for(const f of G.puffFx(p))fxPrim(f,PF);
  drawPuffs(PF,G.room?.75:Math.max(.25,G.dayInfo().light));}
 function drawSky(di,LT){const nk=clamp01(1-(LT-.22)/.78),nt=clamp01((nk-.25)/.6);gl.useProgram(progSky);const t=Math.tan(R._fov/2),asp=VW/VH;const F=FPF,rl=Math.hypot(F[2],F[0])||1,Rv=[-F[2]/rl,0,F[0]/rl],Uv=[Rv[1]*F[2]-Rv[2]*F[1],Rv[2]*F[0]-Rv[0]*F[2],Rv[0]*F[1]-Rv[1]*F[0]];
  gl.uniform3f(LK.uF,F[0],F[1],F[2]);gl.uniform3f(LK.uR,Rv[0]*t*asp,Rv[1]*t*asp,Rv[2]*t*asp);gl.uniform3f(LK.uU,Uv[0]*t,Uv[1]*t,Uv[2]*t);gl.uniform3f(LK.uSun,SUN[0],SUN[1],SUN[2]);
