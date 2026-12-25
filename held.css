@@ -38,7 +38,7 @@
 .held #charOpts>*{flex:none}
 .held .grp{display:flex;flex-direction:column;gap:9px}
 .held .row{display:flex;flex-wrap:wrap;gap:8px}
-.held .sld{display:flex;flex-direction:column;gap:3px}.held .sld>div{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.held .sld label{font-weight:700}.held .sld span{color:var(--m);font-size:14px}
+.held .hinw{margin:0;color:var(--m);font-size:14px;line-height:1.4}.held .sld{display:flex;flex-direction:column;gap:3px}.held .sld>div{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.held .sld label{font-weight:700}.held .sld span{color:var(--m);font-size:14px}
 .held input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:32px;margin:0;background:transparent;cursor:pointer;touch-action:pan-y;border-radius:6px}
 .held input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--g) var(--v),var(--l) var(--v))}
 .held input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:50%;background:var(--t);border:3px solid var(--g)}
