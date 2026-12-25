@@ -1253,7 +1253,7 @@ function drawMonster3_(m){if(m.shape!=='hum'){const _c=CMA;CMA={def:MSHM[m.shape
 function kippM(phi,f,hoch){return mMul(mTRS(0,hoch,0,phi,f,0,1,1,1),mTRS(0,0,0,-phi,0,0,1,1,1));}
 function fallM(q,R0){if(q.art==='zerfliess')return mTRS(0,-q.ab*.3,0,0,0,0,1+q.f*.55,Math.max(.06,1-q.f*.86),1+q.f*.55);return mMul(mTRS(0,0,0,q.w,0,0,1,1,1),kippM(q.phi,q.f,q.dick-q.ab*(.35+R0*1.3)));}
 // Haltung der Spielfigur: Neigung beim Anlaufen, Wenden und Bremsen, Einfedern beim Landen
-function heldM(){if(G.P.dead){const f=G.phTot&&G.phTot();return f==null?null:kippM(PI,f,.12*Math.sin(f));}const h=G.phHalt&&G.phHalt();return h?mTRS(0,0,0,0,h.vor,h.quer,1+h.duck*.35,1-h.duck,1+h.duck*.35):null;}
+function heldM(){if(G.P.dead){const f=G.phTot&&G.phTot();return f==null?null:kippM(Math.PI,f,.12*Math.sin(f));}const h=G.phHalt&&G.phHalt();return h?mTRS(0,0,0,0,h.vor,h.quer,1+h.duck*.35,1-h.duck,1+h.duck*.35):null;}
 function poseM(m,R0,hum){const q=m.ps;if(!q)return null;if(q.art)return fallM(q,R0);const pv=hum?0:(q.p<0?-1:.5)*R0,s=q.s,pt=hum&&q.p<0?q.p*.45:q.p;return mMul(mTRS(0,q.y*R0,q.z*R0+pv,q.w+(q.sp||0),pt,q.r,1+s*.45,1-s,1+s*.45),mTRS(0,0,-pv,0,0,0,1,1,1));}
 // Neues Tiermodell zeichnen; false = alte Form benutzen
 function tier3(n,m,k,col){if(!MD||!MD.tier(n,m,mMul(B,mTRS(0,0,0,0,0,0,k,k,k)),col,k))return false;curFl=0;return true;}

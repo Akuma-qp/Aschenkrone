@@ -776,7 +776,7 @@ function drawPlot(p){const x=p.tx*TILE,y=p.ty*TILE;if(p.st===0)return;
  if(p.st===1){const g=1-p.t/20;ctx.strokeStyle='#5fbf4a';ctx.lineWidth=2;for(let i=0;i<4;i++){const xx=x+5+i*7;ctx.beginPath();ctx.moveTo(xx,y+27);ctx.lineTo(xx+(i%2?1:-1),y+27-4-g*14);ctx.stroke();}}
  else{for(let i=0;i<4;i++){const xx=x+5+i*7,sw=Math.sin(G.time*2+i)*1.5;ctx.strokeStyle='#c9a64a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(xx,y+28);ctx.lineTo(xx+sw,y+6);ctx.stroke();ctx.fillStyle='#f0d264';ctx.beginPath();ctx.ellipse(xx+sw,y+8,3,6,0,0,7);ctx.fill();}
   ctx.fillStyle='rgba(255,230,120,'+(.2+Math.sin(G.time*4)*.15)+')';ctx.fillRect(x,y,TILE,TILE);}}
-function drawGround(g){const it=g.it,bob=Math.sin(G.time*3+g.y)*2;
+function drawGround(g){if(g.t<.85&&!g._h){const u=G.phHupf(g);drawGround(Object.assign({},g,{x:u[0],y:u[1]-u[2]*22,_h:1}));return;}const it=g.it,bob=Math.sin(G.time*3+g.y)*2;
  if(g.gold){ctx.fillStyle='#ffd54a';ctx.strokeStyle='#8a6a00';ctx.lineWidth=1.5;for(let i=0;i<3;i++){ctx.beginPath();ctx.ellipse(g.x-5+i*5,g.y-2+bob-(i%2)*3,5,3.5,0,0,7);ctx.fill();ctx.stroke();}return;}
  const c=G.RAR[it.rarity||0].c,pl=Math.sin(G.time*4+g.x)*.5+.5;
  if((it.rarity||0)>=1||!it.stack){const rad=14+(it.rarity||0)*3+pl*4;const gr=ctx.createRadialGradient(g.x,g.y,2,g.x,g.y,rad);gr.addColorStop(0,c+'cc');gr.addColorStop(1,c+'00');ctx.fillStyle=gr;ctx.beginPath();ctx.arc(g.x,g.y,rad,0,7);ctx.fill();}

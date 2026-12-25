@@ -70,7 +70,7 @@ function sturz(m){const art=ART(m),P=G.P;for(const s of G.stecken)if(s.m===m)s.t
  // Richtung im Körper: x = seitlich, z = nach vorn. Zweibeiner fallen mit dem Schlag, Vierbeiner auf die Flanke
  let lx=ux*by-uy*bx,lz=ux*bx+uy*by;if(art==='seite'){lx=lx<0?-1:1;lz=0;}
  const c=Object.assign({},m,{dead:false,leiche:1,hitT:0,squash:0,wind:0,swing:0,act:null,arm:null,st:null,sg:null,burn:null,mvg:0,moving:false,frozenT:0,stunT:0,invT:0,zielt:0,jump:0,anim:m.anim||0,room:G.room||null,uhr:G.time,
-  kx:frisch?kx*1.15*schwer:0,ky:frisch?ky*1.15*schwer:0,z:0,vz:frisch?95*schwer:0,ps:{p:0,r:0,w:0,y:0,z:0,s:0,f:0,phi:Math.atan2(lx,lz),dick:0,ab:0,art},art,w:.05,wv:frisch?2.2*Math.min(1,schwer):.8,t:0,dreh:frisch?rnd(-1,1)*schwer:0,dauer:low()?1.8:m.boss?7:4.5,dir2:Math.abs(ux)>.2?Math.sign(ux):(m.fx<0?1:-1)});
+  kx:frisch?ux*Math.min(v,330)*.6*schwer:0,ky:frisch?uy*Math.min(v,330)*.6*schwer:0,z:0,vz:frisch?80*schwer:0,ps:{p:0,r:0,w:0,y:0,z:0,s:0,f:0,phi:Math.atan2(lx,lz),dick:0,ab:0,art},art,w:.05,wv:frisch?2.2*Math.min(1,schwer):.8,t:0,dreh:frisch?rnd(-1,1)*schwer:0,dauer:low()?1.8:m.boss?7:4.5,dir2:Math.abs(ux)>.2?Math.sign(ux):(m.fx<0?1:-1)});
  c.halb=art==='seite'?m.r/TILE*(m.fly?.45:.62):m.shape==='hum'?.13*(m.scale||1):m.r/TILE*.35;c.ps.dir=c.dir2;
  G.leichen.push(c);const max=low()?4:12;if(G.leichen.length>max)G.leichen.shift();}
 function leichenTick(dt){if(!G.leichen.length)return;let weg=0;for(const c of G.leichen){c.t+=dt;if(c.room!==(G.room||null)||c.t>c.dauer+1.1){weg=c.weg=1;continue;}
