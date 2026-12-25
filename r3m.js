@@ -92,7 +92,7 @@ M.char=function(o,W,s,px){const fn=figur(o),h=DATA[fn].h,J=h.j,ge=GEST[o.gest],b
  const lean=(w?.07:0)+(ge?ge[3]*.55:0),sp=bone(pe,mm(Ry(-sw*.03+tw*.3*sd0),Rx(lean*.6+br*.004)),J.spine),ch=bone(sp,mm(Ry(-sw*.13+tw*sd0),Rx(lean+br*.012)),J.chest);
  const look=w?0:Math.sin(t*.45+px*.013)*.22,nk=bone(ch,mm(Ry(look*.35),Rx(lean*.4)),J.neck),hd=bone(nk,mm(Ry(look),mm(Rx(-.02+br*.006-(ge?ge[3]*1.15:0)),Rz(look*.12))),J.head);
  put(O,0,pe);put(O,1,sp);put(O,2,ch);put(O,3,nk);put(O,4,hd);if(ge&&ge[6]!==1)for(let r=0;r<3;r++){const k=48+r*4;O[k+3]+=(O[k]*J.head[0]+O[k+1]*J.head[1]+O[k+2]*J.head[2])*(1-ge[6]);for(let i=0;i<3;i++)O[k+i]*=ge[6];}
- for(const [s2,sg,oL] of [['l',1,1],['r',-1,0]]){let th,kb;if(o.sitLegs){th=1.45;kb=1.45;}else if(o.climb){const c=Math.sin(t*6)*sg;th=.45+c*.4;kb=.7+c*.35;}else{const p2=ph+(sg>0?0:Math.PI);th=w?Math.sin(p2)*(o.dress||o.skirt?.27:.46)+.04:0.015;kb=w?.12+Math.max(0,-Math.cos(p2))*(o.dress||o.skirt?.35:.85):.03;if(ge){th+=ge[5];kb+=ge[5]*2*(w?.75:1);}}
+ for(const [s2,sg,oL] of [['l',1,1],['r',-1,0]]){let th,kb;if(o.sitLegs){th=1.45;kb=1.45;}else if(o.climb){const c=Math.sin(t*6)*sg;th=.45+c*.4;kb=.7+c*.35;}else{const p2=ph+(sg>0?0:Math.PI);th=w?Math.sin(p2)*(o.dress||o.skirt?.27:.46)+.04:0.015;kb=w?.12+Math.max(0,-Math.cos(p2))*(o.dress||o.skirt?.35:.85):.03;if(ge){th+=ge[5];kb+=ge[5]*2*(w?.75:1);}if(o.schlaff){th+=(sg>0?.62:.16)*o.schlaff;kb+=(sg>0?1.15:.34)*o.schlaff;}}
   const kl=v=>o.ross?v.map(e=>e*.02):v,sz=o.ride?Rz(sg*.62):I;if(o.ride){th=.75;kb=.95;}const a=bone(pe,kl(mm(mm(sz,Rx(-th)),AL['th'+s2])),J.thigh[s2]),b=bone(a,kl(mm(mm(o.ride?Rz(sg*.10):I,Rx(-(th-kb))),AL['ca'+s2])),J.calf[s2]),fa=o.sitLegs||o.ride?0:Math.max(-.45,Math.min(.6,(kb-th)*.7)),f=bone(b,kl(mm(Ry(sg*.09),Rx(fa))),J.foot[s2]);put(O,oL?13:14,a);put(O,oL?15:16,b);put(O,oL?17:18,f);}
  // Arme: gleiche Winkel wie in drawChar, damit Schläge und Treffer zeitgleich bleiben
  const wk=o.wkind&&o.wkind!=='none'?o.wkind:null,thr=wk==='spear'||wk==='halberd'||wk==='crossbow'||(wk&&wk.indexOf('tome')===0),lh=wk==='bow'||wk==='longbow';let rx=.12+sw*.5,sweep=0,wrx=-1.2;if(thr&&!o.swing)rx=-.6;if(o.windup&&!o.mon){rx=-2.6;sweep=.3;}
@@ -104,7 +104,9 @@ M.char=function(o,W,s,px){const fn=figur(o),h=DATA[fn].h,J=h.j,ge=GEST[o.gest],b
  if(bo){lx+=(-1.55-lx)*bo;rx=.12+(-1.05-.12)*bo;sweep=-.25*bo;}
  // Zombies und Mumien greifen beim Gehen nach vorn
  if(ge&&ge[4]&&!(o.swing>0)&&!o.climb){const k=(w?1:.35)*(1-wn);lx+=(-1.25+Math.sin(t*1.9)*.08-lx)*k;rx+=(-1.05+Math.sin(t*1.6+1)*.10-rx)*k;}
- const abd=.17,el=bo?.2-.14*bo:o.climb?.2:o.sitLegs?.6:w?.28+Math.max(0,sw)*.4:.2,er=bo?.2+(o.swing>0?1.75:2.0)*bo:o.swing>0||wn>.3?.08:wk?.34:w?.28+Math.max(0,-sw)*.4:.2;let WH=null;
+ // Besiegte: Glieder werden beim Fallen schlaff (physik.js)
+ const sf=o.schlaff||0;if(sf){lx+=(-1.15-lx)*sf;rx+=(.35-rx)*sf;sweep*=1-sf;}
+ const abd=.17+.55*sf,el=bo?.2-.14*bo:o.climb?.2:o.sitLegs?.6:w?.28+Math.max(0,sw)*.4:.2,er=bo?.2+(o.swing>0?1.75:2.0)*bo:o.swing>0||wn>.3?.08:wk?.34:w?.28+Math.max(0,-sw)*.4:.2;let WH=null;
  for(const [s2,sg,ax,e2,yw,oL] of [['l',1,rx,er,sweep,1],['r',-1,lx,el,0,0]]){const free=yw||(sg>0&&(o.swing>0||wn>.02)),cl=bone(ch,mm(ch.R,Rz(sg*(free?.05:-.10))),J.clav[s2]),Rb=mm(mm(ch.R,Ry(yw)),mm(Rx(ax),Rz(free?0:sg*abd))),ua=bone(cl,mm(Rb,AL['ua'+s2]),J.uarm[s2]),Rl=mm(mm(Rb,Rz(free?0:-sg*.10)),Rx(-e2)),la=bone(ua,mm(Rl,AL['la'+s2]),J.larm[s2]),ha=bone(la,mm(mm(Rl,Ry(sg*-.35)),AL['la'+s2]),J.hand[s2]);
   put(O,oL?5:6,cl);put(O,oL?7:8,ua);put(O,oL?9:10,la);put(O,oL?11:12,ha);if((sg>0)!==lh)WH={p:at(ha,J.palm[s2]),R:Rl};}
  // Körperbau: Knochen quer zur Länge dicker oder schmaler (kräftig, muskulös, schlank), der Drehpunkt bleibt fest

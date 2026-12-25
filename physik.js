@@ -96,7 +96,7 @@ const holz=t=>t===T.WATER||t===T.LAVA;
 G.phPfeil=p=>{if(p.kind!=='arrow'&&p.kind!=='bolt')return false;const fl=G.phFlug(p),l=Math.hypot(p.vx,p.vy)||1,ux=p.vx/l,uy=p.vy/l,m=p.hits&&p.life===0?p.hits[p.hits.length-1]:null,s={x:p.x,y:p.y,h:Math.max(.05,fl[0]),a:Math.atan2(p.vy,p.vx),n:fl[1],kind:p.kind,c:p.own?p.c:null,t:7,zit:.35,room:G.room||null,m:null};
  const tx=Math.floor(p.x/TILE),ty=Math.floor(p.y/TILE),t=G.tileAt(tx,ty);
  if(m&&Math.hypot(m.x-p.x,m.y-p.y)<m.r+30){if(m.dead||ruht(m)||m.shape==='ghost'||m.shape==='blob')return true;let n=0;for(const q of G.stecken)if(q.m===m&&++n>=4)q.t=0;blick(m,0);
-  s.m=m;const w=m._bw;s.dw=s.a-w;s.h=cl(m.shape==='hum'?.95*(m.scale||1):m.r/TILE*1.1,.25,1.6);s.t=9;s.r=m.r*.55;}
+  s.m=m;const w=m._bw;s.dw=s.a-w;s.h=cl(m.shape==='hum'?.95*(m.scale||1):m.r/TILE*1.1,.25,1.6);s.t=9;s.r=m.r*(m.shape==='hum'?.5:.6+.75*Math.abs(Math.cos(s.dw)));}
  else if(holz(t)&&!G.room){for(let i=0;i<6;i++)G.parts.push({x:p.x+rnd(-4,4),y:p.y,z:2,vx:rnd(-30,30),vy:rnd(-30,20),vz:rnd(50,110),g:1,life:.45,c:t===T.LAVA?'#ff8a2a':'#a8dcff'});return true;}
  else if((t===T.TREE||t===T.DEAD)&&!G.room){s.x=(tx+.5)*TILE-ux*7;s.y=(ty+.62)*TILE-uy*7;s.h=Math.max(.35,s.h);holzspan(s);}
  else if(G.isSolidT(t)){for(let i=0;i<6&&G.isSolidT(G.tileAt(Math.floor(s.x/TILE),Math.floor(s.y/TILE)));i++){s.x-=ux*4;s.y-=uy*4;}s.h=Math.max(.3,s.h);s.x-=ux*3;s.y-=uy*3;holzspan(s);}
