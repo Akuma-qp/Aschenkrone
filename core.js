@@ -3306,6 +3306,7 @@ const HSM=['short','messy','side','buzz','curly','wavy','short','side','bald','u
 G.look3=n=>{if(n._l3)return n._l3;const l=n.look||{},nm=n.name||'',id=n.id||'x';let h=0;for(let i=0;i<id.length;i++)h=(h*31+id.charCodeAt(i))>>>0;const r=k=>h2(h%9973,k,5101);const fem=!!(l.dress||l.fem);
  const o={};if(!n.child){if(FAT.test(nm)||r(1)<.08)o.fat=FAT.test(nm)?1:.6;else if(MUSC.test(nm)||r(2)<.1)o.musc=1;else if(THIN.test(nm)||r(3)<.12)o.thin=1;o.ht=.94+r(4)*.12+(o.musc?.03:0);}
  if(!l.hairStyle&&l.hair)o.hairStyle=fem?HSF[Math.floor(r(5)*HSF.length)]:HSM[Math.floor(r(5)*HSM.length)];
+ if(!l.hairL)o.hairL=r(13)<.3?'kurz':r(13)>.72?'lang':'mittel';
  if(l.beard&&!l.beardS)o.beardS=BEARDS[Math.floor(r(6)*BEARDS.length)];
  const mk=r(7);o.mark=l.mark||(mk<.14?'freckles':mk<.22?'scar':mk<.3?'mole':null);if(SCHOL.test(nm)||r(8)<.07)o.glasses=1;if(r(9)<.12)o.lefty=1;
  o.eyeC=l.eyeC||['#4a3020','#2a4a7a','#3a6a3a','#6a5a3a','#3a3a3a'][Math.floor(r(10)*5)];if(fem&&!l.lips)o.lips=['#b0505a','#a04040','#c06070'][Math.floor(r(11)*3)];if(!fem&&r(12)<.3)o.brows='thick';

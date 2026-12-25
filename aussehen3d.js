@@ -69,7 +69,7 @@ function koerper(n,b,br,gf,g){const d=D[n],vb=d.vb.slice(),h=d.h;if(b!=null)form
 function haar(n,teile,b,g,gf){const d=D[n],R=d.h.r,ix=new Uint16Array(d.ib.buffer,d.ib.byteOffset,d.ib.byteLength/2),r={};let nv=0,ni=0;const L=teile.map(k=>{const [a,c,f]=R[k];let m=0;for(let i=a;i<a+c;i++)if(ix[i]>m)m=ix[i];const q=[k,a,c,f||0,m+1,ni,nv];ni+=c;nv+=m+1;return q;});
  const vb=new Uint8Array(nv*28),ib=new Uint16Array(ni);for(const [k,a,c,f,m,i0,v0] of L){vb.set(d.vb.subarray(f*28,(f+m)*28),v0*28);ib.set(ix.subarray(a,a+c),i0);r[k]=[i0,c,v0];}
  if(!((b!=null?form(vb,d.h.s,0,nv,mischung(g,b)):0)+(gf?gesicht(vb,d.h.s,nv,gf,g):0)))return{leer:1,h:d.h,vb:new Uint8Array(0),ib:new Uint8Array(0)};
- return{h:{s:d.h.s,v:nv,i:ni,r},vb,ib:new Uint8Array(ib.buffer)};}
+ return{h:{s:d.h.s,v:nv,i:ni,r},vb,ib:new Uint8Array(ib.buffer),von:d.von};}
 // Ohrringe: kleiner Reif je Seite, am Kopfknochen
 const OHR={m:[.0745,.773,.050],f:[.0805,.771,.054]},GOLD=[1.02,1.05,1.0],SILBER=[1.0,1.24,2.0];
 function ring(g){const [x0,y0,z0]=OHR[g],N=18,K=7,R=.0105,r0=.0017,nv=2*(N+1)*(K+1),vb=new Uint8Array(nv*28),S=new Int16Array(vb.buffer),C=new Int8Array(vb.buffer),U=new Uint16Array(vb.buffer),ib=[],von=g==='f'?'frau':'mensch',mt=D[von],mi=new Uint16Array(mt.ib.buffer,mt.ib.byteOffset,mt.h.i),mu=new Uint16Array(mt.vb.slice().buffer),t0=mt.h.r.schnalle[0],uv=[0,1].map(k=>(mu[mi[t0]*14+8+k]+mu[mi[t0+1]*14+8+k]+mu[mi[t0+2]*14+8+k])/3);let i=0;
@@ -103,7 +103,7 @@ function dehne(B,o,J,n,boden,ws){const key=n+JSON.stringify(o.km);if(zN!==key){z
  if(ws)for(let r=0;r<3;r++)ws.m[12+r]+=punkt(B,hand,palm,r)-punkt(alt,hand,palm,r);}
 // Um wie viel der Kopf durch die Regler höher sitzt (für die Kamera im Editor)
 M.hoeher=(km,fem)=>{const d=D[fem?'frau':'mensch'];if(!km||!d)return 0;const J=d.h.j,z=masse(km);return(J.thigh.l[1]-J.foot.l[1])*(z.glied[4][1]-1)+(J.foot.l[1]-d.h.boden)*(z.glied[6][0]-1)+(J.neck[1]-J.spine[1])*(z.bauch[1]-1)+(J.head[1]-J.neck[1])*(z.hals[1]-1);};
-M.char=function(o,W,s,px){const Q=M.queue(),i0=Q.length,ws=char0(o,W,s,px),g=FIG[Q[i0]&&Q[i0].n];if(!g)return ws;const e=Q[i0];
+M.char=function(o,W,s,px){const Q=M.queue(),i0=Q.length,ws=char0(o,W,s,px),g=FIG[Q[i0]&&Q[i0].n];if(!g)return M.fassen?M.fassen(o,Q,i0,ws):ws;const e=Q[i0];
  if(o.km){const h=D[e.n].h;dehne(e.B,o,h.j,e.n,h.boden,ws);}
  const b=feld&&o.brust!=null?Math.round(Math.max(0,Math.min(1,o.brust))*40)/40:null,br=o.brows==='thin'?.55:o.brows==='thick'?1.65:1,form1=b!=null&&!(g==='m'&&b===0),gf=o.gf||null,gk=gf?'|'+JSON.stringify(gf):'';
  for(let i=i0;i<Q.length;i++){const x=Q[i],n=x.n;if(x===e){if(form1||br!==1||gf)x.n=merke(n+'|'+(form1?b:'')+'|'+br+gk,()=>koerper(n,form1?b:null,br,gf,g));}else if(form1&&WEICH.test(n))x.n=merke(n+'|'+b,()=>koerper(n,b,1));
@@ -111,7 +111,7 @@ M.char=function(o,W,s,px){const Q=M.queue(),i0=Q.length,ws=char0(o,W,s,px),g=FIG
  const mk=o.marks||(o.mark?[o.mark]:[]),hat=k=>mk.indexOf(k)>=0?1:0,lp=o.lipC?api.C(o.lipC):null;
  if(e.rg.length&&bild){const hc=api.C(o.skin||'#f1c27d'),hk=Math.min(1,.58+.5*(hc[0]+hc[1]+hc[2])/3);const rb=D[FIG[e.n]?e.n:g==='f'?'frau':'mensch'].h.r.braue;e.rg=e.rg.filter(a=>a[0]!==rb[0]||a[1]!==rb[1]);const bc=api.C(o.browC||(o.hair&&o.hair[0]==='#'?o.hair:'#3a2a1a'));e.ge={br:[bc[0]*.54,bc[1]*.54,bc[2]*.54,o.brows==='thin'?.70:o.brows==='thick'?.30:.50],ls:o.lidC?api.C(o.lidC).concat(.55):[0,0,0,0],y:g==='f'?1:0,li:lp?[lp[0]*hk,lp[1]*hk,lp[2]*hk,.8]:[0,0,0,0],mk:[hat('freckles'),hat('mole'),hat('scar'),hat('paint')],pc:o.paintC?api.C(o.paintC):[.12,.18,.55]};}
  if(o.ear&&o.ear!=='none'&&!(o.rs&&o.rs.helm||o.helm||o.hood)){const n='ohrring_'+g;if(!D[n])D[n]=ring(g);const T=new Float32Array(30).fill(1);T.set(o.ear==='gold'?GOLD:SILBER,9);Q.push({n:gf&&gf.ohr?merke(n+gk,()=>{const d=D[n],vb=d.vb.slice();gesicht(vb,d.h.s,d.h.v,gf,g);return{h:d.h,vb,ib:d.ib,von:d.von};}):n,M:e.M,B:e.B,T,fl:e.fl,rg:[D[n].h.r.ring],hr:null,T2:null});}
- return ws;};
+ return M.fassen?M.fassen(o,Q,i0,ws):ws;};
 // Von M.flush gerufen: Masken und Farben für diese Figur setzen
 M.gesicht=(gl,l,e)=>{const g=e.ge;if(!l.uGa)return;if(!g||!bild){gl.uniform4f(l.uGa,0,0,0,0);return;}
  if(!tex||texGl!==gl){texGl=gl;tex=gl.createTexture();gl.activeTexture(gl.TEXTURE13);gl.bindTexture(gl.TEXTURE_2D,tex);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,bild);for(const [k,w] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,w);gl.activeTexture(gl.TEXTURE0);}
