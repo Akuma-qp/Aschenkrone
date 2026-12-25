@@ -192,16 +192,16 @@ tb('spal','sand',-4,-8,8,3,{roof:'#c9a060',name:'Palast der Fürstin',sign:'🌙
 tb('s1','sand',-9,0,3,3,{roof:'#b89050',flat:1,annex:'barrels'});tb('s2','sand',5,0,4,3,{roof:'#c0a070',flat:1,name:'Basar',sign:'⚖️'});
 // Update 13: Jede Stadt bekommt Markt, Bauernhof mit Feld und mehr Wohnhäuser
 const TADD={
- frost:{stall:[-4,-4],farm:[3,-14],field:[6,-8],houses:[[-7,7,4,3,'Fischerkate'],[-9,-8,3,3,'Holzhauerhütte'],[4,7,3,3,'Webstube'],[-12,2,3,3,'Sigruns Haus']],roof:'#5a4a3a',snow:1},
- glut:{stall:[-4,-4],farm:[-6,-13],field:[4,-11],houses:[[-11,2,4,3,'Mannschaftshaus'],[8,2,3,3,'Quartiermeisterei'],[-11,-8,3,3,'Wachstube'],[-8,8,3,3,'Hannes Kate']],roof:'#4a3a34',stone:1},
- moor:{stall:[-4,3],farm:[9,-4],field:[4,-10],houses:[[-8,-8,4,3,'Flößerhaus'],[2,7,3,3,'Reetkate'],[-4,8,3,3,'Gesas Kate'],[-9,5,3,3,'Torfstecherhütte']],roof:'#4a5a3a',stilt:1},
- wald:{stall:[-5,-3],farm:[9,-4],field:[5,5],houses:[[-8,5,4,3,'Holzfällerhaus'],[-10,-4,3,3,'Jägerkate'],[-7,-10,3,3,'Ansgars Haus'],[5,-10,3,3,'Kräuterhütte']],roof:'#5a3a1a'},
- sand:SAH?{stall:[-2,-4],farm:[0,-14],field:[5,-8],houses:[[-6,7,4,3,'Weberei'],[-9,-7,3,3,'Brunnenhaus'],[6,4,3,3,'Liesels Haus'],[0,8,3,3,'Fachwerkhaus']],roof:'#7a4a2a'}:{stall:[-2,-4],farm:[0,-14],field:[5,-8],houses:[[-6,7,4,3,'Weberei'],[-9,-7,3,3,'Wasserträgerhaus'],[6,4,3,3,'Leylas Haus'],[0,8,3,3,'Lehmhaus']],roof:'#b89050',flat:1},
- fell:{stall:[-4,-4],farm:[8,-6],field:[4,5],houses:[[-9,4,4,3,'Bau der Jäger'],[-10,-5,3,3,'Kräuterbau'],[-6,-11,3,3,'Webstube'],[9,0,3,3,'Schnitzerhütte']],roof:'#8a4a22'},
- schild:{stall:[-4,-4],farm:[8,-5],field:[4,5],houses:[[-9,4,4,3,'Federhalle'],[-10,-5,3,3,'Schildschmiede'],[-6,-11,3,3,'Rabenhorst'],[8,1,3,3,'Wachhaus']],roof:'#5a5a6a',snow:1,stone:1},
+ frost:{stall:[-4,-4],farm:[3,-14],field:[6,-8],houses:[[-5,7,4,3,'Fischerkate'],[-9,-9,3,3,'Holzhauerhütte'],[3,7,3,3,'Webstube'],[-13,2,3,3,'Sigruns Haus']],roof:'#5a4a3a',snow:1},
+ glut:{stall:[-4,-4],farm:[-6,-13],field:[4,-11],houses:[[-12,2,4,3,'Mannschaftshaus'],[8,2,3,3,'Quartiermeisterei'],[-11,-9,3,3,'Wachstube'],[-8,8,3,3,'Hannes Kate']],roof:'#4a3a34',stone:1},
+ moor:{stall:[-4,3],farm:[9,-4],field:[4,-10],houses:[[-8,-8,4,3,'Flößerhaus'],[2,7,3,3,'Reetkate'],[-4,8,3,3,'Gesas Kate'],[-9,6,3,3,'Torfstecherhütte']],roof:'#4a5a3a',stilt:1},
+ wald:{stall:[-5,-3],farm:[9,-4],field:[7,5],houses:[[-8,7,4,3,'Holzfällerhaus'],[-10,-5,3,3,'Jägerkate'],[-7,-10,3,3,'Ansgars Haus'],[5,-10,3,3,'Kräuterhütte']],roof:'#5a3a1a'},
+ sand:SAH?{stall:[-4,-4],farm:[0,-14],field:[5,-8],houses:[[-6,7,4,3,'Weberei'],[-9,-7,3,3,'Brunnenhaus'],[8,4,3,3,'Liesels Haus'],[0,8,3,3,'Fachwerkhaus']],roof:'#7a4a2a'}:{stall:[-4,-4],farm:[0,-14],field:[5,-8],houses:[[-6,7,4,3,'Weberei'],[-9,-7,3,3,'Wasserträgerhaus'],[8,4,3,3,'Leylas Haus'],[0,8,3,3,'Lehmhaus']],roof:'#b89050',flat:1},
+ fell:{stall:[-4,-4],farm:[10,-6],field:[4,5],houses:[[-9,4,4,3,'Bau der Jäger'],[-10,-5,3,3,'Kräuterbau'],[-6,-11,3,3,'Webstube'],[9,0,3,3,'Schnitzerhütte']],roof:'#8a4a22'},
+ schild:{stall:[-4,-4],farm:[8,-5],field:[4,5],houses:[[-9,4,4,3,'Federhalle'],[-10,-5,3,3,'Schildschmiede'],[-6,-11,3,3,'Rabenhorst'],[11,2,3,3,'Wachhaus']],roof:'#5a5a6a',snow:1,stone:1},
  schwarz:{stall:[-5,2],farm:[-5,9],field:[3,8],houses:[[-11,3,4,3,'Gesindehaus'],[-11,-6,3,3,'Köhlerkate'],[-8,-12,3,3,'Kerkerturm'],[9,3,3,3,'Hehlerei']],roof:'#2a2a32',stone:1}};
 if(SAH)TADD.palm={stall:[-4,-4],farm:[6,-10],field:[4,5],houses:[[-9,4,4,3,'Palmholzhütte'],[-10,-5,3,3,'Kräuterhaus'],[-5,-11,3,3,'Dattelspeicher'],[9,1,3,3,'Brunnenhaus']],roof:'#c8a060',flat:1};
-if(MOR)TADD.dorn={stall:[-4,3],farm:[8,-6],field:[4,5],houses:[[-9,4,4,3,'Köhlerei'],[-10,-5,3,3,'Holzfällerhaus'],[-6,-11,3,3,'Kate der Witwe'],[8,1,3,3,'Krämerei']],roof:'#2e2a2a'};
+if(MOR)TADD.dorn={stall:[-4,3],farm:[8,-6],field:[2,5],houses:[[-9,4,4,3,'Köhlerei'],[-10,-5,3,3,'Holzfällerhaus'],[-6,-11,3,3,'Kate der Witwe'],[8,1,3,3,'Krämerei']],roof:'#2e2a2a'};
 const TFIELDS=[],JOBS_ADD={},SHOP_ADD={};
 for(const tid in TADD){const a=TADD[tid],ex={};for(const k of ['snow','stone','stilt','flat'])if(a[k])ex[k]=1;
  tb(tid+'_mkt',tid,a.stall[0],a.stall[1],3,2,{kind:'stall',roof:'#b03a2a',name:'Markt',sign:'⚖️'});
@@ -212,9 +212,11 @@ tb('fhall','fell',2,-9,6,3,{roof:'#7a3a1a',name:'Rotfellhalle',sign:'🦊',annex
 tb('shall','schild',1,-10,8,4,{kind:'keep',roof:'#4a4a5a',name:'Walkürenburg',sign:'🪽',stone:1,snow:1,status:3,tx22:'keep'});
 tb('dornkeep','schwarz',3,-13,8,4,{roof:'#1a1a22',name:'Dornenfeste',sign:'🥀',stone:1});
 // v22: Tavernen, Burgen, Schmieden & Trankläden in den Städten – freie Plätze werden gesucht
-function townSpot(tid,w,h){const t=TOWNS.find(q=>q.id===tid);const occ=(x,y)=>{for(const b of BUILD)if(x>=b.x-1&&x<=b.x+b.w&&y>=b.y-1&&y<=b.y+b.h+1)return true;for(const f of TFIELDS)if(f[0]===x&&f[1]===y)return true;return false;};
+function townSpot(tid,w,h){return w>7&&townSpot0(tid,w,h,1,3)||townSpot0(tid,w,h,1,1)||townSpot0(tid,w,h,0,1);}
+// eng=1: drei Felder vor jeder Tür bleiben frei, rand: Abstand zum Nachbarhaus (Burgen brauchen mehr)
+function townSpot0(tid,w,h,eng,rand){const t=TOWNS.find(q=>q.id===tid);const occ=(x,y)=>{for(const b of BUILD)if(x>=b.x-rand&&x<b.x+b.w+rand&&y>=b.y-rand&&y<=b.y+b.h+1+eng)return true;for(const f of TFIELDS)if(f[0]===x&&f[1]===y)return true;return false;};
  let best=null;for(let rr=t.r-4;rr>=5&&!best;rr-=.5)for(let a=0;a<96;a++){const an=a/96*6.283+.2;{const x0=Math.round(t.x+Math.cos(an)*rr-w/2),y0=Math.round(t.y+Math.sin(an)*rr-h/2);let ok=true;
-  for(let y=y0-1;y<=y0+h+2&&ok;y++)for(let x=x0-1;x<=x0+w&&ok;x++){const dx=x-t.x,dy=y-t.y;if(Math.hypot(dx,dy)>t.r-1.8||Math.abs(dx)<=1||Math.abs(dy)<=1||occ(x,y))ok=false;const aa=Math.atan2(dy,dx);if(ok&&t.gates.some(g=>Math.abs(((aa-g)+Math.PI*3)%(Math.PI*2)-Math.PI)<.35))ok=false;}
+  for(let y=y0-1;y<=y0+h+2+eng&&ok;y++)for(let x=x0-1;x<=x0+w&&ok;x++){const dx=x-t.x,dy=y-t.y;if(Math.hypot(dx,dy)>t.r-1.8||Math.abs(dx)<=1||Math.abs(dy)<=1||occ(x,y))ok=false;const aa=Math.atan2(dy,dx);if(ok&&t.gates.some(g=>Math.abs(((aa-g)+Math.PI*3)%(Math.PI*2)-Math.PI)<.35))ok=false;}
   if(ok){best={x:x0,y:y0};break;}}if(best)break;}return best;}
 const TEXTRA={glut:['tav','smith'],moor:['tav'],wald:['tav','keep','potion'],nebel:['tav','smith'],sand:['tav','potion'],fell:['tav','keep'],schild:['tav','smith'],frost:[]};if(SAH)TEXTRA.palm=['tav'];if(MOR)TEXTRA.dorn=['tav'];
 const TXN={tav:['Taverne','🍺','#8b3a3a',6,3],keep:['Burg','🏰','#555b66',8,4],smith:['Schmiede','⚒️','#59606b',5,3],potion:['Trankladen','🧪','#3a6a5a',4,3]};
@@ -241,7 +243,7 @@ if(SAH)WILD.push({id:'zisterne',kind:'hut',x:536,y:676,w:4,h:3,roof:'#b8a070',na
 WILD.push({id:'kristall',kind:'cave',x:520,y:206,w:4,h:3,snow:1,name:'Kristallhöhle',def:'golem'},{id:'huegelgrab',kind:'cave',x:1100,y:658,w:4,h:3,name:'Hügelgrab',def:'skeleton'});
 WILD.forEach(s=>{s.wild=1;BUILD.push(s);});
 BUILD.forEach(b=>{b.door={tx:b.x+Math.floor(b.w/2),ty:b.y+b.h-1};});
-const FIELD_POS=TFIELDS.slice();if(SAH){for(let y=-5;y<=-4;y++)for(let x=-17;x<=-15;x++)FIELD_POS.push([VCX+x,VCY+y]);for(let y=12;y<=16;y++)for(let x=-40;x<=-36;x++)FIELD_POS.push([VCX+x,VCY+y]);}else{for(let y=-6;y<=-5;y++)for(let x=-14;x<=-12;x++)FIELD_POS.push([VCX+x,VCY+y]);for(let y=12;y<=16;y++)for(let x=-25;x<=-21;x++)FIELD_POS.push([VCX+x,VCY+y]);}
+const FIELD_POS=TFIELDS.slice();if(SAH){for(let y=-5;y<=-4;y++)for(let x=-17;x<=-15;x++)FIELD_POS.push([VCX+x,VCY+y]);for(let y=12;y<=16;y++)for(let x=-40;x<=-36;x++)FIELD_POS.push([VCX+x,VCY+y]);}else{for(let y=-6;y<=-5;y++)for(let x=-9;x<=-7;x++)FIELD_POS.push([VCX+x,VCY+y]);for(let y=12;y<=16;y++)for(let x=-25;x<=-21;x++)FIELD_POS.push([VCX+x,VCY+y]);}
 const WAYS=[{id:'city',name:CAPN,tx:VCX+3,ty:VCY+3}];TOWNS.forEach(t=>WAYS.push({id:t.id,name:t.name,tx:t.x+2,ty:t.y+2}));
 WAYS.push({id:'w_ash',name:'Ruinen von Aschental',tx:ASHVALE.x+4,ty:ASHVALE.y+17,wild:1},{id:'w_gob',name:'Goblinlager',tx:CAMP.x-14,ty:CAMP.y+3,wild:1},{id:'w_cry',name:'Krypta im Nebelmoor',tx:CRYPT.x+12,ty:CRYPT.y-4,wild:1},{id:'w_leg',name:'Kriegslager',tx:LEGION.x+3,ty:LEGION.y+18,wild:1},{id:'w_lair',name:'Fuß des Goldbergs',tx:LAIR.x+3,ty:LAIR.y+22,wild:1},{id:'w_cit',name:'Vor der Nebelzitadelle',tx:CITADEL.x+3,ty:CITADEL.y+19,wild:1});
 const ROADS=[
@@ -363,13 +365,21 @@ function gen(){
  // Anbauten & Höfe
  for(const b of BUILD){if(b.wild)continue;const by=b.y+b.h;if(b.annex==='forge'){set(b.x+b.w,b.y+b.h-1,T.ANVIL);}else if(b.annex==='garden'){for(let x=b.x-1;x<b.x+b.w+1;x++){if(x===b.door.tx)continue;const t=get(x,by+1);if(!SOLIDS[t]&&t!==T.COBBLE&&t!==T.PATH)set(x,by+1,T.HERBS);}}else if(b.annex==='barrels'){set(b.x-1,b.y+b.h-1,T.BARREL);}else if(b.annex==='woodpile'){set(b.x+b.w,b.y+1,T.CRATE);}else if(b.annex==='rack'){set(b.x-1,b.y+b.h-1,T.CRATE);}}
  for(const [x,y] of FIELD_POS)map[y*W+x]=T.FIELD;
- for(let y=12;y<=15;y++)for(let x=-16;x<=-12;x++)map[(VCY+y)*W+VCX+x]=T.CROP;
+ {const kx=MOR?-10:-16,ky=MOR?16:SAH?19:12;for(let y=ky;y<ky+4;y++)for(let x=kx;x<kx+5;x++)map[(VCY+y)*W+VCX+x]=T.CROP;}
  // v61: Meer am Ostrand (alle Reiche) mit Strand
  for(let y=0;y<H;y++){const c=seaCoast(y);for(let x=c-3;x<WW;x++){if(x<c){const t=get(x,y);if(t===T.HOUSE||t===T.CWALL||t===T.WALL||t===T.COBBLE||t===T.TOWER||t===T.WATER)continue;set(x,y,h2(x,y,5)<.025?T.ROCK:T.SAND);}else set(x,y,T.WATER);}}
  if(MOR)morTown(get,set);
  map[VCY*W+VCX]=T.WELL;
  for(const w of WAYS){map[w.ty*W+w.tx]=T.WAYSTONE;if(SOLIDS[map[(w.ty+1)*W+w.tx]])map[(w.ty+1)*W+w.tx]=T.COBBLE;}
+ trampelpfade();
 }
+// Von jeder Haustür führt ein ausgetretener Pfad zur nächsten Straße. Pfade laufen zusammen, wo es passt, und umgehen Beete, Felder und Bäume.
+function trampelpfade(){const R=13,S=2*R+1,frei=new Set([T.GRASS,T.GRASS2,T.DGRASS,T.FLOWER,T.DIRT,T.SAND,T.SNOW,T.ASH,T.SWAMP]),ziel=new Set([T.COBBLE,T.BRIDGE]),neu=new Set();
+ for(const b of BUILD){if(b.wild||b.kind==='keep')continue;const x0=b.door.tx,y0=b.y+b.h,at=(x,y)=>x<1||y<1||x>=W-1||y>=H-1?-1:map[y*W+x];if(!frei.has(at(x0,y0)))continue;
+  const D=new Float32Array(S*S).fill(1e9),V=new Int32Array(S*S).fill(-1),zu=new Uint8Array(S*S),off=[];let end=-1;const st=R*S+R;D[st]=0;off.push(st);
+  while(off.length){let k=0;for(let i=1;i<off.length;i++)if(D[off[i]]<D[off[k]])k=i;const c=off.splice(k,1)[0];if(zu[c])continue;zu[c]=1;const cx=c%S,cy=(c/S)|0,x=x0+cx-R,y=y0+cy-R,t=at(x,y);if(ziel.has(t)||t===T.PATH&&!neu.has(y*W+x)){end=c;break;}
+   for(const [dx,dy] of [[0,1],[1,0],[-1,0],[0,-1]]){const nx=cx+dx,ny=cy+dy;if(nx<0||ny<0||nx>=S||ny>=S)continue;const X=x+dx,Y=y+dy,u=at(X,Y),n=ny*S+nx;if(!(frei.has(u)||ziel.has(u)||u===T.PATH))continue;const w=u===T.PATH?.35:1+h2(X,Y,1717)*.7+(at(X-1,Y)===T.HOUSE||at(X+1,Y)===T.HOUSE||at(X,Y+1)===T.HOUSE?.8:0);if(D[c]+w<D[n]){D[n]=D[c]+w;V[n]=c;off.push(n);}}}
+  for(let c=end<0?-1:V[end];c>=0;c=V[c]){const i=(y0+((c/S)|0)-R)*W+x0+c%S-R;if(map[i]!==T.PATH){map[i]=T.PATH;neu.add(i);}}}}
 gen();
 
 // ===================== Innenräume =====================
