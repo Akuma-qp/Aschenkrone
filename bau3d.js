@@ -29,7 +29,7 @@ M.bauEnd=(o,far)=>{if(!o||!o.length)return null;const out=[];let a=0;while(a<o.l
 M.bauFree=l=>{if(l&&gl)for(const e of l){gl.deleteBuffer(e.v);gl.deleteBuffer(e.i);}};
 M.bauDraw=(l,mat)=>{if(l)for(const e of l)Q.push([e,mat||null]);};
 // einzelnes bewegtes Teil (Mühlenflügel); mat = 4x4 Lage
-const fest={};M.bauTeil=(k,mat,f,far)=>{if(!an())return false;const key=k+(f?f.join():'');let e=fest[key];if(!e||e.gl!==gl){const o=[];M.bau(o,k,0,0,0,{f});e=fest[key]={gl,l:M.bauEnd(o)};}M.bauDraw(e.l,mat);return true;};
+const fest={};M.bauTeil=(k,mat,f,far)=>{if(!an())return false;const key=k+(f?f.join():'');let e=fest[key];if(!e||e.gl!==gl){const o=[];o.nah=1;M.bau(o,k,0,0,0,{f});e=fest[key]={gl,l:M.bauEnd(o)};}M.bauDraw(e.l,mat);return true;};
 const VS='attribute vec3 aP;attribute vec4 aN;attribute vec4 aT;attribute vec2 aU;attribute vec4 aC;uniform mat4 uM;uniform mat4 uVP;uniform mat4 uSVP;varying vec3 vC;varying vec3 vN;varying vec3 vW;varying float vM;varying vec4 vS;varying vec3 vL;varying vec3 vLN;varying float vA;void main(){vec4 w=uM*vec4(aP,1.0);vW=w.xyz;vN=mat3(uM)*aN.xyz;vLN=mat3(uM)*aT.xyz;vL=vec3(aU,aT.w);vM=floor(aN.w*127.0+0.5);vC=aC.rgb*2.0;vA=aC.a;vS=uSVP*w;gl_Position=uVP*w;}';
 const VSH='attribute vec3 aP;uniform mat4 uM;uniform mat4 uSVP;void main(){gl_Position=uSVP*uM*vec4(aP,1.0);}';
 const FSB='varying float vA;uniform float uNa;uniform sampler2D uMF;uniform sampler2D uMN;void main(){vec3 V=normalize(uCam-vW),gem=vec3(0.0);float m=7.0,a=1.0,wrap=0.0,gs=0.03,gx=14.0,rg=floor(vM+0.5),d=distance(vW,uCam);vec3 col,alb=vC;'+

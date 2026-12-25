@@ -1777,7 +1777,7 @@ def seerose(bl):
             x, z, g = math.cos(w) * r * 1.2, math.sin(w) * r * 1.2, rng.uniform(.10, .17)
             d = rng.random() * TAU
             P = [(x, .008, z)] + [(x + math.cos(d + .16 + k / n * (TAU - .32)) * g, .012 + (.014 * (k % 2)) + (.03 if k in (3, 4) and i % 2 else 0), z + math.sin(d + .16 + k / n * (TAU - .32)) * g) for k in range(n + 1)]
-            t.add(P, uvc('misc', [.25 + (q[0] - x) for q in P], [.25 + (q[2] - z) for q in P]), [(0, k + 2, k + 1) for k in range(n)], MATT, 1, [(0, 1, 0)] * len(P))
+            t.add(P, uvc('misc', [.25 + (q[0] - x) for q in P], [.75 + (q[2] - z) for q in P]), [(0, k + 2, k + 1) for k in range(n)], MATT, 1, [(0, 1, 0)] * len(P))
         if bl:
             x, z = .02, .03
             for ring, (m, l, h) in enumerate(((8, .115, .045), (7, .085, .085), (5, .05, .10))):
@@ -1821,6 +1821,113 @@ def hirnkoralle():
 
 
 T['hirnkoralle'] = hirnkoralle
+
+
+# ================================================================ Fische: Kopf nach +z, Farbplatz 1 Rücken, 2 Bauch, 3 Flossen
+def leib(t, prof, nz=16, nu=14, glatt=False):
+    """prof = [(z, halbe Breite, oben, unten)] vom Schwanz zum Kopf"""
+    P = np.array(prof, float)
+    ur, vr = ((.20, .23), (.70, .73)) if glatt else ((.03, .47), (.53, .97))
+    if not FEIN:
+        nz, nu = 8, 6
+    def form(u, v, seite):
+        z = P[0, 0] + (P[-1, 0] - P[0, 0]) * (.5 - .5 * math.cos(PI * v))
+        w, o, b = (float(np.interp(z, P[:, 0], P[:, i])) for i in (1, 2, 3))
+        m = o * .35 + b * .65
+        a = PI * u
+        return (math.cos(a) * w * seite, m + math.sin(a) * ((o - m) if seite > 0 else (b - m)), z)
+    t.fl(lambda u, v: form(u, 1 - v, 1), nu, nz, 'misc', ur, vr, MATT, 1)
+    t.fl(lambda u, v: form(u, 1 - v, -1), nu, nz, 'misc', ur, vr, MATT, 2)
+
+
+def flosse(t, P, platz=3, dick=(0, 0, 0)):
+    """flache Flosse, beidseitig"""
+    P = np.array(P, float)
+    n = np.cross(P[1] - P[0], P[2] - P[0]); n = n / np.linalg.norm(n)
+    m = P - P.min(0)
+    i, j = np.argsort(-m.max(0))[:2]
+    u, v = m[:, i] / max(1e-6, m[:, i].max()) * .4 + .04, m[:, j] / max(1e-6, m[:, j].max()) * .4 + .54
+    F = [(0, k, k + 1) for k in range(1, len(P) - 1)]
+    for q in (1, -1):
+        t.add([tuple(p + n * .002 * q) for p in P], uvc('misc', list(u), list(v)), F if q > 0 else [f[::-1] for f in F], MATT, platz, [tuple(n * q)] * len(P))
+
+
+def auge(t, x, y, z, r):
+    for q in (1, -1):
+        t.dreh([(0, r), (r * .8, r * .5), (r, 0), (r * .7, -r * .6)], 'misc', 7, c=(q * x, y, z), wdh=1, stoff=METALL, platz=0)
+
+
+def fisch(hoch=1.0, breit=1.0, bart=False):
+    def f():
+        t = Teil()
+        h, b = hoch, breit
+        leib(t, [(-.15, .006, .018 * h, -.016 * h), (-.10, .018 * b, .034 * h, -.032 * h), (-.02, .036 * b, .066 * h, -.056 * h), (.06, .042 * b, .066 * h, -.056 * h), (.12, .032 * b, .042 * h, -.040 * h), (.155, .014 * b, .016 * h, -.018 * h), (.165, .002, .002, -.004)])
+        flosse(t, [(0, .05 * h, .06), (0, .055 * h, -.07), (0, .085 * h, -.075), (0, .115 * h, -.01), (0, .10 * h, .03)])
+        flosse(t, [(0, -.045 * h, -.02), (0, -.025 * h, -.10), (0, -.075 * h, -.085)])
+        for q in (1, -1):
+            flosse(t, [(q * .036 * b, -.012, .075), (q * .075 * b, -.040, .005), (q * .040 * b, -.032, .03)])
+            if bart:
+                t.rohr([(q * .018, -.02, .15), (q * .07, -.05, .17), (q * .11, -.045, .12)], [.004, .001, .001][:3], n=3)
+        auge(t, .030 * b, .014 * h, .115, .010)
+        return t
+    return f
+
+
+def schwanz(h=1.0):
+    """Schwanzflosse, Gelenk im Ursprung"""
+    def f():
+        t = Teil()
+        flosse(t, [(0, 0, .012), (0, .012 * h, 0), (0, .075 * h, -.085), (0, .030 * h, -.062), (0, 0, -.048), (0, -.030 * h, -.062), (0, -.070 * h, -.085), (0, -.012 * h, 0)])
+        return t
+    return f
+
+
+T['fisch'], T['fischhoch'], T['wels'] = fisch(), fisch(1.55, .8), fisch(.8, 1.5, True)
+T['schwanz'] = schwanz()
+
+
+def hai():
+    t = Teil()
+    leib(t, [(-.95, .02, -.24, -.30), (-.70, .06, -.20, -.33), (-.25, .17, -.12, -.42), (.20, .22, -.09, -.46), (.55, .19, -.12, -.44), (.80, .11, -.19, -.37), (.95, .03, -.25, -.31), (.98, .002, -.275, -.285)], 22, 16, True)
+    flosse(t, [(0, -.12, .24), (0, -.13, -.10), (0, .10, -.14), (0, .19, -.10), (0, .10, .02)], 1)
+    flosse(t, [(0, -.20, -.58), (0, -.22, -.70), (0, -.13, -.72)], 1)
+    for q in (1, -1):
+        flosse(t, [(q * .17, -.36, .36), (q * .62, -.50, -.02), (q * .50, -.46, .02), (q * .19, -.37, .14)], 1)
+        flosse(t, [(q * .07, -.32, -.40), (q * .20, -.40, -.56), (q * .06, -.32, -.52)], 1)
+        for i in range(5):                                                       # Kiemen
+            flosse(t, [(q * (.20 - i * .003), -.20, .50 - i * .035), (q * (.205 - i * .003), -.32, .49 - i * .035), (q * (.20 - i * .003), -.20, .492 - i * .035)], 0)
+    auge(t, .135, -.21, .72, .020)
+    return t
+
+
+def haischwanz():
+    t = Teil()
+    flosse(t, [(0, 0, .05), (0, .03, 0), (0, .34, -.30), (0, .28, -.30), (0, .02, -.13), (0, -.17, -.17), (0, -.03, 0)], 1)
+    return t
+
+
+def wal():
+    t = Teil()
+    leib(t, [(-2.35, .10, .12, -.10), (-1.7, .26, .22, -.22), (-.8, .62, .50, -.55), (.2, .92, .68, -.85), (1.1, .94, .66, -.86), (1.8, .72, .50, -.66), (2.3, .34, .26, -.34), (2.48, .02, .02, -.06)], 26, 20, True)
+    flosse(t, [(0, .54, -.85), (0, .38, -1.25), (0, .70, -1.28), (0, .66, -1.12)], 1)
+    for q in (1, -1):
+        flosse(t, [(q * .80, -.35, 1.15), (q * 1.45, -.72, .75), (q * 1.95, -.95, .10), (q * 1.75, -.88, .10), (q * 1.15, -.60, .45), (q * .82, -.42, .65)], 1)
+        t.rohr([(q * .10, -.08, 2.47), (q * .45, -.16, 2.18), (q * .76, -.10, 1.75), (q * .90, -.22, 1.35)], [.02, .03, .03, .01], (0, 1), n=5, stoff=MATT, platz=2)
+        for i in range(7 if FEIN else 3):                                          # Kehlfurchen
+            k = i * (1 if FEIN else 2)
+            t.rohr([(q * (.05 + k * .10), -.40 - .05 * (6 - k) / 6, 2.12 - k * .05), (q * (.06 + k * .125), -.87 + k * k * .010, 1.2), (q * (.05 + k * .12), -.86 + k * k * .012, .1)], [.012, .022, .006], (0, 0), n=4, stoff=MATT, platz=0)
+    auge(t, .86, -.10, 1.40, .045)
+    return t
+
+
+def fluke():
+    t = Teil()
+    for q in (1, -1):
+        flosse(t, [(0, 0, .10), (q * .12, .02, .05), (q * .75, .05, -.35), (q * 1.05, .03, -.72), (q * .60, .02, -.62), (q * .15, .0, -.52), (0, 0, -.42)], 1)
+    return t
+
+
+T['hai'], T['haischwanz'], T['wal'], T['fluke'] = hai, haischwanz, wal, fluke
 
 if __name__ == '__main__':
     ziel = sys.argv[1]
