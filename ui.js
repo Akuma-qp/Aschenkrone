@@ -24,7 +24,7 @@ function toggleCam(){const P=G.P;G.settings.cam=G.settings.cam==='fp'?'top':'fp'
 ui.toggleCam=toggleCam;
 // ===================== Toasts =====================
 const toastsEl=$('toasts');
-function toast(txt,col,big,it){const d=document.createElement('div');d.className='toast'+(big?' big':'');if(it){const im=new Image();im.src=G.icon(it).url;d.appendChild(im);d.style.borderColor=RAR[it.rarity||0].c;}const s=document.createElement('span');s.textContent=G.wtx?G.wtx(txt):txt;if(col)s.style.color=col;d.appendChild(s);toastsEl.appendChild(d);while(toastsEl.children.length>4)toastsEl.firstChild.remove();setTimeout(()=>d.remove(),big?4500:3000);}
+function toast(txt,col,big,it){const d=document.createElement('div');d.className='toast'+(big?' big':'');if(it){const im=new Image();im.src=G.icon(it).url;d.appendChild(im);d.style.borderColor=RAR[it.rarity||0].c;}const s=document.createElement('span');s.textContent=G.nameStellen(G.wtx?G.wtx(txt):txt);if(col)s.style.color=col;d.appendChild(s);toastsEl.appendChild(d);while(toastsEl.children.length>4)toastsEl.firstChild.remove();setTimeout(()=>d.remove(),big?4500:3000);}
 ui.toast=toast;
 ui.onGLLost=()=>{use3d=false;c3d.style.display='none';G.settings.mode='2d';G.saveSettings();toast('Dein Gerät hat die 3D-Grafik zurückgesetzt. 2D ist jetzt aktiv. Mit Grafikqualität „Niedrig“ kannst du 3D erneut versuchen.','#ff8a80',true);};
 // ===================== Hotbar & Inventar =====================
@@ -145,7 +145,7 @@ function saveScroll(){const o=[];const root=$('inv');if(!root)return o;root.quer
 function restoreScroll(o,late){if(!late&&o.length){requestAnimationFrame(()=>restoreScroll(o,1));setTimeout(()=>restoreScroll(o,2),120);}const root=$('inv');if(!root)return;const all=[...root.querySelectorAll('*')];for(const [id,i,cls,t] of o){const e=id?root.querySelector(id):all[i];if(e&&(id||e.className===cls))e.scrollTop=t;}}
 function renderInv(){const _sv=saveScroll();try{return renderInv_();}finally{restoreScroll(_sv);}}
 function renderInv_(){if(!invOpen)return;const P=G.P;ensureBag();for(const k of ['ring2','amulet2']){const e=invEls['e:'+k];if(e){const c=G.xslotCap(k);e.style.display=c>=0||P.eq[k]?'':'none';e.title=c>=0?(c>=5?'Zusatzplatz (alle Seltenheiten)':'Zusatzplatz (bis '+['Gewöhnlich','Ungewöhnlich','Selten','Episch','Legendär','Mythisch'][c]+')'):'';}}const S=G.S=G.calc();
- $('invTitle').textContent=shopId?`${G.SHOPS[shopId].n} · 🪙 ${P.gold} Gold`:'⚜ Inventar ⚜';renderShop();
+ $('invTitle').textContent=shopId?`${G.SHOPS[shopId].n} · 🪙 ${P.gold} Gold`:`⚜ ${G.heldName()||'Inventar'} ⚜`;renderShop();
  for(const k in invEls){const it=getS(k),e=invEls[k];setSlotEl(e,it);e.classList.toggle('pick',invSel===k);e.classList.toggle('mark',marked.has(k));e.classList.toggle('low',!!it&&!lvOK(it));if(k[0]==='e')e.classList.toggle('eqe',!it);if(k[0]==='i'&&+k.slice(1)<9)e.classList.toggle('sel',+k.slice(1)===P.sel&&invSel!==k);}
  const w=G.held();
  $('statBox').innerHTML=`Stufe <b>${P.level}</b><br>❤ Leben <b>${Math.ceil(P.hp)}/${S.maxhp}</b><br>⚡ Ausdauer <b>${S.maxSta}</b><br>🔷 Mana <b>${S.maxMp}</b><br>⚔ Schaden <b>${Math.round(S.total)}</b><br>🛡 Rüstung <b>${S.def}</b><br>🗡/🏹/🔮 <b>${S.melee}/${S.ranged}/${S.spell}%</b><br>✚ Resist. <b>${S.res}%</b><br>🎯 Krit <b>${S.crit}%</b><br>💨 Tempo <b>+${S.spd}%</b><br>🍀 Glück <b>+${S.luck}%</b><div style="clear:both;font-size:10px;margin-top:2px;color:#5a3d1e">In der Hand: ${w?G.iname(w):'nichts'}${S.tooHigh?' <b style="float:none;color:#c62828">(Stufe zu niedrig!)</b>':''}</div>`;
@@ -234,7 +234,7 @@ function closeInv(){invOpen=false;invSel=null;shopId=null;marked.clear();markMod
 ui.openInv=openInv;
 $('invClose').addEventListener('click',closeInv);document.querySelectorAll('#invTabs button').forEach(b=>b.addEventListener('click',()=>setInvTab(b.dataset.t)));$('inv').addEventListener('click',e=>{if(e.target.id==='inv'&&performance.now()-(ui._ovT||0)>500)closeInv();});
 // ===================== Dialog =====================
-function openDialog(n){ui.dlgNpc=n;G.attackHeld=false;renderDialog();const t=NPCTIP[n.id];if(t)showTip(t[0],t[1]);}
+function openDialog(n){G.nameBeginn(n);ui.dlgNpc=n;G.attackHeld=false;renderDialog();const t=NPCTIP[n.id];if(t)showTip(t[0],t[1]);}
 // ===== Dezente Tipps (einmalig, links unter der Quest-Anzeige) =====
 const NPCTIP={hilda:['smith','💡 Bei Hilda kannst du Waffen & Rüstungen kaufen, Beute verkaufen und unter „Schmiede“ Ausrüstung umschmieden.'],holger:['carp','💡 Holger verkauft im Handwerkshof (Mo–Sa 9–18 Uhr) Möbel einzeln und den Schreinerhammer. Mit dem Hammer in der Hand richtest du dein Haus frei ein – und im Dorf stellst du Deko auf.'],wirt:['beer','💡 Bier hebt die Stimmung – ab 3 Krügen torkelst du, ab 10 kippst du um.'],greta:['sell','💡 Jeder Händler kauft dir Beute ab: Tippe im Shop auf einen Gegenstand in deiner Tasche und dann auf „Verkaufen“.']};
 const TIPS=[
@@ -264,22 +264,22 @@ ui.openDialog=openDialog;
 let lastSpoken='';
 function recEl(lv){const c=G.recC(lv),e=document.createElement('span');e.className='rec rec'+c;e.textContent=` (Stufe ${lv}${c==='g'?' – passt':c==='y'?' – knapp':' – gefährlich'})`;return e;}ui.recEl=recEl;
 ui.showText=(n,t,b)=>{ui.dlgNpc=n;ui._custom={t,b:b||[]};};
-function renderDialog(){const n=ui.dlgNpc;if(!n)return;G.S=G.calc();const cu=ui._custom;ui._custom=null;const d=cu||G.npcDialog(n),el=$('dialog');if((G.SAH||G.MOR)&&d){d.t=G.wtx(d.t);(d.b||[]).forEach(x=>{if(x&&x.l)x.l=G.wtx(x.l);});}if(d.t!==lastSpoken){lastSpoken=d.t;G.voice&&G.voice.speak(n,d.t);}el.innerHTML=`<div class="dn">${n.name}</div><div class="dt"></div><div class="btns"></div>`;el.querySelector('.dt').textContent=d.t;if(d.rec)el.querySelector('.dt').appendChild(recEl(d.rec));const bb=el.querySelector('.btns');
- const add=(l,f,cls)=>{const e=document.createElement('button');e.className='btn'+(cls?' '+cls:'');e.textContent=l;e.addEventListener('click',f);bb.appendChild(e);return e;};
+function renderDialog(){const n=ui.dlgNpc;if(!n)return;G.S=G.calc();const cu=ui._custom;ui._custom=null;const d=cu||G.npcDialog(n),el=$('dialog');if((G.SAH||G.MOR)&&d){d.t=G.wtx(d.t);(d.b||[]).forEach(x=>{if(x&&x.l)x.l=G.wtx(x.l);});}const dt=G.nameText(n,d.t);if(dt!==lastSpoken){lastSpoken=dt;G.voice&&G.voice.speak(n,dt);}el.innerHTML=`<div class="dn">${n.name}</div><div class="dt"></div><div class="btns"></div>`;el.querySelector('.dt').textContent=dt;if(d.rec)el.querySelector('.dt').appendChild(recEl(d.rec));const bb=el.querySelector('.btns');
+ const add=(l,f,cls)=>{const e=document.createElement('button');e.className='btn'+(cls?' '+cls:'');e.textContent=G.nameStellen(l);e.addEventListener('click',f);bb.appendChild(e);return e;};
  const SERV=/Handeln|Ausrüstung|Schmiede|Heile mich|→|Gold|Hammer|Saat|Später|Geschenk|Kopfgeld|Gefängnis|Fliehen|Möbel|Werkzeug|Deko|ausbauen|Schaufenster|Kartenladen|Zimmer|spielen|Spielautomat|Geschlossen|Laden|Kerker/;const isQ=b=>b.q||!SERV.test(b.l);const qb=d.b.filter(isQ),sb=d.b.filter(b=>!isQ(b));
  if(qb.length){const h=document.createElement('div');h.className='dqh';h.textContent='❗ Quest';bb.appendChild(h);}
  qb.forEach(b=>{const e=add('❗ '+b.l.replace(/^📜\s*/,''),()=>{if(b.f)b.f();if(b.c)closeDialog();else renderDialog();G.save();},'qopt');if(b.r)e.appendChild(recEl(b.r));});
  if(qb.length&&sb.length){const h=document.createElement('div');h.className='dqh dqs';h.textContent='Sonstiges';bb.appendChild(h);}
  sb.forEach(b=>add(b.l,()=>{if(b.f)b.f();if(b.c)closeDialog();else renderDialog();G.save();}));
  if(!cu)add('💬 Unterhalten',()=>{closeDialog();openChat(n);},'blue');add(cu?'Weiter':'Tschüss',cu?renderDialog:closeDialog);el.style.display=pcMode?'block':'flex';}
-ui.closeDialog=()=>closeDialog();function closeDialog(){if(ui.dlgNpc&&G.voice)G.voice.stop();lastSpoken='';ui.dlgNpc=null;$('dialog').style.display='none';}
+ui.closeDialog=()=>closeDialog();function closeDialog(){if(ui.dlgNpc&&G.voice)G.voice.stop();G.nameEnde(ui.dlgNpc);lastSpoken='';ui.dlgNpc=null;$('dialog').style.display='none';}
 // ===================== Gespräche (KI) =====================
 let sampleFn=null,aiTried=false,aiOff=false;
 async function getSample(){if(sampleFn)return sampleFn;if(aiOff)return null;if(!window.claude||!window.claude.use){return null;}
  if(!aiTried){aiTried=true;try{sampleFn=await Promise.race([window.claude.use('sample'),new Promise(r=>setTimeout(()=>r(null),10000))]);}catch(e){sampleFn=null;}if(!sampleFn)aiOff=true;}return sampleFn;}
 setTimeout(()=>{getSample();},1500);
 ui.openChat=n=>openChat(n);function openChat(n){chatNpc=n;G.attackHeld=false;$('chatName').textContent='💬 '+n.name;const log=$('chatLog');log.innerHTML='';const hist=G.P.chat[n.id]||[];
- hist.slice(-8).forEach(h=>addMsg(h.r,h.t,n));const a=G.affOf(n.id);const gr=a<=-35?`${n.short} dreht sich weg und will nicht mit dir reden.`:(G.chatGreet(n)||G.pick(n.greet||['Sei gegrüßt.']));addMsg('n',gr,n);G.voice&&G.voice.speak(n,gr);chatHead(n);
+ hist.slice(-8).forEach(h=>addMsg(h.r,h.t,n));const a=G.affOf(n.id);let gr=a<=-35?`${n.short} dreht sich weg und will nicht mit dir reden.`:(G.chatGreet(n)||G.pick(n.greet||['Sei gegrüßt.']));gr=G.nameText(n,gr);addMsg('n',gr,n);G.voice&&G.voice.speak(n,gr);chatHead(n);
  $('chatNote').textContent='Wähle, was dein Ritter sagt. Freundlich oder frech – die Figur merkt es sich.';
  renderOpts(n);$('chat').classList.add('show');}
 function chatHead(n){const a=G.affOf(n.id),nm=G.affName(a);$('chatName').innerHTML='';const t=document.createElement('span');t.textContent='💬 '+n.name;const b=document.createElement('small');b.className='affB '+(a>=10?'ag':a<=-15?'ab':'an');b.textContent=nm;$('chatName').appendChild(t);$('chatName').appendChild(b);}
@@ -294,7 +294,8 @@ function buildPrompt(n,hist,op){const lines=hist.slice(-12).map(h=>(h.r==='p'?'R
 Deine Rolle: ${n.persona}
 Die Welt: ${G.LORE}
 Aktueller Spielstand: ${G.storyContext()}
-Regeln:
+${G.heldName()?`Der Ritter heißt ${G.heldName()}. Nenne den Namen höchstens gelegentlich.
+`:''}Regeln:
 - Antworte ausschließlich als ${n.short}, auf Deutsch, in 1 bis 3 kurzen Sätzen (höchstens 60 Wörter), im Ton einer mittelalterlichen Welt.
 - Reagiere direkt und persönlich auf das, was der Ritter gerade gesagt hat, und bleib bei deiner Persönlichkeit.
 - Erfinde keine Belohnungen, Gegenstände, Orte oder Spielregeln, die oben nicht vorkommen, und versprich nichts.
@@ -383,7 +384,7 @@ function importSlot(n){const {ov,close}=saveModal('📂 Spielstand in Platz '+n+
 ui.exportSlot=exportSlot;ui.importSlot=importSlot;window.__save={packSave,unpackSave,exportSlot,importSlot};
 function openSlots(){const el=$('slotList');el.innerHTML='';for(let n=1;n<=3;n++){const inf=G.slotInfo(n),d=document.createElement('div');d.className='slotCard'+(G.slot===n?' cur':'');
   const dt=inf&&inf.at?new Date(inf.at).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
-  d.innerHTML=`<div class="sh">Spielstand ${n}</div>`+(inf?`<div class="si">⚔ Stufe ${inf.lvl} · 🪙 ${inf.gold} Gold${inf.diff?' · '+({easy:'Leicht',normal:'Normal',hard:'Schwer',hc:'Hardcore'}[inf.diff]||inf.diff):''}${dt?'<br><small>zuletzt: '+dt+'</small>':''}</div><div class="sb"><button class="btn" data-a="load">▶ Laden</button><button class="btn" data-a="new">✦ Neu</button><button class="btn red" data-a="del">🗑</button></div><div class="sb"><button class="btn" data-a="exp">💾 Sichern</button><button class="btn" data-a="imp">📂 Wiederherstellen</button></div>`:`<div class="si"><i>leer</i></div><div class="sb"><button class="btn" data-a="new">✦ Neues Spiel</button><button class="btn" data-a="imp">📂 Wiederherstellen</button></div>`);
+  d.innerHTML=`<div class="sh">Spielstand ${n}</div>`+(inf?`<div class="si">${inf.name?`<b>${AKName.putzen(inf.name)}</b><br>`:''}⚔ Stufe ${inf.lvl} · 🪙 ${inf.gold} Gold${inf.diff?' · '+({easy:'Leicht',normal:'Normal',hard:'Schwer',hc:'Hardcore'}[inf.diff]||inf.diff):''}${dt?'<br><small>zuletzt: '+dt+'</small>':''}</div><div class="sb"><button class="btn" data-a="load">▶ Laden</button><button class="btn" data-a="new">✦ Neu</button><button class="btn red" data-a="del">🗑</button></div><div class="sb"><button class="btn" data-a="exp">💾 Sichern</button><button class="btn" data-a="imp">📂 Wiederherstellen</button></div>`:`<div class="si"><i>leer</i></div><div class="sb"><button class="btn" data-a="new">✦ Neues Spiel</button><button class="btn" data-a="imp">📂 Wiederherstellen</button></div>`);
   d.querySelectorAll('button').forEach(b=>b.onclick=()=>{const a=b.dataset.a;if(a==='exp'){exportSlot(n);return;}if(a==='imp'){importSlot(n);return;}if(a==='load'){G.setSlot(n);if(G.slotWorld(n)!==G.WORLD){G.switchWorld(G.slotWorld(n),{a:'load',slot:n});return;}if(G.load()){show('slotSel',0);show('menu',0);enterGame(true);}else toast('Spielstand defekt','#ff8a80');}
    else if(a==='new'){if(inf&&!b.dataset.ok){b.dataset.ok=1;b.textContent='Überschreiben?';return;}G.setSlot(n);show('slotSel',0);buildRealm();show('realmSel',1);}
    else if(a==='del'){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Sicher?';return;}G.wipeSlot(n);openSlots();}});el.appendChild(d);}show('slotSel',1);}
@@ -408,8 +409,9 @@ $('diffGo').addEventListener('click',()=>{show('diffSel',0);openChar(false);});
 // Charakter-Editor: Oberfläche und Auswahl stehen in held.js
 const held=window.AKHeld({G,el:$('charSel'),toast,init3d(){try{G.R3D.init(c3d);}catch(e){}},
  cancel(edit){show('charSel',0);if(!edit)show('diffSel',1);},
- done(look,edit){show('charSel',0);if(edit){G.P.look=look;G.save();toast('Aussehen gespeichert','#ffd54a');return;}show('menu',0);G.wipe();G.newGame(pickDiff);G.P.look=look;G.save();cutscene(G.SAH?'intro_s':G.MOR?'intro_m':'intro',()=>enterGame(false));}});
-function openChar(edit){show('charSel',1);held.open(edit&&G.P&&G.P.look||null,edit);}
+ done(look,edit){if(edit){show('charSel',0);G.P.look=look;AKName.setzen();G.save();toast('Aussehen gespeichert','#ffd54a');return;}
+  AKName.vorStart(()=>{show('charSel',0);show('menu',0);G.wipe();G.newGame(pickDiff);G.P.look=look;AKName.setzen();G.save();cutscene(G.SAH?'intro_s':G.MOR?'intro_m':'intro',()=>enterGame(false));});}});
+function openChar(edit){show('charSel',1);held.open(edit&&G.P&&G.P.look||null,edit);AKName.oeffnen($('charSel'),edit);}
 $('pLook').addEventListener('click',()=>{pauseOpen=false;show('pause',0);openChar(true);});
 function enterGame(cont){perfGrace=8;fogLoad();{const w=G.settings.win;if(w==='full'||w==='borderless')applyWin(w,1);}state='game';$('hud').style.display='block';show('menu',0);applyMode();G.invDirty=true;G.S=G.calc();
  if(cont)toast(`Willkommen zurück! ${G.chapter()}`,'#ffd54a',true);else if(G.P.main===0)toast('📜 Folge dem goldenen ★ im Kompass zu Heilerin Mara','#ffd54a',true);}
@@ -442,7 +444,7 @@ const CUTS={intro_m:[['seals','Eldmar. Drei Siegel hielten die alten Mächte des
  ['gates','In jener Nacht öffneten sich die Tore Valhallas für dich. Doch du bliebst. Solange Eldmar dich braucht, braucht es seinen Ritter.'],
  ['dawn','Ende der Hauptgeschichte. Du kannst weiterspielen, Bosse jagen, mythische Beute finden und deine Verbündeten besuchen.']]};
 let cs=null;
-function cutscene(id,cb){state='cutscene';show('menu',0);$('hud').style.display='none';c3d.style.display='none';closeDialog();closeChat();cs={list:CUTS[id],i:0,t:0,chars:0,hold:0,cb,shown:''};show('cs',1);}
+function cutscene(id,cb){state='cutscene';show('menu',0);$('hud').style.display='none';c3d.style.display='none';closeDialog();closeChat();cs={list:CUTS[id].map(([b,t])=>[b,G.nameStellen(t)]),i:0,t:0,chars:0,hold:0,cb,shown:''};show('cs',1);}
 function csNext(){cs.i++;cs.t=0;cs.chars=0;cs.hold=0;if(cs.i>=cs.list.length)csEnd();}
 function csEnd(){if(!cs)return;const cb=cs.cb;cs=null;show('cs',0);$('csText').textContent='';cb&&cb();}
 $('cs').addEventListener('click',e=>{if(!cs||e.target.id==='csSkip')return;const txt=cs.list[cs.i][1];if(cs.chars<txt.length)cs.chars=txt.length;else csNext();});
@@ -1034,7 +1036,7 @@ ui.openBoard=function(){const P=G.P;G.guildBoard();const W=ov22('📋 Auftragsbr
  render();};
 ui.openMail=function(){const W=ov22('✉ Dein Briefkasten',480);let cur=null;const esc=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));const WD=['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag'];const ds=d=>WD[d%7]+', Tag '+(d+1);
  const render=()=>{const L=G.mailList();if(cur){const m=L.find(x=>x.id===cur);if(!m){cur=null;return render();}G.mailRead(m.id);
-   W.body.innerHTML=`<div class="mlL"><div class="mlH"><b>${esc(m.f)}</b><span>${ds(m.d)}</span></div><div class="mlS">${esc(m.s)}</div><div class="mlT">${esc(m.t)}</div>${m.g?`<div class="mlG">${m.gc?'Beilage angenommen: ':'Beilage: '}<b>${esc(G.mailGiftName(m))}</b>${m.gc?'':' <button class="btn" data-a="claim">Annehmen</button>'}</div>`:''}</div><div class="mlB"><button class="btn" data-a="back">Zurück</button><button class="btn" data-a="del">Löschen</button></div>`;}
+   W.body.innerHTML=`<div class="mlL"><div class="mlH"><b>${esc(m.f)}</b><span>${ds(m.d)}</span></div>${G.heldName()?`<div class="mlA">An ${esc(G.heldName())}</div>`:''}<div class="mlS">${esc(m.s)}</div><div class="mlT">${esc(m.t)}</div>${m.g?`<div class="mlG">${m.gc?'Beilage angenommen: ':'Beilage: '}<b>${esc(G.mailGiftName(m))}</b>${m.gc?'':' <button class="btn" data-a="claim">Annehmen</button>'}</div>`:''}</div><div class="mlB"><button class="btn" data-a="back">Zurück</button><button class="btn" data-a="del">Löschen</button></div>`;}
   else{W.body.innerHTML=L.length?`<div class="mlList">${L.map(m=>`<div class="mlR${m.r?'':' un'}" data-id="${m.id}"><i class="mlDot"></i><div class="mlRt"><div class="mlRf">${esc(m.f.split(' · ')[0])}<span>${ds(m.d)}</span></div><div class="mlRs">${esc(m.s)}${m.g&&!m.gc?' <em>+ Beilage</em>':''}</div></div></div>`).join('')}</div><div class="mlB"><button class="btn" data-a="delr">Gelesene löschen</button></div>`:'<div class="mlE">Dein Briefkasten ist leer. Schau später wieder vorbei.</div>';}
   ui.hudDirty=true;};
  W.body.onclick=e=>{const a=e.target.closest('[data-a]'),r=e.target.closest('.mlR');if(a){const k=a.dataset.a;if(k==='back')cur=null;else if(k==='del'){G.mailDel(cur);cur=null;}else if(k==='claim'){G.mailClaim(cur);G.save&&G.save();}else if(k==='delr')G.mailDelRead();render();return;}if(r){cur=+r.dataset.id;render();}};render();};
