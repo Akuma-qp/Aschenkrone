@@ -5,7 +5,9 @@
 .hname svg{color:var(--g)}
 @media (hover:hover){.hname:hover{border-color:var(--g)}}
 .m-quer .hname,.m-hoch .hname{bottom:10px;padding:4px 13px}
-.m-quer .hint,.m-hoch .hint{bottom:60px}
+.m-quer .hint{bottom:60px}
+/* Hochkant am Handy rechts unten, damit die Füße frei bleiben */
+@media (max-width:599px){.m-hoch .hname{left:auto;right:12px;transform:none;max-width:45%}}
 @media (min-width:600px){.m-hoch .hname{bottom:78px}}
 /* Oben statt mittig, damit die Tastatur am Handy nichts verdeckt */
 .nfen{position:fixed;inset:0;z-index:90;display:flex;justify-content:center;align-items:flex-start;padding:calc(max(12px,9vh) + env(safe-area-inset-top)) 12px 12px;background:rgba(0,0,0,.66);overflow-y:auto;--g:#e2b44f;--t:#f3ead9;--m:#b9ab94;--l:#4a3f35;color:var(--t);font:500 16px/1.4 'Alegreya Sans',system-ui,sans-serif}

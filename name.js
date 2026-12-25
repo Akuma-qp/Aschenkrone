@@ -52,7 +52,7 @@ G.nameBeginn=n=>{besuch=neu(n);};
 // Vom Dialog ins „Unterhalten“ ist es derselbe Besuch. Die Bekanntschaft wird erst danach gemerkt.
 G.nameEnde=n=>{if(n&&G.P&&!nk()[n.id])nk()[n.id]=1;if(besuch)besuch.at=performance.now();};
 function sicher(n){if(!besuch||besuch.n!==n)besuch=neu(n);return besuch;}
-G.nameText=(n,t)=>{if(typeof t!=='string'||!name())return t;t=stellen(t);if(!n)return t;const b=sicher(n);if(!b.kennt)return t;
+G.nameText=(n,t)=>{if(typeof t!=='string'||!name())return t;t=stellen(t);if(!n)return t;const b=sicher(n);if(!b.kennt||/Ein Fremder|[Ww]er bist du/.test(t))return t;   // wer nach dir fragt, kennt dich noch nicht
  if(t===b.raw)return b.out;const o=anreden(t);if(b.raw!=null)return o;b.raw=t;
  b.out=!o.includes(name())&&(b.erst||Math.random()<.35)?begruessen(n,o):o;if(b.out.includes(name()))nk()[n.id]=2;return b.out;};
 G.nameStellen=stellen;
