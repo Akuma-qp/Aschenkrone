@@ -5,6 +5,12 @@
 window.AKHeld=function(api){
 const {G,el,done,cancel,toast,init3d}=api;
 const STD={gender:'m',skin:'#f1c27d',flush:0,hair:'#6b3e1e',grey:0,style:'short',eyes:'#3a6ea8',eyes2:null,brows:'normal',browC:null,beard:null,beardC:null,lips:null,marks:[],paintC:'#1f2e8c',ear:'none',build:'normal',height:.5,bust:0,tunic:'#3d6fb6',legs:'#4a3a2a',boots:'#422914',belt:'#422914',cut:'pants',cape:'none',inkl:1};
+// Körperregler: Mitte .5 = Grundfigur. lookDraw reicht sie als km weiter, aussehen3d.js dehnt damit die Knochen
+const FORM={oben:[['f_schulter','Schulterbreite','schmal','breit'],['f_brustk','Brustkorb','schmal','kräftig'],['f_taille','Taille','schmal','breit'],['f_bauch','Bauch','flach','rund'],['f_rumpf','Oberkörperlänge','kurz','lang']],
+ arme:[['f_ober','Oberarme','dünn','kräftig'],['f_unter','Unterarme','dünn','kräftig'],['f_hand','Hände','klein','groß'],['f_arml','Armlänge','kurz','lang']],
+ beine:[['f_huefte','Hüfte','schmal','breit'],['f_schenkel','Oberschenkel','dünn','kräftig'],['f_wade','Waden','dünn','kräftig'],['f_fuss','Füße','klein','groß'],['f_beinl','Beinlänge','kurz','lang']],
+ khals:[['f_kopf','Kopfgröße','klein','groß'],['f_halsl','Halslänge','kurz','lang'],['f_hals','Halsdicke','dünn','kräftig']]};
+const FKEYS=['f_gewicht','f_muskel'].concat(...Object.values(FORM).map(a=>a.map(x=>x[0])));for(const k of FKEYS)STD[k]=.5;
 // Vorgaben je Körper. Alles andere steht jedem offen; inkl = Aussehen stammt aus dem Editor, in dem es keine Sperren nach Geschlecht mehr gibt
 const EIGEN={m:{style:'short',bust:0,lips:null},f:{style:'long',bust:.35,lips:'#b5615a'}},std=g=>Object.assign({},STD,EIGEN[g==='f'?'f':'m'],{gender:g==='f'?'f':'m'});
 const HAIR=['#0e0a08','#1e1410','#3a2414','#4a2a14','#6b3e1e','#8a5226','#a0622a','#c07a3a','#d8b060','#ecd496','#e8e0d0','#9a9a9e','#a02818','#d04a20','#3a3a48','#2a4a8a','#6a2a7a','#2a6a4a'];
@@ -40,10 +46,10 @@ const VORL={m:[V('Dorfheld',{}),
   V('Moorhexe',{gender:'f',hair:'#1e1410',style:'long',skin:'#fbe3cc',eyes:'#7a3a8a',lips:'#7a2a3a',build:'slim',brows:'thin',marks:['mole'],tunic:'#2a2a30',cut:'skirt',cape:'#2a2a2a'}),
   V('Kämpferin',{gender:'f',hair:'#0e0a08',style:'buzz',skin:'#6a4228',eyes:'#8a5a2a',build:'musc',height:.75,ear:'silver',tunic:'#a03030'}),
   V('Schankmaid',{gender:'f',hair:'#c07a3a',style:'crown',skin:'#f6d5b0',flush:.6,build:'normal',bust:.7,height:.4,tunic:'#8a6a3a',cut:'skirt'})]};
-const BER=[['vor','Vorlagen',[['fertig','Fertige Helden'],['eigene','Gemerkt']]],['koe','Körper',[['figur','Figur']]],['ges','Gesicht',[['augen','Augen'],['brauen','Brauen'],['mund','Mund']]],
+const BER=[['vor','Vorlagen',[['fertig','Fertige Helden'],['eigene','Gemerkt']]],['koe','Körper',[['figur','Figur'],['oben','Oberkörper'],['arme','Arme'],['beine','Beine'],['khals','Kopf und Hals']]],['ges','Gesicht',[['augen','Augen'],['brauen','Brauen'],['mund','Mund']]],
  ['haa','Haare',[['frisur','Frisur'],['bart','Bart'],['farbe','Haarfarbe']]],['hau','Haut',[['ton','Hautton'],['zeichen','Zeichen']]],['kle','Kleidung',[['stoff','Farben'],['schnitt','Schnitt und Umhang'],['schmuck','Schmuck']]]];
 // Welche Werte zu welchem Bereich gehören (für „Bereich würfeln“ und „Zurücksetzen“)
-const FELD={koe:['build','height','bust'],ges:['eyes','eyes2','brows','browC','lips'],haa:['hair','grey','style','beard','beardC'],hau:['skin','flush','marks','paintC'],kle:['tunic','legs','boots','belt','cut','cape','ear']};
+const FELD={koe:['build','height','bust'].concat(FKEYS),ges:['eyes','eyes2','brows','browC','lips'],haa:['hair','grey','style','beard','beardC'],hau:['skin','flush','marks','paintC'],kle:['tunic','legs','boots','belt','cut','cape','ear']};
 const P={vor:'<circle cx="8" cy="8" r="3"/><path d="M3 19c0-4 2-6 5-6s5 2 5 6M16 13.200c3 0 5 1.800 5 5.800"/><circle cx="17" cy="9" r="2.400"/>',koe:'<circle cx="12" cy="4.500" r="2.300"/><path d="M7 9.500h10M12 9v6M12 15l-3 6M12 15l3 6M7 9.500l-1 5M17 9.500l1 5"/>',
  ges:'<path d="M6 9c0-4 2.500-6 6-6s6 2 6 6c0 6-3 11-6 11S6 15 6 9zM9 10h1.500M13.500 10H15M12 11v3M10 16.500h4"/>',haa:'<path d="M7 13c-3-6 0-10 5-10s8 4 5 10M8 12c2-1 3-3 3.500-5 1 2.500 3 4 5 4.500M8 13c0 5 2 8 4 8s4-3 4-8"/>',
  hau:'<path d="M6 9c0-4 2.500-6 6-6s6 2 6 6c0 6-3 11-6 11S6 15 6 9zM14 5l-3 8M12.300 6.500l2 1M11 10l2 1"/>',kle:'<path d="M9 4l-5 3 2 4 2-1v10h8V10l2 1 2-4-5-3c-1 2-5 2-6 0z"/>',
@@ -69,7 +75,8 @@ function koerper(g){const c={gender:g};for(const k of ['bust','lips'])if(L[k]===
 function set(ch,quiet){undo.push(L);if(undo.length>60)undo.shift();L=norm(Object.assign({},L,ch));if(!quiet)build();}
 const pick=a=>{const o=a[Math.floor(Math.random()*a.length)];return Array.isArray(o)?o[0]:o;};
 function wurf(b,g){const r=Math.random;
- if(b==='koe')return{build:pick(O.build),height:+r().toFixed(2),bust:g==='f'?+r().toFixed(2):r()<.08?+(r()*.6).toFixed(2):0};
+ const mitte=()=>+Math.max(.05,Math.min(.95,.5+(r()+r()-1)*.38)).toFixed(2);
+ if(b==='koe')return{...Object.fromEntries(FKEYS.map(k=>[k,mitte()])),build:pick(O.build),height:+r().toFixed(2),bust:g==='f'?+r().toFixed(2):r()<.08?+(r()*.6).toFixed(2):0};
  if(b==='ges')return{eyes:pick(O.eyes),eyes2:r()<.06?pick(O.eyes):null,brows:pick(O.brows),browC:null,lips:g==='f'||r()<.1?pick(O.lips):null};
  if(b==='haa')return{hair:pick(HAIR.slice(0,14)),grey:r()<.2?+r().toFixed(2):0,style:pick(O.style),beard:r()<(g==='f'?.06:.55)?pick(O.beard):null,beardC:null};
  if(b==='hau')return{skin:pick(O.skin),flush:r()<.4?+(r()*.7).toFixed(2):0,marks:O.marks.filter(()=>r()<.13).map(m=>m[0]),paintC:pick(O.paint)};
@@ -95,11 +102,15 @@ function kachel(name,look,on,v,fn){const b=mk('button','ht'+(on?' on':'')),c=mk(
 const kacheln=(k,opts)=>{const d=mk('div','tiles');for(const [v,n] of opts)d.append(kachel(n,Object.assign({},L,{[k]:v,cape:'none'}),L[k]===v,'kachel',()=>set({[k]:v})));return d;};
 
 const geschlecht=()=>{const d=mk('div','row');for(const [v,n] of [['m','Mann'],['f','Frau']])d.append(btn(n,L.gender===v,()=>koerper(v)));return d;};
+// Einzelne Körperteile zeigt nur die neue 3D-Figur
+const nah3d=()=>{const M=G.R3D&&G.R3D.MD;return G.R3D.ok&&M&&M.can(Object.assign({},G.lookDraw(L)));};
+const hinweis=()=>{const e=mk('p','hinw');e.textContent='Diese Regler siehst du in der 3D-Ansicht mit Grafik Mittel oder Hoch.';return e;};
 function panel(p){const s=cur(),A=(...e)=>p.append(...e);
  if(ber==='vor'&&s==='fertig'){const d=mk('div','tiles');for(const [n,o] of VORL[L.gender])d.append(kachel(n,o,JSON.stringify(norm(o))===JSON.stringify(L),'brust',()=>set(o)));A(grp(null,geschlecht()),d);}
  else if(ber==='vor'){const d=mk('div','tiles');slots().forEach((o,i)=>{const w=mk('div','hslot');if(o){const n=norm(o);w.append(kachel('Platz '+(i+1),n,false,'brust',()=>set(n)),btn('Leeren',false,()=>{const a=slots();a[i]=null;try{localStorage.setItem(SLOTS,JSON.stringify(a));}catch(e){}build();},'plain'));}
    else{const b=mk('button','ht leer',ic('plus',26));b.append('Hier merken');b.addEventListener('click',()=>merken(i));w.append(b);}d.append(w);});A(d);}
- else if(ber==='koe'){A(grp('Geschlecht',geschlecht()),grp('Statur',wahl('build',O.build)),regler('height','Größe','klein','groß'));A(regler('bust','Oberweite','flach','groß'));}
+ else if(FORM[s]){A(...FORM[s].map(f=>regler(...f)));if(!nah3d())A(hinweis());}
+ else if(ber==='koe'){A(grp('Geschlecht',geschlecht()),grp('Statur',wahl('build',O.build)),regler('height','Größe','klein','groß'),regler('f_gewicht','Gewicht','leicht','schwer'),regler('f_muskel','Muskeln','wenig','viel'));A(regler('bust','Oberweite','flach','groß'));}
  else if(s==='augen'){A(grp('Augenfarbe',farben('eyes',O.eyes)),grp('Linkes Auge',farben('eyes2',O.eyes,'Gleich')));}
  else if(s==='brauen')A(grp('Form',wahl('brows',O.brows)),grp('Farbe',farben('browC',HAIR.slice(0,14),'Wie Haare')));
  else if(s==='mund')A(grp('Lippen',farben('lips',O.lips,'Natürlich')));
@@ -115,7 +126,7 @@ function panel(p){const s=cur(),A=(...e)=>p.append(...e);
  if(ber!=='vor'){const d=mk('div','row');d.append(btn('Bereich würfeln',false,()=>wuerfeln(ber),'plain'),btn('Zurücksetzen',false,()=>{const o={};const v0=std(L.gender);for(const k of FELD[ber])o[k]=v0[k];set(o);},'plain'));A(d);}}
 
 // ---------- Aufbau ----------
-function gehe(b,s){const neu=b!==ber||(s&&s!==cur());ber=b;if(s)sub[b]=s;view=b==='koe'||b==='kle'||b==='vor'?'ganz':'kopf';if(b!=='kle')gear=false;build();if(neu)$('#charOpts').scrollTop=0;}
+function gehe(b,s){const neu=b!==ber||(s&&s!==cur());ber=b;if(s)sub[b]=s;view=b==='koe'&&cur()==='khals'?'brust':b==='koe'||b==='kle'||b==='vor'?'ganz':'kopf';if(b!=='kle')gear=false;build();if(neu)$('#charOpts').scrollTop=0;}
 function knoepfe(){$('.und').disabled=!undo.length;}
 function build(){if(!root)return;jobs=[];const s=cur(),ss=subs();
  const nav=$('.nav');nav.innerHTML='<h1>Dein Held</h1>';for(const [k,n] of BER){const b=mk('button','hn'+(k===ber?' on':''),ic(k,25));b.append(n);if(k===ber)b.setAttribute('aria-current','true');b.addEventListener('click',()=>gehe(k));nav.append(b);
@@ -141,9 +152,9 @@ function anordnung(){const w=el.clientWidth,h=el.clientHeight;const m=w<h?'m-hoc
 // ---------- Bild ----------
 // Kamera je Ansicht: Höhe des Blickpunkts, Nähe, Höhe der Kamera darüber
 const CAM={ganz:[.8,.82,.25],brust:[1.24,1.65,.12],kopf:[1.47,2.6,.05],kachel:[1.5,3.6,.05]};
-function zeichne(c,look,v,r,an){const ld=G.lookDraw(look),k=CAM[v],ht=v==='ganz'?1:ld.ht;let o;
+function zeichne(c,look,v,r,an){const ld=G.lookDraw(look),k=CAM[v],ht=v==='ganz'?1:ld.ht,M=G.R3D&&G.R3D.MD,hoch=ld.km&&M&&M.hoeher?M.hoeher(ld.km,ld.fem)*ld.ht*.95:0,fern=v==='ganz'?1+Math.max(0,hoch)*.5:1;let o;
  if(gear&&c===cv&&G.P){const old=G.P.look;G.P.look=look;try{o=G.playerLook();}finally{G.P.look=old;}}else o=Object.assign({},ld,{body:look.tunic,legs:ld.legsC,cape:ld.lcape,wkind:'none'});
- Object.assign(o,{fx:Math.sin(r),fy:Math.cos(r),moving:false,anim:an,swing:0,scale:1,zoom:k[1],ty:k[0]*ht-.62,pvCy:k[2]});
+ Object.assign(o,{fx:Math.sin(r),fy:Math.cos(r),moving:false,anim:an,swing:0,scale:1,zoom:k[1]/fern,ty:k[0]*ht+hoch*(v==='ganz'?.5:1)-.62,pvCy:k[2]});
  if(G.R3D.ok&&G.R3D.preview&&G.R3D.preview(c,o))return;G.R2D.preview(c,o,v);}
 function tick(dt){if(!L)return;t+=dt;anordnung();
  if(!tried&&G.settings.mode==='3d'&&!G.R3D.ok){tried=true;init3d();}
