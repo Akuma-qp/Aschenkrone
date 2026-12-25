@@ -781,7 +781,156 @@ def charm(kind):
     group(ob, (0, .08, 0), (-8, 16, 0), .9)
 
 
+def plaettchen(fn, reihen, n, m, L, zu=True):
+    """Überlappende Schuppen auf fn(u, v), v = 1 oben; L = Länge einer Schuppe"""
+    vs, fs = [], []
+    for j in range(reihen):
+        for i in range(n):
+            u, h, v = (i + .5 + .5 * (j % 2)) / n, .53 / n, (j + 1) / reihen
+            if not zu and u + h > 1.02:
+                continue
+            a, b, c, k = (Vector(fn(x % 1 if zu else min(1, max(0, x)), y)) for x, y in ((u - h, v), (u + h, v), (u, v), (u, v - .5 / reihen)))
+            d = (k - c).normalized()
+            q = (b - a).cross(d).normalized()
+            if q.dot(Vector((c.x, 0, c.z))) < 0:
+                q = -q
+            e = len(vs)
+            for t, w in ((0, 1), (.55, 1), (.85, .62), (1, .02)):
+                for g in (-1, 0, 1):
+                    vs.append(tuple(c + (b - a) * .5 * g * w + d * L * t + q * (.012 + .055 * t + .02 * (g == 0))))
+            fs += [(e + 3 * r + g, e + 3 * r + g + 1, e + 3 * r + g + 4, e + 3 * r + g + 3) for r in range(3) for g in (0, 1)]
+    return solid(obj('schuppen', vs, fs, m), .018, 0)
+
+
+def dorn(p, d, L, r, m):
+    p, d = Vector(p), Vector(d).normalized()
+    return tube('dorn', [tuple(p), tuple(p + d * L * .45), tuple(p + d * L)], [r, r * .6, .004], m)
+
+
+def schuppenhelm():
+    m, br, dk = plate(), BRASS(), hide_dark()
+    ob = [lathe('glocke', [(.80, 0), (.80, .16), (.74, .42), (.58, .70), (.34, .92), (.12, 1.08), (.05, 1.25), (.001, 1.55)], m)]
+    for y, r in ((.02, .07), (.22, .04)):
+        o = ring('reif', .81, r, br, (0, y, 0))
+        o.rotation_euler = (PI / 2, 0, 0)
+        ob.append(o)
+
+    def f(u, v):
+        a = PI / 2 + .72 + u * (TAU - 1.44)
+        w = interp(v, (0, 1.08), (.6, .82), (1, .78))
+        return w * math.cos(a), -1.25 + 1.25 * v, w * .96 * math.sin(a)
+    ob += [solid(grid('futter', lambda u, v: tuple(c * k for c, k in zip(f(u, v), (.96, 1, .96))), 60, 20, dk), .03), plaettchen(f, 8, 21, m, .27, False)]
+    group(ob, (0, -.12, 0), (8, -30, 0), .84)
+
+
+def schuppenpanzer():
+    m, br, dk = plate(), BRASS(), hide_dark()
+    w = lambda y: (interp(y, (-1.2, .86), (-.55, .62), (-.1, .66), (.35, .76), (.7, .66), (.85, .45)), interp(y, (-1.2, .60), (-.55, .42), (.3, .47), (.7, .37), (.85, .30)))
+
+    def f(u, v, k=1.0):
+        a, y = u * TAU, -1.2 + 2.0 * v
+        c, s = math.cos(a), math.sin(a)
+        r = (abs(c) ** 2.6 + abs(s) ** 2.6) ** (-1 / 2.6)
+        return w(y)[0] * r * c * k, y, w(y)[1] * r * s * k
+    ob = [grid('futter', lambda u, v: f(u, v, .97), 90, 40, dk, wrapu=True), plaettchen(f, 13, 26, m, .26)]
+    o = ring('hals', 1, .06, br, (0, .82, 0))
+    o.rotation_euler, o.scale = (PI / 2, 0, 0), (.46, .31, 1)
+    ob.append(o)
+    ob += belt(-.5, .76, .55, dk, .1, buckle=br)
+    for s in (-1, 1):
+        d = Vector((s * .42, -.9, 0)).normalized()
+        n = Vector((d.y, -d.x, 0))
+
+        def h(u, v, s=s, d=d, n=n):
+            a = u * TAU
+            p = Vector((s * .74, .58, 0)) + d * .72 * (1 - v) + n * .27 * math.cos(a)
+            return p.x, p.y, .30 * math.sin(a)
+        ae = plaettchen(lambda u, v: tuple(Vector(h(u, v)) - Vector((s * .85, 0, 0))), 5, 11, m, .24)
+        ae.location = (s * .85, 0, 0)
+        ob += [grid('aermel', h, 40, 12, dk, wrapu=True), ae]
+
+        def sp(u, v, s=s):
+            a, b = (u - .5) * PI * 1.1, v * 1.25
+            return s * (.72 + .40 * math.sin(b) * math.cos(a)), .52 + .36 * math.cos(b), .40 * math.sin(max(.2, b)) * math.sin(a)
+        ob += [solid(grid('schulter', sp, 36, 18, m), .05, 1 if s > 0 else -1), tube('rand', [sp(u, 1) for u in np.linspace(0, 1, 18)], .035, br)]
+    group(ob, (0, .12, 0), (8, -18, 0), 1.0)
+
+
+def dornenhelm():
+    greathelm()
+    m = plate('dornen')
+    ob = []
+    for i in range(8):
+        a = PI / 2 + i * TAU / 8
+        c, s = math.cos(a), math.sin(a)
+        ob.append(dorn((.66 * c, .92, .76 * s), (c * .7, 1, s * .7), .78 if i % 2 == 0 else .55, .10, m))
+    group(ob, (0, -.05, 0), (12, -28, 0), 1.0)
+
+
+def dornenharnisch():
+    cuirass()
+    m = plate('dornen')
+    ob = []
+    for s in (-1, 1):
+        for x, y, z, L in ((.78, .92, 0, .62), (.98, .80, .22, .48), (.98, .80, -.22, .48), (1.12, .60, .10, .46), (1.24, .36, .08, .40), (.80, .84, .30, .42)):
+            ob.append(dorn((s * x, y, z), (s * (x - .45), .62, z * 1.3), L, .085, m))
+    group(ob, (0, .08, 0), (8, -20, 0), 1.0)
+
+
+def langmantel(raben=False):
+    m, dk, br = hide(), hide_dark(), BRASS()
+
+    def fo(x, y, z, a, v):
+        k = max(0, .55 - v) * 1.5
+        return (.06 * k * math.sin(a * 9) - (.09 * math.exp(-(x / .05) ** 2) if z > 0 else 0) + .015 * fb(x, y, z, 3),)
+    ws, ds = [(0, .98), (.3, .74), (.5, .58), (.75, .74), (.9, .66), (1, .36)], [(0, .66), (.3, .50), (.5, .39), (.75, .44), (.92, .36), (1, .28)]
+    ob = [torso('mantel', m, ws, ds, -1.45, .95, 2.4, fold=fo, nu=180, nv=110)]
+    ob.append(obj('spalt', [(-.16, -1.47, .69), (.16, -1.47, .69), (0, -.35, .46)], [(0, 1, 2)], DARK()))
+    ob += [tube('kante', [(s * .165, -1.46, .69), (s * .08, -.9, .59), (0, -.36, .46)], .035, dk) for s in (-1, 1)]
+    ob += sleeves(m, 1.15, .24, 1.05, .42, .66, .60)
+    for s in (-1, 1):
+        k = lathe('achsel', [(.001 + .27 * math.sin(a), -.27 * math.cos(a)) for a in np.linspace(0, PI, 20)], m, 40)
+        k.location, k.scale = (s * .575, .64, 0), (1, .92, .92)
+        ob.append(k)
+        d = Vector((s * math.sin(.42), -math.cos(.42), 0))
+        n = Vector((d.y, -d.x, 0))
+
+        def st(u, v, s=s, d=d, n=n):
+            p = Vector((s * .60, .66, 0)) + d * (.82 + .30 * v) + n * (.32 - .03 * v) * math.cos(u * TAU)
+            return p.x, p.y, .31 * math.sin(u * TAU)
+        ob.append(solid(grid('stulpe', st, 40, 8, dk, wrapu=True), .05, 1))
+
+    def kr(u, v):
+        a = PI / 2 + .42 + u * (TAU - .84)
+        r = .40 * (1 + .55 * v ** 1.5)
+        return r * math.cos(a) * 1.08, .80 + .40 * math.sin(min(1, v * 1.3) * PI * .6) - .12 * v * v - .08 * math.sin(a), .86 * r * math.sin(a)
+    ob += [solid(grid('kragen', kr, 70, 16, m), .05, 1)]
+    ob += belt(-.28, .60, .42, dk, .1, buckle=br)
+    ob += [tube('naht', [(.0, y, .46) for y in np.linspace(.62, -.15, 8)], .024, dk)] + [rivet((.11, y, .47), .045, br) for y in (.42, .2, -.02)]
+    ob += [rivet((s * .17, .66, .43), .07, br) for s in (-1, 1)] + [tube('kette', [(-.17, .66, .49), (0, .58, .52), (.17, .66, .49)], .03, br)]
+    if raben:
+        fm = mat('rabe', [(.3, (.012, .012, .015)), (.55, (.035, .037, .05)), (.8, (.10, .105, .14))], scale=2.4, stretch=(1.2, 6, 1), rough=.42, bump=.4)
+        rng = np.random.default_rng(4)
+
+        def fl(u, v):
+            a = PI / 2 + .34 + u * (TAU - .68)
+            return interp(v, (0, 1.12), (.5, .92), (1, .42)) * math.cos(a), interp(v, (0, .18), (.5, .62), (1, .90)) - .05 * math.sin(a), interp(v, (0, .62), (.5, .52), (1, .34)) * math.sin(a)
+        for j in range(5):
+            for i in range(24):
+                u, v = (i + .5 * (j % 2) + rng.uniform(.1, .4)) / 25, .28 + .72 * j / 4
+                p, q, t = Vector(fl(u, v)), Vector(fl(u, max(0, v - .12))), Vector(fl(min(1, u + .02), v))
+                d = (q - p).normalized()
+                e = (t - p).normalized() * .115
+                nn = e.cross(d).normalized()
+                if nn.dot(Vector((p.x, 0, p.z))) < 0:
+                    nn = -nn
+                L = rng.uniform(.46, .60)
+                ob.append(solid(grid('feder', lambda a, b, p=p, d=d, e=e, nn=nn, L=L: tuple(p + d * L * b + e * 2 * (a - .5) * math.sin(min(1, b * 3 + .3) * PI / 2) * math.sqrt(max(0, 1 - max(0, (b - .45) / .55) ** 2)) + nn * (.05 + .10 * b + .04 * (1 - (2 * a - 1) ** 2))), 7, 14, fm), .012))
+    group(ob, (0, .18, 0), (8, -18, 0), .95)
+
+
 RUEST = {
+    'schuppenhelm': schuppenhelm, 'schuppenpanzer': schuppenpanzer, 'dornenhelm': dornenhelm, 'dornenharnisch': dornenharnisch, 'langmantel': langmantel, 'rabenmantel': lambda: langmantel(True),
     'helm_metall': greathelm, 'helm_leder': cap, 'helm_pelz': furhat, 'helm_stoff': hood, 'magierhut': wizard, 'turban': turban, 'nemes': nemes,
     'schnabelmaske': beak, 'knochenkrone': bonecrown, 'diadem': diadem, 'totenkopf': lambda: group(skull(), (0, .1, 0), (4, -24, 0), 1.15),
     'harnisch': cuirass, 'weste': vest, 'robe': robe, 'mantel': lambda: cloak(False), 'pelzmantel': lambda: cloak(True), 'brustkragen': collar,
