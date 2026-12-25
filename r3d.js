@@ -148,14 +148,18 @@ function C(s){let c=cc.get(s);if(c)return c;if(s[0]==='#'){const n=parseInt(s.sl
 const mulc=(c,k)=>[c[0]*k,c[1]*k,c[2]*k];
 const WHITE=[1,1,1];
 // ---------- Mesh-Bau (glatte Normalen) ----------
-function MB(){this.a=[];}
+// a = Punkte (10 Zahlen je Punkt), n = belegte Zahlen. Große Puffer werden weiterverwendet, damit beim Laufen kein Speichermüll anfällt
+const PUFFER=[];
+function MB(gross){this.n=0;this.a=gross&&PUFFER.pop()||new Float32Array(gross?163840:1280);}
+MB.prototype.mehr=function(){const b=new Float32Array(this.a.length*2);b.set(this.a);return this.a=b;};
+MB.prototype.zurueck=function(){if(this.a.length>=163840&&PUFFER.length<3)PUFFER.push(this.a);this.a=null;this.n=0;};
 function autoMat(c){const mx=Math.max(c[0],c[1],c[2]),mn=Math.min(c[0],c[1],c[2]),sat=mx>0?(mx-mn)/mx:0;if(mx>1.15||mx<.035)return 0;
  if(c[2]>c[0]*1.35&&c[2]>.5&&c[1]>c[0])return 11.5;
  if(sat<.13){if(mx>.6)return 6.5;if(mx>.2)return 9.5;return 11.5;}
  const warm=c[0]>=c[1]&&c[1]>=c[2]*.85;
  if(warm){if(mx>.78&&c[1]>.55&&sat>.45)return 11.5;if(sat>.45&&mx>.5&&c[1]>c[0]*.72)return 16.5;if(mx<.62)return 8.5;if(sat<.4)return 6.5;return 10.5;}
  if(mx<.42&&sat<.6)return 8.5;return 10.5;}
-MB.prototype.v=function(p,n,c){this.a.push(p[0],p[1],p[2],n[0],n[1],n[2],c[0],c[1],c[2],this.mat||(this.auto?autoMat(c):0));};
+MB.prototype.v=function(p,n,c){const i=this.n,a=i+10>this.a.length?this.mehr():this.a;a[i]=p[0];a[i+1]=p[1];a[i+2]=p[2];a[i+3]=n[0];a[i+4]=n[1];a[i+5]=n[2];a[i+6]=c[0];a[i+7]=c[1];a[i+8]=c[2];a[i+9]=this.mat||(this.auto?autoMat(c):0);this.n=i+10;};
 MB.prototype.triV=function(p,q,r,np,nq,nr,cp,cq,cr){this.v(p,np,cp);this.v(q,nq,cq||cp);this.v(r,nr,cr||cp);};
 MB.prototype.tri=function(p,q,r,c,ref){const ux=q[0]-p[0],uy=q[1]-p[1],uz=q[2]-p[2],vx=r[0]-p[0],vy=r[1]-p[1],vz=r[2]-p[2];let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l;
  if(ref){const dx=(p[0]+q[0]+r[0])/3-ref[0],dy=(p[1]+q[1]+r[1])/3-ref[1],dz=(p[2]+q[2]+r[2])/3-ref[2];if(nx*dx+ny*dy+nz*dz<0){nx=-nx;ny=-ny;nz=-nz;}}else if(ny<0){nx=-nx;ny=-ny;nz=-nz;}
@@ -188,7 +192,7 @@ MB.prototype.flower=function(x,y,z,col,h,seed){const st=[.25,.5,.18];this.box(x,
  this.sph(x,cy+.02,z,.03,.025,.03,5,3,[1,.85,.25]);};
 function rboxMesh(mb,r,n){const k=1-r;for(let ax=0;ax<3;ax++)for(const sg of [-1,1]){const b=(ax+1)%3,c=(ax+2)%3;const P=(u,v)=>{const p=[0,0,0];p[ax]=sg;p[b]=u;p[c]=v;const inr=p.map(q=>Math.max(-k,Math.min(k,q)));let d=[p[0]-inr[0],p[1]-inr[1],p[2]-inr[2]];const l=Math.hypot(...d);if(l<1e-6){d=[0,0,0];d[ax]=sg;}else d=d.map(q=>q/l);return[[(inr[0]+d[0]*r)*.5,(inr[1]+d[1]*r)*.5,(inr[2]+d[2]*r)*.5],d];};
  for(let i=0;i<n;i++)for(let j=0;j<n;j++){const u0=-1+2*i/n,u1=-1+2*(i+1)/n,v0=-1+2*j/n,v1=-1+2*(j+1)/n;const a=P(u0,v0),bb=P(u1,v0),cc2=P(u1,v1),d=P(u0,v1);mb.triV(a[0],bb[0],cc2[0],a[1],bb[1],cc2[1],WHITE);mb.triV(a[0],cc2[0],d[0],a[1],cc2[1],d[1],WHITE);}}}
-function upload(mb){if(!mb.a.length)return null;const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(mb.a),gl.STATIC_DRAW);return{buf,n:mb.a.length/10};}
+function upload(mb){if(!mb.n)return null;const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,mb.a.subarray(0,mb.n),gl.STATIC_DRAW);return{buf,n:mb.n/10};}
 let U={};
 function unitMeshes(){let m;
  m=new MB();m.box(0,0,0,1,1,1,WHITE);U.box=upload(m);
@@ -305,7 +309,7 @@ const UN=['uMO','uVP','uM','uT','uCam','uSun','uSunC','uFog','uFogR','uA','uE','
 function getProg(){const q=G.settings.quality==='high'?2:G.settings.quality==='low'?0:1;if(q&&!detTex)buildDetTex();let p=R._progs[q];if(!p){p=R._mk(VS,FSQ(q));R._progs[q]=p;gl.useProgram(p);gl.uniform1i(gl.getUniformLocation(p,'uSh'),1);gl.uniform1i(gl.getUniformLocation(p,'uMat'),2);gl.uniform1i(gl.getUniformLocation(p,'uD0'),5);gl.uniform1i(gl.getUniformLocation(p,'uD1'),6);gl.uniform1i(gl.getUniformLocation(p,'uG0'),11);gl.uniform1i(gl.getUniformLocation(p,'uG1'),12);gl.uniform2f(gl.getUniformLocation(p,'uMS'),WW,H);gl.uniform3f(gl.getUniformLocation(p,'uSun'),SUN[0],SUN[1],SUN[2]);}return p;}
 // ---------- Init ----------
 // Mittel und Hoch zeichnen in einen eigenen Puffer und glätten dort (FXAA). Das Antialiasing des Browsers würde dabei nur kosten, ohne sichtbar zu sein
-R.init=function(canvas){cv=canvas;if(!R._lh){R._lh=1;canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();R.lost=true;R.ok=false;PST=null;chunks.clear();roomMeshes.clear();G.ui&&G.ui.onGLLost&&G.ui.onGLLost();});canvas.addEventListener('webglcontextrestored',()=>{R.lost=false;});}gl=null;R.noCtx=false;const tries=[['webgl',{antialias:(window.devicePixelRatio||1)<1.5&&G.settings.quality==='low',alpha:false,powerPreference:'high-performance',stencil:false,preserveDrawingBuffer:false}],['webgl',{alpha:false,stencil:false}],['webgl',{}],['experimental-webgl',{}],['webgl',{failIfMajorPerformanceCaveat:false,powerPreference:'low-power'}]];for(const [n,o] of tries){try{gl=canvas.getContext(n,o);}catch(e){gl=null;}if(gl)break;}if(!gl){R.noCtx=true;return false;}
+R.init=function(canvas){cv=canvas;if(!R._lh){R._lh=1;canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();R.lost=true;R.ok=false;PST=null;chunks.clear();bau=null;roomMeshes.clear();G.ui&&G.ui.onGLLost&&G.ui.onGLLost();});canvas.addEventListener('webglcontextrestored',()=>{R.lost=false;});}gl=null;R.noCtx=false;const tries=[['webgl',{antialias:(window.devicePixelRatio||1)<1.5&&G.settings.quality==='low',alpha:false,powerPreference:'high-performance',stencil:false,preserveDrawingBuffer:false}],['webgl',{alpha:false,stencil:false}],['webgl',{}],['experimental-webgl',{}],['webgl',{failIfMajorPerformanceCaveat:false,powerPreference:'low-power'}]];for(const [n,o] of tries){try{gl=canvas.getContext(n,o);}catch(e){gl=null;}if(gl)break;}if(!gl){R.noCtx=true;return false;}
  try{const mts=gl.getParameter(gl.MAX_TEXTURE_SIZE)||0;if(mts&&mts<Math.max(WW,H)){console.warn('MAX_TEXTURE_SIZE zu klein',mts);}}catch(_){}
  try{const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o;};
   const mk=(v,f)=>{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,v));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,f));['aP','aN','aC','aM'].forEach((a,i)=>gl.bindAttribLocation(p,i,a));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));return p;};
@@ -926,7 +930,7 @@ function decorGeo0(mb,r){if(r.dungeon||r.player)return;if(HM&&HM.on()){HM.decor(
   else{mb.cyl(X,th,Z,.13,.11,.025,10,[.75,.72,.65]);if(rr>.4){mb.cyl(X+.25,th,Z-.1,.03,.03,.2,6,[.95,.92,.85]);mb.sph(X+.25,th+.24,Z-.1,.025,.045,.025,5,3,[2.6,1.8,.6]);}}}
  if(kind==='home'||/^h\d/.test(kind)||kind==='farm'){const cx=X0+Wd/2,cz=Z0+r.h-1.6;mb.box(cx,.012,cz,1.6,.02,1,[[.55,.25,.18],[.3,.4,.55],[.45,.35,.2]][Math.floor(hs(9)*3)]);}}
 const chunks=new Map(),roomMeshes=new Map();
-R.dirtyTile=(tx,ty)=>{if(!gl)return;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const k=Math.floor((tx+dx)/CH)+','+Math.floor((ty+dy)/CH);for(const kk of [k,'f'+k]){const ch=chunks.get(kk);if(ch){if(ch.main)gl.deleteBuffer(ch.main.buf);if(ch.water)gl.deleteBuffer(ch.water.buf);if(ch.gh)gl.deleteBuffer(ch.gh.buf);fFree(ch.furn);chunks.delete(kk);}}}};
+R.dirtyTile=(tx,ty)=>{if(!gl)return;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const k=Math.floor((tx+dx)/CH)+','+Math.floor((ty+dy)/CH);for(const kk of [k,'f'+k]){const ch=chunks.get(kk);if(ch)ch.alt=true;if(bau&&bau.key===kk)bau=null;}}};
 // v74: lange Dungeons in Blöcken bauen und nur die Blöcke in Sichtweite zeichnen
 const LBL=12,MVER=()=>(FD&&FD.on()?'n':'a')+(HM&&HM.on()?'n':'a');function longBlock(r,i,j){const key=r.id+':'+i+':'+j;const ver=MVER();let m=roomMeshes.get(key);if(m&&m._v!==ver){gl.deleteBuffer(m.buf);fFree(m.furn);m=undefined;}if(m===undefined){const mb=new MB(),x0=r.x0-1+i*LBL,y0=r.y0-1+j*LBL;mb.gross=1;for(let ty=y0;ty<Math.min(y0+LBL,r.y0+r.h+1);ty++)for(let tx=x0;tx<Math.min(x0+LBL,r.x0+r.w+1);tx++)interiorGeo(mb,tx,ty);m=upload(mb);if(m){m._v=ver;m.furn=fEnd(mb);}roomMeshes.set(key,m);}return m;}
 function drawLong(r,cx,cz,rad){for(let j=0;j*LBL<r.h+2;j++)for(let i=0;i*LBL<r.w+2;i++){const x=r.x0-1+(i+.5)*LBL,z=r.y0-1+(j+.5)*LBL;if(Math.abs(x-cx)>rad+LBL/2||Math.abs(z-cz)>rad+LBL/2)continue;const m=longBlock(r,i,j);if(m){draw(m,I4,WHITE,1,0);fDraw(m.furn);}}}
@@ -971,13 +975,13 @@ function drawFish(vis){const T0=G.time,ku=MD&&MD.bauTeil;const ccx=Math.floor(ca
   else{const n=f.n||1;const pal=f.k==='reef'?(G.MOR?[[.5,.5,.55],[.35,.4,.45]]:[[1,.55,.1],[.2,.55,1],[1,.9,.2],[.95,.3,.5]]):f.k==='wels'?[[.25,.24,.18],[.3,.3,.22]]:f.k==='oase'?[[1,.5,.15],[.3,.7,1],[.95,.85,.3]]:f.k==='eis'?[[.75,.8,.85]]:[[.62,.68,.6],[.75,.6,.35],[.55,.62,.7]];
    for(let i=0;i<n;i++){const a=T0*f.sp*(i%2?1.1:1)+f.ph+i*.5,rr=f.R+i*.12,X=f.x+Math.cos(a)*rr,Z=f.z+Math.sin(a)*rr*.8,yaw=-a-Math.PI/2,wig=Math.sin(T0*9+i)*.25,c=pal[(i+Math.floor(f.ph*3))%pal.length];B=mTRS(X,f.y-.1-i*.02,Z,yaw+wig*.3,0,0,1,1,1);const s=f.k==='wels'?1.5:f.k==='reef'?.75:1;if(ku){const ff=[c.map(v=>Math.min(1,v*1.05)),f.k==='reef'&&(i&1)?[.95,.92,.85]:[.86,.86,.80],c.map(v=>v*.85)];if(FT(f.k==='wels'?'wels':f.k==='reef'||f.k==='oase'?'fischhoch':'fisch',0,0,0,0,s,ff)){FT('schwanz',0,0,-.145*s,wig*2,s,ff);continue;}}
     part(U.sph,0,0,0,0,0,0,.09*s,.07*s,.3*s,c,.15);part(U.box,0,0,-.17*s,0,wig,0,.02,.09*s,.1*s,mulc(c,.8),.1);}}}}}
-function buildChunk(cx,cy,lod){const x0=cx*CH,y0=cy*CH;
- if(x0>=WW){const mb=new MB();for(let ty=y0;ty<Math.min(y0+CH,H);ty++)for(let tx=x0;tx<Math.min(x0+CH,W);tx++)interiorGeo(mb,tx,ty);return{main:upload(mb),water:null};}
- TQ=lod?0:G.settings.quality==='high'?2:G.settings.quality==='mid'?1:0;const mb=new MB(),wm=new MB(),grs=[];mb.nat=MD?MD.natNew():null;mb.bau=MD&&MD.bauNew?MD.bauNew(!lod):null;wm.mat=2;if(!lod){FISHK=cx+','+cy;FISHM.set(FISHK,[]);}else FISHK=null;const gq=lod?0:G.settings.quality==='high'?4:G.settings.quality==='mid'?2:0;const x1=Math.min(x0+CH,WW),y1=Math.min(y0+CH,H);const VWd=x1-x0+1,vp=[],vn=[],vc=[],vo=[];
- for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){vp.push(ht(x,y));vn.push(vNorm(x,y));vc.push(vCol(x,y));vo.push(lod?0:vAO(x,y));}
+// Baut einen Block in kleinen Schritten: nach jeder Zeile und jedem Gebäude ist eine Pause möglich (siehe gelaende)
+function* blockBau(cx,cy,lod){const x0=cx*CH,y0=cy*CH;
+ TQ=lod?0:G.settings.quality==='high'?2:G.settings.quality==='mid'?1:0;const mb=new MB(1),wm=new MB(),grs=[];mb.nat=MD?MD.natNew():null;mb.bau=MD&&MD.bauNew?MD.bauNew(!lod):null;wm.mat=2;if(!lod){FISHK='~'+cx+','+cy;FISHM.set(FISHK,[]);}else FISHK=null;const gq=lod?0:G.settings.quality==='high'?4:G.settings.quality==='mid'?2:0;const x1=Math.min(x0+CH,WW),y1=Math.min(y0+CH,H);const VWd=x1-x0+1,vp=[],vn=[],vc=[],vo=[];
+ for(let y=y0;y<=y1;y++){if(y&1)yield;for(let x=x0;x<=x1;x++){vp.push(ht(x,y));vn.push(vNorm(x,y));vc.push(vCol(x,y));vo.push(lod?0:vAO(x,y));}}
  const I=(x,y)=>(y-y0)*VWd+(x-x0),up=[0,1,0],SD=lod?1:G.settings.quality==='low'?2:3;const tcol=(px,pz)=>{const jx=(h2(Math.floor(px*7),Math.floor(pz*7),71)-.5)*.55,jz=(h2(Math.floor(px*7),Math.floor(pz*7),72)-.5)*.55;const sx=Math.max(0,Math.min(WW-1,Math.floor(px+jx))),sz=Math.max(0,Math.min(H-1,Math.floor(pz+jz)));const tt=G.floorAt(sx,sz);return groundCol(liquid(tt)?T.SAND:tt,G.biome(sx,sz),h2(sx,sz,11));};
  const lerp3=(a,b,c,d,u,v)=>[0,1,2].map(i=>a[i]*(1-u)*(1-v)+b[i]*u*(1-v)+c[i]*(1-u)*v+d[i]*u*v);
- for(let ty=y0;ty<y1;ty++)for(let tx=x0;tx<x1;tx++){const a=I(tx,ty),b=I(tx+1,ty),c=I(tx,ty+1),d=I(tx+1,ty+1);
+ for(let ty=y0;ty<y1;ty++)for(let tx=x0;tx<x1;tx++){if((tx&3)===0)yield;const a=I(tx,ty),b=I(tx+1,ty),c=I(tx,ty+1),d=I(tx+1,ty+1);
   const pts=[];for(let j=0;j<=SD;j++)for(let i=0;i<=SD;i++){const u=i/SD,v=j/SD;const h=vp[a]*(1-u)*(1-v)+vp[b]*u*(1-v)+vp[c]*(1-u)*v+vp[d]*u*v;const n=norm(lerp3(vn[a],vn[b],vn[c],vn[d],u,v));const k=.93+h2(tx*SD+i,ty*SD+j,57)*.14;const cl=lerp3(vc[a],vc[b],vc[c],vc[d],u,v),ct=tcol(tx+u,ty+v);const col=[0,1,2].map(q=>(cl[q]*.3+ct[q]*.7)*k);const ao=vo[a]*(1-u)*(1-v)+vo[b]*u*(1-v)+vo[c]*(1-u)*v+vo[d]*u*v;pts.push([[tx+u,h,ty+v],n,col,ao]);}
   // v68: Verdeckung (AO) steckt im Nachkomma-Anteil der Material-ID (1.00–1.45), damit kein neues Vertex-Attribut nötig ist
   const tv=p=>{mb.mat=1+p[3];mb.v(p[0],p[1],p[2]);};for(let j=0;j<SD;j++)for(let i=0;i<SD;i++){const p=pts[j*(SD+1)+i],q=pts[j*(SD+1)+i+1],r=pts[(j+1)*(SD+1)+i],w=pts[(j+1)*(SD+1)+i+1];tv(p);tv(q);tv(w);tv(p);tv(w);tv(r);}mb.mat=0;
@@ -989,10 +993,31 @@ function buildChunk(cx,cy,lod){const x0=cx*CH,y0=cy*CH;
    if(nw){const P=(x,y)=>[x,hv(x,y)-.15,y],col=watCol(tx,ty);wm.triV(P(tx,ty),P(tx+1,ty),P(tx+1,ty+1),up,up,up,col);wm.triV(P(tx,ty),P(tx+1,ty+1),P(tx,ty+1),up,up,up,col);}}
   if(liquid(t)){const lava=t===T.LAVA,P=(x,y)=>[x,hv(x,y)-.15,y],r=h2(tx,ty,9);const col=mulc(lava?[2,.7,.18]:watCol(tx,ty),.95+r*.1);const tg=lava?mb:wm;if(lava)mb.mat=4;tg.triV(P(tx,ty),P(tx+1,ty),P(tx+1,ty+1),up,up,up,col);tg.triV(P(tx,ty),P(tx+1,ty+1),P(tx,ty+1),up,up,up,col);mb.mat=0;}if(t===T.WATER&&!lod)waterDeco(mb,tx,ty);
   if(!liquid(t)||t===T.BRIDGE)objGeo(mb,tx,ty,t);const dv=!lod&&G.decoAt?G.decoAt(tx,ty):0;if(dv)decoGeo(mb,tx,ty,dv);}
- for(const b of G.BUILD)if(Math.floor(b.x/CH)===cx&&Math.floor(b.y/CH)===cy)buildingGeo(mb,b);
- {const L=G.VIDX&&G.VIDX.get(cx+','+cy);if(L)for(const it of L){const S=G.SHP[G.FDECO[it.i].sh];furnGeo(mb,it.i,it.x,it.y,groundH(it.x+S.w/2,it.y+S.h/2));}}
- if(mb.nat){grs.sort((a,b)=>h2(a[0]*97|0,a[2]*89|0,5)-h2(b[0]*97|0,b[2]*89|0,5));for(const g of grs)NT(mb,'gras',...g);}
- FISHK=null;return{main:upload(mb),water:upload(wm),nat:mb.nat?MD.natEnd(mb.nat):null,bau:mb.bau?MD.bauEnd(mb.bau):null,furn:fEnd(mb)};}
+ for(const b of G.BUILD)if(Math.floor(b.x/CH)===cx&&Math.floor(b.y/CH)===cy){yield;buildingGeo(mb,b);}
+ {const L=G.VIDX&&G.VIDX.get(cx+','+cy);if(L)for(const it of L){yield;const S=G.SHP[G.FDECO[it.i].sh];furnGeo(mb,it.i,it.x,it.y,groundH(it.x+S.w/2,it.y+S.h/2));}}
+ yield;if(mb.nat){grs.sort((a,b)=>h2(a[0]*97|0,a[2]*89|0,5)-h2(b[0]*97|0,b[2]*89|0,5));for(const g of grs)NT(mb,'gras',...g);}
+ if(!lod){FISHM.set(cx+','+cy,FISHM.get(FISHK));FISHM.delete(FISHK);}FISHK=null;
+ yield;const o={main:upload(mb),water:upload(wm)};mb.zurueck();yield;o.nat=mb.nat?MD.natEnd(mb.nat):null;yield;o.bau=mb.bau?MD.bauEnd(mb.bau):null;yield;o.furn=fEnd(mb);return o;}
+// ---------- Gelände vorausschauend laden ----------
+// Je Bild wird höchstens ein paar Millisekunden gebaut (bau = angefangener Block), der nächste Block zuerst. Danach folgt der Ring außerhalb des Bildes, damit beim Laufen und Umdrehen alles schon da ist.
+// Geänderte Blöcke (alt) bleiben sichtbar, bis ihr Ersatz fertig ist. Weggeräumt wird nach Entfernung, nicht nach Blickrichtung.
+let bau=null;
+function blockFrei(ch){for(const m of [ch.main,ch.water,ch.gh])if(m)gl.deleteBuffer(m.buf);if(ch.nat)MD.natFree(ch.nat);if(ch.bau)MD.bauFree(ch.bau);fFree(ch.furn);}
+function blockAnfang(cx,cy,lod){bau={key:(lod?'f':'')+cx+','+cy,cx,cy,g:blockBau(cx,cy,lod?1:0),fk:null,tq:TQ};}
+function blockWeiter(bis){do{TQ=bau.tq;FISHK=bau.fk;const s=bau.g.next();bau.tq=TQ;bau.fk=FISHK;FISHK=null;
+  if(s.done){const v=chunks.get(bau.key);if(v)blockFrei(v);const n=s.value;n.used=performance.now();n.cx=bau.cx;n.cy=bau.cy;chunks.set(bau.key,n);bau=null;return true;}}while(performance.now()<bis);return false;}
+// c = sichtbare Blöcke [cx,cy,Abstand,vereinfacht], rund = übrige im Umkreis, beide nach Abstand sortiert. Ergebnis: Zahl der sofort gebauten Blöcke
+function gelaende(c,rund,lim){const fehlt=e=>{const v=chunks.get((e[3]?'f':'')+e[0]+','+e[1])||e[3]&&chunks.get(e[0]+','+e[1]);return !v||v.alt;};let sofort=0,offen=0,erst=null;
+ for(const e of c){const k=e[0]+','+e[1],da=chunks.has(k)||chunks.has('f'+k);if(da&&!fehlt(e))continue;
+  if(!da&&e[2]<fogFar*.8&&sofort<lim){if(!bau||bau.key!==(e[3]?'f':'')+k)blockAnfang(e[0],e[1],e[3]);blockWeiter(Infinity);sofort++;continue;}
+  if(!da)offen++;if(!erst)erst=e;}
+ R._offen=offen;if(sofort)return sofort;
+ const bis=performance.now()+(offen?4:erst?3:2);if(!erst)erst=rund.find(fehlt);
+ // Ein angefangener Block wird zu Ende gebaut, außer etwas Sichtbares fehlt ganz und er selbst liegt nicht im Bild
+ if(bau&&offen&&!c.some(e=>e[0]===bau.cx&&e[1]===bau.cy))bau=null;
+ if(!bau&&erst)blockAnfang(erst[0],erst[1],erst[3]);if(bau)blockWeiter(bis);return 0;}
+// Nach dem Laden neuer Modelle: alles neu bauen, das Alte bleibt bis dahin stehen
+R.erneuern=()=>{for(const ch of chunks.values())ch.alt=true;bau=null;};
 let B=null;
 let CM=0,CMA=null,DMO=0,lastMO=-1;
 function near(c,s){if(!s)return false;const k=(c[0]+c[1]+c[2])/((s[0]+s[1]+s[2])||1);if(k<.4||k>1.5)return false;return Math.abs(c[0]/k-s[0])<.07&&Math.abs(c[1]/k-s[1])<.07&&Math.abs(c[2]/k-s[2])<.07;}
@@ -1623,18 +1648,20 @@ R.render=function(){if(!gl||R.lost)return;const P=G.P;if(++bildNr%600===0)haltun
  // Liegt eine Kugel um den Fußpunkt (Rand m plus 3 m für Höhe, Ausholen und Umhang) im Bild oder, beim Zeichnen der Schatten, in der Schattenkarte?
  const vis=(wx,wz,m)=>visGrob(wx,wz,m)&&!aussen(SP?UVAL.uSVPs:VP,wx,groundH(wx,wz)+1,wz,m+3,SP);
  if(MD)MD.frei=inRoom||P.dead?null:[px,py,pz,fp?-1:2.4+(G.camTilt==null?0:Math.max(0,.893-G.camTilt)*5)];
+ // Welche Kachelblöcke liegen im Bild, welche ringsum?
+ const cand=[];if(!inRoom){const mx=fp?camE[0]:camT[0]-Math.sin(G.camRot||0)*4,mz=fp?camE[2]:camT[2]-Math.cos(G.camRot||0)*4,ccx=mx/CH,ccz=mz/CH,weit=fogFar+CH*1.5,rad=weit/CH+1,rund=[],fern=fogFar*1.15+CH*2.6,jetzt=performance.now();
+  for(let cy=Math.floor(ccz-rad);cy<=Math.ceil(ccz+rad);cy++)for(let cx=Math.floor(ccx-rad);cx<=Math.ceil(ccx+rad);cx++){if(cx<0||cy<0||cx*CH>=WW||cy*CH>=H)continue;const dd=Math.hypot((cx+.5)*CH-mx,(cy+.5)*CH-mz);if(dd>weit)continue;const e=[cx,cy,dd,fp&&dd>CH*(q==='high'?2.4:1.6)];if(dd<=fogFar+CH*.7&&inView(cx,cy))cand.push(e);else rund.push(e);}
+  const nah=(a,b)=>a[2]-b[2];cand.sort(nah);rund.sort(nah);R._built=gelaende(cand,rund,G.laedt?6:chunks.size<4?8:fp?2:1);
+  for(const [k,ch] of chunks)if(jetzt-ch.used>3000&&(Math.hypot((ch.cx+.5)*CH-mx,(ch.cy+.5)*CH-mz)>fern||k[0]==='f'&&chunks.has(k.slice(1)))){blockFrei(ch);chunks.delete(k);}}
  let CUTV=null;const scene=()=>{
  // Chunks
- const nowMs=performance.now();let built=0,builtG=0;const waters=[],boden=[];let cutA=null;if(inRoom){if(!SP)gl.uniform1f(L.uStat,1);if(G.room.long)drawLong(G.room,fp?camE[0]:camT[0],fp?camE[2]:camT[2],Math.min(22,fogFar+2));else{const rm=roomMesh(G.room);if(rm){draw(rm,I4,WHITE,1,0);fDraw(rm.furn);}}if(!SP)R._built=built+builtG;if(!SP)gl.uniform1f(L.uStat,0);}const ccx=fp?camE[0]/CH:(camT[0]-Math.sin(G.camRot||0)*4)/CH,ccz=fp?camE[2]/CH:(camT[2]-Math.cos(G.camRot||0)*4)/CH,rad=inRoom?-99:(fogFar+14)/CH;
- const cand=[];for(let cy=Math.floor(ccz-rad);cy<=Math.ceil(ccz+rad);cy++)for(let cx=Math.floor(ccx-rad);cx<=Math.ceil(ccx+rad);cx++){if(cx<0||cy<0||cx*CH>=W||cy*CH>=H)continue;if((cx*CH>=WW)!==inRoom)continue;const dx=(cx+.5)*CH-ccx*CH,dz=(cy+.5)*CH-ccz*CH,dd=Math.hypot(dx,dz);if(dd>fogFar+CH*.7)continue;if(!inView(cx,cy))continue;cand.push([cx,cy,dd]);}
- cand.sort((a,b)=>a[2]-b[2]);if(!SP)gl.uniform1f(L.uStat,1);if(!SP&&L.uCut){if(!fp&&G.P&&!G.P.dead&&!R.noCut){const px0=G.P.x/TILE,pz0=G.P.y/TILE,py0=groundH(px0,pz0)+.9,m=VP;const cx=m[0]*px0+m[4]*py0+m[8]*pz0+m[12],cy=m[1]*px0+m[5]*py0+m[9]*pz0+m[13],cw=m[3]*px0+m[7]*py0+m[11]*pz0+m[15];if(cw>0){CUTV={c:[(cx/cw*.5+.5)*cv.width,(cy/cw*.5+.5)*cv.height,cv.height*.088,cw-.35],y:py0-.15};const dpl=Math.hypot(px0-camE[0],py0-camE[1],pz0-camE[2]);cutA=CUTV.c;/* v24: Bildtiefe statt Abstand – zuverlässig auch bei vielen Bäumen */gl.uniform1f(L.uCutY,py0-.15);}}}const lim=chunks.size<4?8:fp?2:1;
- for(const [cx,cy,dd] of cand){const key=cx+','+cy,far=fp&&!inRoom&&dd>CH*(q==='high'?2.4:1.6);let ch=chunks.get(key);
-  if(far&&!ch){const fk2='f'+key;ch=chunks.get(fk2);if(!ch){if(built>=lim)continue;ch=buildChunk(cx,cy,1);chunks.set(fk2,ch);built++;}}
-  else if(!ch){if(built>=lim){const f2=chunks.get('f'+key);if(f2){f2.used=nowMs;if(SP)draw(f2.main,I4,WHITE,1,0);else boden.push(f2.main);if(f2.nat)MD.natDraw(f2.nat,dd,SP);if(f2.bau)MD.bauDraw(f2.bau);fDraw(f2.furn);if(f2.water&&!SP)waters.push(f2.water);}continue;}ch=buildChunk(cx,cy);chunks.set(key,ch);built++;}
+ const nowMs=performance.now();let builtG=0;const waters=[],boden=[];let cutA=null;if(inRoom){if(!SP)gl.uniform1f(L.uStat,1);if(G.room.long)drawLong(G.room,fp?camE[0]:camT[0],fp?camE[2]:camT[2],Math.min(22,fogFar+2));else{const rm=roomMesh(G.room);if(rm){draw(rm,I4,WHITE,1,0);fDraw(rm.furn);}}if(!SP){R._built=0;R._offen=0;}if(!SP)gl.uniform1f(L.uStat,0);}
+if(!SP)gl.uniform1f(L.uStat,1);if(!SP&&L.uCut){if(!fp&&G.P&&!G.P.dead&&!R.noCut){const px0=G.P.x/TILE,pz0=G.P.y/TILE,py0=groundH(px0,pz0)+.9,m=VP;const cx=m[0]*px0+m[4]*py0+m[8]*pz0+m[12],cy=m[1]*px0+m[5]*py0+m[9]*pz0+m[13],cw=m[3]*px0+m[7]*py0+m[11]*pz0+m[15];if(cw>0){CUTV={c:[(cx/cw*.5+.5)*cv.width,(cy/cw*.5+.5)*cv.height,cv.height*.088,cw-.35],y:py0-.15};const dpl=Math.hypot(px0-camE[0],py0-camE[1],pz0-camE[2]);cutA=CUTV.c;/* v24: Bildtiefe statt Abstand – zuverlässig auch bei vielen Bäumen */gl.uniform1f(L.uCutY,py0-.15);}}}
+ for(const [cx,cy,dd,far] of cand){const key=cx+','+cy,ch=chunks.get(key)||chunks.get('f'+key);if(!ch)continue;
   ch.used=nowMs;if(SP)draw(ch.main,I4,WHITE,1,0);else boden.push(ch.main);if(ch.nat)MD.natDraw(ch.nat,dd,SP);if(ch.bau)MD.bauDraw(ch.bau,null,SP||dd>(fp?20:17));fDraw(ch.furn);if(ch.water&&!SP)waters.push(ch.water);if(fp&&!SP&&q!=='low'&&!inRoom&&!far&&!ch.nat){const gdx=(cx+.5)*CH-camE[0],gdz=(cy+.5)*CH-camE[2];if(gdx*gdx+gdz*gdz<(CH*1.6)*(CH*1.6)){if(ch.gh===undefined&&builtG<1){ch.gh=buildGrassHi(cx,cy);builtG++;}if(ch.gh)boden.push(ch.gh);}}}
  if(!SP)gl.uniform1f(L.uStat,0);
  if(!inRoom)zeichneBaeume(vis,SP);
- if(!SP)for(const [k2,ch] of chunks)if(nowMs-ch.used>3000){if(ch.main)gl.deleteBuffer(ch.main.buf);if(ch.water)gl.deleteBuffer(ch.water.buf);if(ch.gh)gl.deleteBuffer(ch.gh.buf);if(ch.nat)MD.natFree(ch.nat);if(ch.bau)MD.bauFree(ch.bau);fFree(ch.furn);chunks.delete(k2);}else if(ch.gh&&!fp){gl.deleteBuffer(ch.gh.buf);ch.gh=undefined;}
+ if(!SP&&!fp)for(const ch of chunks.values())if(ch.gh){gl.deleteBuffer(ch.gh.buf);ch.gh=undefined;}
  // Dynamische Weltobjekte
  if(!G.room&&!SP)drawFish(vis);
  if(G.room&&G.room.zrect){const r=G.room;for(let k=0;k<r.zrect.length;k++){if(r.revM&(1<<k))continue;const z=r.zrect[k];const x0=r.x0+z.x0-.45,x1=r.x0+z.x1+1.45,z0=r.y0+z.y0-.45,z1=r.y0+z.y1+1.45;B=mTRS((x0+x1)/2,2.26,(z0+z1)/2,0,0,0,1,1,1);part(U.box,0,0,0,0,0,0,x1-x0,.12,z1-z0,[0,0,0]);}}
@@ -1767,7 +1794,7 @@ function hazPut(h,e,geo){const gh=(px,py)=>{const x=px/TILE,z=py/TILE;return[x,g
   for(let i=0;i<nu;i++)for(let j=0;j<nv;j++)q(fill,F(i/nu,j/nv),F((i+1)/nu,j/nv),F((i+1)/nu,(j+1)/nv),F(i/nu,(j+1)/nv));
   for(let i=0;i<nu;i++){q(rim,F(i/nu,1-sv),F((i+1)/nu,1-sv),F((i+1)/nu,1),F(i/nu,1));if(h.k==='line'||h.r0>0)q(rim,F(i/nu,0),F((i+1)/nu,0),F((i+1)/nu,sv),F(i/nu,sv));}
   if(!full)for(let j=0;j<nv;j++){q(rim,F(0,j/nv),F(su,j/nv),F(su,(j+1)/nv),F(0,(j+1)/nv));q(rim,F(1-su,j/nv),F(1,j/nv),F(1,(j+1)/nv),F(1-su,(j+1)/nv));}}
- for(const [k,mb] of [['f',fill],['r',rim]]){let g=e[k];if(!g)g=e[k]={buf:gl.createBuffer(),n:0};gl.bindBuffer(gl.ARRAY_BUFFER,g.buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(mb.a),h.up?gl.DYNAMIC_DRAW:gl.STATIC_DRAW);g.n=mb.a.length/10;}e.key=geo;}
+ for(const [k,mb] of [['f',fill],['r',rim]]){let g=e[k];if(!g)g=e[k]={buf:gl.createBuffer(),n:0};gl.bindBuffer(gl.ARRAY_BUFFER,g.buf);gl.bufferData(gl.ARRAY_BUFFER,mb.a.subarray(0,mb.n),h.up?gl.DYNAMIC_DRAW:gl.STATIC_DRAW);g.n=mb.n/10;}e.key=geo;}
 // Einzelne Effektform zeichnen (Liste siehe G.hazFx in angriffe.js und G.prFx in gegner.js); weiche Flecken sammelt PF
 const prQ=[];
 function fxPrim(f,PF){const x=f[1]/TILE,z=f[2]/TILE,y=groundH(x,z);
@@ -1896,5 +1923,5 @@ R.preview=function(cv2,o){if(!gl||R.lost||!R.ok||!U.sph)return false;const w=cv2
   const sp=SP;SP=false;NOLOD=true;try{drawChar(X*TILE,Zc*TILE,o);if(MD)MD.flush(false);}finally{NOLOD=false;}SP=sp;
   gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,pvBuf);const d=pvImg.data,row=w*4;for(let y=0;y<h;y++)d.set(pvBuf.subarray((h-1-y)*row,(h-y)*row),y*row);g2.setTransform(1,0,0,1,0,0);g2.clearRect(0,0,w,h);g2.putImageData(pvImg,0,0);
  }catch(e){console.warn(e);return false;}finally{gl.bindFramebuffer(gl.FRAMEBUFFER,null);if(cv)gl.viewport(0,0,cv.width,cv.height);}return true;};
-R.dispose=function(){for(const [k,ch] of chunks){if(gl){if(ch.main)gl.deleteBuffer(ch.main.buf);if(ch.water)gl.deleteBuffer(ch.water.buf);if(ch.nat)MD.natFree(ch.nat);if(ch.bau)MD.bauFree(ch.bau);fFree(ch.furn);}}chunks.clear();};
+R.dispose=function(){if(gl)for(const ch of chunks.values())blockFrei(ch);chunks.clear();bau=null;};
 })();
