@@ -843,6 +843,48 @@ def modelle(R, N, M, K):
     T['waffe/bow'] = lambda: icon(lambda: A.bow_icon(False), 'chest', (0, 0, -.72 * .29), .29, A, (0, -90, 0))
     T['waffe/longbow'] = lambda: icon(lambda: A.bow_icon(True), 'chest', (0, 0, -.42 * .33), .33, A, (0, -90, 0))
 
+    def waffe(name, fn, loc, s, dreh=180, flach=False, **k):
+        """Waffe aus dem Icon: kleine Dateien je Art, damit nur das Nötige geladen wird; Stahl und Eisen einfärbbar, Griff an den Ursprung, Spitze nach unten"""
+        class Lose:                              # echte Gruppen behalten, nur die Icon-Drehung (hold) weglassen
+            group = staticmethod(R.group)
+
+        def bau():
+            alt = A.steel, A.iron, A.hold
+            A.steel = A.iron = lambda n='stahl', *a: blech('m1_' + n)
+            A.hold = lambda ob, *a, **q: R.group(ob, (0, 0, 0), (0, 0, 0), 1)
+            try:
+                icon(fn, 'chest', loc, s, Lose, (0, 0, dreh) if flach else (180, 0, dreh - 180), **k)
+            finally:
+                A.steel, A.iron, A.hold = alt
+        T[name] = bau
+    waffe('waffe/dagger', A.dagger, (0, -.116, 0), .24)
+    waffe('gross/greatsword', A.greatsword, (0, -.25, 0), .38)
+    waffe('stange/spear', A.spear, (0, -.42, 0), .45)
+    waffe('stange/halberd', A.halberd, (0, -.42, 0), .45)
+    waffe('stange/scythe', A.scythe, (0, -.75, 0), .50)
+    waffe('wucht/mace', A.mace, (0, -.32, 0), .28)
+    waffe('wucht/warhammer', A.warhammer, (0, -.48, 0), .40)
+    waffe('stange/axe', A.battleaxe, (0, -.40, 0), .34)
+    waffe('gross/crossbow', A.crossbow, (0, -.30, 0), .31, flach=True)
+    kette = ('glied', 'kugel', 'dorn')           # Kugel und Kette sind ein eigenes Teil, damit sie pendeln
+    waffe('wucht/flail', A.flail, (0, -.45, 0), .32, weg=kette)
+    waffe('wucht/kugel', A.flail, (0, -.45, 0), .32, 180 - 41.3, weg=('schaft', 'griff', 'kappe', 'stange', 'pole'))
+    for k in ('feuer', 'frost', 'sturm', 'licht'):
+        waffe('buch/tome' + {'feuer': 'fire', 'frost': 'frost', 'sturm': 'storm', 'licht': 'light'}[k], lambda k=k: A.tome(k), (0, -.05, 0), .19, natur=('stein',))
+
+    # ================================================================ Krone
+    def krone():
+        L, S_ = (0, KOPF[1] + .100, KOPF[2] + .010), (.112, .098, .134)
+        icon(R.crown, 'head', L, S_, R, natur=('rubin', 'saphir'), weg=('reif',))
+
+        def band(u, v):                      # Reif mit genau einem Punkt je Zacke und Tal, damit die Kugeln aufsitzen
+            k = abs((u * 8) % 1 - .5) * 2
+            y = -.62 + v * (.62 + .12 + .72 * k ** 1.7)
+            q = .92 + .16 * (y + .62)
+            return tuple(L[n] + S_[n] * c for n, c in enumerate((q * math.cos(u * TAU), y, q * math.sin(u * TAU))))
+        kn(solid(grid('zacken', band, 65, 5, R.gold(), raw=True), .004, 1), 'head')
+    T['hut/krone'] = krone
+
     # ================================================================ Umhang: Schultern bis Waden, hinten in Falten
     def umhang():
         m, b = stoff(), br()

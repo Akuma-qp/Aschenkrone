@@ -321,7 +321,7 @@ G.lookDraw=lookDraw;
 function playerLook(){const o=playerLook0();try{lookBySet(o);lookTeile(o);}catch(e){}return o;}
 // Teile mit eigenem 3D-Modell (ruestung3d.js): [Set, Farbe] je Platz. Einfärbung wie das Icon im Inventar
 function lookTeile(o){const eq=G.P.eq,rs={};let n=0;if(eq.chest&&eq.chest.name==='Leinenhemd')o.plate=null;
- for(const s of ['helm','chest','legs','boots']){const t=eq[s];if(t&&t.name!=='Leinenhemd'&&t.set&&t.kind!=='crown'){const S=G.SETS[t.set],[c,k]=G.artTint(t);const a=s==='chest'&&G.artGear(t);rs[s]=[a==='pelzmantel'?'pelz':a==='langmantel'&&t.set!=='pestarzt'?'nomade':a==='robe'?'heiler':t.set,S.mat!=='metal'?c||S.c:c?mixC(G.METAL[2],c,k):armCol(t)];n++;}}if(n)o.rs=rs;}
+ for(const s of ['helm','chest','legs','boots']){const t=eq[s];if(t&&t.kind==='crown'){rs[s]=['krone'];n++;}else if(t&&t.name!=='Leinenhemd'&&t.set){const S=G.SETS[t.set],[c,k]=G.artTint(t);const a=s==='chest'&&G.artGear(t);rs[s]=[a==='pelzmantel'?'pelz':a==='langmantel'&&t.set!=='pestarzt'?'nomade':a==='robe'?'heiler':t.set,S.mat!=='metal'?c||S.c:c?mixC(G.METAL[2],c,k):armCol(t)];n++;}}if(n)o.rs=rs;}
 const ROBE_SETS={heiler:1,magier:1,nekromant:1,wasserpr:1,hitze:1},COAT_SETS={pelz:'#efe6d0',nomade:'#c8a878',rabenjaeger:null,pestarzt:null},PLATE_SETS={ritter:1,waechter:1,dornritter:1,grabwacht:1,unsterblich:1};
 function lookBySet(o){const eq=G.P.eq,ch=eq.chest,hm=eq.helm,lg=eq.legs;const cs=ch&&ch.set;
  if(cs){const col=armCol(ch);o.plate=null;o.dress=false;o.robe=false;o.coat=null;

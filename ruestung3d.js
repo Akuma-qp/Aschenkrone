@@ -22,10 +22,11 @@ const LEDER={legs:'waldlaeufer_legs',boots:'waldlaeufer_boots'},SATZ={
  rabenjaeger:{helm:'mor_maske',chest:'mantel_chest mor_federn',...LEDER},
  grabwacht:{helm:'ritter_helm',chest:'ritter_chest waechter_chest',legs:'ritter_legs',boots:'ritter_boots'},
  pestarzt:{helm:'mor_maske',chest:'mantel_chest',...LEDER},
- nekromant:{helm:'mor_knochen',chest:'robe_chest',legs:'rock_legs',boots:'waldlaeufer_boots'}};
+ nekromant:{helm:'mor_knochen',chest:'robe_chest',legs:'rock_legs',boots:'waldlaeufer_boots'},
+ krone:{helm:'hut_krone'}};
 
 // Welche alten Merkmale ein Teil ersetzt und welche Körperteile darunter verschwinden
-const ERSATZ={helm:['helm','hood','hat','witch','turban','beak','beakHat','diadem','boneCrown','nemes'],chest:['plate','coat','feath','robe','dress','skirt','collar'],legs:['dress','skirt'],boots:[],cape:['cape']};
+const ERSATZ={helm:['crown','helm','hood','hat','witch','turban','beak','beakHat','diadem','boneCrown','nemes'],chest:['plate','coat','feath','robe','dress','skirt','collar'],legs:['dress','skirt'],boots:[],cape:['cape']};
 const WEG={ritter_helm:['head','eyes'],ritter_chest:['hands','tunika','borte','guertel','schnalle','beutel'],ritter_boots:['stiefel'],waldlaeufer_chest:['borte','guertel','schnalle','beutel'],waldlaeufer_boots:['stiefel'],waldlaeufer_legs:['hose'],robe_chest:['tunika','hose','borte','guertel','schnalle','beutel'],pelz_chest:['tunika','borte','guertel','schnalle','beutel'],pelz_boots:['stiefel'],mantel_chest:['tunika','borte','guertel','schnalle','beutel'],schuppen_chest:['tunika','borte','guertel','schnalle','beutel'],
  sah_kragen:['borte'],sah_sandalen:['stiefel'],rock_legs:['hose','guertel','schnalle','beutel']};
 const KOERPER=['head','hands','eyes','tunika','borte','hose','stiefel','guertel','schnalle','beutel'],OHNE_HAAR={ritter_helm:1,mor_maske:1};
@@ -41,7 +42,7 @@ function hutHaar(n,k){const z=n+'|'+k;if(M.data[z])return z;const d=M.data[n],we
 let wo=null,wk=null;
 // Unter Kleid und langer Robe sieht man die Hose nicht, sie würde beim Laufen nur durchstechen.
 // Teile dieser Figur: [[Modellname, Farbe, Platz, Datei], …] oder null, wenn etwas fehlt
-function teile(o){if(wo===o)return wk;wo=o;wk=null;const rs=o.rs;if(!rs&&!o.cape||!M.on)return null;const L=[],kleid=!(rs&&(rs.chest||rs.legs&&(SATZ[rs.legs[0]]||{}).legs==='rock_legs'))&&(o.dress||o.skirt),lang=rs&&rs.chest&&(SATZ[rs.chest[0]]||{}).chest==='robe_chest';if(o.robe&&!(rs&&rs.chest))return null;
+function teile(o){if(wo===o)return wk;wo=o;wk=null;const rs=o.crown&&!(o.rs&&o.rs.helm)?Object.assign({},o.rs,{helm:['krone']}):o.rs;if(!rs&&!o.cape||!M.on)return null;const L=[],kleid=!(rs&&(rs.chest||rs.legs&&(SATZ[rs.legs[0]]||{}).legs==='rock_legs'))&&(o.dress||o.skirt),lang=rs&&rs.chest&&(SATZ[rs.chest[0]]||{}).chest==='robe_chest';if(o.robe&&!(rs&&rs.chest))return null;
  for(const s of ['helm','chest','legs','boots']){const t=rs&&rs[s];if(!t||s==='legs'&&(kleid||lang))continue;const q=SATZ[t[0]];if(!q)return null;for(const m of q[s].split(' '))L.push([m,t[1],s,DATEI(m.split('_')[0],o)]);}
  if(o.cape)L.push(['umhang_cape',o.cape,'cape',DATEI('umhang',o)]);let da=1;for(const t of L)if(!M.want(t[3]))da=0;return wk=da&&L.length?L:null;}
 const ohne=(o,L)=>{const q=Object.assign({},o);for(const t of L)for(const k of ERSATZ[t[2]])q[k]=null;return q;};
@@ -56,5 +57,10 @@ M.char=function(o,W,s,px){const L=teile(o);if(!L)return char0(o,W,s,px);const ws
  return ws;};
 // Waffe in der Hand: starr, W = Lage der Hand (Griff im Ursprung, Klinge nach unten). false = alte Form
 const STARR=new Float32Array(228);for(let i=0;i<19;i++)for(let k=0;k<3;k++)STARR[i*12+k*5]=1;
-M.waffe=(kind,W,c)=>{if(kind!=='sword'&&kind!=='bow'&&kind!=='longbow'||!M.on||!M.want('rs_waffe_m'))return false;const f=kind==='sword'&&c?api.C(c):W1,T=new Float32Array(30).fill(1);T.set([.72,.66,.60],6);T.set(f.map(v=>.06+v*.64),9);M.queue().push({n:'rs_waffe_m',M:Float32Array.from(W),B:STARR,T,fl:0,rg:[M.data.rs_waffe_m.h.r[kind]],hr:null,T2:null});return true;};
+const WAFFE={sword:'waffe',bow:'waffe',longbow:'waffe',dagger:'waffe',greatsword:'gross',crossbow:'gross',spear:'stange',halberd:'stange',scythe:'stange',axe:'stange',mace:'wucht',warhammer:'wucht',flail:'wucht',tome_fire:'buch',tome_frost:'buch',tome_storm:'buch',tome_light:'buch'};
+M.waffe=(kind,W,c)=>{const n='rs_'+WAFFE[kind]+'_m';if(!WAFFE[kind]||!M.on||G.settings.quality==='low'||!M.want(n))return false;const f=c&&!/bow$|^tome/.test(kind)||kind==='crossbow'&&c?api.C(c):W1,T=new Float32Array(30).fill(1);T.set([.72,.66,.60],6);T.set(f.map(v=>.06+v*.64),9);
+ const r=M.data[n].h.r,Z=(M,k)=>r[k]&&Q.push({n,M:Float32Array.from(M),B:STARR,T,fl:0,rg:[r[k]],hr:null,T2:null}),Q=M.queue();if(!Z(W,kind.replace('_','')))return false;
+ // Kugel des Morgensterns pendelt am Ende des Stiels
+ if(kind==='flail'){const a=Math.sin(G.time*5)*.3,co=Math.cos(a),si=Math.sin(a),y=-.45,N=Float32Array.from(W);for(let i=0;i<4;i++){const A=W[i],B=W[4+i];N[i]=A*co+B*si;N[4+i]=B*co-A*si;N[12+i]=W[12+i]+A*(si*y)+B*(y-co*y);}Z(N,'kugel');}
+ return true;};
 return M;};

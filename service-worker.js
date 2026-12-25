@@ -2,7 +2,7 @@
 // Mit Internet: holt immer die neueste Version (Updates kommen sofort an).
 // Ohne Internet: startet das Spiel aus dem Speicher.
 // Bei jedem Spiel-Update die Versionsnummer hier um 1 erhöhen.
-const CACHE = 'aschenkrone-v84';
+const CACHE = 'aschenkrone-v85';
 
 const FILES = [
   './',
@@ -105,6 +105,18 @@ const FILES = [
   './modelle/rs_umhang_m.bin',
   './modelle/rs_umhang_m_f.webp',
   './modelle/rs_umhang_m_n.webp',
+  './modelle/rs_buch_m.bin',
+  './modelle/rs_buch_m_f.webp',
+  './modelle/rs_buch_m_n.webp',
+  './modelle/rs_gross_m.bin',
+  './modelle/rs_gross_m_f.webp',
+  './modelle/rs_gross_m_n.webp',
+  './modelle/rs_stange_m.bin',
+  './modelle/rs_stange_m_f.webp',
+  './modelle/rs_stange_m_n.webp',
+  './modelle/rs_wucht_m.bin',
+  './modelle/rs_wucht_m_f.webp',
+  './modelle/rs_wucht_m_n.webp',
   './modelle/rs_waffe_m.bin',
   './modelle/rs_waffe_m_f.webp',
   './modelle/rs_waffe_m_n.webp',
