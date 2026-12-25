@@ -1463,7 +1463,10 @@ function drawMonster3b(m){const rq=m.squash>0?Math.sin(m.squash/.18*Math.PI)*.22
  case'ghost':break;
  }curFl=0;}
 // v59: Staubgeist/Glutgeist – drehender Wirbel aus übereinander liegenden Luftbändern
-function drawDevil(m){const x=m.x/TILE,z=m.y/TILE,y=groundH(x,z),R0=m.r/TILE*1.4,em=(m.var||(m.t&&m.t.var))==='ember';const c1=em?[1,.5,.15]:[.86,.76,.56],c2=em?[1,.8,.3]:[.95,.88,.7];
+function drawDevil(m){const x=m.x/TILE,z=m.y/TILE,y=groundH(x,z),R0=m.r/TILE*1.4,em=(m.var||(m.t&&m.t.var))==='ember';B=mTRS(x,y,z,Math.atan2(m.fx||0,m.fy||1),0,0,1,1,1);
+ if(MD&&MD.wirbel&&MD.wirbel(em?2:1,m,B,em?C(m.c):[.90,.80,.62],R0*2.0,R0*4.3)){// Steine kreisen im Fuß des Wirbels
+  for(let i=0;i<9;i++){const u=((i*.37+G.time*(.10+.02*(i%3)))%1),a=G.time*(4.6-u*1.6)+i*2.4,rr=(.45+u*.9)*R0,s=(.10+.07*((i*7)%4)/3)*R0*(1-u*.4);part(U.rock||U.sph,Math.cos(a)*rr,(.12+u*2.3)*R0,Math.sin(a)*rr,a*1.3,a,i,s*1.5,s,s*1.2,em?[.16,.10,.08]:[.52,.44,.33],0,1);}curFl=0;return;}
+ const c1=em?[1,.5,.15]:[.86,.76,.56],c2=em?[1,.8,.3]:[.95,.88,.7];
  for(let i=0;i<9;i++){const u=i/8,rot=G.time*(4+u*3)+i*.7,rr=(.18+u*.55)*R0,yy=y+u*2.1*R0,wob=Math.sin(G.time*3+i)*.08*R0;B=mTRS(x+wob,yy,z,rot,0,0,1,1,1);
   part(LM('dvR',()=>loftZ([[-.5,0,.02,.02],[-.45,0,.5,.12],[-.1,0,.62,.16],[.3,0,.55,.12],[.5,0,.02,.02]],12)),0,0,0,0,Math.PI/2,0,rr*1.9,rr*1.9,rr*1.1,i%2?c1:c2,em?.6:.08,.55);}
  B=mTRS(x,y+1.5*R0,z,Math.atan2(m.fx||0,m.fy||1),0,0,1,1,1);for(const sd of [-1,1])part(U.sph,sd*.12*R0,0,.42*R0,0,0,0,.09*R0,.06*R0,.05*R0,em?[1,1,.6]:[1,.6,.2],1);if(em){B=mTRS(x,y,z,0,0,0,1,1,1);part(U.sph,0,1.2*R0,0,0,0,0,.55*R0,.6*R0,.55*R0,[1.6,.7,.15],1,.9);part(U.sph,0,1.2*R0,0,0,0,0,.3*R0,.35*R0,.3*R0,[2,1.6,.6],1);for(let i=0;i<6;i++){const a2=G.time*5+i*1.05,fy=((G.time*1.6+i*.17)%1);part(U.cone,Math.cos(a2)*.35*R0,(.4+fy*2)*R0,Math.sin(a2)*.35*R0,0,0,0,.18*R0*(1-fy),.45*R0,.18*R0*(1-fy),[1.5,.6+fy*.4,.1],1,.8*(1-fy));}for(let i=0;i<5;i++){const a2=i*1.256;part(U.rock||U.sph,Math.cos(a2)*.4*R0,.12*R0,Math.sin(a2)*.4*R0,0,a2,0,.22*R0,.16*R0,.2*R0,[.18,.12,.1]);part(U.sph,Math.cos(a2)*.4*R0,.2*R0,Math.sin(a2)*.4*R0,0,0,0,.08*R0,.03*R0,.08*R0,[1.4,.5,.1],1);}}}
@@ -1472,6 +1475,7 @@ function lureExtras(m){const x=m.x/TILE,z=m.y/TILE,y=groundH(x,z),R0=m.r/TILE,b=
  const lx=.45,lz=.45,ly=1.05+Math.sin(G.time*2.5)*.05;part(U.box,lx,ly+.32,lz,0,0,0,.02,.3,.02,[.2,.2,.18]);part(U.cyl,lx,ly-.12,lz,0,0,0,.2,.04,.2,[.18,.16,.12]);part(U.sph,lx,ly,lz,0,0,0,.16,.22,.16,[.6,1.6,.9],1,.85);part(U.cyl,lx,ly+.12,lz,0,0,0,.2,.04,.2,[.18,.16,.12]);part(U.sph,lx,ly,lz,0,0,0,.34,.34,.34,[.4,1,.6],.6,.18);}
 function drawGhost(m){const vr=m.var||(m.t&&m.t.var);if(vr==='dust'||vr==='ember')return drawDevil(m);if(vr==='lure')lureExtras(m);const x=m.x/TILE,z=m.y/TILE,y=groundH(x,z),R0=m.r/TILE,b=Math.sin(G.time*3+m.x*.01)*.08;B=mTRS(x,y,z,Math.atan2(m.fx,m.fy),0,0,1,1,1);curFl=m.hitT>0?1:0;
  if(MD&&MD.geist&&m.type!=='wisp'){const ba=m.type==='banshee',dk=m.t&&m.t.dark;if(MD.geist(ba?'banshee':'geist',m,B,C(m.c),R0*(ba?2.75:2.6),dk?{a:.84,r:.16,au:[2.6,.35,.4],kn:[.8,.78,.74]}:null)){curFl=0;return;}}
+ if(m.type==='wisp'&&MD&&MD.wirbel&&MD.wirbel(0,m,mTRS(x,y+.42+Math.sin(G.time*2+m.x*.01)*.14,z,Math.atan2(m.fx,m.fy),0,0,1,1,1),C(m.c),.50,1.40)){curFl=0;return;}
  if(m.type==='wisp'){const c=C(m.c),t=G.time+m.x*.01,fl=1+Math.sin(t*9)*.08;const hy=y+1.15+Math.sin(t*2)*.18;B=mTRS(x,hy,z,Math.atan2(m.fx,m.fy),0,0,1,1,1);
   for(let i=0;i<5;i++){const k=i/4,sw=Math.sin(t*6+i)*.05*k;part(U.sph,sw,-k*.55,-k*.25,0,0,0,(.42-k*.3)*fl,(.5-k*.25)*fl,(.42-k*.3)*fl,c,1,.22-k*.1);}
   part(U.sph,0,.05,0,0,0,0,.34*fl,.46*fl,.32*fl,mulc(c,1.3),1,.5);part(U.cone,Math.sin(t*7)*.03,.22,0,0,0,Math.sin(t*5)*.2,.26*fl,.45*fl,.24,mulc(c,1.4),1,.45);part(U.cone,Math.sin(t*8+1)*.04,.3,0,0,0,Math.sin(t*6)*.3,.14,.35*fl,.12,[1.6,1.9,1.7],1,.6);

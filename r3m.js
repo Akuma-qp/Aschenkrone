@@ -28,7 +28,7 @@ const MAIN='varying float vF;uniform sampler2D uMF;uniform sampler2D uMN;uniform
  'else if(rg>2.5&&rg<3.5){gs=0.22;gx=26.0;if(tx.r>0.6&&tx.g>0.6){gs=0.9;gx=160.0;}}else if(rg>4.5){gs=0.9;gx=160.0;gem+=l*uShl.w;}else if(uShl.w>1.5){float bk=max(0.0,dot(-V,uSun));wrap=0.45;gem+=l*vec3(1.5,0.75,0.4)*uSunC*(0.35*max(0.0,-dot(n,uSun))+bk*bk*0.8)*sh;}'+
  // Geister und Schleime: durchscheinend, am Rand dichter, nach unten verblassend
  'if(uGh.x>0.0){float fr=1.0-abs(dot(n,V));if(rg>0.5&&rg<2.5){a=clamp(uGh.x+uGh.y*fr*fr,0.0,1.0);gem+=l*uGh.y*(0.06+0.40*fr*fr);if(uGh.w==0.0){gs=0.9;gx=70.0;}}a*=mix(1.0,smoothstep(0.0,1.0,(vW.y-uGh.z)/max(abs(uGh.w),0.01)),step(0.001,uGh.w));}';
-function initGL(g){gl=g;if(M.gesichtWeg)M.gesichtWeg();prog={};LU={};GPU={};ng=null;np={};ix=g.getExtension('ANGLE_instanced_arrays');if(g.getParameter(g.MAX_VERTEX_ATTRIBS)<8||g.getParameter(g.MAX_COMBINED_TEXTURE_IMAGE_UNITS)<16)ix=null;}
+function initGL(g){gl=g;wp={};wvb=null;if(M.gesichtWeg)M.gesichtWeg();prog={};LU={};GPU={};ng=null;np={};ix=g.getExtension('ANGLE_instanced_arrays');if(g.getParameter(g.MAX_VERTEX_ATTRIBS)<8||g.getParameter(g.MAX_COMBINED_TEXTURE_IMAGE_UNITS)<16)ix=null;}
 function getP(q,sh){const k=(sh?'s':'m')+q;if(prog[k]!==undefined)return prog[k];try{const FS=api.fs(q);let f;if(sh)f=api.sfs;else{const i=FS.indexOf('void main()'),j=FS.indexOf('  float ndl=max(');if(i<0||j<0)throw new Error('Shader');f=FS.slice(0,i)+MAIN+FS.slice(j);}
  const mk=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o;};const p=gl.createProgram();gl.attachShader(p,mk(gl.VERTEX_SHADER,sh?VSS:VSM));gl.attachShader(p,mk(gl.FRAGMENT_SHADER,f));['aP','aN','aT','aU','aJ','aW'].forEach((a,i)=>gl.bindAttribLocation(p,i,a));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));
  const n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS),l={};for(let i=0;i<n;i++){const a=gl.getActiveUniform(p,i).name;l[a.replace('[0]','')]=gl.getUniformLocation(p,a);}LU[k]=l;gl.useProgram(p);for(const [u,t] of [['uSh',1],['uD0',5],['uD1',6],['uMF',7],['uMN',8],['uGe',13]])if(l[u])gl.uniform1i(l[u],t);return prog[k]=p;}catch(e){console.error('Modell-Shader',e);M.on=false;return prog[k]=null;}}
@@ -54,7 +54,41 @@ function setU(l,sh){const uv=api.uv;if(sh)gl.uniformMatrix4fv(l.uSVP,false,uv.uS
 M.flush=function(sh,cut){natFlush(sh,cut);let Q=queue;queue=[];if(!sh&&Q.some(e=>e.gh)){for(const e of Q)if(e.gh)gq.push(e);Q=Q.filter(e=>!e.gh);}male(Q,sh);};
 // Durchscheinendes kommt im Transparenz-Durchgang: erst Knochen, Augen und Kern, dann die Hülle (nur ihre vorderste Fläche)
 let gq=[];
-M.flushGh=function(){const Q=gq.concat(queue);gq=[];queue=[];if(!Q.length)return;Q.sort((a,b)=>fern(b.M)-fern(a.M));male(Q,false);};
+M.flushGh=function(){const Q=gq.concat(queue);gq=[];queue=[];if(Q.length){Q.sort((a,b)=>fern(b.M)-fern(a.M));male(Q,false);}wirbelFlush();};
+// ---------- Irrlicht, Staubgeist, Glutgeist: gerechneter Rauch und Flammen auf einer Fläche, die zur Kamera schaut ----------
+// uWi = Art (0 Irrlicht, 1 Staub, 2 Glut), Startwert, Ausholen 0..1, Zeit; uWb = Blickrichtung zur Kamera (x, z), Breite, Höhe
+let wq=[],wp={},wvb=null;
+const WVS='attribute vec2 aP;uniform mat4 uVP;uniform mat4 uSVP;uniform vec3 uW0;uniform vec3 uWr;uniform vec3 uWo;varying vec3 vC;varying vec3 vN;varying vec3 vW;varying float vM;varying vec4 vS;varying vec3 vL;varying vec3 vLN;void main(){vW=uW0+uWr*aP.x+uWo*aP.y;vL=vec3(aP,0.0);vLN=uWr;vN=normalize(cross(uWr,uWo));vC=vec3(1.0);vM=0.0;vS=uSVP*vec4(vW,1.0);gl_Position=uVP*vec4(vW,1.0);}';
+const WFS='uniform vec4 uWi;uniform vec4 uWb;uniform vec3 uWc;float fb(vec2 p){return vn(p)*0.55+vn(p*2.13+7.7)*0.29+vn(p*4.31+3.1)*0.16;}'+
+ 'void main(){vec3 V=normalize(uCam-vW),gem=vec3(0.0),l=vec3(0.0),col,alb=vec3(1.0);float m=7.0,a=0.0,wrap=0.6,gs=0.0,gx=8.0,d=distance(vW,uCam),t=uWi.w,sd=uWi.y,wu=uWi.z;float sh=uSOn>0.5?shadow():1.0;vec3 R=normalize(vLN),F=normalize(vN),n=F;{vec2 q=vL.xy;'+
+ 'if(uWi.x<0.5){'+ // Irrlicht: Flamme mit hellem Kern und einem Gesicht aus Schatten
+ ' float h=q.y,w=(fb(vec2(q.x*1.7+sd,h*2.6-t*1.9))-0.5)*1.25*smoothstep(0.18,1.0,h)+0.10*sin(t*2.1+sd+h*4.0)*h;float x=q.x+w;'+
+ ' float r=0.62*sqrt(clamp(h*2.6,0.0,1.0))*pow(clamp(1.0-h,0.0,1.0),0.75)*(1.0+0.25*wu),k=1.0-smoothstep(0.0,1.0,abs(x)/max(r,0.02));k*=smoothstep(0.0,0.10,h);float e=fb(vec2(x*3.4+sd,h*4.2-t*2.6));'+
+ ' float c0=smoothstep(0.35,1.0,k+0.25*(e-0.5))*smoothstep(0.92,0.25,h);float hl=exp(-dot(vec2(q.x*1.25,(h-0.34)*1.9),vec2(q.x*1.25,(h-0.34)*1.9))*4.2);'+
+ ' gem=uWc*uWc*uWc*(0.55*k*(0.35+1.0*e)+0.40*hl)+vec3(0.70,1.0,0.90)*c0*c0*(0.12+0.75*e*e);a=clamp(k*0.95*(0.25+0.95*e)+c0*0.30+hl*0.30,0.0,0.92);'+
+ ' float fz=uWb.y;if(fz>0.05){vec2 o=vec2((q.x-uWb.x*0.20)/max(fz,0.35),h-0.36);float ey=min(length(vec2((abs(o.x)-0.135),o.y-0.03-0.10*(abs(o.x)-0.135))*vec2(1.0,1.45)),length(vec2(o.x*1.25,o.y+0.115+0.02*wu)*vec2(1.0,0.75-0.30*wu)));float g=(1.0-smoothstep(0.045,0.085,ey))*smoothstep(0.05,0.4,fz);gem*=1.0-0.93*g;l=vec3(0.004,0.02,0.018)*g;a=max(a,g*0.9);}}'+
+ 'else{'+          // Wirbelsäule: vordere und hintere Wand des Trichters laufen gegeneinander
+ ' bool gl=uWi.x>1.5;float h=q.y,cx=(0.13*sin(h*3.6-t*2.3+sd)+0.06*sin(h*8.0-t*4.1))*h,r0=mix(0.17,0.66,pow(h,1.25))*(1.0+0.16*wu);r0+=0.30*exp(-h*13.0);float x=(q.x-cx)/r0,ax=abs(x);'+
+ ' float ex=fb(vec2(h*6.0+sd*3.0,t*1.7+x))*0.5;if(ax<1.5){float th=asin(clamp(x,-0.999,0.999)),sp=t*3.4;float f1=fb(vec2(th*1.5-sp+h*3.2,h*6.5-t*0.9+sd)),f2=fb(vec2(-th*1.5-sp*0.9+h*3.2+5.0,h*6.5-t*0.9+sd+9.0));float str=0.5+0.5*sin((h*17.0-th*1.7+sp*1.5)+f1*4.0);'+
+ ' float D=smoothstep(0.30,0.75,f1*0.75+str*0.25)*0.80+smoothstep(0.32,0.80,f2)*0.34+0.10*ax;D=max(D,0.34+0.20*f1);D*=1.0-smoothstep(0.62,1.12,ax+(ex-0.25)*0.9);D*=smoothstep(1.0,0.72,h+0.35*(f1-0.5))*smoothstep(0.0,0.05,h);n=normalize(R*clamp(x,-0.95,0.95)+F*sqrt(max(0.06,1.0-min(x*x,0.94)))+vec3(0.0,0.35*(f1-0.5),0.0));'+
+ ' if(gl){float he=clamp(D*1.05-h*0.40+0.22*(1.0-ax),0.0,1.3);vec3 fi=mix(vec3(0.42,0.030,0.004),vec3(1.0,0.24,0.02),smoothstep(0.08,0.42,he));fi=mix(fi,vec3(1.0,0.66,0.16),smoothstep(0.42,0.80,he));fi=mix(fi,vec3(1.0,0.93,0.62),smoothstep(0.85,1.15,he));gem=fi*(0.20+0.62*he);l=vec3(0.030,0.022,0.018);a=clamp(D*1.35+0.12*(1.0-ax),0.0,0.96)*smoothstep(1.35,0.9,ax);gem*=smoothstep(1.05,0.55,h+0.25*(f2-0.5));}'+
+ ' else{l=uWc*uWc*(0.40+0.75*f1)*mix(0.72,1.12,str);a=clamp(D*1.12+0.10*(1.0-ax)*smoothstep(1.0,0.6,h),0.0,0.93);}}'+
+ // Glühende Augen im oberen Drittel
+ ' float fz=uWb.y;if(fz>0.08){vec2 o=vec2((q.x-cx-uWb.x*r0*0.8)/max(fz,0.4),(h-0.62)*uWb.w/uWb.z);float ox=abs(o.x)-0.15,ey=length(vec2(ox,(o.y-0.42*ox)*2.6))*1.22;float g=(1.0-smoothstep(0.045,0.085,ey))*smoothstep(0.08,0.4,fz),ho=(1.0-smoothstep(0.05,0.22,ey))*smoothstep(0.08,0.4,fz);if(gl)gem=mix(gem,vec3(0.05,0.01,0.0),ho*0.8);else l*=1.0-0.75*ho;gem+=(gl?vec3(1.0,0.86,0.45):vec3(1.0,0.42,0.06))*g*(1.5+1.5*wu);a=max(a,max(g,ho*0.75));}}'+
+ ' if(a<0.012)discard;';
+function wirbelP(q){if(wp[q]!==undefined)return wp[q];try{const FS=api.fs(q),i=FS.indexOf('void main()'),j=FS.indexOf('  float ndl=max(');if(i<0||j<0)throw new Error('Shader');
+ const mk=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o;},p=gl.createProgram();gl.attachShader(p,mk(gl.VERTEX_SHADER,WVS));gl.attachShader(p,mk(gl.FRAGMENT_SHADER,FS.slice(0,i)+WFS+FS.slice(j)));gl.bindAttribLocation(p,0,'aP');gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));
+ const n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS),l={};for(let i=0;i<n;i++){const a=gl.getActiveUniform(p,i).name;l[a]=gl.getUniformLocation(p,a);}gl.useProgram(p);for(const [u,t] of [['uSh',1],['uD0',5],['uD1',6]])if(l[u])gl.uniform1i(l[u],t);return wp[q]={p,l};}catch(e){console.error('Wirbel-Shader',e);return wp[q]=null;}}
+// art 0..2, W = Lage der Figur, b = halbe Breite, h = Höhe in Metern
+M.wirbel=function(art,m,W,col,b,h){if(!M.on||!gl||!api.q()||wp[api.q()]===null)return false;const H=haltung(m),l=Math.hypot(W[8],W[10])||1;wq.push({art,p:[W[12],W[13],W[14]],f:[W[8]/l,W[10]/l],b,h,col,sd:(H.sd||0)%50,wu:Math.max(H.wu||0,(H.hit||0)*.7),fl:m.hitT>0?1:0});return true;};
+function wirbelFlush(){const Q=wq;wq=[];if(!Q.length)return;const q=api.q(),P=wirbelP(q);if(!P)return;const l=P.l,c=api.uv.uCam;gl.useProgram(P.p);if(!wvb){wvb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,wvb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,0,1,0,-1,1,1,1]),gl.STATIC_DRAW);}else gl.bindBuffer(gl.ARRAY_BUFFER,wvb);
+ setU(l,false);gl.uniform1f(l.uStat,0);gl.uniform1f(l.uE,0);gl.disable(gl.CULL_FACE);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+ const D=e=>(e.p[0]-c[0])**2+(e.p[1]-c[1])**2+(e.p[2]-c[2])**2;Q.sort((a,b)=>D(b)-D(a));
+ for(const e of Q){let dx=c[0]-e.p[0],dy=c[1]-e.p[1]-e.h*.5,dz=c[2]-e.p[2],g=Math.hypot(dx,dz)||1e-3;const zx=dx/g,zz=dz/g,ne=Math.min(.75,Math.atan2(Math.max(0,dy),g)*.62),cn=Math.cos(ne),sn=Math.sin(ne);
+  // Fläche steht aufrecht und lehnt sich bei steiler Kamera nach hinten, damit sie von oben nicht flach wirkt
+  gl.uniform3f(l.uW0,e.p[0]+zx*.05,e.p[1],e.p[2]+zz*.05);gl.uniform3f(l.uWr,zz*e.b,0,-zx*e.b);gl.uniform3f(l.uWo,-zx*sn*e.h,cn*e.h,-zz*sn*e.h);
+  gl.uniform4f(l.uWi,e.art,e.sd,e.wu,G.time);gl.uniform4f(l.uWb,e.f[0]*zz-e.f[1]*zx,e.f[0]*zx+e.f[1]*zz,e.b,e.h);gl.uniform3fv(l.uWc,e.col);gl.uniform1f(l.uFl,e.fl*.6);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);}
+ gl.useProgram(api.progM());}
 function male(Q,sh){if(!Q.length)return;const q=api.q(),p=getP(sh?0:q,sh);if(!p)return;const l=LU[(sh?'s':'m')+(sh?0:q)];gl.useProgram(p);gl.enableVertexAttribArray(4);gl.enableVertexAttribArray(5);
  setU(l,sh);
  if(!sh){gl.uniform1f(l.uStat,0);gl.uniform1f(l.uE,0);}let last=null;
