@@ -426,9 +426,9 @@ def kohlkopf():
 def kraut0():
     """Salbei: dichter Busch. 1 Blatt, 2 Blüte"""
     t = Teil(); r = B.rng
-    for i in range(46 if B.FEIN else 20):
+    for i in range(46 if B.FEIN else 15):
         a = r.uniform(0, TAU); h = r.uniform(.02, .17); q = r.uniform(.01, .10)
-        laub(t, (math.cos(a) * q, h, math.sin(a) * q), a + r.normal(0, .4), r.uniform(.07, .11), .022 if B.FEIN else .032, (r.uniform(.2, 1.2), r.uniform(-.4, .5)), 1, n=3 if B.FEIN else 2)
+        laub(t, (math.cos(a) * q, h, math.sin(a) * q), a + r.normal(0, .4), r.uniform(.07, .11), .022 if B.FEIN else .037, (r.uniform(.2, 1.2), r.uniform(-.4, .5)), 1, n=3 if B.FEIN else 2)
     for i in range(6):
         a = r.uniform(0, TAU); q = r.uniform(.01, .07); aufrecht(t, (math.cos(a) * q, .12, math.sin(a) * q), a, r.uniform(.12, .17), 5)
     return t
@@ -450,10 +450,10 @@ def aufrecht(t, p, a, H, n):
 def kraut1():
     """Lavendel. 1 Blatt, 2 Blüte"""
     t = Teil(); r = B.rng
-    for i in range(60 if B.FEIN else 26):
+    for i in range(60 if B.FEIN else 20):
         a = r.uniform(0, TAU); q = r.uniform(0, .05)
-        halmblatt(t, (math.cos(a) * q, .0, math.sin(a) * q), a, r.uniform(.10, .19), .007 if B.FEIN else .012, r.uniform(.3, 1.1), 'blatt', (.2, .8), 1, 2)
-    for i in range(17 if B.FEIN else 9):
+        halmblatt(t, (math.cos(a) * q, .0, math.sin(a) * q), a, r.uniform(.10, .19), .007 if B.FEIN else .015, r.uniform(.3, 1.1), 'blatt', (.2, .8), 1, 2)
+    for i in range(17 if B.FEIN else 8):
         a = r.uniform(0, TAU); q = r.uniform(.0, .05); aufrecht(t, (math.cos(a) * q, .06, math.sin(a) * q), a, r.uniform(.17, .27), 5)
     return t
 
@@ -963,6 +963,40 @@ def pyramide():
     return t
 
 
+def sichtbar(P, F, je=5, n=64, erlaubt=4):
+    """Dreiecke, die man von nirgendwo sieht (Steinfugen, Rückseiten, Unterseiten), fallen weg.
+    Von je 5 Stellen, beidseits, Strahlen in alle Richtungen außer steil nach unten; höchstens 4 dürfen ins Freie kommen."""
+    from mathutils import Vector
+    from mathutils.bvhtree import BVHTree
+    baum = BVHTree.FromPolygons(P.tolist(), F.tolist()); strahl = baum.ray_cast; r = np.random.default_rng(5)
+    y = 1 - (np.arange(n) + .5) / n * 1.4; w = np.arange(n) * 2.39996; q = np.sqrt(1 - y * y)
+    R = r.permutation(np.c_[np.cos(w) * q, y, np.sin(w) * q]); dirs = [Vector(d) for d in R]; unten = P[:, 1].min() + .004
+    bary = np.array([[1, 1, 1], [8, 1, 1], [1, 8, 1], [1, 1, 8], [4, 4, 1]][:je], float); bary /= bary.sum(1, keepdims=True)
+    gut = np.zeros(len(F), bool)
+    for i, f in enumerate(F):
+        T_ = P[f]; m = np.cross(T_[1] - T_[0], T_[2] - T_[0]); L = np.linalg.norm(m)
+        if L < 1e-12:
+            continue
+        m /= L; frei = 0
+        for p in bary @ T_:
+            for sg in (1, -1):
+                o = p + m * sg * .0015
+                if o[1] < unten:
+                    continue
+                o = Vector(o); s_ = R @ m * sg
+                for k in np.flatnonzero(s_ > .02):
+                    if strahl(o, dirs[k])[0] is None:
+                        frei += 1
+                        if frei > erlaubt:
+                            break
+                if frei > erlaubt:
+                    break
+            if frei > erlaubt:
+                break
+        gut[i] = frei > erlaubt
+    return gut
+
+
 if __name__ == '__main__':
     ziel, nur = sys.argv[1], sys.argv[2:]
     vb, ib, rg, nv, ni = [], [], {}, 0, 0
@@ -978,11 +1012,16 @@ if __name__ == '__main__':
                 m = np.all((P > np.array(lo)) & (P < np.array(hi)), 1) & (G // 4 == MATT); a[m] = -9
             if k in HOEHLEN:                                                    # nach hinten im Gang dunkler
                 _, _, _, mw, mh = HOEHLEN[k]; m = (np.abs(P[:, 0]) < mw * 1.04) & (P[:, 1] < mh * 1.04) & (P[:, 2] < 1.6) & (P[:, 2] > -.7); a[m] *= np.clip((P[m, 2] - .35) / 1.25, 0, 1) ** 1.5
+            alt = len(F); gut = sichtbar(P, F)
+            if k == 'pyramide':                                                 # Torbau ganz lassen, man schaut hinein, wenn das Spiel den Held freistellt
+                m = P[F].mean(1); gut |= (np.abs(m[:, 0]) < 1.4) & (m[:, 1] < 2.65) & (m[:, 2] > 2.3)
+            F = F[gut]; b, F = np.unique(F, return_inverse=True); F = F.reshape(-1, 3)
+            P, N, TT, U, G, a = P[b], N[b], TT[b], U[b], G[b], a[b]
             A = np.zeros(len(P), dtype=[('p', '<i2', 3), ('g', '<u2'), ('n', 'i1', 3), ('a', 'u1'), ('t', 'i1', 4), ('u', '<u2', 2)])
             A['p'], A['g'], A['n'], A['a'], A['t'], A['u'] = np.round(P / B.SC * 32767), G, np.round(N * 127), np.round(np.clip(a, 0, 1) * 255), np.round(np.c_[TT[:, :3], TT[:, 3]] * 127), np.round(np.clip(U, 0, 1) * 65535)
             rg[name] = [ni, len(F) * 3, nv, len(P)]
             vb.append(A); ib.append(F.ravel()); nv += len(P); ni += len(F) * 3
-            print(name, len(P), len(F), 'AO %.2f' % a.mean(), flush=True)
+            print(name, len(P), alt, '->', len(F), 'AO %.2f' % a.mean(), flush=True)
     h = json.dumps(dict(v=nv, i=ni, s=B.SC, r=rg), separators=(',', ':')).encode()
     h += b' ' * ((4 - len(h) % 4) % 4)
     open(ziel, 'wb').write(b'AKB1' + struct.pack('<I', len(h)) + h + np.concatenate(vb).tobytes() + np.concatenate(ib).astype('<u2').tobytes())
