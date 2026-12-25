@@ -3,21 +3,23 @@
 // Teil setzen: M.bau(o,name,x,y,z,{r:Drehung um die Hochachse,s:[sx,sy,sz],f:[Farbe 1,2,3],sch:Scherung (y je x),moos:1}); o kommt aus M.bauNew(nah).
 // Ohne Datei oder bei Qualität "Niedrig" liefert bauNew null, dann zeichnet r3d.js die alten einfachen Formen.
 'use strict';
-window.AKBAU=function(M,api){const {G,C}=api,SZ=28;let gl=null,D=null,gt=null,PR={},Q=[],lad=null;
+window.AKBAU=function(M,api){const {G,C}=api,SZ=28,DN=api.datei||'bau';let gl=null,D=null,gt=null,PR={},Q=[],lad=null;
 const VER=((document.querySelector('script[src*="bau3d.js"]')||{}).src||'').replace(/^[^?]*/,'');const an=()=>!!(D&&gl&&api.q()>0);
 const img=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error(u));i.src=u;});
-async function laden(){const v=VER;const [b,f,n]=await Promise.all([fetch('./modelle/bau.bin'+v).then(r=>{if(!r.ok)throw new Error('bau');return r.arrayBuffer();}),img('./modelle/bau_f.webp'+v),img('./modelle/bau_n.webp'+v)]);
+async function laden(){const v=VER;const [b,f,n]=await Promise.all([fetch('./modelle/'+DN+'.bin'+v).then(r=>{if(!r.ok)throw new Error('bau');return r.arrayBuffer();}),img('./modelle/'+DN+'_f.webp'+v),img('./modelle/'+DN+'_n.webp'+v)]);
  const hl=new DataView(b).getUint32(4,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,8,hl))),o=8+hl;D={h,i16:new Int16Array(b.slice(o,o+h.v*20)),im:[f,n]};D.i8=new Int8Array(D.i16.buffer);D.u8=new Uint8Array(D.i16.buffer);D.u16=new Uint16Array(D.i16.buffer);D.ib=new Uint16Array(b.slice(o+h.v*20,o+h.v*20+h.i*2));M.ok.bau=true;if(api.R.dispose)api.R.dispose();}
 const ini=M.initGL,ldn=M.load,fls=M.flush;
 M.initGL=g=>{gl=g;gt=null;PR={};ini(g);};
-M.load=()=>{lad=lad||laden().catch(e=>console.warn('Modell fehlt: bau',e&&e.message));return Promise.all([ldn(),lad]);};
+M.load=()=>{lad=lad||laden().catch(e=>console.warn('Modell fehlt: '+DN,e&&e.message));return Promise.all([ldn(),lad]);};
 // nah = 1: feine Teile, sonst die sparsamen (Teilname + '_1')
 M.bauNew=nah=>{if(!an())return null;const o=[];o.nah=nah&&api.q()>1;return o;};
 const W1=[1,1,1],HZ=[.80,.66,.52];
-M.bau=(o,k,x,y,z,e)=>{const r=!o.nah&&D.h.r[k+'_1']||D.h.r[k];if(!r){console.warn('Bauteil fehlt:',k);return;}o.push([r,x,y,z,e||{}]);};
+M.bau=(o,k,x,y,z,e)=>{const g=D.h.r[k+'_1'],r=!o.nah&&g||D.h.r[k];if(!r){console.warn('Bauteil fehlt:',k);return;}o.push([r,x,y,z,e||{},g||r]);};
 // Farbe je Stoff an die Grundhelligkeit der Texturen angleichen (0 matt,1 Holz,2 Glas,3 Metall,4 Licht,5 Dach,6 glasiert,7 Stein)
 const HELL=[1.10,1.85,1.4,1.2,1,1.62,1.25,1.12];
-M.bauEnd=(o,far)=>{if(!o||!o.length)return null;const out=[];let a=0;while(a<o.length){let n=0,m=0,b=a;while(b<o.length&&n+o[b][0][3]<65535){n+=o[b][0][3];m+=o[b][0][1];b++;}
+// Feine Stücke bekommen zusätzlich ein sparsames Netz (l.grob) für Ferne und Schatten
+M.bauEnd=o=>{if(!o||!o.length)return null;const l=netz(o);if(o.nah&&!o.eins)l.grob=netz(o.map(e=>[e[5],e[1],e[2],e[3],e[4]]));return l;};
+const netz=o=>{const out=[];let a=0;while(a<o.length){let n=0,m=0,b=a;while(b<o.length&&n+o[b][0][3]<65535){n+=o[b][0][3];m+=o[b][0][1];b++;}
   const buf=new ArrayBuffer(n*SZ),f=new Float32Array(buf),i8=new Int8Array(buf),u8=new Uint8Array(buf),u16=new Uint16Array(buf),ix=new Uint16Array(m);let v=0,q=0;const sc=D.h.s/32767;
   for(let i=a;i<b;i++){const [r,x,y,z,e]=o[i],c=Math.cos(e.r||0),s=Math.sin(e.r||0),S=e.s==null?1:e.s,sx=S.length?S[0]:S,sy=S.length?S[1]:S,sz=S.length?S[2]:S,sh=e.sch||0,F=e.f||[],mo=e.moos;
    for(let j=0;j<r[1];j++)ix[q++]=D.ib[r[0]+j]+v;
@@ -26,10 +28,11 @@ M.bauEnd=(o,far)=>{if(!o||!o.length)return null;const out=[];let a=0;while(a<o.l
     i8[w8+12]=c*nx+s*nz;i8[w8+13]=ny;i8[w8+14]=c*nz-s*nx;i8[w8+15]=mo&&(st===5||st===7)?st===5?8:9:st;const tx=D.i8[p8+12],tz=D.i8[p8+14];i8[w8+16]=c*tx+s*tz;i8[w8+17]=D.i8[p8+13];i8[w8+18]=c*tz-s*tx;i8[w8+19]=D.i8[p8+15];
     u16[w8/2+10]=D.u16[p+8];u16[w8/2+11]=D.u16[p+9];const cl=pl?F[pl-1]||W1:st===1||st===2?HZ:W1,hk=pl?HELL[st]:1;for(let k=0;k<3;k++)u8[w8+24+k]=Math.min(255,cl[k]*hk*127.5);u8[w8+27]=D.u8[p8+11];}}
   const e={v:gl.createBuffer(),i:gl.createBuffer(),n:m};gl.bindBuffer(gl.ARRAY_BUFFER,e.v);gl.bufferData(gl.ARRAY_BUFFER,buf,gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,e.i);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,ix,gl.STATIC_DRAW);out.push(e);a=b;}return out;};
-M.bauFree=l=>{if(l&&gl)for(const e of l){gl.deleteBuffer(e.v);gl.deleteBuffer(e.i);}};
-M.bauDraw=(l,mat)=>{if(l)for(const e of l)Q.push([e,mat||null]);};
+M.bauFree=l=>{if(l&&gl)for(const e of l.grob?l.concat(l.grob):l){gl.deleteBuffer(e.v);gl.deleteBuffer(e.i);}};
+// fern = 1: sparsames Netz
+M.bauDraw=(l,mat,fern)=>{if(l)for(const e of fern&&l.grob||l)Q.push([e,mat||null]);};
 // einzelnes bewegtes Teil (Mühlenflügel); mat = 4x4 Lage
-const fest={};M.bauTeil=(k,mat,f,far)=>{if(!an())return false;const key=k+(f?f.join():'');let e=fest[key];if(!e||e.gl!==gl){const o=[];o.nah=1;M.bau(o,k,0,0,0,{f});e=fest[key]={gl,l:M.bauEnd(o)};}M.bauDraw(e.l,mat);return true;};
+const fest={};M.bauTeil=(k,mat,f,far)=>{if(!an())return false;const key=k+(f?f.join():'');let e=fest[key];if(!e||e.gl!==gl){const o=[];o.nah=o.eins=1;M.bau(o,k,0,0,0,{f});e=fest[key]={gl,l:M.bauEnd(o)};}M.bauDraw(e.l,mat);return true;};
 const VS='attribute vec3 aP;attribute vec4 aN;attribute vec4 aT;attribute vec2 aU;attribute vec4 aC;uniform mat4 uM;uniform mat4 uVP;uniform mat4 uSVP;varying vec3 vC;varying vec3 vN;varying vec3 vW;varying float vM;varying vec4 vS;varying vec3 vL;varying vec3 vLN;varying float vA;void main(){vec4 w=uM*vec4(aP,1.0);vW=w.xyz;vN=mat3(uM)*aN.xyz;vLN=mat3(uM)*aT.xyz;vL=vec3(aU,aT.w);vM=floor(aN.w*127.0+0.5);vC=aC.rgb*2.0;vA=aC.a;vS=uSVP*w;gl_Position=uVP*w;}';
 const VSH='attribute vec3 aP;uniform mat4 uM;uniform mat4 uSVP;void main(){gl_Position=uSVP*uM*vec4(aP,1.0);}';
 const FSB='varying float vA;uniform float uNa;uniform sampler2D uMF;uniform sampler2D uMN;void main(){vec3 V=normalize(uCam-vW),gem=vec3(0.0);float m=7.0,a=1.0,wrap=0.0,gs=0.03,gx=14.0,rg=floor(vM+0.5),d=distance(vW,uCam);vec3 col,alb=vC;'+
