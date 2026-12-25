@@ -55,6 +55,25 @@ M.char=function(o,W,s,px){const L=teile(o);if(!L)return char0(o,W,s,px);const ws
  // Leder nimmt Farbe matter an als das Tuch des Umhangs
  for(const [mn,c,s2,n] of L){const f=c?api.C(c):W1,T=new Float32Array(30).fill(1);const g=(f[0]+f[1]+f[2])/3;T.set(mn==='sah_sandalen'?[e.T[0]/1.08,e.T[1]/1.27,e.T[2]/1.42]:f.map(v=>s2==='cape'?.05+v*1.05:.05+(v*.55+g*.45)*.86),3);T.set(mn==='waldlaeufer_helm'?[.80,.72,.50]:[.70,.54,.43],6);T.set(f.map(v=>.06+v*.64),9);const h=M.data[n].h.r,q=[h[mn.split('_')[1]]];if(mn==='waldlaeufer_chest'&&!o.cape)q.push(h.koecher);Q.push({n,M:e.M,B:e.B,T,fl:e.fl,rg:q,hr:null,T2:null});}
  return ws;};
+// Hand mit Ärmel für die Ich-Ansicht: die Figur steht so im Raum, dass ihre Waffenhand den Griff W umschließt (Schaft entlang Y),
+// der Unterarm zeigt zum Ellbogen E. Alle übrigen Knochen fallen in einem Punkt zusammen, vom Körper bleibt nichts zu sehen.
+const LEER={hair:null,beard:null,cape:null,lcape:null,crown:null,helm:null,hood:null,hat:null,witch:null,turban:null,beak:null,beakHat:null,diadem:null,boneCrown:null,nemes:null,glasses:null,ears:null,tail:null,wings:null,ear:'none',marks:[],mark:null,lipC:null,wkind:'sword',windup:0,swing:0,moving:false,anim:0,build:'normal',fat:0,musc:0,thin:0,flash:0,sitLegs:0,climb:0,ride:0};
+const m3=(a,b)=>{const o=[];for(let r=0;r<3;r++)for(let c=0;c<3;c++)o.push(a[r*3]*b[c]+a[r*3+1]*b[3+c]+a[r*3+2]*b[6+c]);return o;},v3=(a,v)=>[0,3,6].map(r=>a[r]*v[0]+a[r+1]*v[1]+a[r+2]*v[2]),ab=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+function dreh(a,b){const L=v=>{const l=Math.hypot(...v)||1;return v.map(x=>x/l);};a=L(a);b=L(b);const [x,y,z]=[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],c=a[0]*b[0]+a[1]*b[1]+a[2]*b[2],k=1/Math.max(.02,1+c);return[x*x*k+c,x*y*k-z,x*z*k+y,x*y*k+z,y*y*k+c,y*z*k-x,x*z*k-y,y*z*k+x,z*z*k+c];}
+M.hand=function(o,W,E,seite){if(!M.on||G.settings.quality==='low')return false;const q=Object.assign({},o,LEER,{rs:o.rs&&o.rs.chest?{chest:o.rs.chest}:null});if(!M.can(q))return false;
+ const Q=M.queue(),i0=Q.length,ws=M.char(q,W1M,1,0);if(!ws||Q.length===i0)return false;const e0=Q[i0],J=M.data[e0.n].h.j,B0=e0.B,K=i=>({R:[0,1,2,4,5,6,8,9,10].map(k=>B0[i*12+k]),t:[3,7,11].map(k=>B0[i*12+k])}),an=(b,p)=>v3(b.R,p).map((x,i)=>x+b.t[i]);
+ // Lage des Griffs in der Figur: g = Drehung, gp = Punkt. Welt = W * Spiegel * (Punkt in Griffkoordinaten)
+ const m=ws.m,rx=-1.35,c=Math.cos(rx),s=Math.sin(rx),g=m3([m[0],m[4],m[8],m[1],m[5],m[9],m[2],m[6],m[10]],[1,0,0,0,c,-s,0,s,c]),gt=[g[0],g[3],g[6],g[1],g[4],g[7],g[2],g[5],g[8]],gp=[m[12],m[13],m[14]],sp=seite<0?-1:1,hk=/axe|mace|hammer|flail/.test(o.wkind)?1.38:1.2;
+ const ZR=[W[0]*sp,W[4],W[8],W[1]*sp,W[5],W[9],W[2]*sp,W[6],W[10]].map(v=>v*hk),MR=m3(ZR,gt),mv=v3(MR,gp),MW=new Float32Array([MR[0],MR[3],MR[6],0,MR[1],MR[4],MR[7],0,MR[2],MR[5],MR[8],0,W[12]-mv[0],W[13]-mv[1],W[14]-mv[2],1]);
+ // Ellbogen in Figurkoordinaten (MR hat gleichmäßige Größe k)
+ const k2=(W[4]*W[4]+W[5]*W[5]+W[6]*W[6])*hk*hk,d=[E[0]-MW[12],E[1]-MW[13],E[2]-MW[14]],el=[0,1,2].map(i=>(MR[i]*d[0]+MR[3+i]*d[1]+MR[6+i]*d[2])/k2);
+ const ha=K(11),la=K(9),ua=K(7),ph=an(ha,J.hand.l),zu=ab(ph,el),la2=m3(dreh(v3(la.R,ab(J.hand.l,J.larm.l)),zu),la.R),lt=ab(ph,v3(la2,J.hand.l)),pe=v3(la2,J.larm.l).map((x,i)=>x+lt[i]),zl=Math.hypot(...zu)||1,zn=zu.map(x=>x/zl),
+  // Oberarm gestreckt, damit der Ärmel immer bis aus dem Bild reicht
+  ua2=m3([0,1,2].flatMap(r=>[0,1,2].map(c=>(r===c?1:0)+1.6*zn[r]*zn[c])),m3(dreh(v3(ua.R,ab(J.larm.l,J.uarm.l)),zu),ua.R)),ut=ab(pe,v3(ua2,J.larm.l)),ps=v3(ua2,J.uarm.l).map((x,i)=>x+ut[i]);
+ const O=new Float32Array(228);for(let i=0;i<19;i++)for(let r=0;r<3;r++)O[i*12+r*4+3]=ps[r];const setz=(i,R,t)=>{for(let r=0;r<3;r++){for(let j=0;j<3;j++)O[i*12+r*4+j]=R[r*3+j];O[i*12+r*4+3]=t[r];}};setz(7,ua2,ut);setz(9,la2,lt);setz(11,ha.R,ha.t);
+ for(let i=i0;i<Q.length;i++){const e=Q[i];e.M=MW;e.B=O;if(i===i0){e.rg=e.rg.slice(0,Math.max(1,e.rg.findIndex(r=>r===M.data[e.n].h.r.braue)));e.hr=null;}}
+ return true;};
+const W1M=new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);
 // Waffe in der Hand: starr, W = Lage der Hand (Griff im Ursprung, Klinge nach unten). false = alte Form
 const STARR=new Float32Array(228);for(let i=0;i<19;i++)for(let k=0;k<3;k++)STARR[i*12+k*5]=1;
 const WAFFE={sword:'waffe',bow:'waffe',longbow:'waffe',dagger:'waffe',greatsword:'gross',crossbow:'gross',spear:'stange',halberd:'stange',scythe:'stange',axe:'stange',mace:'wucht',warhammer:'wucht',flail:'wucht',tome_fire:'buch',tome_frost:'buch',tome_storm:'buch',tome_light:'buch'};
