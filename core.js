@@ -91,17 +91,22 @@ function biomeRaw(x,y){const d=dV(x,y);if(d<RV+1)return'village';const mx=x+(noi
  if(wy>884||y>924){if(wx<444)return'dark';if(wx<744)return'waste';return'desert';}
  if(wx<304)return'swamp';if(wx>864)return'forest';return'meadow';}
 // v23 (Ladezeit): gleiche Berechnung wie biomeRaw, aber Gitterwerte des Rauschens werden zwischengespeichert (identisches Ergebnis, viel schneller)
-(()=>{const mkNC=s=>{let lx=1e9,ly=1e9,a=0,b=0,c=0,d=0;return(x,y)=>{const xi=Math.floor(x),yi=Math.floor(y);if(xi!==lx||yi!==ly){lx=xi;ly=yi;a=h2(xi,yi,s);b=h2(xi+1,yi,s);c=h2(xi,yi+1,s);d=h2(xi+1,yi+1,s);}const xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v;};};
+// mkNC(s) = noise(x,y,s) mit gemerkter Gitterzelle: gleiches Ergebnis, schneller beim zeilenweisen Durchgehen
+const mkNC=s=>{let lx=1e9,ly=1e9,a=0,b=0,c=0,d=0;return(x,y)=>{const xi=Math.floor(x),yi=Math.floor(y);if(xi!==lx||yi!==ly){lx=xi;ly=yi;a=h2(xi,yi,s);b=h2(xi+1,yi,s);c=h2(xi,yi+1,s);d=h2(xi+1,yi+1,s);}const xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v;};};
+(()=>{
  const n405=mkNC(405),n401=mkNC(401),n403=mkNC(403),n402=mkNC(402),n404=mkNC(404),BI={};BNAMES.forEach((n,i)=>BI[n]=i);
- for(let y=0;y<H;y++)for(let x=0;x<WW;x++){let r;const d=dV(x,y);if(d<RV+1)r='village';else{const mx=x+(n405(x/70,y/70)-.5)*70;if(mx>1180)r='mist';else{
-  const wx=x+(n401(x/110,y/110)-.5)*160+(n403(x/28,y/28)-.5)*36,wy=y+(n402(x/110,y/110)-.5)*160+(n404(x/28,y/28)-.5)*36;
-  if(wy<300||y<264)r=wx<472?'winter':wx<600?'peaks':'ash';else if(wy>884||y>924)r=wx<444?'dark':wx<744?'waste':'desert';else r=wx<304?'swamp':wx>864?'forest':'meadow';}}BIO[y*WW+x]=BI[r];}})();
+ // Das Rauschen verschiebt x und y um höchstens 98 Felder (mx um 35): Gerechnet wird es nur dort, wo eine Grenze in Reichweite liegt. Ergebnis wie biomeRaw
+ const nah=(v,a,b)=>Math.abs(v-a)<99||Math.abs(v-b)<99;
+ for(let y=0;y<H;y++){const wyN=y>=264&&y<399||y>785&&y<=924,drin=Math.abs(y-VCY)<RV+2;for(let x=0;x<WW;x++){let r;if(drin&&Math.abs(x-VCX)<RV+2&&dV(x,y)<RV+1)r='village';else if(x>1144&&x+(n405(x/70,y/70)-.5)*70>1180)r='mist';else{
+  const wy=wyN?y+(n402(x/110,y/110)-.5)*160+(n404(x/28,y/28)-.5)*36:y,z=wy<300||y<264?0:wy>884||y>924?2:1;
+  const wx=(z===0?nah(x,472,600):z===2?nah(x,444,744):nah(x,304,864))?x+(n401(x/110,y/110)-.5)*160+(n403(x/28,y/28)-.5)*36:x;
+  if(z===0)r=wx<472?'winter':wx<600?'peaks':'ash';else if(z===2)r=wx<444?'dark':wx<744?'waste':'desert';else r=wx<304?'swamp':wx>864?'forest':'meadow';}BIO[y*WW+x]=BI[r];}}})();
 // v23 (Ladezeit): Glättung mit gleitendem Fenster statt 7×7-Zählung pro Feld – identisches Ergebnis
-(()=>{const vi=BNAMES.indexOf('village'),NB=BNAMES.length;for(let it=0;it<2;it++){const src=BIO.slice();const col=new Int16Array(WW*NB),win=new Int16Array(NB);
- const addRow=(yy,s1)=>{if(yy<0||yy>=H)return;const o=yy*WW;for(let x=0;x<WW;x++){const b=src[o+x];if(b!==vi)col[x*NB+b]+=s1;}};
+(()=>{const vi=BNAMES.indexOf('village'),NB=BNAMES.length;for(let it=0;it<2;it++){const src=BIO.slice();const col=new Int16Array(WW*NB),win=new Int16Array(NB),lauf=new Uint8Array(WW),letzt=new Uint8Array(WW).fill(255);// lauf = wie viele Felder übereinander gleich sind; ab 7 ist die ganze Spalte des Fensters einfarbig (rein = einfarbig, Farbe in letzt)
+ const addRow=(yy,s1)=>{if(yy<0||yy>=H){if(s1>0)lauf.fill(0);return;}const o=yy*WW;for(let x=0;x<WW;x++){const b=src[o+x];if(b!==vi)col[x*NB+b]+=s1;if(s1>0){if(b===letzt[x]&&b!==vi){if(lauf[x]<7)lauf[x]++;}else{letzt[x]=b;lauf[x]=1;}}}};
  for(let yy=0;yy<=3;yy++)addRow(yy,1);
  for(let y=0;y<H;y++){if(y>0){addRow(y+3,1);addRow(y-4,-1);}win.fill(0);let tot=0;for(let x=0;x<=3&&x<WW;x++)for(let k=0;k<NB;k++){win[k]+=col[x*NB+k];tot+=col[x*NB+k];}
-  for(let x=0;x<WW;x++){if(x>0){const xa=x+3,xr=x-4;if(xa<WW)for(let k=0;k<NB;k++){const v=col[xa*NB+k];win[k]+=v;tot+=v;}if(xr>=0)for(let k=0;k<NB;k++){const v=col[xr*NB+k];win[k]-=v;tot-=v;}}
+  for(let x=0;x<WW;x++){if(x>0){const xa=x+3,xr=x-4;if(xa<WW&&xr>=0&&lauf[xa]===7&&lauf[xr]===7){if(letzt[xa]!==letzt[xr]){win[letzt[xa]]+=7;win[letzt[xr]]-=7;}}else{if(xa<WW)for(let k=0;k<NB;k++){const v=col[xa*NB+k];win[k]+=v;tot+=v;}if(xr>=0)for(let k=0;k<NB;k++){const v=col[xr*NB+k];win[k]-=v;tot-=v;}}}
    const c=src[y*WW+x];if(c===vi)continue;let bb=c,bn=win[c];if(bn*2>tot){BIO[y*WW+x]=c;continue;}for(let k=0;k<NB;k++)if(win[k]>bn){bn=win[k];bb=k;}BIO[y*WW+x]=bb;}}}})();
 // v52 Weltwechsel (Saharim): die Wiesen rund um die Hauptstadt werden zu Goldenen Dünen, rund um das kleine Eichenhain (früher Sandfeste) wächst grünes Land
 if(SAH){const mi=BNAMES.indexOf('meadow'),di=BNAMES.indexOf('dune'),ei=BNAMES.indexOf('desert');for(let i=0;i<BIO.length;i++)if(BIO[i]===mi)BIO[i]=di;
@@ -281,9 +286,9 @@ function morTown(get,set){const GR=t=>t===T.GRASS||t===T.GRASS2||t===T.DGRASS||t
   let fixed=0;for(const b of BUILD){if(b.wild||!b.mor)continue;const tx=b.door.tx,ty=b.y+b.h;if(seen[ty*W+tx])continue;fixed++;for(let yy=-6;yy<=6;yy++)for(let xx=-6;xx<=6;xx++){const x=tx+xx,y=ty+yy;if(get(x,y)===T.WATER&&inV(x,y)&&y>VCY-7)set(x,y,T.BRIDGE);}}if(!fixed)break;}}
 function seaCoast(y){return Math.round(1266+noise(y/46,3.1,SEED+771)*16+noise(y/11,9.7,SEED+772)*5);}G.seaCoast=seaCoast;
 function gen(){
- map.fill(T.VOID);
+ map.fill(T.VOID);const nA=mkNC(SEED),nB=mkNC(SEED+1),nC=mkNC(SEED+2),nM=mkNC(SEED+50),nO=mkNC(SEED+7);
  for(let y=0;y<H;y++)for(let x=0;x<WW;x++){
-  const d=dV(x,y),b=biome(x,y),n=fbm(x*.62,y*.62,SEED),m=noise(x/3.2,y/3.2,SEED+50),r=h2(x,y,SEED+99),o=noise(x/30,y/30,SEED+7);let t=T.GRASS;
+  const d=dV(x,y),b=biome(x,y),X=x*.62,Y=y*.62,n=nA(X/9,Y/9)*.6+nB(X/4,Y/4)*.3+nC(X,Y)*.1,m=nM(x/3.2,y/3.2),r=h2(x,y,SEED+99),o=nO(x/30,y/30);let t=T.GRASS;
   if(b==='village'){t=SAH?T.SAND:MOR?(r<.6?T.DGRASS:T.GRASS2):(r<.5?T.GRASS:T.GRASS2);if(r>.95&&!SAH&&!MOR)t=T.FLOWER;const cross=Math.abs(x-VCX)<=1||Math.abs(y-VCY)<=1;if(SAH){if(d<7||(cross&&d<RV-.4))t=T.COBBLE;}else if(d<5||(cross&&d<RV-.4&&y>=CASTLE.y0))t=T.COBBLE;}
   else if(b==='meadow'){if(n<.26)t=T.WATER;else if(n<.29)t=T.SAND;else if(m>.78&&o>.35)t=T.TREE;else if(r<.004)t=T.ROCK;else t=r<.05?T.FLOWER:(r<.5?T.GRASS:T.GRASS2);}
   else if(b==='forest'){if(n<.25)t=T.WATER;else if(n<.28)t=T.SAND;else if(m>.52||r<.05)t=T.TREE;else if(r>.992)t=T.STUMP;else t=r<.5?T.GRASS:T.GRASS2;}
