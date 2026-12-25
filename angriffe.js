@@ -90,8 +90,8 @@ let kn=null;
 function dust(x,y,n,v,c){for(let i=0;i<n;i++){const a=Math.random()*TAU,s=rnd(.3,1)*v;G.parts.push({x,y,z:4,vx:Math.cos(a)*s,vy:Math.sin(a)*s,vz:rnd(40,150),life:rnd(.35,.75),c:c||'#8a7a6a',g:1});}}
 function hazTick(dt){const P=G.P;if(kn){const s=520*dt,nx=P.x+kn.x*s,ny=P.y+kn.y*s;if(!P.dead){if(G.canMove(nx,P.y,10))P.x=nx;if(G.canMove(P.x,ny,10))P.y=ny;}kn.t-=dt;if(kn.t<=0)kn=null;}
  if(!G.haz.length)return;for(const h of G.haz){if(h.m.dead||h.m.evade||P.dead||h.room!==G.room){h.gone=1;continue;}h.age+=dt;
-  if(h.live===0){h.t-=dt;if(h.up)h.up(h,dt);if(h.t<=0){h.live=1;h.lt=0;if(h.fx)h.fx(h);if(!h.life){strike(h);h.live=2;}}}
-  else if(h.live===1){h.lt+=dt;h.hc-=dt;if(h.up)h.up(h,dt);const gl=h.vis==='flames'||h.vis==='sun';if(h.hc<=0&&!(gl&&h.m._glut>G.time)&&strike(h)){h.hc=h.once?99:h.cd;if(gl)h.m._glut=G.time+h.cd;}if(h.lt>=h.life){h.live=2;h.lt=0;h.fade=1;}}
+  if(h.live===0){h.t-=dt;if(h.up)h.up(h,dt);if(h.t<=0){h.live=1;h.lt=0;if(h.fx)h.fx(h);if(!h.life){if(strike(h))h.m._kt=G.time;h.live=2;}}}
+  else if(h.live===1){h.lt+=dt;h.hc-=dt;if(h.up)h.up(h,dt);const gl=h.vis==='flames'||h.vis==='sun';if(h.hc<=0&&!(gl&&h.m._glut>G.time)&&strike(h)){h.m._kt=G.time;h.hc=h.once?99:h.cd;if(gl)h.m._glut=G.time+h.cd;}if(h.lt>=h.life){h.live=2;h.lt=0;h.fade=1;}}
   else{h.lt+=dt;if(h.lt>=h.af)h.gone=1;}}
  G.haz=G.haz.filter(h=>!h.gone);}
 
@@ -200,7 +200,7 @@ const SETS={
  hueter:{abil:['faeuste','wurzeln','moorschlund','summon'],wild:['wurzeln'],far:'wurzeln'},
  dragon:{abil:['feueratem','schwanz','sturzflug','schwingen','summon'],wild:['inferno','sturzflug'],far:'schwingen'}};
 // Meldet Fähigkeiten und Boss-Listen an. Weitere Dateien (angriffe2.js) hängen sich hier ein.
-G.sigAdd=(sig,sets)=>{Object.assign(SIG,sig);Object.assign(SETS,sets);for(const k in sets)if(G.BOSSES[k])G.BOSSES[k].abil=sets[k].abil;for(const k in sig){BX.ABN[k]=sig[k].n;if(G.GAB)G.GAB[k]=sig[k].tip;}};
+G.sigAdd=(sig,sets)=>{Object.assign(SIG,sig);Object.assign(SETS,sets);for(const k in sets){const B=k.startsWith('d:')?G.DBOSS[k.slice(2)]:G.BOSSES[k];if(B)B.abil=sets[k].abil;}for(const k in sig){BX.ABN[k]=sig[k].n;if(G.GAB)G.GAB[k]=sig[k].tip;}};
 G.sigAdd(SIG,SETS);G.ATK={haz,act,face,toP,distP,free,reach,move,lunge,shake,slash,thud,dust,brood};
 function start(m,k){const S=SIG[k];if(!S)return false;m.wind=0;m.st=null;m.swing=0;m.kx=m.ky=0;m.sg={k,t:0,i:0};const d=S.go(m);Object.assign(m.sg,d);
  if(S.n)G.floats.push({x:m.x,y:m.y-m.r-30,t:S.n,c:'#ffe082',life:1.3});return true;}
@@ -215,8 +215,8 @@ function sigTick(m,dt){const s=m.sg,P=G.P;if(P.dead||m.evade||(G.inSafe(P.x,P.y)
 const pre0=G.v58Pre,frame0=G.v58Frame,update0=G.update;
 // Schützen schauen beim Zielen und Schießen zum Spieler, auch wenn sie gerade zurückweichen. Erst nach der Gegner-KI, die setzt die Laufrichtung
 G.update=function(dt){update0(dt);const P=G.P;for(const m of G.mons)if(m.zielt&&!m.dead){const dx=P.x-m.x,dy=P.y-m.y,l=Math.hypot(dx,dy)||1;m.fx=dx/l;m.fy=dy/l;}};
-G.v58Pre=(m,dt)=>{if(m.sg&&sigTick(m,dt))return true;const S=m.boss&&SETS[m.boss];
- if(S){if(!m._ex)m._ex=S.wild;if(m.farT>1.9&&G.time>(m._farN||0)&&m.aggro&&!m.st&&!m.evade&&!G.P.dead&&distP(m)<520){m.farT=0;m._farN=G.time+8;if(start(m,S.far)){sigTick(m,dt);return true;}}}
+G.v58Pre=(m,dt)=>{if(m.sg&&sigTick(m,dt))return true;const S=m.boss&&(SETS[m.boss]||m.B&&m.B.dk&&SETS['d:'+m.B.dk]);
+ if(S){if(!m._ex)m._ex=S.wild;if(m.farT>1.9&&S.far&&G.time>(m._farN||0)&&m.aggro&&!m.st&&!m.evade&&!G.P.dead&&distP(m)<520){m.farT=0;m._farN=G.time+8;if(start(m,S.far)){sigTick(m,dt);return true;}}}
  return pre0?pre0(m,dt):false;};
 G.v58Frame=dt=>{if(frame0)frame0(dt);hazTick(dt);const P=G.P;for(const m of G.mons){if(m.dead)continue;if(!m.act&&!m.ps&&Math.abs(m.x-P.x)+Math.abs(m.y-P.y)>1100)continue;if(m.stunT>0){if(m.act&&!m.sg)m.act=null;}poseTick(m,dt);}};
 })();
