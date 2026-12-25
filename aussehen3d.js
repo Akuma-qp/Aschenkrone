@@ -7,7 +7,7 @@ window.AKAU=function(M,api){
 const D=M.data,char0=M.char,STUFE=[0,.35,.7,1],MAX=14,FIG={mensch:'m',kleid_m:'m',frau:'f',kleid:'f'};
 let feld=null,bild=null,tex=null,texGl=null;const merk=new Map();
 // Rüstung aus Stoff und Leder macht die Form mit, Metall bleibt starr
-const WEICH=/^rs_(waldlaeufer|robe|pelz)/;
+const WEICH=/^rs_(waldlaeufer|robe|pelz|mantel|mor|sah)/;
 const v=api.ver||'';
 fetch('./modelle/brust.json'+v).then(r=>{if(!r.ok)throw new Error('brust');return r.json();}).then(j=>{for(const g of 'mf')j[g].d=j[g].d.map(s=>Int8Array.from(atob(s),c=>c.charCodeAt(0)));feld=j;}).catch(e=>console.warn('Modell fehlt:',e.message));
 {const i=new Image();i.onload=()=>{bild=i;};i.onerror=()=>console.warn('Modell fehlt: gesicht');i.src='./modelle/gesicht.webp'+v;}
