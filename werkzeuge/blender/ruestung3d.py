@@ -177,7 +177,7 @@ def modelle(R, N, M, K):
         """natur: Materialien ohne Einfärbung, weg: Objekte weglassen, fell: Objekte als Fellgrund"""
         alt = mod.group
         gr = R.group
-        mod.group = lambda ob, *a, **k: gr(ob, (0, 0, 0), (0, 0, 0), 1)
+        mod.group = lambda ob, l=(0, 0, 0), r=(0, 0, 0), g=1: gr(ob, l, r, g) if g < .6 else gr(ob, (0, 0, 0), (0, 0, 0), 1)   # kleine Gruppen sind Einzelteile
         vor = set(bpy.data.objects)
         fn()
         mod.group = alt
@@ -590,6 +590,248 @@ def modelle(R, N, M, K):
                     sch.append(tube('riemen', [h1(u, .5 + (.5 if e else -.5) * math.cos(u * TAU * 1)) for u in np.linspace(0, 1, 13)], .0055, d))
             kn(sch, 'calf_' + s)
     T['pelz/boots'] = pelz_boots
+
+    # ================================================================ Gemeinsame Hilfen für Schuppen, Federn und Dornen
+    def schuppen(f, nu, nv, m, lang, raus=.007, spitz=.5, schmal=1.06, zu=True):
+        """Reihen überlappender Plättchen auf der Fläche f(u, v), v = 0 oben; lang = Länge nach unten"""
+        vs, fs = [], []
+        for j in range(nv):
+            for i in range(nu if zu else nu - 1):
+                u, h = (i + .5 * (j % 2)) / nu, .5 * schmal / nu
+                if not zu and u + .5 / nu > 1:
+                    continue
+                v = j / max(1, nv - 1)
+                a, b, c = V(f((u - h) % 1 if zu else max(0, u - h), v)), V(f((u + h) % 1 if zu else min(1, u + h), v)), V(f(u % 1, v))
+                v2 = min(1, v + .5 / max(1, nv - 1))
+                d = V(f(u % 1, v2)) - V(f(u % 1, v2 - .5 / max(1, nv - 1)))
+                d = d.normalized() if d.length > 1e-5 else V((0, -1, 0))
+                q = (b - a).cross(d).normalized()
+                if q.dot(V((c.x - mitte[0], 0, c.z - .02))) < 0:
+                    q = -q
+                k = len(vs)
+                vs += [tuple(x) for x in (a + q * .002, b + q * .002, b + d * lang * spitz + q * raus, c + d * lang + q * raus * 1.15, a + d * lang * spitz + q * raus)]
+                fs += [(k, k + 1, k + 2, k + 4), (k + 4, k + 2, k + 3)]
+        return R.obj('schuppen', vs, fs, m, smooth=False)
+    mitte = [0]
+    dorn = lambda p, d, l, r, m: tube('dorn', [tuple(V(p)), tuple(V(p) + V(d).normalized() * l * .5), tuple(V(p) + V(d).normalized() * l)], [r, r * .62, .0008], m)
+    weg = lambda o: bpy.data.objects.remove(o)
+
+    # ================================================================ Saharim: Nemes-Kopftuch, Brustkragen, Diadem, Sandalen, Rock
+    blau = lambda: R.mat('h8_lapis', [(0, (.012, .05, .24)), (1, (.03, .11, .42))], scale=6, rough=.4, bump=.1, ao=.3)
+
+    def nemes():
+        g, b = R.gold(), blau()
+
+        def kopf(u, v):                    # Haube: Stirnband bis Scheitel
+            a = u * TAU
+            r = math.cos(v * PI / 2) ** .6
+            return .116 * r * math.cos(a), .862 + .098 * math.sin(v * PI / 2) - .012 * math.sin(a) * (1 - v), .052 + .132 * r * math.sin(a)
+
+        def tuch(u, v):                    # seitlich und hinten: weit ausgestellt bis auf die Schultern
+            a = PI / 2 + .98 + u * (TAU - 1.96)
+            w = ip(v, (0, .116), (.45, .168), (1, .150))
+            return w * math.cos(a), .866 - .235 * v, ip(v, (0, .052), (1, .030)) + ip(v, (0, .132), (.5, .118), (1, .112)) * math.sin(a)
+
+        def lappen(u, v, q):               # Streifen, die vorn auf der Brust liegen
+            x = q * (.062 + (.066 - .012 * v) * u + .006 * (1 - v))
+            y = .700 - .205 * v
+            return x, y, max(vorn(min(max(x, -.13), .13), min(y, .60)) + .022, .098 - .03 * v)
+        for f, n, nu, zu, w in ((kopf, 7, 25, True, 'head'), (tuch, 12, 25, False, 'kapuze'), (lambda u, v: lappen(u, v, 1), 11, 4, False, 'chest'), (lambda u, v: lappen(u, v, -1), 11, 4, False, 'chest')):
+            for k in range(n):
+                kn(grid('tuch', lambda u, v, k=k, f=f, n=n: f(u, (k + v) / n), nu, 3, b if k % 2 else g, wrapu=zu, raw=True), w)
+        kn(tube('stirnband', [tuple(V(kopf(u, 0)) + V((0, 0, .004))) for u in np.linspace(-.02, .52, 17)], .010, g), 'head')
+        z = kopf(.25, 0)[2]
+        kn(tube('kobra', [(0, .852, z + .008), (0, .885, z + .014), (0, .910, z + .030), (0, .900, z + .050)], [.009, .018, .013, .005], g), 'head')
+    T['sah/nemes'] = nemes
+    T['sah/diadem'] = lambda: icon(RU.diadem, 'head', (0, KOPF[1] + .086, KOPF[2] + .012), (.128, .112, .146), natur=('lapis', 'auge'))
+
+    def kragen():
+        g = R.gold()
+        em = lambda n, c: R.mat('h8_' + n, [(0, tuple(x * .55 for x in c)), (1, c)], scale=40, rough=.3, bump=.4, ao=.3)
+        farben = [g, blau(), g, em('tuerkis', (.02, .30, .28)), em('rot', (.42, .03, .015)), g, blau(), g]
+
+        def f(u, t):
+            a = u * TAU
+            c, s_ = math.cos(a), math.sin(a)
+            p = V(((.082 + .118 * t) * c, .640 - t * (.050 + (.135 * s_ ** 2 if s_ > 0 else .075 * s_ ** 2)), .015 + (.080 + .070 * t) * s_))
+            o, n, _, _ = rumpf.find_nearest(p)
+            n = n if n.dot(o - V((0, o.y - .10, .02))) > 0 else -n
+            return tuple(o + n * (.016 + .003 * math.sin(t * PI)))
+        for k, m in enumerate(farben):
+            kn(grid('ring', lambda u, v, k=k: f(u, (k + v) / 8), 41, 2, m, wrapu=True, raw=True), 'haut')
+        for k in range(29):                # Tropfen am Rand
+            u = (k + .5) / 29
+            p, q = V(f(u, 1)), V(f(u, .9))
+            kn(N.egg(tuple(p + (p - q).normalized() * .012), (.007, .013, .007), farben[(0, 1, 4)[k % 3]]), 'haut')
+        kn(rivet(tuple(V(f(.25, .93)) + V((0, 0, .004))), .020, farben[4]), 'chest')
+    T['sah/kragen'] = kragen
+
+    def sandalen():
+        g, d = R.gold(), ledd()
+        haut = R.mat('c1_haut', [(0, (.80, .78, .76)), (1, (.92, .90, .88))], scale=3, rough=.6, bump=.05, ao=.6)
+        kn(huelle('fuss', haut, -.004, lambda P, W: np.ones(len(P), bool), 'stiefel', ziel=1000, glatt=3), 'haut')
+        kn(huelle('sohle', d, .010, lambda P, W: P[:, 1] < K.h['boden'] + .026, 'stiefel', ziel=300), 'haut')
+        P = K.teil('stiefel')[0]
+        for s, q in seite.items():
+            F0 = V(J['foot'][s])
+            for z in (F0.z + .055, F0.z + .100, F0.z + .150):       # Riemen über den Spann
+                h = P[(P[:, 0] * q > 0) & (np.abs(P[:, 2] - z) < .013) & (P[:, 1] < -.70)]
+                if len(h) < 4:
+                    continue
+                x0, x1, yt = h[:, 0].min(), h[:, 0].max(), h[:, 1].max()
+                y0 = K.h['boden'] + .014
+                kn(tube('riemen', [((x0 + x1) / 2 + ((x1 - x0) / 2 + .002) * math.cos(a), y0 + (yt + .004 - y0) * math.sin(a) ** .7, z - .012 * math.sin(a)) for a in np.linspace(0, PI, 9)], .0065, g), 'foot_' + s)
+            for t in (.86, .66):                                    # um Knöchel und Wade
+                _, h = rohr('x', glied['bein' + s], J['calf'][s], J['foot'][s], t, t + .04, d, .004, 13, 2, R0=.2)
+                weg(_)
+                kn(tube('fessel', [h(u, .0) for u in np.linspace(0, 1, 13)], .006, g), 'calf_' + s)
+            kn(rivet((F0.x, F0.y + .012, F0.z + .072), .012, blau()), 'foot_' + s)
+    T['sah/sandalen'] = sandalen
+
+    def rock_kurz():
+        m, d, g = stoff(), ledd(), R.gold()
+        o, f = rock('rock', m, .160, -.46, .285, .235, .190, 22, .030, 67, 6)
+        kn(tube('saum', [f(u, 1) for u in np.linspace(0, 1, 34)], .006, g), 'rock')
+        o, h = schale('guertel', g, [.128, .165, .205], .050 if K.fem else .038, 28, 2.3)
+        kn(o, 'rumpf')
+        z = h(.25, .5)[2]
+        kn(rivet((0, .150, z + .004), .026, g), 'rumpf')
+
+        def sch(u, v):
+            w = .042 + .030 * v
+            y = .140 - .44 * v
+            return (u - .5) * 2 * w, y, V(f(0, (.160 - y) / .62)).z + .018 + .014 * v + .006 * (1 - (2 * u - 1) ** 2)
+        kn([solid(grid('schurz', sch, 5, 8, d, raw=True), .005, 1), tube('borte', [sch(0, t) for t in np.linspace(0, 1, 8)] + [sch(t, 1) for t in (.25, .5, .75)] + [sch(1, t) for t in np.linspace(1, 0, 8)], .0055, g)] + [rivet(tuple(V(sch(.5, t)) + V((0, 0, .004))), .011, g) for t in (.25, .5, .75)], {'pelvis': .1, 'thigh_l': .45, 'thigh_r': .45})
+    T['rock/legs'] = rock_kurz
+
+    # ================================================================ Unsterbliche: Schuppenpanzer und Schuppenhaube
+    def schuppen_chest():
+        m, d, b = pl(), ledd(), br()
+        kn(huelle('polster', d, .006, lambda P, W: np.ones(len(P), bool), 'tunika', ziel=1500, unten=.10), 'haut')
+        ys = list(np.linspace(.165, .585, 13))
+        breit = lambda y: ip(y, (.40, .30), (.46, .172), (.52, .160), (.56, .150), (.60, .118))
+        o, f = schale('x', m, ys, .026 if K.fem else .019, 30, 2.5, breit=breit, w=lambda y: ip(y, (.1, 1), (.545, 1), (.575, .94), (.6, .84)), dick=0)
+        weg(o)
+        kn(schuppen(lambda u, v: f(u, 1 - v), 30, 13, m, .052), 'rumpf')
+        o, h = rock('schoss', d, .150, -.17, .280, .240, .196, 0, 0, 33, 5)
+        kn(schuppen(h, 34, 9, m, .052, .009), 'rock')
+        kn(tube('kragen', [f(u, 1) for u in np.linspace(0, 1, 21)], .010, b), 'rumpf')
+        o, g = schale('guertel', d, [.122, .147, .172], .050 if K.fem else .040, 28)
+        kn(o, 'rumpf')
+        z = g(.25, .5)[2]
+        kn([rivet((0, .147, z + .004), .026, b)] + [rivet(tuple(V(g(u, .5))), .009, b, (math.cos(u * TAU), 0, math.sin(u * TAU))) for u in np.arange(16) / 16 if abs(u - .25) > .04], 'rumpf')
+        for s, q in seite.items():
+            S, E, H = V(J['uarm'][s]), V(J['larm'][s]), V(J['hand'][s])
+            mitte[0] = (S.x + E.x) / 2
+            o, h = rohr('x', glied['arm' + s], S, E, .20, .86, m, .014, 14, 6)
+            weg(o)
+            kn(schuppen(h, 13, 6, m, .048, .006), 'uarm_' + s)
+            mitte[0] = 0
+            dr = (E - S).normalized()
+            e1 = V((0, 0, 1))
+            e2 = dr.cross(e1) * -q
+
+            def sp(u, v, c=S + V((0, .010, 0)), e1=e1, e2=e2, dr=dr):
+                a, b_ = (u - .5) * PI * 1.15, -.6 + 1.8 * v
+                return tuple(c + dr * (.096 * math.sin(b_ - 1.05) + .062) + (e2 * math.cos(a) + e1 * math.sin(a) * 1.05) * .096 * math.cos(b_ - 1.05))
+            o = grid('schulter', sp, 13, 6, m, raw=True)
+            o['schale'] = 1
+            kn([o, tube('rand', [sp(u, 1) for u in np.linspace(0, 1, 11)], .006, b)], {'clav_' + s: .4, 'uarm_' + s: .6})
+            o, g = rohr('armschutz', glied['arm' + s], E, H, .24, .95, m, .017, 14, 4)
+            kn([o] + [tube('rand', [g(u, v) for u in np.linspace(0, 1, 13)], .005, b) for v in (0, 1)], 'larm_' + s)
+    T['schuppen/chest'] = schuppen_chest
+
+    def schuppen_helm():
+        m, d, b = pl(), ledd(), br()
+        prof = [(1, .846), (1.0, .880), (.94, .915), (.74, .955), (.42, .990), (.12, 1.020), (.05, 1.045), (.004, 1.085)]
+        o = grid('glocke', lambda u, v: (lambda p: (.114 * p[0] * math.cos(u * TAU), p[1], .054 + .134 * p[0] * math.sin(u * TAU)))(prof[round(v * 7)]), 21, 8, m, wrapu=True, raw=True)
+        o['schale'] = 1
+        kn([o] + [tube('reif', [(.117 * math.cos(a), y, .054 + .137 * math.sin(a)) for a in np.linspace(0, TAU, 21)], r, b) for y, r in ((.850, .010), (.884, .006))], 'head')
+
+        def f(u, v):
+            a = PI / 2 + .80 + u * (TAU - 1.60)
+            w = ip(v, (0, .114), (.4, .124), (1, .168))
+            return w * math.cos(a), .848 - .215 * v, ip(v, (0, .054), (1, .022)) + ip(v, (0, .134), (.4, .132), (1, .140)) * math.sin(a)
+        kn([grid('futter', lambda u, v: tuple(V(f(u, v)) * 1), 25, 6, d, raw=True), schuppen(f, 24, 7, m, .046, .008, zu=False)], 'kapuze')
+    T['schuppen/helm'] = schuppen_helm
+
+    # ================================================================ Dornenritter: Dornen zur Ritterrüstung
+    def dorn_helm():
+        m = pl()
+        for i in range(8):
+            a = PI / 2 + i * TAU / 8
+            c, s_ = math.cos(a), math.sin(a)
+            kn(dorn((.092 * c, .935, KOPF[2] + .100 * s_), (c * .75, 1, s_ * .75), .115 if i % 2 == 0 else .080, .013, m), 'head')
+    T['dorn/helm'] = dorn_helm
+
+    def dorn_chest():
+        m = pl()
+        for s, q in seite.items():
+            S, E, H = V(J['uarm'][s]), V(J['larm'][s]), V(J['hand'][s])
+            d = (E - S).normalized()
+            hoch = V((q * .55, 1, 0)).normalized()
+            for t, z, l in ((.01, 0, .115), (.05, .055, .085), (.05, -.055, .085), (.115, .02, .080), (.115, -.035, .070)):
+                r_ = V((hoch.x, hoch.y, z * 14)).normalized()
+                kn(dorn(tuple(S + d * t + r_ * .078), tuple(r_), l, .015, m), {'clav_' + s: .35, 'uarm_' + s: .65})
+            kn(dorn(tuple(E + V((q * .035, 0, -.035))), (q * .5, .1, -1), .085, .014, m), {'uarm_' + s: .5, 'larm_' + s: .5})
+            for t in (.35, .55, .75):
+                kn(dorn(tuple(E + (H - E) * t + V((q * .046, 0, 0))), (q, .35, 0), .050, .010, m), 'larm_' + s)
+    T['dorn/chest'] = dorn_chest
+
+    # ================================================================ Langer Mantel (Nomade, Rabenjäger, Pestarzt)
+    def mantel():
+        m, d, b = led(), ledd(), br()
+        kn(huelle('mantel', m, .017, lambda P, W: P[:, 1] > .08, 'tunika', ziel=2300, glatt=1, unten=.135), 'haut')
+        sp = lambda v: ip(v, (0, .02), (.3, .06), (1, .26))
+        o, f = rock('schoss', m, .160, -.60, .315, .255, .215, 9, .045, 45, 8, sp)
+        kn(tube('kante', [f(0, v) for v in np.linspace(0, 1, 7)] + [f(u, 1) for u in np.linspace(.04, .96, 25)] + [f(1, v) for v in np.linspace(1, 0, 7)], .0075, d), 'rock')
+
+        def kr(u, v):                        # hochgeschlagener Kragen
+            a = PI / 2 + .42 + u * (TAU - .84)
+            r_ = 1 + .38 * v ** 1.5
+            return .108 * r_ * math.cos(a), .606 + .085 * math.sin(min(1, v * 1.35) * PI * .62) - .030 * v * v - .020 * max(0, math.sin(a)), .010 + .104 * r_ * math.sin(a)
+        kn([solid(grid('kragen', kr, 25, 6, m, raw=True), .007, 1), tube('rand', [kr(u, 1) for u in np.linspace(0, 1, 21)], .006, d)], {'chest': .7, 'neck': .3})
+        o, h = schale('guertel', d, [.126, .148, .170], .052 if K.fem else .036, 28)
+        kn(o, 'rumpf')
+        z = h(.25, .5)[2]
+        kn([box('schnalle', (0, .148, z + .007), (.060, .056, .012), b, .004), box('s', (0, .148, z + .013), (.034, .030, .008), d, .003)], {'pelvis': .5, 'spine': .5})
+        z = lambda x, y: vorn(x, y) + .024
+        kn([tube('naht', [(0, y, z(0, y)) for y in np.linspace(.56, .18, 8)], .0055, d)] + [rivet((s * .050, .560, z(.05, .55) + .004), .015, b) for s in (-1, 1)] + [tube('kette', [(-.05, .560, z(.05, .55) + .014), (0, .540, z(0, .54) + .014), (.05, .560, z(.05, .55) + .014)], .0055, b)] + [rivet((.024, y, z(.024, y)), .009, b) for y in (.47, .39, .31, .23)], 'chest')
+        for s, q in seite.items():
+            o, h = rohr('stulpe', glied['arm' + s], J['larm'][s], J['hand'][s], .62, .94, d, .021, 15, 3, lambda a, v: .008 * (1 - v))
+            kn([o, tube('rand', [h(u, 0) for u in np.linspace(0, 1, 13)], .005, m)], 'larm_' + s)
+    T['mantel/chest'] = mantel
+
+    # ================================================================ Morhaven: Schnabelmaske mit Hut, Knochenkrone, Federn
+    def maske():
+        alt = RU.hide, RU.hide_dark
+        RU.hide, RU.hide_dark = lambda n='leder': alt[0]('c1_' + n), lambda n='lederd': alt[1]('c1_' + n)
+        L, S_ = (0, .806, .108), (.150, .160, .150)
+        icon(RU.beak, 'head', L, S_, rot=(0, -90, 0), weg=('brille', 'linse', 'riemen'))
+        RU.hide, RU.hide_dark = alt
+        b = br()
+        gl = R.mat('h8_glas', [(0, (.10, .02, .01)), (1, (.38, .10, .03))], rough=.05, bump=0, ao=0)
+        for q in (-1, 1):                    # zwei Augengläser
+            p, n = V((q * .060, .872, .148)), V((q * .62, .18, .78)).normalized()
+            t1 = n.cross(V((0, 1, 0))).normalized()
+            t2 = n.cross(t1)
+            kn([tube('brille', [tuple(p + n * .006 + (t1 * math.cos(a) + t2 * math.sin(a)) * .031) for a in np.linspace(0, TAU, 13)], .0075, b), N.egg(tuple(p - n * .004), (.028, .028, .028), gl)], 'head')
+    T['mor/maske'] = maske
+    T['mor/knochen'] = lambda: icon(RU.bonecrown, 'head', (0, KOPF[1] + .128, KOPF[2] + .014), (.134, .118, .150), natur=('knochen',))
+
+    def federn():
+        sw = R.mat('h8_rabe', [(.3, (.010, .010, .012)), (.6, (.024, .025, .031)), (.8, (.050, .053, .066))], scale=9, stretch=(1, 6, 1), rough=.4, bump=.5, ao=.3)
+
+        ganz = K.baum(lambda P, W: np.ones(len(P), bool), 'tunika')
+
+        def f(u, v):
+            a = PI / 2 + .30 + u * (TAU - .60)
+            p = V((ip(v, (0, .105), (.5, .215), (1, .270)) * math.cos(a), ip(v, (0, .650), (.5, .600), (1, .480)), .008 + ip(v, (0, .105), (.5, .150), (1, .170)) * math.sin(a)))
+            o, n, _, _ = ganz.find_nearest(p)
+            n = n if n.dot(o - V((0, .42, .02))) > 0 else -n
+            return tuple(o + n * (.036 + .010 * v))
+        kn([schuppen(f, 30, 6, sw, .105, .014, .55, 1.25, False)], 'haut')
+    T['mor/federn'] = federn
 
     # ================================================================ Waffen: Griff im Ursprung, Klinge nach unten (-Y), Bogen wölbt nach vorn (+Z)
     def schwert():
