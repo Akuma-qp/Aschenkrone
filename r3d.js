@@ -943,11 +943,11 @@ function partP(mesh,piv,lx,ly,lz,sx,sy,sz,col,em){if(CORF&&mesh===U.sph&&sx<.1&&
 // Was am neuen Modell leuchtet: Flamme der Fackel, Kugel im Zauberstab. Flammen sind durchscheinend und kommen nach allem Festen (flammen)
 let FLQ=[];
 function leuchten(piv,kind,wc){if(SP)return;if(kind==='torch')FLQ.push(mMul(B,piv));else if(kind==='staff')partP(U.sph,piv,0,.612,0,.145,.145,.145,C(wc||'#9aa0a6'),1);}
-function flammen(){if(!FLQ.length)return;const L=FLQ,t=G.time;FLQ=[];gl.useProgram(progM);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.depthMask(false);
- for(const M of L){const z=(m,y,x,q,w,h,c,a)=>{DMO=0;draw(m,mMul(M,mTRS(x,y,q,0,0,0,w,h,w)),c,a,1);};
-  z(U.sph,-.50,0,0,.30,.36,[1,.30,.05],.10);for(let i=0;i<7;i++){const f=(t*(1.5+i*.07)+i*.143*3.1)%1,a=i*2.4,r=.042*(1-f),w=(.105-.085*f)*(1+.12*Math.sin(t*17+i*2));z(U.sph,-.40-.27*f,Math.cos(a)*r+Math.sin(t*6+f*5+i)*.018*f,Math.sin(a)*r,w,w*1.9,[1,.62-.38*f,.20-.17*f],.55*(1-f)+.10);}
-  z(U.sph,-.445,0,0,.075,.15,[1,.80,.42],.75);}
- gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(true);gl.disable(gl.BLEND);}
+function flammen(vp,cam,ziel){if(!FLQ.length)return;const PF=[],t=G.time,alt=[VP,camE,camT];
+ for(const M of FLQ){const k=Math.hypot(M[4],M[5],M[6]),y0=-.42,x=M[4]*y0+M[12],y=M[5]*y0+M[13],z=M[6]*y0+M[14];   // Flammen steigen immer nach oben, egal wie die Fackel gehalten wird
+  for(let i=0;i<13;i++){const f=(t*1.35+i*.0769+.02*Math.sin(i*5))%1,a=i*2.4,r=.042*(1-f);PF.push({x:x+k*(Math.cos(a)*r+Math.sin(t*6+f*5+i)*.018*f),y:y+k*(-.05+.25*f),z:z+k*Math.sin(a)*r,r:k*(.110-.068*f),c:[1.75-.25*f,1.02-.62*f,.34-.28*f],a:.85*Math.min(1,f*7)*(1-f*.75),s:i});}
+  if(!vp)PF.push({x,y:y+k*.05,z,r:k*.40,c:[1.3,.50,.12],a:.12,s:9});}
+ FLQ=[];if(vp){VP=vp;camE=cam;camT=ziel;}gl.enable(gl.BLEND);gl.depthMask(false);try{drawPuffs(PF,1);}finally{[VP,camE,camT]=alt;gl.depthMask(true);gl.disable(gl.BLEND);}}
 function weapon(piv,kind,wc,guard){const m=c=>c;const mt=C(wc),gd=C(guard||'#c9a86a'),wd=[.35,.22,.12];
  if(kind==='bow'||kind==='longbow'){const L=kind==='longbow'?1.05:.75,N=12,dk=kind==='longbow'?[.3,.19,.1]:wd;let py=-.1-L/2,pz=0;for(let i=0;i<N;i++){const t0=i/N,t1=(i+1)/N,y0=-.1-L/2+t0*L,y1=-.1-L/2+t1*L,z0=Math.sin(t0*Math.PI)*L*.22,z1=Math.sin(t1*Math.PI)*L*.22;const ang=Math.atan2(z1-z0,y1-y0);const w=.032+.018*Math.sin((t0+t1)/2*Math.PI);partP(U.cyl,mMul(piv,mTRS(0,(y0+y1)/2,(z0+z1)/2,0,ang,0,1,1,1)),0,0,0,w,(y1-y0)*1.25,w*1.05,i===5||i===6?mulc(dk,.6):dk);}partP(U.box,piv,0,-.1,-.008,.006,L*.98,.006,[.92,.9,.82]);return;}
  if(kind==='torch'){partP(U.cyl,piv,0,-.3,0,.035,.62,.035,[.4,.26,.13]);partP(U.cyl,piv,0,-.6,0,.055,.1,.055,[.2,.14,.1]);const fl=1+Math.sin(G.time*14)*.12;partP(U.sph,piv,0,-.72,0,.08*fl,.13*fl,.08*fl,[1,.55,.15],1);partP(U.sph,piv,0,-.8,0,.05,.09*fl,.05,[1,.9,.45],1);return;}
@@ -1797,7 +1797,7 @@ R.preview=function(cv2,o){if(!gl||R.lost||!R.ok||!U.sph)return false;const w=cv2
   gl.bindFramebuffer(gl.FRAMEBUFFER,pvFB);gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.depthMask(true);
   const X=WW+60,Zc=8,zoom=o.zoom||1,ty=.62+(o.ty||0),cam=o.pvTop?[X,ty+2.2/zoom,Zc+1.1/zoom]:[X,ty+(o.pvCy==null?.25:o.pvCy),Zc+3.3/zoom];const vp=mMul(mPersp(.5,w/h,.1,30),mLook(cam,[X,ty,Zc]));
   sum4('uVP',vp);su3fv('uCam',cam);const sl=Math.hypot(.45,.75,.62);su3f('uSun',.45/sl,.75/sl,.62/sl);su3fv('uSunC',[1.05,.97,.86]);su3f('uAmbS',.7,.72,.8);su3f('uAmbG',.48,.42,.36);su3fv('uFog',[0,0,0]);su2f('uFogR',80,90);su1f('uTime',G.time);su1f('uExp',1.0);su1f('uSOn',0);gl.uniform1f(L.uStat,0);su1f('uWat',0);su4f('uPL',0,0,0,0);su2f('uRes',w,h);if(L.uHX)su1f('uHX',0);if(L.uHF)su2f('uHF',0,0);
-  const sp=SP;SP=false;NOLOD=true;try{drawChar(X*TILE,Zc*TILE,o);if(MD)MD.flush(false);flammen();}finally{NOLOD=false;}SP=sp;
+  const sp=SP;SP=false;NOLOD=true;try{drawChar(X*TILE,Zc*TILE,o);if(MD)MD.flush(false);flammen(vp,cam,[X,ty,Zc]);}finally{NOLOD=false;}SP=sp;
   gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,pvBuf);const d=pvImg.data,row=w*4;for(let y=0;y<h;y++)d.set(pvBuf.subarray((h-1-y)*row,(h-y)*row),y*row);g2.setTransform(1,0,0,1,0,0);g2.clearRect(0,0,w,h);g2.putImageData(pvImg,0,0);
  }catch(e){console.warn(e);return false;}finally{gl.bindFramebuffer(gl.FRAMEBUFFER,null);if(cv)gl.viewport(0,0,cv.width,cv.height);}return true;};
 R.dispose=function(){for(const [k,ch] of chunks){if(gl){if(ch.main)gl.deleteBuffer(ch.main.buf);if(ch.water)gl.deleteBuffer(ch.water.buf);if(ch.nat)MD.natFree(ch.nat);fFree(ch.furn);}}chunks.clear();};

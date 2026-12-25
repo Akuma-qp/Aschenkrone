@@ -95,7 +95,7 @@ function haltung(k,o,t){const sd=o.sdir===-1?-1:1,sl=o.swing>0;
  // Geräte ruhig getragen: Fackel und Stab aufrecht, Angel schräg nach vorn, Harke geschultert. Beim Harken zieht sie mit beiden Händen über den Boden
  if(!sl&&!o.windup){const g=o.moving?Math.sin(o.anim*Math.PI*2)*.012:0;if(k==='torch')return[[.215,.44+g,.20],[.16,1,.34],null,[.7,-1,-.3]];if(k==='staff')return[[.225,.40+g,.17],[.05,1,.10],null,[.7,-1,-.4]];if(k==='rod')return[[.17,.38+g,.20],[-.04,.72,.70],null,[.7,-1,-.4]];if(k==='hoe')return[[.225,.36+g,.15],[.06,1,-.05],null,[.7,-1,-.4]];}
  if(!sl)return null;
- if(k==='hoe'){const v=Math.sin(t*Math.PI);return[[.15,.52-.02*v,.06+.12*v],[-.13,-.86,.52],-.24,[1,-.5,-.6]];}
+ if(k==='hoe'){const v=Math.sin(t*Math.PI);return[[.15,.50-.02*v,.05+.12*v],[-.13,-.86,.52],-.24,[1,-.5,-.6]];}
  if(k==='spear'||k==='halberd'){const v=t<.6?Math.sin(Math.min(1,t*1.6)*Math.PI*.5):1-(t-.6)/.4;return[[.13-.02*v,.36+.06*v,.08+.24*v],[-.20+.1*v,.02,1],-.24+.10*v];}
  const top=o.sdir===0||k==='warhammer';
  if(top&&(k==='greatsword'||k==='warhammer'||k==='scythe')){const b=t<.35?.5+weich(t/.35)*1.7:2.2-weich((t-.35)/.65)*2.8,u=Math.max(0,Math.sin(b));return[[.05,.40+.20*u,.30-.04*u],[.02,Math.sin(b),Math.cos(b)],k==='greatsword'?.105:-.22];}

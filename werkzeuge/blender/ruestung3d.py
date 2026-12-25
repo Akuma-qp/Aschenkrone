@@ -925,8 +925,8 @@ def modelle(R, N, M, K):
         ob.append(tube('schnur', [(0, .55, .13)] + [(0, y, bogen(y) + .045) for y in (.75, 1.25, 1.75, 2.25, 2.80)], .0045, NA.tri('schnur', (.80, .78, .70), rough=.5), 5))
         lose(ob)
     geraet('rod', angel, (0, 0, 0), .42, (180, 0, 0))
-    geraet('hoe', NA.rake, (0, -.36, 0), (.27, .40, .36))
-    geraet('torch', NA.torch, (0, -.30, 0), .30)
+    geraet('hoe', NA.rake, (0, -.54, 0), (.27, .50, .36))
+    geraet('torch', NA.torch, (0, -.30, 0), (.23, .30, .23), weg=('ring',))
     geraet('lute', SY.lute, (0, .55 * .19, -.24 * .19), .19, (0, 0, 0))
 
     # ================================================================ Krone
@@ -1172,7 +1172,7 @@ def bau(wer, out, namen):
 GRIFF = {'waffe_sword': (-.075, .115, .0165), 'waffe_dagger': (-.065, .075, .0155), 'waffe_bow': (-.06, .06, .0165), 'waffe_longbow': (-.06, .06, .0165),
          'gross_greatsword': (-.23, .17, .0175), 'gross_crossbow': (-.09, .05, .022), 'stange_axe': (-.50, .20, .0175), 'stange_halberd': (-.80, .37, .0170),
          'stange_spear': (-.88, .37, .0170), 'stange_scythe': (-1.05, .11, .0170), 'wucht_mace': (-.42, .11, .0170), 'wucht_warhammer': (-.62, .17, .0185), 'wucht_flail': (-.36, .11, .0170),
-         'geraet_staff': (-.14, .17, .0170), 'geraet_rod': (-.12, .22, .0165), 'geraet_hoe': (-.50, .36, .0165), 'geraet_torch': (-.24, .18, .0165)}
+         'geraet_staff': (-.14, .17, .0170), 'geraet_rod': (-.12, .22, .0165), 'geraet_hoe': (-.72, .36, .0165), 'geraet_torch': (-.24, .18, .0165)}
 
 
 def schlank(P, T, y0, y1, r1, rand=.05, rmax=.066):
