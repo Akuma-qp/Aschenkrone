@@ -58,7 +58,7 @@ G.phPrall=(m,quer)=>{const v=quer?m.ky:m.kx;if(Math.abs(v)<60)return;if(quer)m.k
 // Betäubte Gegner werden vom Schlag sofort weggestoßen, nicht erst nach der Betäubung
 G.phStoss=(m,dt)=>{if(!m.kx&&!m.ky)return;if(!m.boss)schieb(m,m.kx*dt,m.ky*dt);const f=Math.pow(.002,dt);m.kx*=f;m.ky*=f;if(m.squash>0)m.squash=Math.max(0,m.squash-dt);};
 // Weiches Umdrehen, nur Darstellung
-const blick=(m,dt)=>{if(m._bw==null||!m.fx&&!m.fy)m._bw=Math.atan2(m.fy||0,m.fx||1);const z=Math.atan2(m.fy,m.fx),d=wink(z-m._bw);m._bw+=d*(1-Math.exp(-dt*(m.boss?11:15)));m.bx=Math.cos(m._bw);m.by=Math.sin(m._bw);};
+const blick=(m,dt)=>{if(m._blk==null||!m.fx&&!m.fy)m._blk=Math.atan2(m.fy||0,m.fx||1);const z=Math.atan2(m.fy,m.fx),d=wink(z-m._blk);m._blk+=d*(1-Math.exp(-dt*(m.boss?11:15)));m.bx=Math.cos(m._blk);m.by=Math.sin(m._blk);};
 
 // ---------- Besiegte Gegner ----------
 G.leichen=[];
@@ -96,7 +96,7 @@ const holz=t=>t===T.WATER||t===T.LAVA;
 G.phPfeil=p=>{if(p.kind!=='arrow'&&p.kind!=='bolt')return false;const fl=G.phFlug(p),l=Math.hypot(p.vx,p.vy)||1,ux=p.vx/l,uy=p.vy/l,m=p.hits&&p.life===0?p.hits[p.hits.length-1]:null,s={x:p.x,y:p.y,h:Math.max(.05,fl[0]),a:Math.atan2(p.vy,p.vx),n:fl[1],kind:p.kind,c:p.own?p.c:null,t:7,zit:.35,room:G.room||null,m:null};
  const tx=Math.floor(p.x/TILE),ty=Math.floor(p.y/TILE),t=G.tileAt(tx,ty);
  if(m&&Math.hypot(m.x-p.x,m.y-p.y)<m.r+30){if(m.dead||ruht(m)||m.shape==='ghost'||m.shape==='blob')return true;let n=0;for(const q of G.stecken)if(q.m===m&&++n>=4)q.t=0;blick(m,0);
-  s.m=m;const w=m._bw;s.dw=s.a-w;s.h=cl(m.shape==='hum'?.95*(m.scale||1):m.r/TILE*1.1,.25,1.6);s.t=9;s.r=m.r*(m.shape==='hum'?.5:.6+.75*Math.abs(Math.cos(s.dw)));}
+  s.m=m;const w=m._blk;s.dw=s.a-w;s.h=cl(m.shape==='hum'?.95*(m.scale||1):m.r/TILE*1.1,.25,1.6);s.t=9;s.r=m.r*(m.shape==='hum'?.5:.6+.75*Math.abs(Math.cos(s.dw)));}
  else if(holz(t)&&!G.room){for(let i=0;i<6;i++)G.parts.push({x:p.x+rnd(-4,4),y:p.y,z:2,vx:rnd(-30,30),vy:rnd(-30,20),vz:rnd(50,110),g:1,life:.45,c:t===T.LAVA?'#ff8a2a':'#a8dcff'});return true;}
  else if((t===T.TREE||t===T.DEAD)&&!G.room){s.x=(tx+.5)*TILE-ux*7;s.y=(ty+.62)*TILE-uy*7;s.h=Math.max(.35,s.h);holzspan(s);}
  else if(G.isSolidT(t)){for(let i=0;i<6&&G.isSolidT(G.tileAt(Math.floor(s.x/TILE),Math.floor(s.y/TILE)));i++){s.x-=ux*4;s.y-=uy*4;}s.h=Math.max(.3,s.h);s.x-=ux*3;s.y-=uy*3;holzspan(s);}
@@ -106,7 +106,7 @@ const holzspan=s=>{for(let i=0;i<4;i++)G.parts.push({x:s.x,y:s.y,z:s.h*TILE,vx:-
 const hit0=G.prHit;G.prHit=p=>{const P=G.P,traf=p.kind==='arrow'&&Math.hypot(p.x-P.x,p.y-P.y)<(p.r||5)+13;if(hit0)hit0(p);if(p.kind==='arrow'&&!traf)G.phPfeil(p);};
 // Lage eines steckenden Pfeils: [x,y,höhe,richtung,neigung]
 const ST=[0,0,0,0,0];
-G.phSteckt=s=>{const z=s.zit>0?Math.sin(s.zit*70)*s.zit*.22:0;if(s.m){const m=s.m,a=(m._bw==null?0:m._bw)+s.dw;ST[0]=m.x-Math.cos(a)*s.r;ST[1]=m.y-Math.sin(a)*s.r;ST[2]=s.h+(m.jump||0)*3;ST[3]=a+z;ST[4]=-.12;}else{ST[0]=s.x;ST[1]=s.y;ST[2]=s.h-(s.t<.6?(.6-s.t)*.25:0);ST[3]=s.a+z*.5;ST[4]=s.n+z;}return ST;};
+G.phSteckt=s=>{const z=s.zit>0?Math.sin(s.zit*70)*s.zit*.22:0;if(s.m){const m=s.m,a=(m._blk==null?0:m._blk)+s.dw;ST[0]=m.x-Math.cos(a)*s.r;ST[1]=m.y-Math.sin(a)*s.r;ST[2]=s.h+(m.jump||0)*3;ST[3]=a+z;ST[4]=-.12;}else{ST[0]=s.x;ST[1]=s.y;ST[2]=s.h-(s.t<.6?(.6-s.t)*.25:0);ST[3]=s.a+z*.5;ST[4]=s.n+z;}return ST;};
 function steckTick(dt){if(!G.stecken.length)return;let weg=0;for(const s of G.stecken){s.t-=dt;if(s.zit>0)s.zit-=dt;if(s.t<=0||s.room!==(G.room||null)||s.m&&(s.m.dead||s.m.under||s.m.hid)){s.t=0;weg=1;}}if(weg)G.stecken=G.stecken.filter(s=>s.t>0);}
 
 // ---------- Beute springt aus dem Gegner und hüpft aus ----------
