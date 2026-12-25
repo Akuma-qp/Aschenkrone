@@ -2,7 +2,7 @@
 // Mit Internet: holt immer die neueste Version (Updates kommen sofort an).
 // Ohne Internet: startet das Spiel aus dem Speicher.
 // Bei jedem Spiel-Update die Versionsnummer hier um 1 erhöhen.
-const CACHE = 'aschenkrone-v87';
+const CACHE = 'aschenkrone-v92';
 
 const FILES = [
   './',
@@ -22,6 +22,8 @@ const FILES = [
   './r3d.js',
   './held.js',
   './held.css',
+  './name.js',
+  './name.css',
   './fonts/alegreya-latin-800-normal.woff2',
   './fonts/alegreya-sans-latin-500-normal.woff2',
   './fonts/alegreya-sans-latin-700-normal.woff2',
