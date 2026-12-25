@@ -1009,7 +1009,7 @@ function blockWeiter(bis){do{TQ=bau.tq;FISHK=bau.fk;const s=bau.g.next();bau.tq=
 // c = sichtbare Blöcke [cx,cy,Abstand,vereinfacht], rund = übrige im Umkreis, beide nach Abstand sortiert. Ergebnis: Zahl der sofort gebauten Blöcke
 function gelaende(c,rund,lim){const fehlt=e=>{const v=chunks.get((e[3]?'f':'')+e[0]+','+e[1])||e[3]&&chunks.get(e[0]+','+e[1]);return !v||v.alt;};let sofort=0,offen=0,erst=null;
  for(const e of c){const k=e[0]+','+e[1],da=chunks.has(k)||chunks.has('f'+k);if(da&&!fehlt(e))continue;
-  if(!da&&e[2]<fogFar*.8&&sofort<lim){if(!bau||bau.key!==(e[3]?'f':'')+k)blockAnfang(e[0],e[1],e[3]);blockWeiter(Infinity);sofort++;continue;}
+  if(!da&&(G.laedt||e[2]<fogFar*.8)&&sofort<lim){if(!bau||bau.key!==(e[3]?'f':'')+k)blockAnfang(e[0],e[1],e[3]);blockWeiter(Infinity);sofort++;continue;}
   if(!da)offen++;if(!erst)erst=e;}
  R._offen=offen;if(sofort)return sofort;
  const bis=performance.now()+(offen?4:erst?3:2);if(!erst)erst=rund.find(fehlt);
