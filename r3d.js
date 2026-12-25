@@ -1715,15 +1715,17 @@ function armTo(ex,ey,ez,arm,skin,glove){const v=[ex,ey,ez],L=Math.hypot(ex,ey,ez
 const VM={sword:'slash',dagger:'stab',axe:'chop',mace:'smash',warhammer:'smash',greatsword:'sweep',flail:'whirl',scythe:'reap'};
 function drawViewModel(){const _c=CMA;try{const po0=G.playerLook();CMA={skin:C(po0.skin||'#f1c27d')};drawViewModel0();}finally{CMA=_c;}}
 // Waffe in der Ich-Ansicht: neues Modell, sonst die alte Form
-function waffeIch(piv,k,wc,guard){if(!MD||!MD.waffe||!MD.waffe(k,mMul(B,piv),wc))weapon(piv,k,wc,guard);}
+function waffeIch(piv,k,wc,guard,zug){if(!MD||!MD.waffe||!MD.waffe(k,mMul(B,piv),wc,zug||0))weapon(piv,k,wc,guard);}
 // Hand und Ärmel der neuen Figur in der Ich-Ansicht; false = alte Form
-function neuHand(o,p,ex,ey,ez,seite){if(!MD||!MD.hand)return false;const e=mMul(B,mTRS(ex,ey,ez,0,0,0,1,1,1));return MD.hand(o,mMul(B,p),[e[12],e[13],e[14]],seite);}
+function neuHand(o,p,ex,ey,ez,seite,art,oben){if(!MD||!MD.hand)return false;const e=mMul(B,mTRS(ex,ey,ez,0,0,0,1,1,1));return MD.hand(o,mMul(B,p),[e[12],e[13],e[14]],seite,art||'faust',oben);}
 function drawViewModel0(){const P=G.P,po=G.playerLook(),k=po.wkind||'sword',t=G.time;const mv=P.moving?1:0,bb=R._bob||0;const ba=R._bobA||0,sx=Math.sin(bb)*.007*ba+Math.sin(t*1.1)*.002,sy=-Math.abs(Math.cos(bb))*.006*ba+Math.sin(t*1.5)*.002;
  const sw=P.swing>0?1-P.swing/.22:-1,thr=k==='spear'||k==='halberd',bow=k==='bow'||k==='longbow',tome=k.indexOf('tome')===0,xb=k==='crossbow';const arm=C(po.plate||po.arm||po.body||'#3d6fb6'),skin=C(po.skin||'#f1c27d');curFl=0;const I=mTRS(0,0,0,0,0,0,1,1,1);
  // Hand um den Griff piv auf Höhe y, Ellbogen bei (ex, ey, ez), seite -1 = linke Hand
  const handIch=(piv,y,ex,ey,ez,seite)=>{const p=mMul(piv,mTRS(0,y,0,0,0,0,1,1,1));if(neuHand(po,p,ex,ey,ez,seite))return;fistAt(piv,y,skin);armTo2([p[12],p[13],p[14]],ex,ey,ez,arm,skin);};
  const ease=x=>x<0?0:x>1?1:x*x*(3-2*x);
  if(bow||xb){const dr=G.attackHeld?1:0;R._dr=(R._dr||0)+(dr-(R._dr||0))*.25;const d=R._dr;
+  // Neue Figur: linke Hand am Bogen, rechte Hand an der Sehne, beide am selben Bogen ausgerichtet
+  if(bow&&MD&&MD.waffe){B=camMat(-.13+d*.07+sx,-.13+d*.05+sy,.62-d*.02,.5);const piv=mTRS(0,0,0,Math.PI+.42-d*.30,0,.42-d*.30,1,1,1);if(MD.hand&&neuHand(po,piv,-.55,-.62,1.15,-1,'faust',1)){waffeIch(piv,k,po.wc,null,d);neuHand(po,mMul(piv,mTRS(0,0,-.178-.20*d,0,0,0,1,1,1)),.75,-.55,1.25,1,'sehne',1);return;}}
   if(bow){B=camMat(-.2+d*.12+sx,-.1+d*.03+sy,.7-d*.04,.34);const piv=mTRS(0,0,0,0,0,.38-d*.22,1,1,1);waffeIch(mMul(piv,mTRS(0,.1,0,0,0,0,1,1,1)),k,po.wc);handIch(piv,0,-.7,-1.1,1.25,-1);
    B=camMat(.2-d*.16+sx,-.24+d*.12+sy,.62-d*.2,.34);const p2=mTRS(0,0,0,0,1.5,0,1,1,1);handIch(p2,0,.6,-1,1.2,1);if(d>.2){B=camMat(-.08+d*.04+sx,-.1+d*.02+sy,.66-d*.12,.34);partP(U.cyl,mTRS(0,0,0,0,1.5708,0,1,1,1),0,0,0,.016,1.5*d,.016,[.5,.34,.18]);partP(U.box,I,0,0,-.75*d,.04,.05,.09,[.6,.6,.62]);}}
   else{B=camMat(.13+sx,-.16+sy,.5+(sw>=0?Math.sin(sw*Math.PI)*-.08:0));const piv=mTRS(0,0,0,0,1.5,0,1,1,1);waffeIch(piv,k,po.wc);handIch(mMul(piv,mTRS(0,.0,.02,0,0,0,1,1,1)),0,.45,-.8,1.1,1);handIch(mMul(piv,mTRS(0,-.3,0,0,0,0,1,1,1)),0,-.35,-.75,1.4,-1);}return;}
