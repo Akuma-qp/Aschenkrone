@@ -49,7 +49,7 @@ let wo=null,wk=null;
 function teile(o){if(wo===o)return wk;wo=o;wk=null;const rs=o.crown&&!(o.rs&&o.rs.helm)?Object.assign({},o.rs,{helm:['krone']}):o.rs;const zu=o.glasses||o.ears||o.tail||o.wings;if(!rs&&!o.cape&&!zu||!M.on)return null;const L=[],kleid=!(rs&&(rs.chest||rs.legs&&(SATZ[rs.legs[0]]||{}).legs==='rock_legs'))&&(o.dress||o.skirt),lang=rs&&rs.chest&&(SATZ[rs.chest[0]]||{}).chest==='robe_chest';if(o.robe&&!(rs&&rs.chest))return null;
  for(const s of ['helm','chest','legs','boots']){const t=rs&&rs[s];if(!t||s==='legs'&&(kleid||lang))continue;const q=SATZ[t[0]];if(!q)return null;for(const m of q[s].split(' '))L.push([m,t[1],s,DATEI(m.split('_')[0],o)]);}
  if(o.cape)L.push(['umhang_cape',o.cape,'cape',DATEI('umhang',o)]);if(zu)L.push(...merkmale(o,rs&&rs.helm&&(L[0]||[])[0]));let da=1;for(const t of L)if(!M.want(t[3]))da=0;return wk=da&&L.length?L:null;}
-const ohne=(o,L)=>{const q=Object.assign({},o);for(const t of L)for(const k of ERSATZ[t[2]])q[k]=null;return q;};
+let oo=null,oq=null;const ohne=(o,L)=>{if(oo===o&&oq.L===L)return oq.q;const q=Object.assign({},o);for(const t of L)for(const k of ERSATZ[t[2]])q[k]=null;oo=o;oq={L,q};return q;};
 M.can=o=>{const L=teile(o);return L?can0(ohne(o,L)):can0(o);};
 M.char=function(o,W,s,px){const L=teile(o);if(!L)return char0(o,W,s,px);const ws=char0(ohne(o,L),W,s,px),Q=M.queue(),e=Q[Q.length-1],r=M.data[e.n].h.r,weg={};
  for(const t of L){for(const k of WEG[t[0]]||[])weg[k]=1;if(HUT[t[0]]&&e.hr){e.hr=[hutHaar(e.hr[0],t[0]),e.hr[1]];}if(OHNE_HAAR[t[0]]){e.hr=null;e.rg=e.rg.slice(0,1);}}
