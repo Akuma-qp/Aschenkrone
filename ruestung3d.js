@@ -60,7 +60,9 @@ M.char=function(o,W,s,px){const L=teile(o);if(!L)return char0(o,W,s,px);const ws
 const LEER={hair:null,beard:null,cape:null,lcape:null,crown:null,helm:null,hood:null,hat:null,witch:null,turban:null,beak:null,beakHat:null,diadem:null,boneCrown:null,nemes:null,glasses:null,ears:null,tail:null,wings:null,ear:'none',marks:[],mark:null,lipC:null,wkind:'sword',windup:0,swing:0,moving:false,anim:0,build:'normal',fat:0,musc:0,thin:0,flash:0,sitLegs:0,climb:0,ride:0};
 const m3=(a,b)=>{const o=[];for(let r=0;r<3;r++)for(let c=0;c<3;c++)o.push(a[r*3]*b[c]+a[r*3+1]*b[3+c]+a[r*3+2]*b[6+c]);return o;},v3=(a,v)=>[0,3,6].map(r=>a[r]*v[0]+a[r+1]*v[1]+a[r+2]*v[2]),ab=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
 function dreh(a,b){const L=v=>{const l=Math.hypot(...v)||1;return v.map(x=>x/l);};a=L(a);b=L(b);const [x,y,z]=[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],c=a[0]*b[0]+a[1]*b[1]+a[2]*b[2],k=1/Math.max(.02,1+c);return[x*x*k+c,x*y*k-z,x*z*k+y,x*y*k+z,y*y*k+c,y*z*k-x,x*z*k-y,y*z*k+x,z*z*k+c];}
-M.hand=function(o,W,E,seite){if(!M.on||G.settings.quality==='low')return false;const q=Object.assign({},o,LEER,{rs:o.rs&&o.rs.chest?{chest:o.rs.chest}:null});if(!M.can(q))return false;
+// Noch nicht freigegeben: Fingerhaltung wird überarbeitet, bis dahin bleiben in der Ich-Ansicht die bisherigen Hände
+const HAND_NEU=false;
+M.hand=function(o,W,E,seite){if(!HAND_NEU||!M.on||G.settings.quality==='low')return false;const q=Object.assign({},o,LEER,{rs:o.rs&&o.rs.chest?{chest:o.rs.chest}:null});if(!M.can(q))return false;
  const Q=M.queue(),i0=Q.length,ws=M.char(q,W1M,1,0);if(!ws||Q.length===i0)return false;const e0=Q[i0],J=M.data[e0.n].h.j,B0=e0.B,K=i=>({R:[0,1,2,4,5,6,8,9,10].map(k=>B0[i*12+k]),t:[3,7,11].map(k=>B0[i*12+k])}),an=(b,p)=>v3(b.R,p).map((x,i)=>x+b.t[i]);
  // Lage des Griffs in der Figur: g = Drehung, gp = Punkt. Welt = W * Spiegel * (Punkt in Griffkoordinaten)
  const m=ws.m,rx=-1.35,c=Math.cos(rx),s=Math.sin(rx),g=m3([m[0],m[4],m[8],m[1],m[5],m[9],m[2],m[6],m[10]],[1,0,0,0,c,-s,0,s,c]),gt=[g[0],g[3],g[6],g[1],g[4],g[7],g[2],g[5],g[8]],gp=[m[12],m[13],m[14]],sp=seite<0?-1:1,hk=/axe|mace|hammer|flail/.test(o.wkind)?1.38:1.2;
