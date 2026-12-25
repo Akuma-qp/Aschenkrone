@@ -2,7 +2,7 @@
 // Mit Internet: holt immer die neueste Version (Updates kommen sofort an).
 // Ohne Internet: startet das Spiel aus dem Speicher.
 // Bei jedem Spiel-Update die Versionsnummer hier um 1 erhöhen.
-const CACHE = 'aschenkrone-v86';
+const CACHE = 'aschenkrone-v92';
 
 const FILES = [
   './',
@@ -12,7 +12,7 @@ const FILES = [
   './core.js',
   './dialoge.js',
   './dungeon-themen.js', './dungeon.js',
-  './angriffe.js', './angriffe2.js', './angriffe3.js', './angriffe4.js', './gegner.js',
+  './angriffe.js', './angriffe2.js', './angriffe3.js', './angriffe4.js', './gegner.js', './angriffe5.js',
   './sound.js',
   './r2d.js',
   './r3m.js',
