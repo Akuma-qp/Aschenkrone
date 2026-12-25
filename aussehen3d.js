@@ -32,7 +32,7 @@ function koerper(n,b,br){const d=D[n],vb=d.vb.slice(),h=d.h;if(b!=null)form(vb,h
 function haar(n,teile,b,g){const d=D[n],R=d.h.r,ix=new Uint16Array(d.ib.buffer,d.ib.byteOffset,d.ib.byteLength/2),r={};let nv=0,ni=0;const L=teile.map(k=>{const [a,c,f]=R[k];let m=0;for(let i=a;i<a+c;i++)if(ix[i]>m)m=ix[i];const q=[k,a,c,f||0,m+1,ni,nv];ni+=c;nv+=m+1;return q;});
  const vb=new Uint8Array(nv*28),ib=new Uint16Array(ni);for(const [k,a,c,f,m,i0,v0] of L){vb.set(d.vb.subarray(f*28,(f+m)*28),v0*28);ib.set(ix.subarray(a,a+c),i0);r[k]=[i0,c,v0];}
  if(!form(vb,d.h.s,0,nv,mischung(g,b)))return{leer:1,h:d.h,vb:new Uint8Array(0),ib:new Uint8Array(0)};
- return{h:{s:d.h.s,v:nv,i:ni,r},vb,ib:new Uint8Array(ib.buffer)};}
+ return{h:{s:d.h.s,v:nv,i:ni,r},vb,ib:new Uint8Array(ib.buffer),von:d.von};}
 // Ohrringe: kleiner Reif je Seite, am Kopfknochen
 const OHR={m:[.0745,.773,.050],f:[.0805,.771,.054]},GOLD=[1.02,1.05,1.0],SILBER=[1.0,1.24,2.0];
 function ring(g){const [x0,y0,z0]=OHR[g],N=18,K=7,R=.0105,r0=.0017,nv=2*(N+1)*(K+1),vb=new Uint8Array(nv*28),S=new Int16Array(vb.buffer),C=new Int8Array(vb.buffer),U=new Uint16Array(vb.buffer),ib=[],von=g==='f'?'frau':'mensch',mt=D[von],mi=new Uint16Array(mt.ib.buffer,mt.ib.byteOffset,mt.h.i),mu=new Uint16Array(mt.vb.slice().buffer),t0=mt.h.r.schnalle[0],uv=[0,1].map(k=>(mu[mi[t0]*14+8+k]+mu[mi[t0+1]*14+8+k]+mu[mi[t0+2]*14+8+k])/3);let i=0;

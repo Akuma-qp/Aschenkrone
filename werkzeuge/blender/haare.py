@@ -1,0 +1,425 @@
+# Frisuren und Bärte in drei Längen: python3 haare.py m|f ZIEL.bin [stil …]
+# KOERPER = Ordner mit mensch/frau .blend und .pkl (siehe grafik/koerper). Texturen: haartextur.py. Gelesen von haare3d.js.
+# Jede Strähne ist ein Gitter aus Reihen und Spalten, gewachsen in voller Länge. Kürzere Längen schneiden sie am selben Verlauf ab (Tabelle K).
+import sys,os,json,struct,pickle,zlib,numpy as np,bpy
+from mathutils import Vector
+from mathutils.bvhtree import BVHTree
+from scipy.spatial import cKDTree
+from scipy.ndimage import map_coordinates,median_filter,gaussian_filter
+SEX,OUT_=sys.argv[1],sys.argv[2];NUR=sys.argv[3:];FR=SEX=='f';KP=os.environ.get('KOERPER','/mnt/project-files/grafik/koerper')+'/'+('frau' if FR else 'mensch')
+D=pickle.load(open(KP+'.pkl','rb'));bpy.ops.wm.open_mainfile(filepath=KP+'.blend');BN=list(D['BN']);WB=D['WB'];B=D['B'];rng=np.random.default_rng(11)
+U=lambda v:v/(np.linalg.norm(v,axis=-1,keepdims=True)+1e-9)
+SS=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((np.asarray(x,float)-a)/(b-a),0,1))
+vs=lambda o:(np.array([v.co[:] for v in o.data.vertices]),np.array([v.normal[:] for v in o.data.vertices]))
+hd=bpy.data.objects['head'];co,nm=vs(hd);tc,tn=vs(bpy.data.objects['tunika']);C=np.array([0,-.045,.80])
+q=(co[:,2]<.735)&(co[:,2]>.5);SP=np.r_[co[q],tc];SN=np.r_[nm[q],tn];bt=cKDTree(SP);wt=cKDTree(B)
+me=hd.data;me.calc_loop_triangles();TR=np.array([x.vertices[:] for x in me.loop_triangles]);bvh=BVHTree.FromPolygons(co.tolist(),TR.tolist())
+# Schädel als Höhenkarte über Richtung (Azimut 0 = Gesicht, Höhe): einmal mit Ohren, einmal ohne
+NA,NE=180,90;AZ=np.linspace(-180,180,NA+1);EL=np.linspace(-90,90,NE+1)
+def dirs(a,e):a,e=np.radians(a),np.radians(e);return np.stack([np.sin(a)*np.cos(e),-np.cos(a)*np.cos(e),np.sin(e)],-1)
+RE=np.zeros((NA+1,NE+1))
+for i,a in enumerate(AZ):
+    for j,e in enumerate(EL):
+        d=dirs(a,e);h=bvh.ray_cast(Vector(C+d*.4),Vector(-d),.4)[0];RE[i,j]=np.linalg.norm(np.array(h)-C) if h else .05
+RO=median_filter(RE,(15,5),mode='wrap');RO=np.minimum(RE,RO);RG=np.maximum(gaussian_filter(RE,(2,1),mode=('wrap','nearest')),RE*.985)
+def ang(p):d=p-C;return np.degrees(np.arctan2(d[...,0],-d[...,1])),np.degrees(np.arctan2(d[...,2],np.hypot(d[...,0],d[...,1])))
+def rad(p,T=None):a,e=ang(p);return map_coordinates(RG if T is None else T,[(a+180)/360*NA,(e+90)/180*NE],order=1,mode='nearest')
+HL=[45,44,36,22,14,17,10,-20,-36,-39] if FR else [50,48,38,24,17,19,12,-18,-34,-37]
+hairline=lambda az:np.interp(np.abs(az),[0,25,45,62,80,95,110,125,150,180],HL)
+def on(c):a,e=ang(c);return e>hairline(a)
+TC=co[TR].mean(1);ON=on(TC)&(TC[:,2]>.715);AR=np.linalg.norm(np.cross(co[TR[:,1]]-co[TR[:,0]],co[TR[:,2]]-co[TR[:,0]]),axis=1)
+def streu(p,n,r):
+    """Auswahl von n Punkten mit möglichst gleichem Abstand"""
+    tr=cKDTree(p)
+    while True:
+        frei=np.ones(len(p),bool);l=[]
+        for i in range(len(p)):
+            if frei[i]:
+                l.append(i)
+                if len(l)==n:return l
+                frei[tr.query_ball_point(p[i],r)]=False
+        r*=.92
+def samp(m,n):
+    """n gleichmäßig verteilte Ansätze auf der Kopfhaut"""
+    t=np.where(m)[0];k=rng.choice(t,n*7,p=AR[t]/AR[t].sum());u=rng.random((n*7,2));s=u.sum(1)>1;u[s]=1-u[s];w=np.c_[1-u.sum(1),u];p=(co[TR[k]]*w[...,None]).sum(1)
+    return p[streu(p,n,np.sqrt(AR[t].sum()/n)*.92)]
+def rand_(n,a0=0,a1=180,h=2.5):
+    """Ansätze genau am Haaransatz"""
+    a=np.linspace(a0,a1,n)*np.where(rng.random(n)<.5,-1,1)+rng.normal(0,.7,n);e=hairline(a)+rng.random(n)*h;d=dirs(a,e);return C+d*rad(C+d,RO)[:,None]
+# ---- Gitter sammeln
+OUTP={};cur=None
+def start(n):
+    global cur;cur=OUTP[n]=dict(G=[],P=[],N=[],U=[],A=[],F=[])
+def gitter(P,N,UV,A=1.,F=0.,k=(1.,1.,1.)):
+    r,c=P.shape[:2];cur['G'].append((r,c)+tuple(k))
+    for a,v in(('P',P),('N',N),('U',UV)):cur[a].append(v.reshape(r*c,-1))
+    for a,v in(('A',A),('F',F)):cur[a].append(np.broadcast_to(np.asarray(v,float),(r,c)).reshape(-1))
+def karten(Q,wd,lay=None,k=None,sp=(0,1,2,3),taper=.62,tilt=.22,ao=(.42,1.),nach=None,rund=.42):
+    """Strähnen-Karten entlang der Linien Q (n,reihen,3)"""
+    n,s=Q.shape[:2];lay=np.ones(n)*.7 if lay is None else lay;tg=U(np.gradient(Q,axis=1));o=U(Q-(C if nach is None else nach));z=Q[...,2]
+    u=SS(.74,.66,z)[...,None];oh=U((Q-np.array([0,-.02,0]))*[1,1,0]);o=U(o*(1-u)+oh*u);o=U(o-tg*(o*tg).sum(-1,keepdims=True));sd=np.cross(tg,o)
+    w=np.asarray(wd)*np.ones(n)*(.85+.3*rng.random(n));tl=rng.normal(0,tilt,n);W=np.linspace(1,0,s)**.8*(1-taper)+taper;t=np.linspace(0,1,s)
+    for i in range(n):
+        d=sd[i]*np.cos(tl[i])+o[i]*np.sin(tl[i]);h=(W*w[i]/2)[:,None];m=np.cross(d,tg[i]);col=sp[rng.integers(len(sp))];f=rng.random()<.5
+        P=np.stack([Q[i]-d*h-m*h*.16,Q[i]+d*h-m*h*.16],1);N=np.stack([U(o[i]-d*rund),U(o[i]+d*rund)],1);e=(.03,.97) if f else (.97,.03)
+        UV=np.stack([np.stack([np.full(s,(col+x)/8),t],-1) for x in e],1);a=(ao[0]+(ao[1]-ao[0])*lay[i])*(.62+.38*SS(0,.22,t));gitter(P,N,UV,a[:,None],0,(1,1,1) if k is None else k[i])
+def rohr(c,r,seiten=5,wdh=1.,flach=1.,k=(1,1,1),ao=1.,o=None):
+    """Rohr mit gedrehter Haartextur (Zopf, Rasta, Knoten)"""
+    c=np.asarray(c);n=len(c);tg=U(np.gradient(c,axis=0));up=np.array([.13,.97,.2]);s=U(np.cross(tg,up));q=np.cross(s,tg);r=np.broadcast_to(r,n);a=np.linspace(0,2*np.pi,seiten+1)
+    v=s[:,None]*np.cos(a)[None,:,None]+q[:,None]*np.sin(a)[None,:,None]*flach;t=np.linspace(0,1,n)*wdh;y=.52+.46*np.abs((t%1)*2-1)
+    uv=np.stack([np.broadcast_to((7.04+.92*np.abs(np.linspace(0,2,seiten+1)-1))/8,(n,seiten+1)),np.broadcast_to(y[:,None],(n,seiten+1))],-1);gitter(c[:,None]+v*r[:,None,None],U(v),uv,np.asarray(ao)*np.ones((n,seiten+1)),0,k)
+# ---- Kopfhaut mit Haaransatz und Übergang. dichte(az,el) 0..1
+def kappe(dichte=None,off=.0036,weich=4.,na=44,ne=14,glanz=.80,ansatz=None):
+    a=np.linspace(-180,180,na+1);hl=(ansatz or hairline)(a);t=np.linspace(0,1,ne+1)**1.25;E=hl[None]+(89.-hl[None])*t[:,None];Az=np.broadcast_to(a,E.shape);d=dirs(Az,E);P=C+d*(rad(C+d,RO)+off)[...,None]
+    N=U(d);w=np.clip((E-hl)/weich,0,1);f=w if dichte is None else np.minimum(w,dichte(np.abs(Az),E));u=(7+np.where(np.arange(na+1)%2,.98,.02))/8;v=np.where(np.arange(ne+1)%2,.24,.0)
+    gitter(P,N,np.stack([np.broadcast_to(u,E.shape),np.broadcast_to(v[:,None],E.shape)],-1),glanz,1-f)
+# ---- Strähnen wachsen lassen
+def wachse(P,L,flow,lay,vol=.012,lift=.15,steif=.55,grav=.3,steps=22,seg=7,body=.010,eng=.25,gesicht=True,frei=False,luft=None):
+    """Alle Strähnen gleichzeitig: Richtung = Kämmfeld + Schwerkraft, auf Schädel und Schultern aufgelegt"""
+    n=len(P);L=np.broadcast_to(np.asarray(L,float),n);q=P.copy();az0=np.abs(ang(P)[0]);vh=np.where(az0<62,-1.,1.);nr=U(P-C);s0=np.where(P[:,0]>=0,1.,-1.);d=U(flow(q,P)*(1-lift)+nr*lift);Q=[q.copy()];h=(L/steps)[:,None]
+    for i in range(steps):
+        t=(i+1)/steps;f=flow(q,P);u=SS(.735,.69,q[:,2]);d=U(d*steif+f*(1-steif)+np.array([0,0,-1.])*grav*(.15+.85*t)+np.stack([-q[:,0]*5.*np.maximum(0,np.abs(q[:,0])/.09-.55),vh*.55*(q[:,2]>.56),-.5*np.ones(n)],-1)*u[:,None]);q=q+d*h
+        v=q-C;r=np.linalg.norm(v,axis=1);dr=v/r[:,None];rk=rad(q);kopf=SS(.70,.745,q[:,2]);s=min(1,i/3.5)
+        mn=rk+.0030+lay*vol*(.25+.75*s);nah=(r<mn)&(q[:,2]>.715);q=np.where(nah[:,None],C+dr*mn[:,None],q)
+        if not frei:
+            mx=mn+.004+vol*eng;fern=(r>mx)&(q[:,2]>.79);q=np.where(fern[:,None],C+dr*(mx+(r-mx)*.45)[:,None],q)
+        if gesicht:   # Gesicht und Kehle bleiben frei, außer beim Pony
+            hb=np.interp(q[:,2],[.60,.70,.73,.78,.84,.88],[.050,.052,.064,.074,.070,.050])+lay*.006;vorn=(q[:,1]<-.075)&(q[:,2]<.872)&(np.abs(q[:,0])<hb);sg=np.where(np.abs(q[:,0])>.012,np.sign(q[:,0]),s0);q[:,0]=np.where(vorn,sg*(np.abs(q[:,0])*.45+hb*.55),q[:,0])
+        if body:
+            for _ in range(2):
+                dd,ix=bt.query(q,k=4);nb=U(SN[ix].mean(1));hh=((q-SP[ix].mean(1))*nb).sum(1);nd=body*(.5+1.1*lay);k=(hh<nd)&(q[:,2]<.735);q=q+nb*(np.clip(nd-hh,0,.03)*k)[:,None]
+        d=U((q-Q[-1])*.65/h+d*.35);Q.append(q.copy())
+    Q=np.stack(Q,1);Q[:,1:-1]=Q[:,1:-1]*.5+(Q[:,:-2]+Q[:,2:])*.25
+    return Q
+def laenge(Q):s=np.linalg.norm(np.diff(Q,axis=1),axis=2);return np.c_[np.zeros(len(Q)),s.cumsum(1)]
+def schnitt(Q,cut,P,jit=.03):
+    """cut = je Länge (z-Höhe oder Funktion(azimut am Ort) oder None, größte Länge oder Funktion(Ansatz) oder None) -> Anteil je Strähne"""
+    S=laenge(Q);T=S[:,-1];out=[]
+    for z,l in cut:
+        e=T.copy()
+        if l is not None:e=np.minimum(e,(l(P) if callable(l) else np.full(len(P),l))*(1+rng.normal(0,jit,len(P))))
+        if z is not None:
+            a,_=ang(Q);zz=(z(np.abs(a)) if callable(z) else np.full(Q.shape[:2],z))+rng.normal(0,.0022,len(Q))[:,None];u=(Q[...,2]<zz)&(np.arange(Q.shape[1])>0);i=np.argmax(u,1);w=u.any(1);e=np.where(w,np.minimum(e,S[np.arange(len(Q)),i]),e)
+        out.append(e)
+    return np.stack(out,1)
+def kuerze(Q,l,seg):
+    """auf Länge l (n) schneiden und in seg Stücke teilen"""
+    S=laenge(Q);n=len(Q);R=np.zeros((n,seg+1,3));t=np.linspace(0,1,seg+1)
+    for i in range(n):
+        for j in range(3):R[i,:,j]=np.interp(t*l[i],S[i],Q[i,:,j])
+    return R
+def haar(P,L,flow,cut,wd,seg=7,layr=(0,1),mn=.012,welle=0,wl=.06,karte={},seitlich=False,**kw):
+    """cut: (kurz, mittel, lang)"""
+    lay=np.linspace(*layr,len(P))[rng.permutation(len(P))];Q=wachse(P,L,flow,lay,**kw);l=np.maximum(schnitt(Q,cut,P),mn);m=l.max(1);R=kuerze(Q,m,seg)
+    if welle:
+        tg=U(np.gradient(R,axis=1));o=U(R-C);sd=U(np.cross(tg,o));s=np.linspace(0,1,seg+1)[None]*m[:,None];ph=np.round(np.arctan2(P[:,0],-P[:,1])*2.2)*1.7+rng.normal(0,.5,len(P));k=np.minimum(1,s/.05)[...,None]*welle
+        R=R+sd*k*np.sin(s/wl*6.283+ph[:,None])[...,None]+o*k*.55*(1+np.cos(s/wl*6.283+ph[:,None]))[...,None]
+    if seitlich:karte=dict(karte,nach=R-(np.where(P[:,0]>=0,1.,-1.)[:,None]*[1.,0,0]+U(P-C)*.25)[:,None]*.05)
+    karten(R,wd,lay,l/m[:,None],**karte)
+# ---- Kämmfelder
+def tang(d,q):n=U(q-C);return U(d-n*(d*n).sum(-1,keepdims=True)*SS(.70,.76,q[...,2])[...,None])
+def scheitel(px=0.,vor=.0,hint=.55,z0=.0):
+    def f(q,P):
+        s=np.where(P[:,0]>px,1.,-1.);k=SS(0,.075,np.abs(q[:,0]-px));h=SS(.02,-.07,P[:,1]);y=hint*(1-.75*k)*(1-h*.55)-vor*h*(1-k)
+        # hinter dem Oberkopf fällt das Haar strahlenförmig vom Wirbel, damit der Hinterkopf geschlossen ist
+        w=q-np.array([px,-.012,.93]);w[:,0]*=1.15*SS(.72,.82,q[:,2]);w=U(w*[1,1,.5])+np.array([0,0,-.5]);b=SS(-.035,.012,P[:,1])[:,None]
+        return tang(np.stack([s*(1.-.93*k),y+.12*SS(.80,.72,q[:,2]),-.12-1.5*k],-1)*(1-b)+w*b,q)
+    return f
+def zurueck(seit=.35):
+    def f(q,P):k=SS(-.03,.05,q[:,1]);return tang(np.stack([q[:,0]*seit/.07*(1-k),1.05-.75*k,.10-1.3*k-.5*SS(.05,.085,np.abs(q[:,0]))],-1),q)
+    return f
+def wirbel(c=(.012,.012,.925),seit=0.,vor=0.):
+    c=np.array(c)
+    def f(q,P):d=U(q-c+np.array([0,-.010,0]))+np.array([0,-vor,0])+np.array([1.,0,0])*(seit*SS(.0,-.09,q[:,1]))[:,None];return tang(d+np.array([0,0,-.25]),q)
+    return f
+def rad_(noise=0):return lambda q,P:U(q-C)
+azv=lambda x,y:(lambda a:np.interp(a,x,y))
+S={}
+def st(*n):
+    def g(f):
+        for k in n:S[k]=f
+        return f
+    return g
+LIN=lambda *a:[(None,x) for x in a]
+RT=lambda n,m=None:samp(ON if m is None else ON&m,n)
+OBEN=TC[:,2]>.872
+kurzfeld=lambda f:(lambda P:np.interp(P[:,2],[.74,.80,.86,.92],np.array([.016,.026,.046,.056])*f))
+# Offenes Haar
+def offen(cuts,px=.012,n=430,wd=.026,seg=8,vol=.016,pony=None,welle=0,wl=.07,hint=.55,karte={},L=None,body=.011,ansatz=80,**kw):
+    kappe();P=RT(n);zmin=min(c for c in cuts if not callable(c)) if not callable(cuts[0]) else .6;Lm=L or (.98-zmin)*1.25
+    f=scheitel(px,hint=hint);c=[(z,None) for z in cuts];haar(P,Lm,f,c,wd,seg,vol=vol,welle=welle,wl=wl,karte=karte,body=body,**kw)
+    haar(rand_(ansatz,0,150),Lm,f,c,wd*.72,seg,(.5,1),vol=vol,welle=welle,wl=wl,karte=karte,body=body,**kw)
+    # Scheitel: schmale Strähnen genau an der Linie
+    y=np.linspace(-.125,.0,34);x=px+np.where(np.arange(34)%2,1,-1)*.0022;d=U(np.stack([x,y+.045,np.full(34,.12)],-1));haar(C+d*rad(C+d)[:,None],Lm,f,c,wd*.8,seg,(.75,1),vol=vol,welle=welle,wl=wl,karte=karte,body=body,**kw)
+def pony(cut,n=90,L=.13,wd=.020,vol=.012,breit=.058,**kw):
+    P=samp(ON&(np.abs(TC[:,0])<breit)&(TC[:,1]<-.055)&(TC[:,2]>.865),n);haar(P,L,lambda q,P:tang(np.stack([(q[:,0])*3.,np.full(len(q),-1.),np.full(len(q),-.35)],-1),q),cut,wd,6,(.3,1),vol=vol,gesicht=False,grav=.5,**kw)
+@st('long')
+def _():offen([.655,.52 if FR else .57,.36],seg=9)
+@st('shoulder')
+def _():offen([.695,.645,.59])
+@st('bob')
+def _():offen([.765,.722,.685],px=.03,vol=.020,n=400,seg=7,hint=.40,wd=.027)
+@st('wavy')
+def _():offen([.665,.55,.40],seg=13,welle=.0105,wl=.095,vol=.024,n=370,wd=.030)
+# Zusammengenommenes Haar
+def schaedel(d,off=.006):d=U(np.array(d,float));p=C+d;return C+d*(rad(p[None],RO)[0]+off)
+def straff(P,G,wd=.024,seg=6,off=.0045,quer=1.):
+    """glatt über den Schädel zum Sammelpunkt"""
+    g=U(np.array(G)-C);R=np.linalg.norm(np.array(G)-C);n=len(P);lay=rng.random(n);a=U(P-C);w=np.arccos(np.clip(a@g,-1,1));t=np.linspace(0,1,seg+1)
+    d=U((np.sin((1-t)[None]*w[:,None])[...,None]*a[:,None]+np.sin(t[None]*w[:,None])[...,None]*g)/np.maximum(np.sin(w),1e-3)[:,None,None]);r=rad(C+d)+(.0025+off*lay)[:,None]*np.minimum(1,t*5+.15)
+    r=r*(1-t**6)+np.maximum(r,R)*t**6;Q=C+d*r[...,None];az,el=ang(Q[:,1:]);gut=~((np.abs(az)<70)&(el<hairline(az)-3)).any(1)&~(el[:,:-1]<hairline(az)[:,:-1]-9).any(1);karten(Q[gut],wd,lay[gut],taper=.55,tilt=.10)
+def zu(G,n=230,m=None,wd=.024,kap=True):
+    if kap:kappe()
+    P=RT(n,m);straff(P,G,wd);R=rand_(84);R=R if m is None else R[(R[:,0]*np.sign(np.array(G)[0])>-.002)];straff(R,G,wd*.72)
+def pfad(p,n):
+    from scipy.interpolate import CubicSpline
+    p=np.array(p,float);t=np.r_[0,np.cumsum(np.linalg.norm(np.diff(p,axis=0),axis=1))];return CubicSpline(t,p)(np.linspace(0,t[-1],n)),t[-1]
+def auflegen(c,d):
+    c=c.copy()
+    for _ in range(4):
+        _,i=bt.query(c,k=6);nb=U(SN[i].mean(1));h=((c-SP[i].mean(1))*nb).sum(1);c+=nb*(np.clip(d-h,0,.04)*(c[:,2]<.72))[:,None];c[1:-1]=c[1:-1]*.5+(c[:-2]+c[2:])*.25;c[-1]=2*c[-2]-c[-3]
+    return c
+def schweif(pts,n=44,wd=.024,dicke=.020,seg=9,welle=0,wl=.08,spitz=.55,k=(1,1,1),karte={}):
+    c,l=pfad(pts,seg+1);c=auflegen(c,dicke*.9);tg=U(np.gradient(c,axis=0));e1=U(np.cross(tg,[.05,1,.1]));e2=np.cross(tg,e1);t=np.linspace(0,1,seg+1);prof=np.interp(t,[0,.12,.4,1],[.45,.9,1,spitz])*dicke
+    a=rng.random(n)*6.283;r=np.sqrt(rng.random(n));Q=c[None]+(e1[None]*np.cos(a)[:,None,None]+e2[None]*np.sin(a)[:,None,None])*(r[:,None]*prof[None])[...,None]
+    if welle:s=np.sin(t*l/wl*6.283+(a*.5)[:,None])*np.minimum(1,t*5);Q=Q+e1[None]*(s*welle)[...,None]+e2[None]*(np.roll(s,1,1)*welle*.6)[...,None]
+    ka=np.array([[x*(1+rng.normal(0,.03)) for x in k] for _ in range(n)]).clip(.05,1);ka[:,2]=1
+    for i in range(n):karten(Q[i:i+1],wd,np.array([.25+.75*r[i]]),ka[i:i+1],nach=Q[i:i+1]-(e1*np.cos(a[i])+e2*np.sin(a[i]))[None]*.02,tilt=.3,taper=.7,**karte)
+def zopf(pts,r=.013,ende=.05,r1=.62,anl=True,seiten=5,n=None):
+    l=pfad(pts,8)[1];n=n or int(l/.0095);c,_=pfad(pts,n)
+    if anl:c=auflegen(c,r*1.25)
+    tg=U(np.gradient(c,axis=0));o=U(c-np.array([0,0,1])*c[:,2:]-[0,-.02,0]);o=U(o-tg*(o*tg).sum(1)[:,None]);s=np.cross(tg,o);t=np.linspace(0,l,n);k=np.linspace(1,r1,n)
+    for j in range(3):f=t/(r*5.2)*2*np.pi+j*2.094;rohr(c+s*(np.sin(f)*r*.85*k)[:,None]+o*(np.sin(2*f)*r*.42*k)[:,None],r*.74*k,seiten,l/.05,ao=(.55+.45*(np.sin(2*f)*.5+.5))[:,None])
+    e,d=c[-1],U(c[-1]-c[-4]);
+    if ende>.012:rohr(np.array([e-d*.005,e+d*.004]),r*.80*r1,7,.1,ao=.35);Q=np.array([[e+U(d+v)*x for x in np.linspace(0,ende,4)] for v in rng.normal(0,.15,(12,3))]);karten(Q,.016,rng.random(12),nach=e-o[-1]*.03,taper=.8)
+def dutt(c,ax,R,wind=2.6,r=.0125):
+    c=np.array(c,float);ax=U(np.array(ax,float));a=U(np.cross(ax,[.3,.2,1]));b=np.cross(ax,a);n=int(wind*18);t=np.linspace(0,1,n);w=t*wind*2*np.pi;rr=(R-r)*(1-t**1.4*.85);z=np.sqrt(np.maximum(0,1-(rr/R)**2))*R*.62
+    rohr(c+ax*z[:,None]+a*(np.cos(w)*rr)[:,None]+b*(np.sin(w)*rr)[:,None],r*(1-.2*t),6,wind*2.4,ao=(.6+.4*t)[:,None])
+    f=rng.random(22)*6.283;t=np.linspace(0,1.5,6);p=c+ax*(R*(.1+.45*rng.random(22)))[:,None];Q=p[:,None]+(a*np.cos(t[None]+f[:,None])[...,None]+b*np.sin(t[None]+f[:,None])[...,None])*(R*1.02);karten(Q,.013,rng.random(22),nach=c,taper=.8)
+KM=('k','m','l')
+def je(n,f,*v):
+    """je Länge ein eigener Teil"""
+    for k,x in zip(KM,v):start(n+'.'+k);f(x)
+NACK=schaedel([0,1,-.28]);HOCH=schaedel([0,.80,.60])
+@st('tail')
+def _():
+    zu(NACK);rohr([NACK-[0,.006,0],NACK+[0,.012,-.004]],[.017,.016],8,ao=.4);z=.40;Z=[.62,.52 if FR else .56,z];p=[NACK,NACK+[0,.030,-.02],NACK+[0,.030,-.08],[0,.105,.58],[0,.115,z]]
+    l=pfad(p,8)[1];schweif(p,k=[(l-(x-z))/l for x in Z])
+@st('highpony')
+def _():
+    g=HOCH;zu(g);a=U(g-C);rohr([g-a*.006,g+a*.016],[.018,.017],8,ao=.4);p=[g,g+[0,.045,.026],g+[0,.080,-.05],g+[0,.07,-.18],[0,.14,.56],[0,.14,.42]];schweif(p,48,.026,.024,k=[.42,.72,1])
+@st('braid')
+def _():
+    zu(NACK);je('braid',lambda z:zopf([NACK,NACK+[0,.022,-.02],NACK+[0,.022,-.08]]+([[0,.118,.57],[0,.128,z]] if z<.6 else []),.0148),.62,.50 if FR else .55,.36)
+@st('sidebraid')
+def _():
+    g=schaedel([-.80,.45,-.52]);zu(g);p=[g,g+[-.010,-.005,-.03],[-.088,-.03,.655],[-.085,-.14,.56],[-.075,-.16,.46],[-.072,-.155,.34]];je('sidebraid',lambda n:zopf(p[:n],.0155),4,5,6)
+@st('twin')
+def _():
+    kappe();gs=[]
+    for s in(-1,1):g=schaedel([s*.75,.62,-.30]);gs.append(g);zu(g,125,TC[:,0]*s>-.003,kap=False)
+    def f(n):
+        for s,g in zip((-1,1),gs):zopf([g,g+[s*.012,.0,-.03],[s*.085,-.01,.66],[s*.088,-.135,.56],[s*.085,-.15,.47],[s*.082,-.15,.35]][:n],.0125)
+    je('twin',f,4,5,6)
+@st('bun')
+def _():
+    g=schaedel([0,1,.10] if FR else [0,.92,.42]);zu(g);je('bun',lambda R:dutt(g-[0,.004,0],g-C,R),.025,.034 if FR else .030,.043)
+@st('spacebuns')
+def _():
+    kappe();gs=[]
+    for s in(-1,1):g=schaedel([s*.70,.10,.86]);gs.append(g);zu(g,125,TC[:,0]*s>-.003,kap=False)
+    je('spacebuns',lambda R:[dutt(g+U(g-C)*.010,g-C,R,2.4,.0115) for g in gs],.023,.030,.037)
+@st('crown')
+def _():
+    zu(schaedel([0,1,-.05]))
+    def f(r):a=np.linspace(0,2*np.pi,26);c=np.array([schaedel([np.sin(x),-np.cos(x),1.0-.50*(1-np.cos(x))/2],r*.55) for x in a]);zopf(c,r,.0,1,False,n=int(62*.0135/r))
+    je('crown',f,.0105,.0135,.0165)
+def seiten(d0,d1,oben=1.,z0=.80,z1=.872):
+    """Übergang: Dichte an den Seiten von d0 (unten) nach d1 (oben), Deckhaar voll"""
+    def f(a,e):p=C+dirs(a,e)*.105;return np.clip(d0+(d1-d0)*SS(z0,z1,p[...,2]),0,oben)
+    return f
+@st('topknot')
+def _():
+    kappe(seiten(.45,.80));g=schaedel([0,.45,1]);P=RT(170,TC[:,2]>.868);straff(P,g,.022);je('topknot',lambda R:dutt(g-[0,0,.004],g-C,R,2.2,.011),.020,.027,.034)
+# Kurze und moderne Schnitte
+@st('buzz')
+def _():
+    f=wirbel();kappe(glanz=.95,off=.0032,weich=3.)
+    haar(RT(760),.03,f,LIN(.0,.007,.015),.0095,2,(.3,.9),mn=.0,lift=.40,vol=.002,body=0,steps=6,karte=dict(sp=(4,3),tilt=.2,taper=.7),grav=.1)
+@st('short')
+def _():
+    kappe();f=wirbel(seit=.55);c=[(None,kurzfeld(x)) for x in(.62,1.,1.5)];haar(RT(430),.12,f,c,.019,4,vol=.013,lift=.22,body=0,grav=.18);haar(rand_(80),.10,f,[(None,lambda P,x=x:kurzfeld(x)(P)*.8) for x in(.62,1.,1.5)],.014,3,(.2,.8),vol=.006,body=0,lift=.15)
+@st('side')
+def _():
+    kappe(seiten(.72,1.));px=.036;f=scheitel(px,vor=.25,hint=.75)
+    haar(RT(270,TC[:,2]>.862),.16,f,LIN(.055,.085,.125),.021,6,vol=.018,lift=.22,body=0,grav=.12);haar(RT(190,TC[:,2]<=.868),.08,zurueck(.2),[(None,lambda P,x=x:np.interp(P[:,2],[.74,.86],[.014,.040])*x) for x in(.7,1,1.5)],.017,3,vol=.006,body=0)
+@st('pixie')
+def _():
+    kappe();f=wirbel((-.02,.015,.925),seit=.95);w=lambda x:(lambda P:np.interp(P[:,2],[.74,.80,.86,.92],[.026,.042,.068,.082])*x);haar(RT(400),.15,f,[(.79,w(.7)),(.765,w(1)),(.745,w(1.45))],.019,5,vol=.016,lift=.2,body=0,grav=.35,gesicht=False)
+    haar(rand_(90,20,170),.1,f,[(.79,.035),(.765,.05),(.745,.07)],.014,4,(.2,.8),vol=.008,body=0,grav=.6)
+@st('messy')
+def _():
+    kappe();c0=wirbel(seit=.3);ph=rng.random((3,3))*6
+    def f(q,P):x=P*46;return U(c0(q,P)+np.stack([np.sin(x[:,1]+ph[0,0]+x[:,2]*.6),np.sin(x[:,0]*1.1+ph[0,1]),.25*np.sin(x[:,0]+x[:,1])],-1)*.62)
+    w=lambda x:(lambda P:np.interp(P[:,2],[.74,.80,.86,.92],[.022,.036,.062,.074])*x)
+    haar(RT(400),.16,f,[(None,w(.65)),(None,w(1.)),(.74,w(1.7))],.020,5,vol=.024,lift=.42,body=0,grav=.12,eng=.9,karte=dict(sp=(3,3,1,4),tilt=.35));haar(rand_(80),.1,c0,[(None,.022),(None,.032),(.74,.055)],.014,3,(.2,.8),vol=.010,body=0,lift=.25)
+LK=dict(sp=(5,6),tilt=.5,taper=.95,rund=.6)
+@st('curly')
+def _():
+    kappe(glanz=.42);f=wirbel()
+    if FR:
+        g=scheitel(.012,hint=.45);haar(RT(300),.55,g,[(.76,None),(.665,None),(.55,None)],.040,11,vol=.034,lift=.32,welle=.007,wl=.055,karte=LK,eng=.9,body=.014,grav=.35);haar(RT(120,OBEN),.09,f,LIN(.05,.07,.08),.034,5,(.6,1),vol=.040,lift=.45,karte=LK,body=0,eng=1)
+    else:haar(RT(400),.17,f,[(None,lambda P,x=x:np.interp(P[:,2],[.74,.80,.88],[.028,.044,.062])*x) for x in(.65,1,1.75)],.031,6,vol=.030,lift=.45,karte=LK,body=0,grav=.16,eng=1,welle=.004,wl=.03)
+@st('undercut')
+def _():
+    kappe(seiten(.55,1.,z0=.78,z1=.875));m=(TC[:,2]>.872)&(np.abs(TC[:,0])<.066);f=scheitel(-.040,vor=.1,hint=.8);haar(RT(260,m),.30 if FR else .2,f,[(None,.06),(None,.15 if FR else .095),(None,.24 if FR else .155)],.022,7,vol=.022,lift=.28,body=0,grav=.14 if not FR else .3)
+@st('mohawk')
+def _():
+    kappe(seiten(.35,.62),glanz=.95);m=(np.abs(TC[:,0])<.020)&(TC[:,2]>.80);P=RT(230,m)
+    haar(P,.17,lambda q,P:U(U(q-C)+np.stack([-q[:,0]*7,np.full(len(q),.45),np.zeros(len(q))],-1)),[(None,lambda P,x=x:np.interp(P[:,2],[.78,.91],[.030,.056])*x) for x in(.7,1.35,2.2)],.024,5,lift=.8,vol=.0,body=0,grav=0,frei=True,karte=dict(taper=.6),seitlich=True)
+@st('fade')
+def _():
+    kappe(seiten(.10,1.,z0=.795,z1=.878));f=wirbel(seit=.25,vor=.2);haar(RT(330,TC[:,2]>.866),.1,f,LIN(.016,.030,.052),.017,4,vol=.012,lift=.35,body=0,grav=.05,karte=dict(sp=(3,1,4),tilt=.3))
+@st('crop')
+def _():
+    kappe(seiten(.30,.95,z0=.79,z1=.872));f=wirbel((0,.035,.92),vor=.9);z=lambda h:azv([0,40,60,75,180],[h,h,h+.004,.86,.5])
+    haar(RT(380,TC[:,2]>.858),.16,f,[(z(.888),.055),(z(.874),.075),(z(.858),.10)],.017,5,vol=.015,lift=.20,body=0,grav=.25,gesicht=False,karte=dict(sp=(3,1,2,4),tilt=.32))
+@st('edgar')
+def _():
+    # Edgar: gerade Kante rund um den Kopf, Pony tief und waagerecht, darunter ausrasiert
+    f0=wirbel((0,.020,.925),vor=.12)
+    def rund(h):return azv([0,50,72,95,130,180],[h,h+.001,h+.004,h+.010,h+.016,h+.018])
+    kappe(seiten(.12,1.,z0=.785,z1=.872));f=lambda q,P:tang(U(q-np.array([0,.030,.925]))+np.array([0,0,-.7]),q)
+    haar(RT(520,TC[:,2]>.862),.22,f,[(rund(.878),None),(rund(.862),None),(rund(.846),None)],.021,7,vol=.008,lift=.05,eng=.0,body=0,grav=.55,gesicht=False,karte=dict(tilt=.08,taper=.92,sp=(0,1,2)))
+@st('mullet')
+def _():
+    # Mullet: vorn und oben kurz, Seiten knapp, hinten lang
+    kappe(seiten(.55,1.,z0=.78,z1=.86));f=wirbel(seit=.45,vor=.25);w=lambda x:(lambda P:np.interp(P[:,2],[.80,.86,.92],[.022,.050,.068])*x)
+    haar(RT(290,(TC[:,2]>.845)&(TC[:,1]<.03)),.12,f,[(None,w(.75)),(None,w(1)),(None,w(1.4))],.020,5,vol=.021,lift=.34,body=0,grav=.12,karte=dict(sp=(3,1,4,0),tilt=.3))
+    m=(TC[:,1]>-.012)&(np.abs(TC[:,0])<.074);haar(RT(250,m),.52,zurueck(.25),[(.715,None),(.655,None),(.55,None)],.023,9,vol=.017,lift=.15,grav=.5,body=.011,karte=dict(sp=(0,1,3,4)))
+    m=(np.abs(TC[:,0])>.055)&(TC[:,1]<.0)&(TC[:,2]<.87);haar(RT(70,m),.05,zurueck(.1),LIN(.014,.020,.028),.014,3,(0,.4),vol=.004,body=0)
+@st('wolf')
+def _():
+    # Wolf Cut: viele Stufen, volles Deckhaar, ausgedünnte Spitzen, Vorhangpony
+    kappe();f=scheitel(.0,vor=.35,hint=.5);K=dict(sp=(3,1,4,4),tilt=.34,taper=.5)
+    haar(RT(190,TC[:,2]>.86),.30,f,[(.80,.085),(.765,.13),(.735,.18)],.024,7,(.5,1),vol=.032,lift=.42,welle=.004,wl=.09,karte=K,eng=.8,body=0,grav=.3)
+    haar(RT(150),.34,f,[(.745,.14),(.715,.19),(.675,.25)],.024,8,(.3,.8),vol=.022,lift=.25,welle=.005,wl=.09,karte=K,eng=.6,grav=.4)
+    haar(RT(210,TC[:,1]>-.055),.55,scheitel(.0,hint=.75),[(.70,None),(.625,None),(.53,None)],.023,9,(0,.5),vol=.016,welle=.005,wl=.10,karte=K,grav=.45)
+@st('curtain')
+def _():
+    # Mittelscheitel, vorn wie ein Vorhang zu beiden Seiten
+    kappe(seiten(.75,1.));f=scheitel(.0,vor=.55,hint=.5);haar(RT(330,TC[:,2]>.856),.24,f,[(.850,.095),(.815,.135),(.765,.19)],.023,7,vol=.026,lift=.40,eng=.7,body=0,grav=.38,karte=dict(sp=(0,1,3)))
+    haar(RT(190,TC[:,2]<=.862),.10,zurueck(.15),[(None,lambda P,x=x:np.interp(P[:,2],[.74,.86],[.014,.042])*x) for x in(.7,1,1.7)],.017,4,vol=.007,body=0)
+@st('quiff')
+def _():
+    # Tolle: vorn hoch und nach hinten gekämmt
+    kappe(seiten(.35,.95,z0=.79,z1=.872))
+    def f(q,P):v=SS(-.02,-.10,P[:,1]);r=np.linalg.norm(q-P,axis=1)/.05;a=np.stack([P[:,0]*3,.35+.75*np.minimum(1.4,r),1.35-1.25*r],-1);return U(a*v[:,None]+zurueck(.35)(q,P)*(1-v)[:,None])
+    haar(RT(330,TC[:,2]>.868),.17,f,[(None,lambda P,x=x:(.036+.052*SS(.0,-.10,P[:,1]))*x) for x in(.7,1,1.45)],.021,7,vol=.014,lift=.45,frei=True,body=0,grav=.05,steif=.35,karte=dict(sp=(0,1,2,3)))
+@st('slick')
+def _():
+    kappe(seiten(.85,1.));haar(RT(400,(TC[:,2]>.80)),.40,zurueck(.35),[(.80,.13),(.752,.20),(.66,.34)],.023,8,vol=.011,lift=.10,eng=.1,grav=.22,body=.010,karte=dict(tilt=.08,sp=(0,1,2)));haar(rand_(80,0,120),.3,zurueck(.30),[(.80,.12),(.752,.18),(.66,.28)],.016,7,(.4,1),vol=.010,lift=.22,eng=.1,grav=.2,karte=dict(tilt=.08))
+@st('afro')
+def _():
+    def f(R):
+        kappe(glanz=.35);a=np.linspace(-180,180,29)
+        # dunkler Kern, damit nichts durchscheint
+        el=np.linspace(0,1,11);hl=np.interp(np.abs(a),[0,45,80,110,140,180],[44,36,14,6,-22,-30]);E=hl[None]+(89-hl[None])*el[:,None];d=dirs(np.broadcast_to(a,E.shape),E);pr=np.minimum(1,(el*2.4)**.55)[:,None];gitter(C+d*(rad(C+d,RO)+.004+R*.62*pr)[...,None],d,np.stack([np.broadcast_to((7+np.where(np.arange(29)%2,.98,.02))/8,E.shape),np.broadcast_to(np.where(np.arange(11)%2,.24,0)[:,None],E.shape)],-1),.40,0)
+        P=RT(620);n=U(P-C);az,e=ang(P);k=np.minimum(1,((e-hairline(az))/22+.12).clip(0)**.6);l=.75+.25*rng.random(len(P));Q=[]
+        t=np.linspace(0,1,5);s=U(np.cross(n,rng.normal(0,1,n.shape)));b=np.cross(n,s);m=.016+R*.16;w=rng.random(len(P))*6
+        for i in range(len(P)):c=P[i]+n[i]*(.004+R*k[i]*l[i]*.86);Q.append([c+s[i]*m*np.cos(w[i]+x*2.6)*.8+n[i]*m*.75*np.sin(x*3.14)+b[i]*m*.6*np.sin(w[i]+x*3) for x in t])
+        karten(np.array(Q),.022+R*.10,l*1.6-1.0,sp=(5,6),tilt=.5,taper=1.,rund=.7,ao=(.6,1.05))
+    je('afro',f,.030,.058,.090)
+def rastas(n,cut,r,seg,L,wdh,m=None,px=.0,hint=.6,seiten_=4,vol=.020):
+    a,e=ang(TC);P=RT(n,(np.abs(a)>48)|(e>hairline(a)+7));lay=rng.random(n);Q=wachse(P,L,scheitel(px,hint=hint),lay,vol=vol,lift=.3,body=.012,grav=.45,eng=.5);l=np.maximum(schnitt(Q,[(z,None) for z in cut],P),.02);mx=l.max(1);R=kuerze(Q,mx,seg)
+    for i in range(n):t=np.linspace(0,1,seg+1);rohr(R[i],r*(1-.25*t),seiten_,mx[i]*wdh,k=tuple(l[i]/mx[i]),ao=((.5+.5*lay[i])*(.6+.4*SS(0,.15,t)))[:,None])
+@st('dreads')
+def _():kappe(glanz=.40);rastas(125,[.74,.655,.50],.0068,9,.62,11)
+@st('rasta')
+def _():kappe(glanz=.40);rastas(190,[.70,.56,.38],.0042,10,.74,22,seiten_=3,vol=.016)
+@st('hime')
+def _():
+    # Gerader Pony, kinnlange Seitensträhnen, hinten lang und glatt
+    offen([.66,.52,.37],px=.0,seg=9,n=360,vol=.013,karte=dict(tilt=.08,taper=.95,sp=(0,1,2)));z=lambda h:azv([0,45,60,90],[h,h,h-.004,h-.01]);pony([(z(.868),None),(z(.856),None),(z(.846),None)],120,karte=dict(tilt=.06,taper=.95,sp=(0,1,2)))
+    P=C+dirs(np.tile(np.linspace(46,66,15),2)*np.r_[-np.ones(15),np.ones(15)],np.tile(np.linspace(40,30,15),2));P=C+U(P-C)*rad(P)[:,None];haar(P,.32,scheitel(0,hint=.0),[(.775,None),(.745,None),(.715,None)],.022,7,(.7,1),vol=.014,karte=dict(tilt=.06,taper=.95,sp=(0,1,2)))
+@st('bangs')
+def _():
+    offen([.70,.60,.46],px=.0,seg=9,n=370,vol=.020,welle=.003,wl=.14);z=lambda h:azv([0,30,50,65,90],[h,h-.002,h-.012,h-.03,h-.04]);pony([(z(.868),None),(z(.856),None),(z(.848),None)],95,karte=dict(sp=(3,1,4),tilt=.2),breit=.062)
+@st('halfup')
+def _():
+    offen([.67,.55,.40],px=.0,seg=9,n=330,vol=.012,hint=.8);g=schaedel([0,.86,.50]);P=RT(150,(TC[:,2]>.868));straff(P,g,.024,off=.012);dutt(g-U(g-C)*.004,g-C,.021,2.,.0095)
+# ---- Bärte: Bereiche wie bisher
+AA,EE=ang(TC);AA=np.abs(AA);Z,X,Y=TC[:,2],np.abs(TC[:,0]),TC[:,1]
+FULL=(Z<np.interp(AA,[0,20,35,60,85],[.737,.737,.752,.785,.835]))&(Z>np.interp(AA,[0,40,90],[.700,.708,.75]))&(Y<-.045)&(AA<92);MU=(np.abs(Z-(.7645-X*.25))<.0060)&(X<.036)&(Y<-.10);CH=FULL&(X<.026);JAW=FULL&(Z<np.interp(AA,[0,30,60,85],[.722,.728,.765,.835]))
+SN_=cKDTree(co)
+def bart(m,n,L,wd,seg=3,lift=.16,grav=.4,lay=(0,1),neig=1.1,sp=(3,1,4),dicht=1.):
+    t=np.where(m)[0];k=rng.choice(t,n*4,p=AR[t]/AR[t].sum());u=rng.random((n*4,2));s=u.sum(1)>1;u[s]=1-u[s];w=np.c_[1-u.sum(1),u];P=(co[TR[k]]*w[...,None]).sum(1);N=U((nm[TR[k]]*w[...,None]).sum(1));l=streu(P,n,np.sqrt(AR[t].sum()/n)*.9)
+    P,N=P[l],N[l];n=len(P);La=np.linspace(*lay,n)[rng.permutation(n)];Le=(L(P) if callable(L) else np.full(n,L))*(.92+.16*rng.random(n))
+    F=np.stack([np.sign(P[:,0])*neig*(P[:,2]>.755)-P[:,0]*4*(P[:,2]<.74),np.full(n,.04),np.full(n,-1.)],-1)+rng.normal(0,.07,(n,3));d=U(F-N*(F*N).sum(1)[:,None]);d=U(d*(1-lift)+N*lift);q=P-N*.0015;Q=[q]
+    for s in range(seg):
+        d=U(d+U(F)*.3+np.array([0,0,-grav*.3]));q=q+d*(Le/seg)[:,None];_,ix=SN_.query(q,k=3);nb=U(nm[ix].mean(1));h=((q-co[ix].mean(1))*nb).sum(1);nd=.0016+La*.0035;q=q+nb*np.where(h<nd,np.minimum(nd-h,.012),0)[:,None];Q.append(q)
+    karten(np.stack(Q,1),wd,La,sp=sp,tilt=.2,taper=.7,ao=(.5,1.),nach=np.array([0,-.075,.775]),rund=.35)
+def stoppel(off=.0010,ton=.8):
+    a=np.linspace(-92,92,41);e=np.linspace(-62,8,27);A,E=np.meshgrid(a,e);d=dirs(A,E);P=np.zeros(d.shape);N=np.zeros(d.shape);F=np.ones(A.shape)
+    for i in np.ndindex(A.shape):
+        h=bvh.ray_cast(Vector(C+d[i]*.4),Vector(-d[i]),.4);p=np.array(h[0]) if h[0] else C+d[i]*.08;P[i]=p+np.array(h[1] or d[i])*off;N[i]=np.array(h[1] or d[i]);z,x=p[2],abs(p[0]);aa=abs(A[i])
+        o=min(z-np.interp(aa,[0,40,90],[.698,.706,.75]),np.interp(aa,[0,20,35,60,85],[.739,.739,.754,.787,.837])-z);m=.0062-abs(z-(.765-x*.25)) if x<.038 and p[1]<-.10 else -1;f=max(SS(-.002,.008,o),SS(-.001,.004,m))
+        if abs(z-.7505)<.0055 and x<.024 and p[1]<-.12:f=0
+        F[i]=1-.62*f
+    gitter(P,N,np.stack([np.broadcast_to((7+np.where(np.arange(41)%2,.98,.02))/8,A.shape),np.broadcast_to(np.where(np.arange(27)%2,.16,0)[:,None],A.shape)],-1),ton,F)
+lf=lambda a_,b_:(lambda p:np.where((p[:,2]<.75)&(np.abs(p[:,0])<.045),a_,b_))
+BA={}
+def bt_(f):BA[f.__name__]=f
+@bt_
+def b_stubble():stoppel()
+@bt_
+def b_mustache():bart(MU,130,.020,.0110,3,.14,.3)
+@bt_
+def b_goatee():bart(CH,170,.028,.0115);bart(MU,80,.014,.0100,2,.12,.3)
+@bt_
+def b_anchor():bart(FULL&(X<.030)&(Z<.728),160,.021,.0115);bart(FULL&(X<.007),50,.012,.0095,2,.12,.3);bart(MU,95,.018,.0100,2,.12,.3)
+@bt_
+def b_mutton():bart(FULL&(X>.034),330,.017,.0115,2,.18,.3)
+@bt_
+def b_small():bart(JAW,280,.013,.0115,2,.12,.3)
+@bt_
+def b_short():stoppel();bart(FULL,430,.018,.0115,2,.13,.35);bart(MU,95,.014,.0100,2,.12,.3)
+@bt_
+def b_full():stoppel();bart(FULL,440,lf(.042,.025),.0130,3,.18,.5);bart(MU,95,.018,.0110,2,.14,.3)
+@bt_
+def b_long():stoppel();bart(FULL,440,lf(.118,.038),.0165,6,.15,1.);bart(MU,95,.024,.0115,3,.14,.3)
+KN=co[(np.abs(co[:,0])<.012)&(co[:,2]>.695)&(co[:,2]<.725)];KN=KN[np.argmin(KN[:,1])]
+@bt_
+def b_forked():
+    stoppel();bart(FULL,340,.025,.0130);bart(MU,95,.020,.0115,2,.14,.3)
+    for s in(-1,1):
+        c,_=pfad([KN+[s*.016,.004,-.006],KN+[s*.024,-.006,-.036],KN+[s*.034,-.008,-.090]],6);t=np.linspace(0,1,6);o=rng.normal(0,1,(26,3))*.0052;karten(c[None]+o[:,None]*(1.1-.7*t)[None,:,None],.0145,rng.random(26),nach=c[0]+np.array([0,.05,0]),tilt=.4,taper=.6)
+@bt_
+def b_braided():stoppel();bart(FULL,340,.026,.0130);bart(MU,95,.022,.0115,3,.14,.3);b=KN+[0,.002,-.008];zopf([b,b+[0,-.012,-.03],b+[0,-.012,-.10]],.0105,.02,.7,False,n=20)
+# ---- Bauen
+for n in S:
+    if NUR and n not in NUR:continue
+    rng=np.random.default_rng(zlib.crc32(n.encode()));start(n);S[n]()
+for n in BA:
+    if NUR and n not in NUR:continue
+    rng=np.random.default_rng(zlib.crc32(n.encode()));start(n);BA[n]()
+yup=lambda v:np.stack([v[:,0],v[:,2],-v[:,1]],-1)
+R_={};vb=[[] for _ in range(7)];K=[];g=v=0
+for n,c in OUTP.items():
+    if not c['G']:continue
+    V,N,UV,A,F=(np.concatenate(c[k]) for k in 'PNUAF');b=n.startswith('b_');r=[]
+    # gleiche Gitter hintereinander zusammenfassen: [Reihen, Spalten, Anzahl]
+    for G in c['G']:
+        if r and r[-1][:2]==[G[0],G[1]]:r[-1][2]+=1
+        else:r.append([G[0],G[1],1])
+        K.append(G[2:])
+    if b:N=U(N*[1,1,.5]+[0,-.1,.35])
+    _,i=wt.query(V,k=8);W=WB[i].mean(1);H=np.zeros_like(W);H[:,BN.index('head')]=1;k=(np.ones(len(V)) if n in('b_long','b_forked','b_braided') else np.zeros(len(V))) if b else np.clip((V[:,2]-.60)/.10,0,1)
+    W=W*(1-k)[:,None]+H*k[:,None]
+    if not b:W[:,2]+=W[:,5:].sum(1);W[:,5:]=0
+    W/=W.sum(1,keepdims=True)+1e-9;j=np.argsort(-W,1)[:,:2];w=np.take_along_axis(W,j,1);w/=w.sum(1,keepdims=True)
+    for l,a in zip(vb,(np.round(np.clip(yup(V)/2,-1,1)*32767).astype('<i2'),np.round(U(yup(N))*127).astype('i1'),np.round(np.clip(UV,0,1)*255).astype('u1'),j.astype('u1'),np.round(w[:,:1]*255).astype('u1'),np.round(np.clip(A,0,1)*127).astype('u1'),np.round(np.clip(F,0,1)*255).astype('u1'))):l.append(a)
+    R_[n]=[g,v,r];g+=len(c['G']);v+=len(V);print(n,len(c['G']),sum((a-1)*(b_-1)*2*x for a,b_,x in r),end=' | ')
+h=json.dumps(dict(v=v,g=g,s=2.0,r=R_),separators=(',',':')).encode();h+=b' '*((4-len(h)%4)%4)
+K=np.round(np.clip(np.array(K,float),0,1)*255).astype('u1')
+open(OUT_,'wb').write(b'AKH2'+struct.pack('<I',len(h))+h+b''.join(np.concatenate(l).tobytes() for l in vb)+K.tobytes());print('\n',OUT_,v,'Punkte',os.path.getsize(OUT_)//1024,'KB')
