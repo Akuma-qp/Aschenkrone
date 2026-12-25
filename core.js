@@ -4053,7 +4053,7 @@ const RV={sah:{rabbit:{n:'Wüstenspringmaus',c:'#d8b884',var:'jerboa',flee:1},ra
   fox:{n:'Moorhund',c:'#2e3036',var:'moor',sk:['vanish','leap']},wolf:{n:'Sumpfkrokodil',c:'#3e4a32',shape:'croc',sk:['ambush'],ai:'melee'},kobold:{n:'Giftpilz',c:'#8a3a5a',shape:'mushroom',sk:['spores'],ai:'ranged',shot:{c:'#a8e060',spd:220,cd:2.4,kind:'spore',poison:1,mul:.8},scale:1},
   wasp:{n:'Blutmücke',c:'#5a2a2a',shape:'mosquito',vamp:1,scale:1.5},trapper:{n:'Moorkultist',c:'#3a3a2a',ai:'ranged',shot:{c:'#7be07f',spd:240,cd:2.2,kind:'flask',poison:1},scale:1.25},thornvine:{n:'Rankenwesen',c:'#3a5a2a'},
   greydwarf:{n:'Moorritter',c:'#5a4a3a',ai:'melee',scale:1.3},bandit:{n:'Moorkultist',c:'#3a3a2a'},archer:{n:'Moorkultist-Giftwerfer',c:'#2e3a2a'},spider:{n:'Moorspinne',c:'#2a2a22'},bear:{n:'Moderbär',c:'#3a3026'}}};
-G.RV=RV;
+G.RVAR=RV;/* G.RV ist der Radius der Hauptstadt und darf nicht überschrieben werden */
 const applyRV=(m,v,cor)=>{if(!v)return;const t=Object.assign({},m.t);for(const k of ['sk','poison','vamp','shell','carrion','hitrun','shot','fly'])if(v[k]!==undefined)t[k]=v[k];m.t=t;if(v.ai){m.ai=v.ai==='melee'?null:v.ai;if(v.ai==='ranged'){m.shotCd=m.shotCd||1;m.strafe=m.strafe||(Math.random()<.5?1:-1);}}
  m.name=(cor?(/e$/.test(v.n)||/(kröte|mücke|spinne|maus)$/i.test(v.n)?'Verdorrte ':'Verdorrter '):'')+v.n;m.c=v.c;if(v.shape)m.shape=v.shape;if(v.var)m.var=v.var;if(v.scale)m.scale=(m.scale||1)*v.scale;if(v.flee&&!cor)m.flee=1;if(v.fly)m.fly=1;if(t.sk&&t.sk.indexOf('ambush')>=0)m.hid=1;};
 const landOf=(x,y,m)=>{if(m&&m.sahWave)return'sah';if(m&&m.morWave)return'mor';if(x>=WW*TILE){const r=G.room;return r&&r.sah?'sah':r&&r.mor?'mor':null;}const b=biome(Math.floor(x/TILE),Math.floor(y/TILE));return b==='dune'?'sah':b==='heath'?'mor':null;};
