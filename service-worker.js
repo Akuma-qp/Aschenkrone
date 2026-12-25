@@ -2,11 +2,13 @@
 // Mit Internet: holt immer die neueste Version (Updates kommen sofort an).
 // Ohne Internet: startet das Spiel aus dem Speicher.
 // Bei jedem Spiel-Update die Versionsnummer hier um 1 erhöhen.
-const CACHE = 'aschenkrone-v98';
+const CACHE = 'aschenkrone-v99';
 
 const FILES = [
   './',
   './index.html',
+  './laden.js',
+  './bilder/laden_grund.webp', './bilder/laden_drache.webp', './bilder/laden_vorn.webp', './bilder/laden_licht.webp',
   './icons-art.js',
   './icons.js',
   './core.js',
@@ -325,7 +327,7 @@ const FILES = [
 ];
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))));
+  event.waitUntil(caches.open(CACHE).then(c => c.addAll([...new Set(FILES)].map(f => new Request(f, { cache: 'no-cache' })))));
   self.skipWaiting();
 });
 
