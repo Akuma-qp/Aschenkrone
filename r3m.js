@@ -265,7 +265,7 @@ M.tri=0;M.calls=0;M.by={};
 // Ein Baum hat auch vereinfacht noch 260 bis 1000 Dreiecke, im Wald sind das Millionen je Bild. Ab FERN Feldern Abstand (Mitte des Kachelblocks) steht dort eine Fläche aus zwei Dreiecken, die zur Kamera zeigt.
 // Die Bilder entstehen im Spiel aus dem Modell selbst (fernbild, je Sorte einmal): 4 Drehungen mal 2 Blickhöhen (flach für die Ich-Ansicht, schräg für die Ansicht von oben und für die Schatten).
 // Die Farben von Stamm und Laub werden im Bild verrechnet (FT = Farben des ersten Exemplars), die Farbe des einzelnen Baums kommt beim Zeichnen dazu. Gespeichert wird Farbe mal Deckung, damit die kleineren Stufen keine dunklen Ränder bekommen.
-const FERN=[1e9,17,22],FBK={laub0:1,laub1:1,birke:1,nadel0:1,nadel1:1,palme0:1,palme1:1,akazie:1,tot0:1,tot1:1,busch:1,fels0:2,fels1:2},FEL=[.10,.90],FT={};
+const FERN=[1e9,21,22],FBK={laub0:1,laub1:1,birke:1,nadel0:1,nadel1:1,palme0:1,palme1:1,akazie:1,tot0:1,tot1:1,busch:1,fels0:2,fels1:2},FEL=[.10,.90],FT={};
 let FB={},fbP=null,fbV=null,fq=[],fbZeit=0;
 function progNeu(vs,fs){const mk=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o;},p=gl.createProgram();gl.attachShader(p,mk(gl.VERTEX_SHADER,vs));gl.attachShader(p,mk(gl.FRAGMENT_SHADER,fs));NAT.forEach((a,i)=>gl.bindAttribLocation(p,i,a));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));
  const n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS),l={};for(let i=0;i<n;i++){const a=gl.getActiveUniform(p,i).name;l[a]=gl.getUniformLocation(p,a);}return{p,l};}
@@ -273,7 +273,7 @@ function progNeu(vs,fs){const mk=(t,s)=>{const o=gl.createShader(t);gl.shaderSou
 const FBA='vec3 zu,re,ob;void achsen(float a,float e){zu=vec3(sin(a)*cos(e),sin(e),cos(a)*cos(e));re=vec3(cos(a),0.0,-sin(a));ob=cross(zu,re);}';
 function fernbild(k){let f=FB[k];if(f!==undefined)return f;const jetzt=performance.now();if(jetzt===fbZeit||!FT[k]||!nd)return null;fbZeit=jetzt;
  const fb=gl.getParameter(gl.FRAMEBUFFER_BINDING),vpA=gl.getParameter(gl.VIEWPORT),cc=gl.getParameter(gl.COLOR_CLEAR_VALUE),pr=gl.getParameter(gl.CURRENT_PROGRAM),bl=gl.isEnabled(gl.BLEND);
- try{const Z=api.q()>1?256:128,b=Z*4,h=Z*2,g=natGpu(),rg=nd.h.r[k+'_0'],dv=new DataView(nd.vb.buffer,nd.vb.byteOffset),ix16=new Uint16Array(nd.ib.buffer.slice(nd.ib.byteOffset,nd.ib.byteOffset+nd.ib.byteLength));
+ try{const Z=256,g=natGpu(),rg=nd.h.r[k+'_0'],dv=new DataView(nd.vb.buffer,nd.vb.byteOffset),ix16=new Uint16Array(nd.ib.buffer.slice(nd.ib.byteOffset,nd.ib.byteOffset+nd.ib.byteLength));
   let r0=0,y0=1e9,y1=-1e9;for(let i=rg[0];i<rg[0]+rg[1];i++){const o=ix16[i]*24,x=dv.getInt16(o,true)/32767*nd.h.s,y=dv.getInt16(o+2,true)/32767*nd.h.s,z=dv.getInt16(o+4,true)/32767*nd.h.s;r0=Math.max(r0,Math.hypot(x,z));y0=Math.min(y0,y);y1=Math.max(y1,y);}
   const mitte=(y0+y1)/2,hh=(y1-y0)/2,hoch=FEL.map(e=>(hh*Math.cos(e)+r0*Math.sin(e))*1.04),breit=r0*1.04;
   if(!FB._p)FB._p=progNeu('attribute vec4 aP;attribute vec4 aN;attribute vec4 aT;attribute vec2 aU;attribute vec4 aW;uniform float uSc;uniform vec4 uB;uniform vec2 uE;varying vec2 vU;varying vec2 vR;varying vec3 vN;'+FBA+'void main(){float rg=floor(aP.w*32767.0+0.5);vec3 p=aP.xyz*uSc-vec3(0.0,uB.x,0.0);achsen(uE.x,uE.y);vU=aU;vN=vec3(dot(aN.xyz,re),dot(aN.xyz,ob),dot(aN.xyz,zu));vR=vec2(rg,aN.w);gl_Position=vec4(dot(p,re)/uB.y,dot(p,ob)/uB.z,-dot(p,zu)/uB.w,1.0);}',
