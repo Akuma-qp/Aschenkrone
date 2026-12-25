@@ -1043,6 +1043,14 @@ function drawGates3(r,vis){const TT=G.time,ir=[.2,.19,.18],hi=[.36,.33,.3],st=[.
   for(let i=0;i<5;i++){const fl=Math.sin(TT*(8+i*1.7)+i*2),q=.3-i*.05;part(U.cone,Math.sin(i*2.4+TT*2)*.06,.12+i*.03,Math.cos(i*2.1+TT*2)*.06,fl*.08,0,fl*.1,q,.42+i*.09+fl*.05,q,[1,.42+i*.12,.08+i*.05],1,.8-i*.08);}}}
 function part(mesh,lx,ly,lz,rx,ry,rz,sx,sy,sz,col,em,alpha){teilNr++;if(CORF&&mesh===U.sph&&sx<.1&&sy<.1&&sz<.1&&col&&col[0]+col[1]+col[2]<.5){col=[1,.18,.05];em=1;}if(lodSkip(sx,sy,sz,lx,ly,lz))return;DMO=pmat(col,em,alpha,sx,sy,sz);draw(mesh,mMulTo(TMB,B,mTRSTo(TMA,lx,ly,lz,ry,rx,rz,sx,sy,sz)),col,alpha,em);}
 function partP(mesh,piv,lx,ly,lz,sx,sy,sz,col,em){teilNr++;if(CORF&&mesh===U.sph&&sx<.1&&sy<.1&&sz<.1&&col&&col[0]+col[1]+col[2]<.5){col=[1,.18,.05];em=1;}if(lodSkip(sx,sy,sz,piv[12]+lx,piv[13]+ly,piv[14]+lz))return;DMO=pmat(col,em,null,sx,sy,sz);draw(mesh,mMulTo(TMB,mMulTo(TMC,B,piv),mTRSTo(TMA,lx,ly,lz,0,0,0,sx,sy,sz)),col,null,em);}
+// Was am neuen Modell leuchtet: Flamme der Fackel, Kugel im Zauberstab. Flammen sind durchscheinend und kommen nach allem Festen (flammen)
+let FLQ=[];
+function leuchten(piv,kind,wc){if(SP)return;if(kind==='torch')FLQ.push(mMul(B,piv));else if(kind==='staff')partP(U.sph,piv,0,.612,0,.145,.145,.145,C(wc||'#9aa0a6'),1);}
+function flammen(vp,cam,ziel){if(!FLQ.length)return;const PF=[],t=G.time,alt=[VP,camE,camT];
+ for(const M of FLQ){const k=Math.hypot(M[4],M[5],M[6]),y0=-.42,x=M[4]*y0+M[12],y=M[5]*y0+M[13],z=M[6]*y0+M[14];   // Flammen steigen immer nach oben, egal wie die Fackel gehalten wird
+  for(let i=0;i<13;i++){const f=(t*1.35+i*.0769+.02*Math.sin(i*5))%1,a=i*2.4,r=.042*(1-f);PF.push({x:x+k*(Math.cos(a)*r+Math.sin(t*6+f*5+i)*.018*f),y:y+k*(-.05+.25*f),z:z+k*Math.sin(a)*r,r:k*(.110-.068*f),c:[1.75-.25*f,1.02-.62*f,.34-.28*f],a:.85*Math.min(1,f*7)*(1-f*.75),s:i});}
+  if(!vp)PF.push({x,y:y+k*.05,z,r:k*.40,c:[1.3,.50,.12],a:.12,s:9});}
+ FLQ=[];if(vp){VP=vp;camE=cam;camT=ziel;}gl.enable(gl.BLEND);gl.depthMask(false);try{drawPuffs(PF,1);}finally{[VP,camE,camT]=alt;gl.depthMask(true);gl.disable(gl.BLEND);}}
 function weapon(piv,kind,wc,guard){const m=c=>c;const mt=C(wc),gd=C(guard||'#c9a86a'),wd=[.35,.22,.12];
  if(kind==='bow'||kind==='longbow'){const L=kind==='longbow'?1.05:.75,N=12,dk=kind==='longbow'?[.3,.19,.1]:wd;let py=-.1-L/2,pz=0;for(let i=0;i<N;i++){const t0=i/N,t1=(i+1)/N,y0=-.1-L/2+t0*L,y1=-.1-L/2+t1*L,z0=Math.sin(t0*Math.PI)*L*.22,z1=Math.sin(t1*Math.PI)*L*.22;const ang=Math.atan2(z1-z0,y1-y0);const w=.032+.018*Math.sin((t0+t1)/2*Math.PI);partP(U.cyl,mMul(piv,mTRS(0,(y0+y1)/2,(z0+z1)/2,0,ang,0,1,1,1)),0,0,0,w,(y1-y0)*1.25,w*1.05,i===5||i===6?mulc(dk,.6):dk);}partP(U.box,piv,0,-.1,-.008,.006,L*.98,.006,[.92,.9,.82]);return;}
  if(kind==='torch'){partP(U.cyl,piv,0,-.3,0,.035,.62,.035,[.4,.26,.13]);partP(U.cyl,piv,0,-.6,0,.055,.1,.055,[.2,.14,.1]);const fl=1+Math.sin(G.time*14)*.12;partP(U.sph,piv,0,-.72,0,.08*fl,.13*fl,.08*fl,[1,.55,.15],1);partP(U.sph,piv,0,-.8,0,.05,.09*fl,.05,[1,.9,.45],1);return;}
@@ -1074,7 +1082,12 @@ function hair3(o,hy,hz,px,backOnly){const _cm=CM;CM=13.5;try{if(o.hair&&G.haarFo
   if(hs==='bun'){part(U.sph,0,hy+.2,-.14,0,0,0,.17,.16,.17,hc);part(U.ring,0,hy+.17,-.12,.5,0,0,.13,1,.13,mulc(hc,.8));}
   else for(let i=0;i<6;i++){const sw=Math.sin(G.time*2+px*.01+i*.6)*.01*i;part(U.sph,sw,hy-.08-i*.075,-.2-i*.012,.3,0,0,.085-i*.006,.09,.08-i*.005,i%2?hc:mulc(hc,.85));}return;}
  hair3b(o,hy,hz,px,backOnly);}finally{CM=_cm;}}
-function hair3b(o,hy,hz,px,backOnly){const hc=C(o.hair),hd=mulc(hc,.78),hl=mulc(hc,1.18),t=G.time+px*.01,fem=!!(o.fem||o.dress);let hs=o.hairStyle||(o.dress?'long':'short');if(hs==='wild')hs='messy';const sw=Math.sin(t*2.6)*(o.moving?.06:.025);
+// Gefärbte Strähnen an der einfachen Figur: Haarteile je nach Lage in der zweiten Farbe zeichnen
+function haarTeil(o,hy){const m=o.hairP;if(!m||!o.hair2)return part;const a=C(o.hair),b=C(o.hair2),sa=a[0]+a[1]+a[2]||.01;
+ return(g,x,y,z,rx,ry,rz,sx,sy,sz,c)=>{const k=(c[0]+c[1]+c[2])/sa;if(Math.abs(c[0]-a[0]*k)+Math.abs(c[1]-a[1]*k)+Math.abs(c[2]-a[2]*k)<.03){const tl=hy+.12-y,kern=sx>.3;
+  const f=m==='halb'?(kern?0:x>.01?1:0):m==='vorn'?(!kern&&z>.03?1:0):m==='verlauf'?Math.max(0,Math.min(1,tl/.45)):m==='spitzen'?(tl>.3||!kern&&/^(short|side|messy|curly|pixie|undercut|bob|mohawk)$/.test(o.hairStyle)?1:0):m==='unter'?(z<0&&tl>.2?1:0):kern?0:h2(Math.round(x*90),Math.round(z*90),5)<(m==='fein'?.3:.4)?.85:0;
+  c=c.map((v,i)=>v*(1-f)+b[i]*k*f);}part(g,x,y,z,rx,ry,rz,sx,sy,sz,c);};}
+function hair3b(o,hy,hz,px,backOnly){const part=haarTeil(o,hy),hc=C(o.hair),hd=mulc(hc,.78),hl=mulc(hc,1.18),t=G.time+px*.01,fem=!!(o.fem||o.dress);let hs=o.hairStyle||(o.dress?'long':'short');if(hs==='wild')hs='messy';const sw=Math.sin(t*2.6)*(o.moving?.06:.025);
  const seg=(m,ax,ay,az,bx,by,bz,w,d,col)=>{const dx=bx-ax,dy=by-ay,dz=bz-az,L=Math.hypot(dx,dy,dz)||1e-4;part(m,(ax+bx)/2,(ay+by)/2,(az+bz)/2,Math.acos(Math.max(-1,Math.min(1,dy/L))),Math.atan2(dx,dz),0,w,L,d,col);};
  const chain=(pts,w0,w1,col)=>{for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],k=i/(pts.length-1),w=w0+(w1-w0)*k;seg(U.sph,a[0],a[1],a[2],b[0],b[1],b[2],w,w*.8,i%2?mulc(col,.92):col);}};
  const braid=(x0,y0,z0,n,dx,dy,dz,w,col)=>{for(let i=0;i<n;i++){const k=i/n,x=x0+dx*i+(i%2?1:-1)*w*.28,y=y0+dy*i,z=z0+dz*i;part(U.sph,x,y,z,0,0,(i%2?.55:-.55),w*(1-k*.35),w*1.25*(1-k*.25),w*.85*(1-k*.3),i%2?hd:col);}const ex=x0+dx*n,ey=y0+dy*n,ez=z0+dz*n;part(U.sph,ex,ey+.01,ez,0,0,0,w*.55,w*.35,w*.55,[.55,.15,.1]);seg(U.cone,ex,ey,ez,ex+dx*.6,ey+dy*1.3,ez+dz*.6,w*.6,w*.5,hl);};
@@ -1130,7 +1143,7 @@ function drawChar(px,py,o){const lnG=o.mon?0:o.swing>0?Math.sin((1-o.swing/.22)*
  const seg=(m,ax,ay,az,bx,by,bz,w,d,col,em)=>{const dx=bx-ax,dy=by-ay,dz=bz-az,L=Math.hypot(dx,dy,dz)||1e-4;part(m,(ax+bx)/2,(ay+by)/2,(az+bz)/2,Math.acos(Math.max(-1,Math.min(1,dy/L))),Math.atan2(dx,dz),0,w,L,d,col,em);};
  const segM=(M,ax,ay,az,bx,by,bz,r,col)=>{const dx=bx-ax,dy=by-ay,dz=bz-az,L=Math.hypot(dx,dy,dz)||1e-4;part(M||U.limb||U.frus,ax,ay,az,Math.acos(Math.max(-1,Math.min(1,dy/L))),Math.atan2(dx,dz),0,r*2,L,r*2,col);};const segF=(ax,ay,az,bx,by,bz,r,col,em)=>{const dx=bx-ax,dy=by-ay,dz=bz-az,L=Math.hypot(dx,dy,dz)||1e-4;part(U.limb||U.frus,ax,ay,az,Math.acos(Math.max(-1,Math.min(1,dy/L))),Math.atan2(dx,dz),0,r*2,L,r*2,col,em);};
  B=o.poseM?mMul(mMul(mTRS(x,y,z,ry,0,0,1,1,1),o.poseM),mTRS(0,0,0,0,0,0,s*mir,s,s)):mTRS(x,y,z,ry,0,0,s*mir,s,s);if(o.pose==='lie'){B=mTRS(x,y+.3,z+.32,0,-1.5708,0,s*mir,s,s);o.moving=false;}else if(o.pose==='sit'){B=mMul(B,mTRS(0,-.46,-.12,0,0,0,1,1,1));o.moving=false;o.sitLegs=1;}curFl=o.flash?1:0;
- if(MD&&MD.can(o)){const ws=MD.char(o,Float32Array.from(B),s,px);if(ws&&o.wkind&&o.wkind!=='none'){const wm=mMul(ws.m,mTRS(0,.01,0,0,ws.wrx,0,1,1,1));if(!MD.waffe||!MD.waffe(o.wkind,mMul(B,wm),o.wc))weapon(wm,o.wkind,o.wc||'#9aa0a6',o.guard);}curFl=0;return;}
+ if(MD&&MD.can(o)){const ws=MD.char(o,Float32Array.from(B),s,px);if(ws&&o.wkind&&o.wkind!=='none'){const wm=mMul(ws.m,mTRS(0,.01,0,0,ws.wrx,0,1,1,1));if(MD.waffe&&MD.waffe(o.wkind,mMul(B,wm),o.wc))leuchten(wm,o.wkind,o.wc);else weapon(wm,o.wkind,o.wc||'#9aa0a6',o.guard);}curFl=0;return;}
  if(o.km&&o.km.grob&&G.grobeStatur(o)!==o.build){drawChar(px,py,Object.assign({},o,{build:G.grobeStatur(o),km:null}));return;}
  const body=C(o.body),skin=C(o.skin||'#f1c27d');const _cma=CMA;CMA={skin,hair:o.hair?C(o.hair):null};
  const ph=(o.anim||0)*12,mv=o.moving?1:0,sw=mv?Math.sin(ph):0,bob=mv?Math.abs(Math.cos(ph))*.028:Math.sin(G.time*1.7+px*.1)*.004;const sk=o.skel?.42:1,bone=skin;
@@ -1758,6 +1771,7 @@ if(!SP)gl.uniform1f(L.uStat,1);if(!SP&&L.uCut){if(!fp&&G.P&&!G.P.dead&&!R.noCut)
  if((fp||(G.camTilt!=null&&G.camTilt<.8))&&!inRoom)drawSky(di,LT);
  res=scene();const waters=res.waters,ghosts=res.ghosts;
  // Transparenz
+ flammen();
  gl.enable(gl.BLEND);gl.depthMask(false);
  const shadow=(wx,wz,r)=>{B=mTRS(wx,groundH(wx,wz)+.03,wz,0,0,0,1,1,1);part(U.disc,0,0,0,0,0,0,r,1,r,[0,0,0],0,.3);};
  if(!fp)shadow(P.x/TILE,P.y/TILE,.65);for(const m of G.mons)if(!m.dead&&vis(m.x/TILE,m.y/TILE,2))shadow(m.x/TILE,m.y/TILE,m.r/TILE*2.2);for(const c of G.leichen)if(c.t<c.dauer&&vis(c.x/TILE,c.y/TILE,2))shadow(c.x/TILE,c.y/TILE,c.r/TILE*2.4);for(const n of G.nah('NPCS'))if(G.npcVisible(n)&&!n.lie&&(inRoom?n.loc===G.room:!n.loc)&&vis(n.x/TILE,n.y/TILE,2))shadow(n.x/TILE,n.y/TILE,.6);
@@ -1777,7 +1791,7 @@ if(!SP)gl.uniform1f(L.uStat,1);if(!SP&&L.uCut){if(!fp&&G.P&&!G.P.dead&&!R.noCut)
  const t=G.target();if(t&&!G.paused()){const tp=G.targetPos(t);const tx=tp.x/TILE,tz=tp.y/TILE;B=mTRS(tx,groundH(tx,tz)+.04,tz,0,0,0,1,1,1);part(U.ring,0,0,0,0,0,0,1.1,1,1.1,[1,.9,.47],1,.85);}
  if(P.dodgeT>0&&!fp){B=mTRS(P.x/TILE,groundH(P.x/TILE,P.y/TILE)+.5,P.y/TILE,0,0,0,1,1,1);part(U.sph,0,0,0,0,0,0,1.1,1.1,1.1,[.6,.9,1],1,.2);}
  gl.depthMask(true);gl.disable(gl.BLEND);
- if(fp&&!P.dead){gl.clear(gl.DEPTH_BUFFER_BIT);drawViewModel();if(MD)MD.flush(false);}
+ if(fp&&!P.dead){gl.clear(gl.DEPTH_BUFFER_BIT);drawViewModel();if(MD)MD.flush(false);flammen();}
  if(PO)postEnd(q,inRoom);};
 // ---------- Weiche Flammen, Glut, Staub ----------
 // Kamerazugewandte Flächen mit verwirbeltem, weichem Rand; alle zusammen in einem Zeichenaufruf. Farbwerte über 1 leuchten (addieren sich), andere decken.
@@ -1878,7 +1892,7 @@ function armTo(ex,ey,ez,arm,skin,glove){const v=[ex,ey,ez],L=Math.hypot(ex,ey,ez
 const VM={sword:'slash',dagger:'stab',axe:'chop',axt:'chop',spitzhacke:'chop',mace:'smash',warhammer:'smash',greatsword:'sweep',flail:'whirl',scythe:'reap'};
 function drawViewModel(){const _c=CMA;try{const po0=G.playerLook();CMA={skin:C(po0.skin||'#f1c27d')};drawViewModel0();}finally{CMA=_c;}}
 // Waffe in der Ich-Ansicht: neues Modell, sonst die alte Form
-function waffeIch(piv,k,wc,guard,zug){if(!MD||!MD.waffe||!MD.waffe(k,mMul(B,piv),wc,zug||0))weapon(piv,k,wc,guard);}
+function waffeIch(piv,k,wc,guard,zug){if(MD&&MD.waffe&&MD.waffe(k,mMul(B,piv),wc,zug||0))leuchten(piv,k,wc);else weapon(piv,k,wc,guard);}
 // Hand und Ärmel der neuen Figur in der Ich-Ansicht; false = alte Form
 function neuHand(o,p,ex,ey,ez,seite,art,oben){if(!MD||!MD.hand)return false;const e=mMul(B,mTRS(ex,ey,ez,0,0,0,1,1,1));return MD.hand(o,mMul(B,p),[e[12],e[13],e[14]],seite,art||'faust',oben);}
 function drawViewModel0(){const P=G.P,po=G.playerLook(),k=po.wkind||'sword',t=G.time;const mv=P.moving?1:0,bb=R._bob||0;const ba=R._bobA||0,sx=Math.sin(bb)*.007*ba+Math.sin(t*1.1)*.002,sy=-Math.abs(Math.cos(bb))*.006*ba+Math.sin(t*1.5)*.002;
@@ -1929,7 +1943,7 @@ R.preview=function(cv2,o){if(!gl||R.lost||!R.ok||!U.sph)return false;const w=cv2
   gl.bindFramebuffer(gl.FRAMEBUFFER,pvFB);gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.depthMask(true);
   const X=WW+60,Zc=8,zoom=o.zoom||1,ty=.62+(o.ty||0),cam=o.pvTop?[X,ty+2.2/zoom,Zc+1.1/zoom]:[X,ty+(o.pvCy==null?.25:o.pvCy),Zc+3.3/zoom];const vp=mMul(mPersp(.5,w/h,.1,30),mLook(cam,[X,ty,Zc]));
   sum4('uVP',vp);su3fv('uCam',cam);const sl=Math.hypot(.45,.75,.62);su3f('uSun',.45/sl,.75/sl,.62/sl);su3fv('uSunC',[1.05,.97,.86]);su3f('uAmbS',.7,.72,.8);su3f('uAmbG',.48,.42,.36);su3fv('uFog',[0,0,0]);su2f('uFogR',80,90);su1f('uTime',G.time);su1f('uExp',1.0);su1f('uSOn',0);gl.uniform1f(L.uStat,0);su1f('uWat',0);su4f('uPL',0,0,0,0);su2f('uRes',w,h);if(L.uHX)su1f('uHX',0);if(L.uHF)su2f('uHF',0,0);
-  const sp=SP;SP=false;NOLOD=true;try{drawChar(X*TILE,Zc*TILE,o);if(MD)MD.flush(false);}finally{NOLOD=false;}SP=sp;
+  const sp=SP;SP=false;NOLOD=true;try{drawChar(X*TILE,Zc*TILE,o);if(MD)MD.flush(false);flammen(vp,cam,[X,ty,Zc]);}finally{NOLOD=false;}SP=sp;
   gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,pvBuf);const d=pvImg.data,row=w*4;for(let y=0;y<h;y++)d.set(pvBuf.subarray((h-1-y)*row,(h-y)*row),y*row);g2.setTransform(1,0,0,1,0,0);g2.clearRect(0,0,w,h);g2.putImageData(pvImg,0,0);
  }catch(e){console.warn(e);return false;}finally{gl.bindFramebuffer(gl.FRAMEBUFFER,null);if(cv)gl.viewport(0,0,cv.width,cv.height);}return true;};
 R.dispose=function(){if(gl)for(const ch of chunks.values())blockFrei(ch);chunks.clear();bau=null;};
