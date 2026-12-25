@@ -155,6 +155,7 @@ const FILES = [
   './modelle/daemon.bin',
   './modelle/daemon_f.webp',
   './modelle/daemon_n.webp',
+  './modelle/goblin.bin','./modelle/goblin_f.webp','./modelle/goblin_n.webp','./modelle/kobold.bin','./modelle/kobold_f.webp','./modelle/kobold_n.webp','./modelle/grauzwerg.bin','./modelle/grauzwerg_f.webp','./modelle/grauzwerg_n.webp','./modelle/ork.bin','./modelle/ork_f.webp','./modelle/ork_n.webp','./modelle/skelett.bin','./modelle/skelett_f.webp','./modelle/skelett_n.webp','./modelle/zombie.bin','./modelle/zombie_f.webp','./modelle/zombie_n.webp','./modelle/mumie.bin','./modelle/mumie_f.webp','./modelle/mumie_n.webp',
   './modelle/keiler.bin',
   './modelle/keiler_f.webp',
   './modelle/keiler_n.webp',
