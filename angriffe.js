@@ -34,6 +34,7 @@ const MOVES={
  breath:[{z:-.35,p:-.26,s:-.1},{z:.12,p:.12}],
  spin:  [{z:-.05,w:-.7,s:.08},{s:-.04}],
  wings: [{y:.3,p:-.35},{y:.05,z:.25,p:.22}],
+ roll:  [{z:-.18,s:.12},{z:.1}],
  stomp: [{y:.22,p:-.16,s:-.1},{p:.1,s:.2}]};
 const FLY=new Set(['wasp','bat','harpy','griffin','vulture','phoenix','crow','ghost']),HEAVY=new Set(['bear','buffalo','troll','golem','treant','giant','werewolf']);
 // Zwei bis drei Schläge je Körperbau, die sich abwechseln
@@ -203,7 +204,7 @@ G.sigAdd=(sig,sets)=>{Object.assign(SIG,sig);Object.assign(SETS,sets);for(const 
 G.sigAdd(SIG,SETS);G.ATK={haz,act,face,toP,distP,free,reach,move,lunge,shake,slash,thud,dust,brood};
 function start(m,k){const S=SIG[k];if(!S)return false;m.wind=0;m.st=null;m.swing=0;m.kx=m.ky=0;m.sg={k,t:0,i:0};const d=S.go(m);Object.assign(m.sg,d);
  if(S.n)G.floats.push({x:m.x,y:m.y-m.r-30,t:S.n,c:'#ffe082',life:1.3});return true;}
-G.sigDo=start;G.SIG=SIG;G.SIGSETS=SETS;
+G.sigDo=start;G.sigTick=(m,dt)=>sigTick(m,dt);G.SIG=SIG;G.SIGSETS=SETS;
 function stop(m){m.sg=null;m.jump=0;if(m.act)m.act.hold=0;m.lpx=null;}
 G.sigStop=stop;
 function sigTick(m,dt){const s=m.sg,P=G.P;if(P.dead||m.evade||(G.inSafe(P.x,P.y)&&!m.sahWave&&!G.room)){for(const h of G.haz)if(h.m===m)h.gone=1;stop(m);if(!G.canMove(m.x,m.y,m.cr)){m.x=m.home.x;m.y=m.home.y;}return false;}
