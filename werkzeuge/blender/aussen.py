@@ -343,6 +343,58 @@ def wegstein():
     return t
 
 
+@teil('runenstein')
+def runenstein():
+    """aufgerichteter Findling mit glatter Vorder- und Rückseite für die Runen, dazu Keilsteine am Fuß. Leuchten kommt aus dem Spiel. 1 Stein"""
+    t = Teil(); r = np.random.default_rng(1212)
+    ebenen = [(1, .10, 0, .335), (-1, .07, 0, .345), (.55, .86, .05, 1.86), (-.75, .62, 0, 1.50), (.05, 1, 0, 2.17), (0, .035, 1, .205), (.02, .03, -1, .205), (.8, 0, .6, .37), (-.8, 0, .6, .37), (.8, .05, -.6, .38), (-.75, 0, -.66, .36), (0, -1, 0, .45)]
+    A = np.array([e[:3] for e in ebenen], float); L = np.linalg.norm(A, axis=1); A /= L[:, None]; D = np.array([e[3] for e in ebenen]) / L
+    n = rausch(np.random.default_rng(5), np.zeros((1, 3)), 1)
+    def f(P):
+        q = np.random.default_rng(9); flach = np.clip((np.abs(P[:, 0]) - .13) / .12, 0, 1)
+        return (P @ A.T - D).max(-1) + rausch(q, P, .55, 3) * (.006 + .020 * flach)
+    haufen(t, f, (-.5, -.4, -.35), (.5, 2.4, .35), .035, 620, 150, 'fels', 1.1)
+    for i in range(8):
+        a = i * TAU / 8 + r.uniform(-.25, .25); g = r.uniform(.07, .14)
+        brocken(t, 500 + i, (math.cos(a) * .47, g * .35, math.sin(a) * .34), (g * 1.5, g, g * 1.2), 70, 16)
+    return t
+
+
+def riesenpilz(H, R, hut, rand, seed, warzen):
+    """mannshoher Pilz: gewellter Hut, Lamellen, Ring am Stiel. 1 Hut, 2 Stiel und Lamellen, 3 Warzen"""
+    t = Teil(); r = np.random.default_rng(seed); w = r.uniform(0, TAU, 6); lx, lz = r.uniform(-.10, .10, 2)
+    mx = lambda y: lx * (y / H) ** 2; mz = lambda y: lz * (y / H) ** 2
+    welle = lambda a: 1 + .05 * np.sin(3 * a + w[0]) + .03 * np.sin(5 * a + w[1]); haeng = lambda a: .045 * np.sin(4 * a + w[2]) + .03 * np.sin(7 * a + w[3])
+    def oben(a, v):                                                             # v 0 Mitte .. 1 Rand, danach eingerollt
+        q = v * PI * .5 * (1 + rand); x = R * np.sin(q) * (1 + (welle(a) - 1) * v ** 2); y = H + hut * np.cos(q) * (1 - .12 * np.sin(q * 2)) + haeng(a) * v ** 3
+        return np.stack([lx + np.sin(a) * x, y, lz + np.cos(a) * x], -1)
+    nu, nv = (26, 9) if B.FEIN else (12, 4)
+    A, V = np.meshgrid(np.linspace(0, TAU, nu + 1), np.linspace(0, 1, nv + 1)); P = oben(A, V); P += (np.sin(P[..., :1] * 19 + w[4]) * np.sin(P[..., 2:] * 17 + w[5])) * [0, .012, 0]; P[:, -1] = P[:, 0]
+    i = np.arange(nv)[:, None] * (nu + 1) + np.arange(nu); F = np.concatenate([np.stack([i, i + nu + 1, i + nu + 2], -1).reshape(-1, 3), np.stack([i, i + nu + 2, i + 1], -1).reshape(-1, 3)])
+    kleide(t, P.reshape(-1, 3), F, 'fels', .75, MATT, 0)
+    L = 16 if B.FEIN else 8; y0 = H - .02
+    for k in range(L):                                                          # Lamellen: Unterseite strahlenförmig gestreift
+        a0, a1 = k / L * TAU, (k + 1) / L * TAU
+        def g(u, v):
+            a = a1 + (a0 - a1) * u; e = oben(np.array(a), np.array(1.)); m = np.array([lx + math.sin(a) * .09, y0 + hut * .30, lz + math.cos(a) * .09]); b = (e - [lx, 0, lz]) * [.985, 1, .985] + [lx, 0, lz]
+            q = b * (1 - v) + m * v; q[1] += .06 * math.sin(PI * v); return tuple(q)
+        t.fl(g, 2, 3, 'aehre', (.55, .95), (.05, .9), MATT, 1)
+    n = 7; st = lambda y: .085 + .055 * math.exp(-y * 5) + .012 * math.sin(y * 7 + w[0])
+    for k in range(2):
+        t.fl(lambda u, v: (lambda a, y: (mx(y) + math.sin(a) * st(y), y, mz(y) + math.cos(a) * st(y)))((k + u) * PI, (y0 + hut * .30) * (1 - v) - .12 * v), 6 if B.FEIN else 3, n if B.FEIN else 3, 'aehre', (.55, .95), (.02, .98), MATT, 1)
+    yr = H * .70
+    if B.FEIN:                                                                  # Ring
+        for k in range(3):
+            t.fl(lambda u, v: (lambda a, q: (mx(yr) + math.sin(a) * q, yr - .10 * v - .015 * math.sin(a * 6) * v, mz(yr) + math.cos(a) * q))((k + u) * TAU / 3, st(yr) + .09 * v ** .7), 6, 2, 'aehre', (.55, .95), (.1, .5), MATT, 1)
+    for k in range(warzen if B.FEIN else warzen // 3):
+        a, v = r.uniform(0, TAU), r.uniform(.05, .92) ** .6; c = oben(np.array(a), np.array(v)); g = r.uniform(.030, .060) * (1.15 - .5 * v)
+        brocken(t, seed * 50 + k, tuple(c - [0, g * .15, 0]), (g, g * .55, g), 26, 10, 'fels', .4, 2)
+    return t
+
+
+T['riesenpilz0'] = lambda: riesenpilz(.80, .52, .42, .16, 11, 26).farben_ab_eins(); T['riesenpilz1'] = lambda: riesenpilz(.92, .60, .20, .10, 23, 0).farben_ab_eins()
+
+
 # ---------------------------------------------------------------- Feld und Garten
 def halmblatt(t, p, a, L, w, neig, feld='aehre', ur=(.55, .95), platz=1, n=3):
     """schmales gebogenes Blatt; p Ansatz, a Richtung"""
@@ -426,9 +478,9 @@ def kohlkopf():
 def kraut0():
     """Salbei: dichter Busch. 1 Blatt, 2 Blüte"""
     t = Teil(); r = B.rng
-    for i in range(46 if B.FEIN else 20):
+    for i in range(46 if B.FEIN else 15):
         a = r.uniform(0, TAU); h = r.uniform(.02, .17); q = r.uniform(.01, .10)
-        laub(t, (math.cos(a) * q, h, math.sin(a) * q), a + r.normal(0, .4), r.uniform(.07, .11), .022 if B.FEIN else .032, (r.uniform(.2, 1.2), r.uniform(-.4, .5)), 1, n=3 if B.FEIN else 2)
+        laub(t, (math.cos(a) * q, h, math.sin(a) * q), a + r.normal(0, .4), r.uniform(.07, .11), .022 if B.FEIN else .037, (r.uniform(.2, 1.2), r.uniform(-.4, .5)), 1, n=3 if B.FEIN else 2)
     for i in range(6):
         a = r.uniform(0, TAU); q = r.uniform(.01, .07); aufrecht(t, (math.cos(a) * q, .12, math.sin(a) * q), a, r.uniform(.12, .17), 5)
     return t
@@ -450,10 +502,10 @@ def aufrecht(t, p, a, H, n):
 def kraut1():
     """Lavendel. 1 Blatt, 2 Blüte"""
     t = Teil(); r = B.rng
-    for i in range(60 if B.FEIN else 26):
+    for i in range(60 if B.FEIN else 20):
         a = r.uniform(0, TAU); q = r.uniform(0, .05)
-        halmblatt(t, (math.cos(a) * q, .0, math.sin(a) * q), a, r.uniform(.10, .19), .007 if B.FEIN else .012, r.uniform(.3, 1.1), 'blatt', (.2, .8), 1, 2)
-    for i in range(17 if B.FEIN else 9):
+        halmblatt(t, (math.cos(a) * q, .0, math.sin(a) * q), a, r.uniform(.10, .19), .007 if B.FEIN else .015, r.uniform(.3, 1.1), 'blatt', (.2, .8), 1, 2)
+    for i in range(17 if B.FEIN else 8):
         a = r.uniform(0, TAU); q = r.uniform(.0, .05); aufrecht(t, (math.cos(a) * q, .06, math.sin(a) * q), a, r.uniform(.17, .27), 5)
     return t
 
@@ -963,6 +1015,110 @@ def pyramide():
     return t
 
 
+def sichtbar(P, F, je=5, n=64, erlaubt=4):
+    """Dreiecke, die man von nirgendwo sieht (Steinfugen, Rückseiten, Unterseiten), fallen weg.
+    Von je 5 Stellen, beidseits, Strahlen in alle Richtungen außer steil nach unten; höchstens 4 dürfen ins Freie kommen."""
+    from mathutils import Vector
+    from mathutils.bvhtree import BVHTree
+    baum = BVHTree.FromPolygons(P.tolist(), F.tolist()); strahl = baum.ray_cast; r = np.random.default_rng(5)
+    y = 1 - (np.arange(n) + .5) / n * 1.4; w = np.arange(n) * 2.39996; q = np.sqrt(1 - y * y)
+    R = r.permutation(np.c_[np.cos(w) * q, y, np.sin(w) * q]); dirs = [Vector(d) for d in R]; unten = P[:, 1].min() + .004
+    bary = np.array([[1, 1, 1], [8, 1, 1], [1, 8, 1], [1, 1, 8], [4, 4, 1]][:je], float); bary /= bary.sum(1, keepdims=True)
+    gut = np.zeros(len(F), bool)
+    for i, f in enumerate(F):
+        T_ = P[f]; m = np.cross(T_[1] - T_[0], T_[2] - T_[0]); L = np.linalg.norm(m)
+        if L < 1e-12:
+            continue
+        m /= L; frei = 0
+        for p in bary @ T_:
+            for sg in (1, -1):
+                o = p + m * sg * .0015
+                if o[1] < unten:
+                    continue
+                o = Vector(o); s_ = R @ m * sg
+                for k in np.flatnonzero(s_ > .02):
+                    if strahl(o, dirs[k])[0] is None:
+                        frei += 1
+                        if frei > erlaubt:
+                            break
+                if frei > erlaubt:
+                    break
+            if frei > erlaubt:
+                break
+        gut[i] = frei > erlaubt
+    return gut
+
+
+
+# ---------------------------------------------------------------- Höhlen von innen und altes Mauerwerk
+def felswand(seed, feld='fels', k=1.5):
+    """Höhlenwand, 1 breit, 2,15 hoch, Vorderseite +z. Ränder aller Fassungen passen aneinander. 1 Fels"""
+    t = Teil(); r = np.random.default_rng(seed); nx, ny = (8, 11) if B.FEIN else (4, 5)
+    X, V = np.meshgrid(np.linspace(-.5, .5, nx + 1), np.linspace(0, 1, ny + 1)); Y = 2.2 * V - .04
+    q = np.stack([X, Y, 0 * X], -1).reshape(-1, 3)
+    gem = .07 + .13 * (1 - V) ** 2 + .05 * np.sin(V * 9 + 1)                    # gemeinsames Profil: unten breiter
+    fen = np.cos(X * PI) ** .7                                                  # am Rand 0
+    a, b, c = r.uniform(0, 6, 3); n = .10 * np.sin(X * 5 + a) * np.sin(Y * 2.7 + b) + .07 * np.sin(X * 11 + Y * 5 + c) * np.cos(Y * 6 + a)
+    n += .10 * np.maximum(0, 1 - np.hypot((X - r.uniform(-.2, .2)) / .28, (Y - r.uniform(.4, 1.5)) / .45)) + r.normal(0, .016, X.shape)
+    Z = gem + fen * n; Z[-1] = -.10; Yv = Y + fen * r.normal(0, .02, X.shape); Yv[-1] = 2.17; Yv[-2] = 2.12
+    P = np.stack([X, Yv, Z], -1).reshape(-1, 3); i = np.arange(ny)[:, None] * (nx + 1) + np.arange(nx)
+    F = np.concatenate([np.stack([i, i + 1, i + nx + 2], -1).reshape(-1, 3), np.stack([i, i + nx + 2, i + nx + 1], -1).reshape(-1, 3)])
+    kleide(t, P, F, feld, k)
+    if B.FEIN:
+        for j in range(r.integers(1, 4)):
+            g = r.uniform(.05, .13); brocken(t, seed * 9 + j, (r.uniform(-.4, .4), g * .25, .24 + r.uniform(0, .14)), (g * 1.3, g, g), 44, 14, feld)
+    return t
+
+
+def felsecke(feld='fels'):
+    """Pfeiler für vorspringende Ecken"""
+    t = Teil(); r = np.random.default_rng(4); n, m = (10, 8) if B.FEIN else (6, 4)
+    A, V = np.meshgrid(np.linspace(0, TAU, n + 1), np.linspace(0, 1, m + 1)); R = .15 + .13 * (1 - V) ** 2 + .05 * np.sin(V * 9 + 1) + .03 * np.sin(A * 3 + V * 5); R[-1] = .02
+    P = np.stack([np.sin(A) * R, 2.2 * V - .04 - .02 * (V == 1), np.cos(A) * R], -1); P[:, -1] = P[:, 0]; P = P.reshape(-1, 3); i = np.arange(m)[:, None] * (n + 1) + np.arange(n)
+    kleide(t, P, np.concatenate([np.stack([i, i + 1, i + n + 2], -1).reshape(-1, 3), np.stack([i, i + n + 2, i + n + 1], -1).reshape(-1, 3)]), feld, 1.5)
+    return t
+
+
+def grundplatte(feld, seed, h=.03, steine=0, k=1.0):
+    """Boden einer Höhle, 1 x 1, Rand auf Höhe 0. 1 Farbe"""
+    t = Teil(); r = np.random.default_rng(seed); n = 6 if B.FEIN else 2
+    X, Z = np.meshgrid(np.linspace(-.5, .5, n + 1), np.linspace(-.5, .5, n + 1)); fen = np.cos(X * PI) * np.cos(Z * PI); Y = fen * (h * np.sin(X * 7 + seed) * np.cos(Z * 6 + seed * 2) + r.normal(0, h * .35, X.shape))
+    P = np.stack([X, Y, Z], -1).reshape(-1, 3); i = np.arange(n)[:, None] * (n + 1) + np.arange(n)
+    t.add(P, uvc(feld, (P[:, 0] + .5) * k, (P[:, 2] + .5) * k), np.concatenate([np.stack([i, i + n + 1, i + n + 2], -1).reshape(-1, 3), np.stack([i, i + n + 2, i + 1], -1).reshape(-1, 3)]), B.STOFF[feld], 1)
+    if B.FEIN:
+        for j in range(steine):
+            g = r.uniform(.018, .05); brocken(t, seed * 31 + j, (r.uniform(-.45, .45), g * .2, r.uniform(-.45, .45)), (g * 1.4, g * .8, g), 20, 10)
+    return t
+
+
+def reliefwand():
+    """Tempelwand: Quader, in Augenhöhe ein Bildband. 1 Stein, 2 Relief"""
+    t = Teil(); t.quad([(-.5, 2.15, 0), (-.5, 0, 0), (.5, 0, 0), (.5, 2.15, 0)], 'quader', (0, 1), (0, 1), None, 1)
+    t.quad([(-.5, 1.72, .018), (-.5, .92, .018), (.5, .92, .018), (.5, 1.72, .018)], 'hiero', (0, 1), (.1, .9), None, 2)
+    for y in (.88, 1.76):
+        t.block((0, y, .025), (1, .08, .05), 'quader', 1, fase=.012, sicht='yYZ')
+    t.block((0, .09, .03), (1, .18, .06), 'quader', 1, fase=.014, sicht='YZ')
+    return t
+
+
+def quaderwand2():
+    """Gruftmauer: Quader mit Sockel und Gesims. 1 Stein"""
+    t = Teil(); n = (4, 6) if B.FEIN else (1, 1)
+    t.fl(lambda u, v: (-.5 + u, 2.15 * (1 - v), .012 * math.sin(u * TAU) * math.sin(v * 9)), n[0], n[1], 'quader', (0, 1), (0, 1), platz=1)
+    t.block((0, .10, .035), (1, .20, .07), 'quader', 1, fase=.018, sicht='YZ')
+    t.block((0, 2.08, .035), (1, .12, .07), 'quader', 1, fase=.018, sicht='yYZ')
+    return t
+
+
+for _i in range(3):
+    T['felswand%d' % _i] = lambda i=_i: felswand(601 + i)
+    T['felsgrund%d' % _i] = lambda i=_i: grundplatte('erde', 5 + i, .035, (3, 1, 5)[i])
+T['eiswand0'], T['eiswand1'] = (lambda: felswand(633, 'eis', 1.2)), (lambda: felswand(634, 'eis', 1.2))
+T['felsecke'], T['eisecke'] = felsecke, lambda: felsecke('eis')
+T['sandgrund'], T['eisgrund'] = (lambda: grundplatte('sand', 21, .02, 0)), (lambda: grundplatte('eis', 22, .02, 0))
+T['reliefwand'], T['gruftwand'] = reliefwand, quaderwand2
+
+
 if __name__ == '__main__':
     ziel, nur = sys.argv[1], sys.argv[2:]
     vb, ib, rg, nv, ni = [], [], {}, 0, 0
@@ -978,11 +1134,18 @@ if __name__ == '__main__':
                 m = np.all((P > np.array(lo)) & (P < np.array(hi)), 1) & (G // 4 == MATT); a[m] = -9
             if k in HOEHLEN:                                                    # nach hinten im Gang dunkler
                 _, _, _, mw, mh = HOEHLEN[k]; m = (np.abs(P[:, 0]) < mw * 1.04) & (P[:, 1] < mh * 1.04) & (P[:, 2] < 1.6) & (P[:, 2] > -.7); a[m] *= np.clip((P[m, 2] - .35) / 1.25, 0, 1) ** 1.5
+            alt = len(F); gut = sichtbar(P, F)
+            if k == 'pyramide':                                                 # Torbau ganz lassen, man schaut hinein, wenn das Spiel den Held freistellt
+                m = P[F].mean(1); gut |= (np.abs(m[:, 0]) < 1.4) & (m[:, 1] < 2.65) & (m[:, 2] > 2.3)
+            if 'grund' in k or k.startswith(('felswand', 'eiswand', 'gruftwand', 'reliefwand')):
+                gut[:] = True
+            F = F[gut]; b, F = np.unique(F, return_inverse=True); F = F.reshape(-1, 3)
+            P, N, TT, U, G, a = P[b], N[b], TT[b], U[b], G[b], a[b]
             A = np.zeros(len(P), dtype=[('p', '<i2', 3), ('g', '<u2'), ('n', 'i1', 3), ('a', 'u1'), ('t', 'i1', 4), ('u', '<u2', 2)])
             A['p'], A['g'], A['n'], A['a'], A['t'], A['u'] = np.round(P / B.SC * 32767), G, np.round(N * 127), np.round(np.clip(a, 0, 1) * 255), np.round(np.c_[TT[:, :3], TT[:, 3]] * 127), np.round(np.clip(U, 0, 1) * 65535)
             rg[name] = [ni, len(F) * 3, nv, len(P)]
             vb.append(A); ib.append(F.ravel()); nv += len(P); ni += len(F) * 3
-            print(name, len(P), len(F), 'AO %.2f' % a.mean(), flush=True)
+            print(name, len(P), alt, '->', len(F), 'AO %.2f' % a.mean(), flush=True)
     h = json.dumps(dict(v=nv, i=ni, s=B.SC, r=rg), separators=(',', ':')).encode()
     h += b' ' * ((4 - len(h) % 4) % 4)
     open(ziel, 'wb').write(b'AKB1' + struct.pack('<I', len(h)) + h + np.concatenate(vb).tobytes() + np.concatenate(ib).astype('<u2').tobytes())
