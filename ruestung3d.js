@@ -96,7 +96,10 @@ const SEHNE=-.178,SPANN=.18,MITTE={spear:[.009,0],halberd:[.009,0],scythe:[.005,
 const weich=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);};
 function haltung(k,o,t){const sd=o.sdir===-1?-1:1,sl=o.swing>0;
  if(k==='crossbow')return sl?[[.10,.53,.17],[-.10,.02,1],-.25,[1,.1,-.6],[-.75,-.5,.1]]:[[.13,.40,.17],[-.45,-.42,.8],-.22,[1,-.2,-.5],[-.75,-.55,-.1]];
+ // Geräte ruhig getragen: Fackel und Stab aufrecht, Angel schräg nach vorn, Harke geschultert. Beim Harken zieht sie mit beiden Händen über den Boden
+ if(!sl&&!o.windup){const g=o.moving?Math.sin(o.anim*Math.PI*2)*.012:0;if(k==='torch')return[[.215,.44+g,.20],[.16,1,.34],null,[.7,-1,-.3]];if(k==='staff')return[[.225,.40+g,.17],[.05,1,.10],null,[.7,-1,-.4]];if(k==='rod')return[[.17,.38+g,.20],[-.04,.72,.70],null,[.7,-1,-.4]];if(k==='hoe')return[[.225,.36+g,.15],[.06,1,-.05],null,[.7,-1,-.4]];}
  if(!sl)return null;
+ if(k==='hoe'){const v=Math.sin(t*Math.PI);return[[.15,.50-.02*v,.05+.12*v],[-.13,-.86,.52],-.24,[1,-.5,-.6]];}
  if(k==='spear'||k==='halberd'){const v=t<.6?Math.sin(Math.min(1,t*1.6)*Math.PI*.5):1-(t-.6)/.4;return[[.13-.02*v,.36+.06*v,.08+.24*v],[-.20+.1*v,.02,1],-.24+.10*v];}
  const top=o.sdir===0||k==='warhammer';
  if(top&&(k==='greatsword'||k==='warhammer'||k==='scythe')){const b=t<.35?.5+weich(t/.35)*1.7:2.2-weich((t-.35)/.65)*2.8,u=Math.max(0,Math.sin(b));return[[.05,.40+.20*u,.30-.04*u],[.02,Math.sin(b),Math.cos(b)],k==='greatsword'?.105:-.22];}
@@ -104,16 +107,20 @@ function haltung(k,o,t){const sd=o.sdir===-1?-1:1,sl=o.swing>0;
  return null;}
 let zug=0;
 // Waffe in der Hand der Figur: Hand, Handgelenk und Lage der Waffe aufeinander abstimmen. ws = Vorschlag aus r3m.js
-function fassen(o,Q,i0,ws){zug=0;const e=Q[i0],n=e.n.split('|')[0],k=o.wkind;if(!HD||!ws||!k||!M.data[n]||k==='none'||k==='lute'||!M.data[n].h.r.hands||e.rg.length<1)return ws;const J=M.data[n].h.j,B=e.B,G0=HD.g[/^(mensch|kleid_m)$/.test(n)?'mensch':'frau'],q=ws.lh?'r':'l',a=ws.lh?'l':'r',buch=k.indexOf('tome')===0,art=buch?'buch':k==='crossbow'?'abzug':'faust',g=G0[q][art],o2=q==='l'?0:1,m=ws.m,X=[m[0],m[1],m[2]],Z=[m[8],m[9],m[10]],f=[-m[4],-m[5],-m[6]];
+function fassen(o,Q,i0,ws){zug=0;const e=Q[i0],n=e.n.split('|')[0],k=o.wkind;if(!HD||!ws||!k||!M.data[n]||k==='none'||!M.data[n].h.r.hands||e.rg.length<1)return ws;const J=M.data[n].h.j,B=e.B,G0=HD.g[/^(mensch|kleid_m)$/.test(n)?'mensch':'frau'],q=ws.lh?'r':'l',a=ws.lh?'l':'r',buch=k.indexOf('tome')===0,art=buch?'buch':k==='crossbow'?'abzug':'faust',g=G0[q][art],o2=q==='l'?0:1,m=ws.m,X=[m[0],m[1],m[2]],Z=[m[8],m[9],m[10]],f=[-m[4],-m[5],-m[6]];
  let w=-ws.wrx,auf=false;if(ws.lh){zug=Math.max(0,Math.min(1,(ws.wrx+1.2)/2.7));w=1.22+.35*zug;auf=true;}else if(w<0){w+=Math.PI;auf=true;}w=Math.max(.62,Math.min(2,w));
- const ch=lies(B,2),raum=v=>an(ch,v),ri=v=>eins(v3(ch.R,v)),la=lies(B,9+o2),hl=o.mon||o.sitLegs||o.climb?null:haltung(k,o,o.swing>0?1-o.swing/.22:0);
+ const ch=lies(B,2),raum=v=>an(ch,v),ri=v=>eins(v3(ch.R,v)),la=lies(B,9+o2),hl=o.mon&&k!=='staff'||o.sitLegs||o.climb?null:haltung(k,o,o.swing>0?1-o.swing/.22:0);
  if(ws.lh&&!o.mon&&!o.sitLegs)zug=o.swing>0?weich(o.swing/.12):o.windup?1:0;
  let s=plus(f.map(v=>v*Math.cos(w)),Z,Math.sin(w)),R,Mt,p,zw='',E=an(la,J.larm[q]),W=an(la,J.hand[q]),hand=g[0],d;const hs=gr(B,11+o2);
  const lage=(p,s,d)=>{const c=MITTE[k]||[0,0];let Y=auf?s:s.map(v=>-v),x,z;if(ws.lh){z=d;x=kreuz(Y,z);}else if(k==='crossbow'){z=quer(ri([0,1,0]),s);x=kreuz(Y,z);}else{x=d;z=kreuz(x,Y);}return[...x,...Y,...z,...plus(plus(p,x,-c[0]),z,-c[1])];},auf2=(y,z)=>plus(plus([Mt[9],Mt[10],Mt[11]],[Mt[3],Mt[4],Mt[5]],y),[Mt[6],Mt[7],Mt[8]],z);
+ if(k==='lute'){ // Laute quer vor dem Bauch: eine Hand zupft über dem Schallloch, die andere greift den Hals
+  const y=ri([-.86,.46,.20]),z=quer(ri([.05,.22,1]),y),x=kreuz(y,z),p0=raum([.045,.36,.215]),z1=Math.sin(G.time*8.5)*.016+Math.sin(G.time*3.1)*.008;Mt=[...x,...y,...z,...p0];
+  if(greifen(B,J,q,G0[q].sehne,plus(plus(p0,z,.022),x,z1),y,1,v3(ch.R,[.8,-1,-.35]),ri([-.62,-.55,-.10])))zw='sehne';const zh=greifen(B,J,a,G0[a].faust,plus(plus(p0,y,.31+.02*Math.sin(G.time*1.3)),z,-.018),y,1,v3(ch.R,[-.6,-1,.15]))?'faust':'';finger(Q,i0,q==='l'?zw:zh,q==='l'?zh:zw);
+  const r=Mt.slice(3,6);return{lh:ws.lh,wrx:0,m:[...x,0,...r,0,...z,0,Mt[9]-r[0]*.01,Mt[10]-r[1]*.01,Mt[11]-r[2]*.01,1]};}
  if(ws.lh&&(zug>.02||!o.mon&&o.swing>0&&!o.sitLegs)){ // Bogen heben: Griff vor die Schulter, Sehnenhand zieht zum Kinn
   R=handR(g,s,f);const p0=plus(W,v3(R,ab(hand,J.hand[q]))),v=o.mon?weich(zug*1.4):1,z1=ri([.10,.02,1]),s1=quer(ri([.10,1,0]),z1);s=eins(plus(s.map(a=>a*(1-v)),s1,v));d=quer(eins(plus(quer(f,s).map(a=>a*(1-v)),z1,v)),s);p=plus(p0.map(a=>a*(1-v)),raum([-.05,.55,.57]),v);
   greifen(B,J,q,g,p,s,1,null,d);Mt=lage(p,s,d);if(greifen(B,J,a,G0[a].sehne,auf2(0,SEHNE-SPANN*zug),s,Math.min(1,v*1.2),v3(ch.R,[1,.15,-.7])))zw='sehne';}
- else if(hl&&(p=raum(hl[0]),s=ri(hl[1]),greifen(B,J,q,g,p,s,1,hl[3]&&v3(ch.R,hl[3]),hl[4]&&ri(hl[4])))){const h=lies(B,11+o2);d=quer(v3(h.R,g[2]),s);p=an(h,hand);Mt=lage(p,s,d);if(greifen(B,J,a,G0[a].faust,auf2(hl[2],0),s,1))zw='faust';}
+ else if(hl&&(p=raum(hl[0]),s=ri(hl[1]),greifen(B,J,q,g,p,s,1,hl[3]&&v3(ch.R,hl[3]),hl[4]&&ri(hl[4])))){const h=lies(B,11+o2);d=quer(v3(h.R,g[2]),s);if(k==='hoe')d=kreuz(s.map(v=>-v),quer(ri(o.swing>0?[0,1,0]:[0,0,-1]),s));p=an(h,hand);Mt=lage(p,s,d);if(hl[2]!==null&&greifen(B,J,a,G0[a].faust,auf2(hl[2],0),s,1))zw='faust';}
  else{if(buch){const N=quer([0,1,0],f);R=handR(g,N,f,1).map(v=>v*hs);p=plus(W,v3(R,ab(hand,J.hand[q])));Mt=buchLage(p,N,f);}else{R=handR(g,s,f).map(v=>v*hs);p=plus(W,v3(R,ab(hand,J.hand[q])));Mt=lage(p,s,quer(f,s));}
   unterarm(B,J,q,9+o2,E,W,R);setz(B,11+o2,R,W,J.hand[q]);if(ZWEI[k]&&!o.sitLegs&&!o.climb&&greifen(B,J,a,G0[a].faust,auf2(ZWEI[k],0),s,1))zw='faust';}
  finger(Q,i0,q==='l'?art:zw,q==='l'?zw:art);
@@ -138,7 +145,7 @@ M.hand=function(o,W,E,seite,art,oben){if(!HD||!M.on||G.settings.quality==='low')
 const W1M=new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);
 // Waffe in der Hand: starr, W = Lage der Hand (Griff im Ursprung, Klinge nach unten). false = alte Form
 const STARR=new Float32Array(228);for(let i=0;i<19;i++)for(let k=0;k<3;k++)STARR[i*12+k*5]=1;
-const WAFFE={sword:'waffe',bow:'waffe',longbow:'waffe',dagger:'waffe',greatsword:'gross',crossbow:'gross',spear:'stange',halberd:'stange',scythe:'stange',axe:'stange',axt:'werkzeug',spitzhacke:'werkzeug',mace:'wucht',warhammer:'wucht',flail:'wucht',tome_fire:'buch',tome_frost:'buch',tome_storm:'buch',tome_light:'buch'};
+const WAFFE={sword:'waffe',bow:'waffe',longbow:'waffe',dagger:'waffe',greatsword:'gross',crossbow:'gross',spear:'stange',halberd:'stange',scythe:'stange',axe:'stange',axt:'werkzeug',spitzhacke:'werkzeug',mace:'wucht',warhammer:'wucht',flail:'wucht',tome_fire:'buch',tome_frost:'buch',tome_storm:'buch',tome_light:'buch',staff:'geraet',rod:'geraet',hoe:'geraet',torch:'geraet',lute:'geraet'};
 // Bogen mit beweglicher Sehne: Knochen 1 zieht die Mitte zurück, dazu ein Pfeil (nur gespannt gezeichnet)
 function bogen(n,k){const z=n+'|'+k;if(M.data[z])return z;const d=M.data[n],S=d.h.s/32767,P=new Int16Array(d.vb.buffer.slice(d.vb.byteOffset,d.vb.byteOffset+d.h.v*28)),I=new Uint16Array(d.ib.buffer.slice(d.ib.byteOffset,d.ib.byteOffset+d.ib.byteLength)),[i0,m]=d.h.r[k],vb=[],ib=[],neu=new Map(),roh=new Uint8Array(P.buffer);
  let yo=0,uv=null,holz=null;const sehne=v=>Math.abs(P[v*14]*S)<.008&&P[v*14+2]*S<-.165,innen=v=>Math.abs(P[v*14+1]*S)<yo*.8;for(let i=i0;i<i0+m;i++)yo=Math.max(yo,Math.abs(P[I[i]*14+1]*S));

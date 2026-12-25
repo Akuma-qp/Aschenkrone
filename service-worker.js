@@ -2,7 +2,7 @@
 // Mit Internet: holt immer die neueste Version (Updates kommen sofort an).
 // Ohne Internet: startet das Spiel aus dem Speicher.
 // Bei jedem Spiel-Update die Versionsnummer hier um 1 erhöhen.
-const CACHE = 'aschenkrone-v95';
+const CACHE = 'aschenkrone-v96';
 
 const FILES = [
   './',
@@ -39,6 +39,7 @@ const FILES = [
   './fonts/alegreya-latin-800-normal.woff2',
   './fonts/alegreya-sans-latin-500-normal.woff2',
   './fonts/alegreya-sans-latin-700-normal.woff2',
+  './filmbild.js',
   './ui.js',
   './manifest.json',
   './icons/icon-192.png',
@@ -47,6 +48,21 @@ const FILES = [
   './icons/apple-touch-icon.png',
   './icons/favicon-48.png',
   './modelle/boden_erde.webp',
+  './bilder/intro_menu.webp', './bilder/intro_menu_t.webp',
+  './bilder/intro_night.webp', './bilder/intro_night_t.webp',
+  './bilder/intro_crown.webp', './bilder/intro_crown_t.webp',
+  './bilder/intro_curse.webp', './bilder/intro_curse_t.webp',
+  './bilder/intro_battle.webp', './bilder/intro_battle_t.webp',
+  './bilder/intro_valhalla.webp', './bilder/intro_valhalla_t.webp',
+  './bilder/intro_raid.webp', './bilder/intro_raid_t.webp',
+  './bilder/intro_dawn.webp', './bilder/intro_dawn_t.webp',
+  './bilder/intro_seals.webp', './bilder/intro_seals_t.webp',
+  './bilder/intro_gallows.webp', './bilder/intro_gallows_t.webp',
+  './bilder/intro_ravencity.webp', './bilder/intro_ravencity_t.webp',
+  './bilder/intro_oasis.webp', './bilder/intro_oasis_t.webp',
+  './bilder/intro_sandcity.webp', './bilder/intro_sandcity_t.webp',
+  './bilder/intro_gates.webp', './bilder/intro_gates_t.webp',
+  './bilder/intro_victory.webp', './bilder/intro_victory_t.webp',
   './modelle/rs_dorn_f.bin',
   './modelle/rs_dorn_f_f.webp',
   './modelle/rs_dorn_f_n.webp',
@@ -157,6 +173,9 @@ const FILES = [
   './modelle/rs_buch_m.bin',
   './modelle/rs_buch_m_f.webp',
   './modelle/rs_buch_m_n.webp',
+  './modelle/rs_geraet_m.bin',
+  './modelle/rs_geraet_m_f.webp',
+  './modelle/rs_geraet_m_n.webp',
   './modelle/rs_gross_m.bin',
   './modelle/rs_gross_m_f.webp',
   './modelle/rs_gross_m_n.webp',

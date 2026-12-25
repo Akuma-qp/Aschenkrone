@@ -1,0 +1,9 @@
+Haken für figuren.js. Nur in einer Arbeitskopie einbauen, nie veröffentlichen.
+
+1) r3d.js, als letzte Zeile vor dem Ende der großen Funktion (Umgebung wie in der Datei):
+
+R._x={cap(f){const Q=MD.queue(),i=Q.length;f();return Q.splice(i);},dc:drawChar,dm:drawMonster3,tracht,gh:groundH,C,setB:b=>{B=b;},horse:drawHorse,npc:n=>{const l=n.look,l3=G.look3(n);return tracht(n,{fat:l3.fat,musc:l3.musc,thin:l3.thin,ht:l3.ht,glasses:l3.glasses,lefty:l3.lefty,hairStyle:l.hairStyle||l3.hairStyle,hairL:l.hairL||l3.hairL,beardS:l.beardS||l3.beardS,mark:l3.mark,eyeC:l3.eyeC,lips:l.lips||l3.lips,brows:l.brows||l3.brows,build:l.build,pose:G.npcPose(n),body:l.body,skin:l.skin,hair:l.hair,hat:l.hat,helm:l.helm,dress:l.dress,fem:l.fem,crown:l.crown,cape:l.cape,beard:l.beard,ears:l.ears,tail:l.tail,wings:l.wings,fur:l.fur,fx:n.fx,fy:n.fy,moving:n.moving,anim:n.anim,scale:n.child?.72:1,wkind:n.lie?null:G.npcTool(n),swing:G.npcSwing(n),wc:n.act==='heal'?'#7fff9a':'#8a8f96',hood:l.hood});}};
+
+2) bau3d.js, in bauEnd() am Anfang der Schleife über die Teilpuffer:
+
+if(M._cap){M._cap.push([buf,ix,n]);a=b;continue;}

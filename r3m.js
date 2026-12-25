@@ -10,7 +10,7 @@ const VSM=PRE+'uniform mat4 uVP;uniform vec3 uTi[10];uniform vec4 uShl;varying v
  'void main(){float rg=floor(aP.w*32767.0+0.5);vec3 p=bp(vec4(aP.xyz*uSc,1.0)),n=normalize(bp(vec4(aN.xyz,0.0)));vec3 t=bp(vec4(aT.xyz,0.0));'+
  // Fell: Schalen wachsen entlang der Kämmrichtung (aT), Länge je Punkt in aN.w
  ' vF=smoothstep(0.02,0.14,aN.w);if(uShl.y>0.0){float s=uShl.x;p+=(n*(1.0-0.35*s)+t*(0.25+0.9*s))*s*aN.w*uShl.y;}'+
- ' vec4 w=uM*vec4(p,1.0);vW=w.xyz;vN=mat3(uM[0].xyz,uM[1].xyz,uM[2].xyz)*n;vLN=mat3(uM[0].xyz,uM[1].xyz,uM[2].xyz)*t;vL=vec3(aU,aT.w);vM=rg<5.5?rg:rg<7.5?3.0:rg<8.5?4.0:5.0;vC=uTi[int(rg)];vS=uSVP*w;gl_Position=uVP*w;}';
+ ' vec4 w=uM*vec4(p,1.0);vW=w.xyz;vN=mat3(uM[0].xyz,uM[1].xyz,uM[2].xyz)*n;vLN=mat3(uM[0].xyz,uM[1].xyz,uM[2].xyz)*t;vL=vec3(aU,aT.w);vM=rg<5.5?rg:rg<7.5?3.0:rg<8.5||rg>15.5?4.0:5.0;vC=rg>15.5?mix(uTi[4],uTi[8],(rg-16.0)*0.01):uTi[int(rg)];vS=uSVP*w;gl_Position=uVP*w;}';
 const VSS=PRE+'void main(){gl_Position=uSVP*(uM*vec4(bp(vec4(aP.xyz*uSc,1.0)),1.0));}';
 const MAIN='varying float vF;uniform sampler2D uMF;uniform sampler2D uMN;uniform vec4 uShl;uniform vec4 uGh;uniform sampler2D uGe;uniform vec4 uGa;uniform vec4 uGl;uniform vec4 uGm;uniform vec3 uGp;uniform vec4 uGb;uniform vec4 uGs;void main(){vec3 V=normalize(uCam-vW),gem=vec3(0.0);float m=7.0,a=1.0,wrap=0.1,gs=0.03,gx=14.0,rg=floor(vM+0.5);vec3 col,alb=vC;float d=distance(vW,uCam);float sh=uSOn>0.5?shadow():1.0;'+
  'vec3 tx=texture2D(uMF,vL.xy).rgb,nt=texture2D(uMN,vL.xy).rgb;vec3 n=normalize(vN);if(!gl_FrontFacing&&rg>3.5&&rg<4.5)n=-n;{'+
@@ -104,7 +104,7 @@ function male(Q,sh){if(!Q.length)return;const q=api.q(),p=getP(sh?0:q,sh);if(!p)
   gl.uniformMatrix4fv(l.uM,false,e.M);gl.uniform4fv(l.uB,e.B);if(!sh){gl.uniform3fv(l.uTi,e.T);gl.uniform1f(l.uFl,e.fl);gl.uniform4f(l.uShl,0,0,1,e.gl||0);gl.uniform4fv(l.uGh,e.gh||[0,0,0,0]);if(M.gesicht)M.gesicht(gl,l,e);}
   if(!sh&&e.gh){const D=(s,c)=>gl.drawElements(gl.TRIANGLES,c,gl.UNSIGNED_SHORT,s*2);gl.depthMask(true);for(const [s,c] of e.rg.slice(1))D(s,c);const [s,c]=e.rg[0];gl.colorMask(false,false,false,false);D(s,c);gl.colorMask(true,true,true,true);gl.depthFunc(gl.LEQUAL);D(s,c);gl.depthFunc(gl.LESS);gl.depthMask(false);continue;}
   teilen(sm,g.ib,e.rg,st);
-  if(e.hr){const hg=gpu(e.hr[0]),ht=!sh&&hg.t.length?hg.t:null,tx=t=>{gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,t[0]);gl.activeTexture(gl.TEXTURE8);gl.bindTexture(gl.TEXTURE_2D,t[1]);gl.activeTexture(gl.TEXTURE0);};if(ht)tx(ht);for(const k of e.hr[1]){const x=hg.h.r[k];bind(hg,x[2]);if(!sh&&e.T2&&k[0]==='b')gl.uniform3fv(l.uTi,e.T2);teilen(sh?spNetz(e.hr[0]):null,hg.ib,[x],2);}if(ht)tx(g.t);bind(g);}
+  if(e.hr){const hg=gpu(e.hr[0]),ht=!sh&&hg.t.length?hg.t:null,tx=t=>{gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,t[0]);gl.activeTexture(gl.TEXTURE8);gl.bindTexture(gl.TEXTURE_2D,t[1]);gl.activeTexture(gl.TEXTURE0);};if(ht)tx(ht);if(!sh&&e.T3)gl.uniform3fv(l.uTi,e.T3);for(const k of e.hr[1]){const x=hg.h.r[k];bind(hg,x[2]);if(!sh&&e.T2&&k[0]==='b')gl.uniform3fv(l.uTi,e.T2);teilen(sh?spNetz(e.hr[0]):null,hg.ib,[x],2);}if(ht)tx(g.t);bind(g);}
   if(sh&&e.fur)teilen(sm,g.ib,[e.fur.rg],st);
   if(!sh&&e.fur){const n=e.fur.n,[s,c]=e.fur.rg;for(let i=0;i<=n;i++){gl.uniform4f(l.uShl,i/n,e.fur.len,e.fur.dens,0);gl.drawElements(gl.TRIANGLES,c,gl.UNSIGNED_SHORT,s*2);}}}
  gl.disableVertexAttribArray(4);gl.disableVertexAttribArray(5);gl.useProgram(sh?api.progS():api.progM());};
@@ -191,9 +191,10 @@ M.char=function(o,W,s,px){const fn=figur(o),h=DATA[fn].h,J=h.j,ge=GEST[o.gest],b
  if(ge){gestalt(o,W,O,T,h.r,ge,fn);return hand();}
  const r=h.r,rg=[[0,r.beutel[0]+r.beutel[1]],r.braue],hr3=M.haar?M.haar(o,weib(o),r,rg):null;   // Frisur und Bart: haare3d.js
  let T2=null;if(o.beard&&o.beard!==o.hair&&o.beard[0]==='#'){T2=T.slice();T2.set(des(api.C(o.beard),.32).map(v=>.05+v*.95),12);}
+ let T3=null;if(o.hair2&&o.hairP&&hr3){T3=T.slice();T3.set(des(api.C(o.hair2),.16).map(v=>.05+v*.95),24);}   // zweite Haarfarbe (Strähnen), Bereich 16 bis 116 mischt
  // Glühende Augen hinter dem Sehschlitz eines Helms (Augen des Skeletts, nach vorn gerückt)
  if(o.schlitz&&M.want('skelett')){const B=O.slice(),K=T.slice();for(let i=0;i<3;i++)B[51+i*4]+=B[50+i*4]*.062+B[49+i*4]*.008;K.set(api.C(o.schlitz),15);queue.push({n:'skelett',M:W,B,T:K,fl:0,rg:[DATA.skelett.h.r.auge0],hr:null,T2:null,gl:2.5});}
- queue.push({n:fn,M:W,B:O,T,fl:o.flash?1:0,rg,gl:o.glut?1.35:0,hr:hr3,T2});
+ queue.push({n:fn,M:W,B:O,T,fl:o.flash?1:0,rg,gl:o.glut?1.35:0,hr:hr3,T2,T3});
  return hand();};
 // ---------- Natur: Bäume, Büsche, Felsen, Gras als Instanzen (ein Zeichenaufruf je Sorte und Kachelblock) ----------
 let nd=null,ng=null,np={},ix=null,nq=[];const NTX=['natur_f.webp','natur_n.webp','boden_gras.webp','boden_erde.webp'];
