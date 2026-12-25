@@ -2084,6 +2084,110 @@ def ortstor(art='holz'):
 
 T['tor_holz'], T['tor_stein'], T['tor_lehm'] = (lambda: ortstor('holz')), (lambda: ortstor('stein')), (lambda: ortstor('lehm'))
 
+
+# ---------------------------------------------------------------- Innenräume: Böden, Wände, Türrahmen
+IH = 2.12                                                                       # Wandhöhe innen
+
+
+def dielen(art):
+    """Holzdielen in x-Richtung, eine Kachel. Jede zweite Reihe stößt in der Mitte der Kachel, so läuft der Boden über Kacheln weiter. 1, 2, 3 drei Holztöne"""
+    t = Teil(); n = 5; b = 1 / n
+    for i in range(n):
+        z0 = -.5 + i * b; halb = (i + art) % 2
+        for x0, x1 in ((-.5, 0), (0, .5)) if halb else ((-.5, .5),):
+            r = np.random.default_rng(i * 17 + (0 if halb else art * 5)); v0 = r.uniform(0, .72); u0 = 0 if not halb else (.5 if x0 < 0 else 0)
+            pl = 1 + (i * 2 + art + (1 if halb and x0 >= 0 else 0)) % 3
+            f = .008 if FEIN else 0; h = r.uniform(-.0035, .0015) if FEIN else 0
+            e0, e1 = (0 if halb and x0 < 0 else f), (0 if halb and x0 >= 0 else f)
+            a, c, p, q = x0 + e0, x1 - e1, z0 + f, z0 + b - f
+            U = lambda x, z: (u0 + (x - x0), v0 + (z - z0) * 1.15)
+            E = [(a, h, p), (a, h, q), (c, h, q), (c, h, p)]
+            t.add(E, uvc('balken', [U(x, z)[0] for x, _, z in E], [U(x, z)[1] for x, _, z in E]), [(0, 1, 2), (0, 2, 3)], HOLZ, pl)
+            if FEIN:                                                            # Fugen
+                for A, B_ in (((a, q), (c, q)), ((c, p), (a, p))):
+                    s = 1 if A[1] > p + .01 else -1
+                    G = [(A[0], h, A[1]), (A[0], -.022, A[1] + s * f), (B_[0], -.022, B_[1] + s * f), (B_[0], h, B_[1])]
+                    t.add(G, uvc('balken', [.1, .1, .6, .6], [v0, v0 + .02, v0 + .02, v0]), [(0, 1, 2), (0, 2, 3)], HOLZ, pl)
+                for x, s in ((a, -1), (c, 1)):
+                    if (s < 0 and e0) or (s > 0 and e1):
+                        G = [(x, h, p), (x + s * f, -.022, p), (x + s * f, -.022, q), (x, h, q)]
+                        t.add(G if s < 0 else G[::-1], uvc('balken', [.1, .12, .12, .1], [v0, v0, v0 + .2, v0 + .2]), [(0, 1, 2), (0, 2, 3)], HOLZ, pl)
+    return t
+
+
+for _i in range(2):
+    T['dielen%d' % _i] = lambda i=_i: dielen(i)
+
+
+def platte(feld, n=1):
+    def bau():
+        t = Teil(); t.fl(lambda u, v: (-.5 + u, 0, -.5 + v), n, n, feld, platz=1)
+        return t
+    return bau
+
+
+T['steinboden'], T['bruchboden'], T['fliesenboden'], T['kappe'] = platte('quader'), platte('bruch'), platte('fliesen'), platte('lehm')
+
+
+def innenwand(art):
+    """Wand eines Zimmers, eine Kachel breit, Vorderseite nach +z. 1 Fläche, 2 Holzleisten"""
+    t = Teil(); o = (0, 1)
+    if art == 'holz':                                                           # Täfelung: unten gerahmte Felder, oben Bretter
+        t.quad([(-.5, IH, .0), (-.5, .92, .0), (.5, .92, .0), (.5, IH, .0)], 'bretter', o, (0, 1), None, 1)
+        t.quad([(-.5, .92, .012), (-.5, .12, .012), (.5, .12, .012), (.5, .92, .012)], 'bretter', o, (.1, .8), None, 1)
+        if FEIN:
+            for x in (-.5, 0, .5):
+                b = .05 if abs(x) > .4 else .09
+                t.block((x - math.copysign(.025, x) * (abs(x) > .4), .52, .026), (b, .78, .03), 'balken', 2, fase=.007, sicht='xXZ')
+            for y in (.17, .87):
+                t.block((0, y, .024), (1, .10, .028), 'balken', 2, fase=.007, sicht='yYZ')
+    else:                                                                       # Putz zwischen Balken
+        t.wand(-.5, .5, 0, IH, lambda x, y: .007 * math.sin(x * TAU) * math.sin(y * 3), 'putz', 4 if FEIN else 1, 5 if FEIN else 1, platz=1)
+        if art == 'balken':
+            t.balken((0, .10, .02), (0, IH - .08, .02), .13, .07, 2, up=(1, 0, 0), enden=False, krumm=.008)
+        elif art == 'strebe':
+            t.balken((-.42, .14, .016), (.42, IH - .12, .016), .11, .05, 2, up=(0, 0, 1), enden=False, krumm=.012)
+    t.block((0, .07, .03), (1, .14, .055), 'balken', 2, fase=.012, sicht='YZ')   # Fußleiste
+    if art == 'holz':
+        t.block((0, .94, .035), (1, .055, .075), 'balken', 2, fase=.012, sicht='yYZ')
+    t.block((0, IH - .06, .04), (1, .13, .09), 'balken', 2, fase=.018, sicht='yYZ')
+    return t
+
+
+T['taefelwand'], T['putzwand0'], T['putzwand1'], T['putzwand2'] = (lambda: innenwand('holz')), (lambda: innenwand('glatt')), (lambda: innenwand('balken')), (lambda: innenwand('strebe'))
+
+
+def eckholz():
+    """Pfosten an vorspringenden Ecken"""
+    t = Teil(); t.balken((0, 0, 0), (0, IH, 0), .13, .13, 1, up=(1, 0, 0), enden=False, krumm=.004)
+    return t
+
+
+def tuerrahmen():
+    """offener Türrahmen, 1 breit, Mitte im Ursprung, Durchgang in z. 1 Holz, 2 Schwelle"""
+    t = Teil()
+    for q in (-1, 1):
+        t.balken((q * .44, 0, 0), (q * .44, 1.78, 0), .13, .20, 1, up=(1, 0, 0), enden=False, krumm=.004)
+        t.block((q * .44, .09, 0), (.17, .18, .25), 'balken', 1, fase=.014)
+    t.balken((-.56, 1.84, 0), (.56, 1.84, 0), .15, .24, 1, krumm=.006)
+    t.block((0, .012, 0), (.78, .05, .34), 'quader', 2, fase=.012, sicht='zZY')
+    return t
+
+
+def fussmatte():
+    """geflochtene Strohmatte mit Fransen"""
+    t = Teil(); w, d = .33, .23
+    t.fl(lambda u, v: (-w + 2 * w * u, .012 + .004 * math.sin(u * 40) * math.sin(v * 30), -d + 2 * d * v), 6, 4, 'stroh', (.05, .9), (.40, .60), platz=1)
+    if FEIN:
+        for q in (-1, 1):
+            for i in range(14):
+                z = -d + (i + .5) / 14 * 2 * d + rng.uniform(-.006, .006); L = rng.uniform(.04, .07)
+                t.quad([(q * w, .012, z - .006), (q * (w + L), .004, z - .004), (q * (w + L), .004, z + .004), (q * w, .012, z + .006)][::-q], 'stroh', (.1, .2), (.45, .5), None, 1)
+    return t
+
+
+T['eckholz'], T['tuerrahmen'], T['fussmatte'] = eckholz, tuerrahmen, fussmatte
+
 if __name__ == '__main__':
     ziel = sys.argv[1]
     nur = sys.argv[2:]

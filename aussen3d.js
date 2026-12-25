@@ -13,6 +13,7 @@ M.bauNew=nah=>{const o=bauNew(nah);if(o)o.aus=A.bauNew(nah);return o;};
 M.bauEnd=o=>{const l=bauEnd(o),a=o&&o.aus?A.bauEnd(o.aus):null;return a?{b:l,a}:l;};
 M.bauDraw=(l,mat,fern)=>{if(l&&l.a){bauDraw(l.b,mat,fern);A.bauDraw(l.a,mat,fern);}else bauDraw(l,mat,fern);};
 M.bauFree=l=>{if(l&&l.a){bauFree(l.b);A.bauFree(l.a);}else bauFree(l);};
+M.ausDa=()=>!!A.ok.bau;
 M.ausTeil=(k,mat,f)=>!!A.bauTeil&&A.bauTeil(k,mat,f);
 M.aus=(o,k,x,y,z,e)=>{if(!o||!o.aus)return false;A.bau(o.aus,k,x,y,z,e);return true;};
 

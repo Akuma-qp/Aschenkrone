@@ -22,7 +22,7 @@ const FILES = [
   './ruestung3d.js',
   './bau3d.js',
   './aussen3d.js',
-  './land3d.js',
+  './land3d.js', './innen3d.js',
   './modelle/land_fels_f.webp',
   './modelle/land_fels_n.webp',
   './modelle/aussen.bin','./modelle/spar.bin',

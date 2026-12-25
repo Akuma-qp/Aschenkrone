@@ -1049,6 +1049,76 @@ def sichtbar(P, F, je=5, n=64, erlaubt=4):
     return gut
 
 
+
+# ---------------------------------------------------------------- Höhlen von innen und altes Mauerwerk
+def felswand(seed, feld='fels', k=1.5):
+    """Höhlenwand, 1 breit, 2,15 hoch, Vorderseite +z. Ränder aller Fassungen passen aneinander. 1 Fels"""
+    t = Teil(); r = np.random.default_rng(seed); nx, ny = (8, 11) if B.FEIN else (4, 5)
+    X, V = np.meshgrid(np.linspace(-.5, .5, nx + 1), np.linspace(0, 1, ny + 1)); Y = 2.2 * V - .04
+    q = np.stack([X, Y, 0 * X], -1).reshape(-1, 3)
+    gem = .07 + .13 * (1 - V) ** 2 + .05 * np.sin(V * 9 + 1)                    # gemeinsames Profil: unten breiter
+    fen = np.cos(X * PI) ** .7                                                  # am Rand 0
+    a, b, c = r.uniform(0, 6, 3); n = .10 * np.sin(X * 5 + a) * np.sin(Y * 2.7 + b) + .07 * np.sin(X * 11 + Y * 5 + c) * np.cos(Y * 6 + a)
+    n += .10 * np.maximum(0, 1 - np.hypot((X - r.uniform(-.2, .2)) / .28, (Y - r.uniform(.4, 1.5)) / .45)) + r.normal(0, .016, X.shape)
+    Z = gem + fen * n; Z[-1] = -.10; Yv = Y + fen * r.normal(0, .02, X.shape); Yv[-1] = 2.17; Yv[-2] = 2.12
+    P = np.stack([X, Yv, Z], -1).reshape(-1, 3); i = np.arange(ny)[:, None] * (nx + 1) + np.arange(nx)
+    F = np.concatenate([np.stack([i, i + 1, i + nx + 2], -1).reshape(-1, 3), np.stack([i, i + nx + 2, i + nx + 1], -1).reshape(-1, 3)])
+    kleide(t, P, F, feld, k)
+    if B.FEIN:
+        for j in range(r.integers(1, 4)):
+            g = r.uniform(.05, .13); brocken(t, seed * 9 + j, (r.uniform(-.4, .4), g * .25, .24 + r.uniform(0, .14)), (g * 1.3, g, g), 44, 14, feld)
+    return t
+
+
+def felsecke(feld='fels'):
+    """Pfeiler für vorspringende Ecken"""
+    t = Teil(); r = np.random.default_rng(4); n, m = (10, 8) if B.FEIN else (6, 4)
+    A, V = np.meshgrid(np.linspace(0, TAU, n + 1), np.linspace(0, 1, m + 1)); R = .15 + .13 * (1 - V) ** 2 + .05 * np.sin(V * 9 + 1) + .03 * np.sin(A * 3 + V * 5); R[-1] = .02
+    P = np.stack([np.sin(A) * R, 2.2 * V - .04 - .02 * (V == 1), np.cos(A) * R], -1); P[:, -1] = P[:, 0]; P = P.reshape(-1, 3); i = np.arange(m)[:, None] * (n + 1) + np.arange(n)
+    kleide(t, P, np.concatenate([np.stack([i, i + 1, i + n + 2], -1).reshape(-1, 3), np.stack([i, i + n + 2, i + n + 1], -1).reshape(-1, 3)]), feld, 1.5)
+    return t
+
+
+def grundplatte(feld, seed, h=.03, steine=0, k=1.0):
+    """Boden einer Höhle, 1 x 1, Rand auf Höhe 0. 1 Farbe"""
+    t = Teil(); r = np.random.default_rng(seed); n = 6 if B.FEIN else 2
+    X, Z = np.meshgrid(np.linspace(-.5, .5, n + 1), np.linspace(-.5, .5, n + 1)); fen = np.cos(X * PI) * np.cos(Z * PI); Y = fen * (h * np.sin(X * 7 + seed) * np.cos(Z * 6 + seed * 2) + r.normal(0, h * .35, X.shape))
+    P = np.stack([X, Y, Z], -1).reshape(-1, 3); i = np.arange(n)[:, None] * (n + 1) + np.arange(n)
+    t.add(P, uvc(feld, (P[:, 0] + .5) * k, (P[:, 2] + .5) * k), np.concatenate([np.stack([i, i + n + 1, i + n + 2], -1).reshape(-1, 3), np.stack([i, i + n + 2, i + 1], -1).reshape(-1, 3)]), B.STOFF[feld], 1)
+    if B.FEIN:
+        for j in range(steine):
+            g = r.uniform(.018, .05); brocken(t, seed * 31 + j, (r.uniform(-.45, .45), g * .2, r.uniform(-.45, .45)), (g * 1.4, g * .8, g), 20, 10)
+    return t
+
+
+def reliefwand():
+    """Tempelwand: Quader, in Augenhöhe ein Bildband. 1 Stein, 2 Relief"""
+    t = Teil(); t.quad([(-.5, 2.15, 0), (-.5, 0, 0), (.5, 0, 0), (.5, 2.15, 0)], 'quader', (0, 1), (0, 1), None, 1)
+    t.quad([(-.5, 1.72, .018), (-.5, .92, .018), (.5, .92, .018), (.5, 1.72, .018)], 'hiero', (0, 1), (.1, .9), None, 2)
+    for y in (.88, 1.76):
+        t.block((0, y, .025), (1, .08, .05), 'quader', 1, fase=.012, sicht='yYZ')
+    t.block((0, .09, .03), (1, .18, .06), 'quader', 1, fase=.014, sicht='YZ')
+    return t
+
+
+def quaderwand2():
+    """Gruftmauer: Quader mit Sockel und Gesims. 1 Stein"""
+    t = Teil(); n = (4, 6) if B.FEIN else (1, 1)
+    t.fl(lambda u, v: (-.5 + u, 2.15 * (1 - v), .012 * math.sin(u * TAU) * math.sin(v * 9)), n[0], n[1], 'quader', (0, 1), (0, 1), platz=1)
+    t.block((0, .10, .035), (1, .20, .07), 'quader', 1, fase=.018, sicht='YZ')
+    t.block((0, 2.08, .035), (1, .12, .07), 'quader', 1, fase=.018, sicht='yYZ')
+    return t
+
+
+for _i in range(3):
+    T['felswand%d' % _i] = lambda i=_i: felswand(601 + i)
+    T['felsgrund%d' % _i] = lambda i=_i: grundplatte('erde', 5 + i, .035, (3, 1, 5)[i])
+T['eiswand0'], T['eiswand1'] = (lambda: felswand(633, 'eis', 1.2)), (lambda: felswand(634, 'eis', 1.2))
+T['felsecke'], T['eisecke'] = felsecke, lambda: felsecke('eis')
+T['sandgrund'], T['eisgrund'] = (lambda: grundplatte('sand', 21, .02, 0)), (lambda: grundplatte('eis', 22, .02, 0))
+T['reliefwand'], T['gruftwand'] = reliefwand, quaderwand2
+
+
 if __name__ == '__main__':
     ziel, nur = sys.argv[1], sys.argv[2:]
     vb, ib, rg, nv, ni = [], [], {}, 0, 0
@@ -1067,6 +1137,8 @@ if __name__ == '__main__':
             alt = len(F); gut = sichtbar(P, F)
             if k == 'pyramide':                                                 # Torbau ganz lassen, man schaut hinein, wenn das Spiel den Held freistellt
                 m = P[F].mean(1); gut |= (np.abs(m[:, 0]) < 1.4) & (m[:, 1] < 2.65) & (m[:, 2] > 2.3)
+            if 'grund' in k or k.startswith(('felswand', 'eiswand', 'gruftwand', 'reliefwand')):
+                gut[:] = True
             F = F[gut]; b, F = np.unique(F, return_inverse=True); F = F.reshape(-1, 3)
             P, N, TT, U, G, a = P[b], N[b], TT[b], U[b], G[b], a[b]
             A = np.zeros(len(P), dtype=[('p', '<i2', 3), ('g', '<u2'), ('n', 'i1', 3), ('a', 'u1'), ('t', 'i1', 4), ('u', '<u2', 2)])
