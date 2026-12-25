@@ -1119,6 +1119,95 @@ def kiste():
 T['kiste'] = kiste
 
 
+def bandeisen(t, P, q, d=.012, platz=1):
+    """flaches Eisenband entlang der Punkte P = (y, z) an der Stelle q = (x0, x1), steht d über"""
+    P = np.array(P, float); n = np.gradient(P, axis=0); n = np.stack([n[:, 1], -n[:, 0]], -1); n /= np.linalg.norm(n, axis=1, keepdims=True); A = P + n * d
+    x0, x1 = q
+    for i in range(len(P) - 1):
+        (y0, z0), (y1, z1), (b0, c0), (b1, c1) = A[i], A[i + 1], P[i], P[i + 1]
+        t.quad([(x0, y0, z0), (x0, y1, z1), (x1, y1, z1), (x1, y0, z0)], 'misc', (.1, .4), (.1, .4), METALL, platz)
+        t.quad([(x0, b0, c0), (x0, b1, c1), (x0, y1, z1), (x0, y0, z0)], 'misc', (.1, .2), (.1, .2), METALL, platz)
+        t.quad([(x1, y0, z0), (x1, y1, z1), (x1, b1, c1), (x1, b0, c0)], 'misc', (.1, .2), (.1, .2), METALL, platz)
+
+
+TB, TH, TD = .70, .34, .46                                                      # Truhe: Breite, Höhe, Tiefe
+
+
+def truhe():
+    """offener Kasten mit Eisenbändern und Schloss, Front nach +z. 1 Holz, 2 Eisen, 3 Schloss"""
+    t = Teil(); w, h, d = TB / 2, TH, TD / 2
+    for a, (b, e) in enumerate(((w, d), (d, w), (w, d), (d, w))):
+        u = Teil()
+        u.fl(lambda p, v: ((p * 2 - 1) * b, h * (1 - v) + .02 * v, e - .012 * v), 6, 3, 'bretter', (.05, .05 + b * 1.7), (.1, .1 + h * 1.6), platz=0)
+        u.fl(lambda p, v: ((1 - p * 2) * (b - .035), h * (1 - v) + .05 * v, e - .035), 1, 1, 'bretter', (.05, .5), (.2, .6), platz=0)
+        u.quad([(-b, h, e - .035), (-b, h, e), (b, h, e), (b, h, e - .035)], 'balken', (.1, .2), (.1, .8), None, 0)
+        u.balken((-b, .035, e), (b, .035, e), .035, .07, 0, krumm=0)
+        for q in (-1, 1):
+            bandeisen(u, [(h, e), (h * .5, e - .006), (0, e + .008)], (q * b - (.05 if q > 0 else 0), q * b + (0 if q > 0 else .05)))
+        if a % 2 == 0:
+            for q in (-.17, .17):
+                bandeisen(u, [(h, e), (h * .5, e - .006), (0, e + .010)], (q - .025, q + .025))
+        else:
+            u.rohr([(-.07, h * .66, e), (-.065, h * .60, e + .035), (0, h * .56, e + .045), (.065, h * .60, e + .035), (.07, h * .66, e)], .011, n=5, platz=1)
+        c, si = math.cos(a * PI / 2), math.sin(a * PI / 2)
+        t.merge(u, [[c, 0, si], [0, 1, 0], [-si, 0, c]])
+    bandeisen(t, [(h * .95, d + .012), (h * .70, d + .012), (h * .45, d + .012)], (-.075, .075), .012, 2)
+    t.quad([(-.075, h * .95, d), (-.075, h * .95, d + .024), (.075, h * .95, d + .024), (.075, h * .95, d)], 'misc', (.1, .4), (.1, .2), METALL, 2)
+    t.block((0, h * .66, d + .031), (.022, .05, .008), 'misc', 1, GLAS, fase=.002)
+    t.quad([(-w + .03, .05, -d + .03), (-w + .03, .05, d - .03), (w - .03, .05, d - .03), (w - .03, .05, -d + .03)], 'bretter', (.1, .8), (.1, .6), None, 0)
+    return t
+
+
+def truhendeckel():
+    """gewölbter Deckel, Scharnier im Ursprung, reicht nach +z. Farben wie truhe"""
+    t = Teil(); w, D, H = TB / 2 + .012, TD + .024, .17
+    P = lambda v: (.05 * min(1, v * 9, (1 - v) * 9) + (H - .05) * math.sin(PI * v) ** .8, D / 2 - D / 2 * math.cos(PI * v) ** 1 if 0 < v < 1 else (0. if v <= 0 else D))
+    t.fl(lambda u, v: ((u * 2 - 1) * w,) + P(v), 8, 14, 'bretter', (.05, 1.2), (.05, 1.1), platz=0)
+    t.fl(lambda u, v: ((1 - u * 2) * (w - .03),) + tuple(np.array(P(v)) * [.80, .90] + [0, D * .05]), 2, 8, 'bretter', (.05, .9), (.1, .8), platz=0)
+    for q in (-1, 1):
+        for i in range(10):
+            a, b = P(i / 10), P((i + 1) / 10); m = (0, D / 2)
+            K = [(q * w,) + a, (q * w,) + m, (q * w,) + m, (q * w,) + b]; K = K if q < 0 else K[::-1]
+            t.quad(K, 'bretter', (.1 + a[1] * 1.5, .1 + b[1] * 1.5), (.2, .5), None, 0)
+        bandeisen(t, [P(v) for v in np.linspace(0, 1, 13)], (q * w - (.05 if q > 0 else 0), q * w + (0 if q > 0 else .05)))
+        bandeisen(t, [P(v) for v in np.linspace(0, 1, 13)], (q * .17 - .025, q * .17 + .025))
+    bandeisen(t, [(.075, D - .004), (0, D + .012), (-.055, D + .034)], (-.035, .035), .010, 2)
+    return t
+
+
+T['truhe'], T['truhendeckel'] = truhe, truhendeckel
+
+
+def briefkasten():
+    """Holzkasten mit Schindeldach auf einem Pfosten, Einwurf vorn (+z). 1 Kasten, 2 Holz, 3 Eisen"""
+    t = Teil(); b, d, y0, y1 = .17, .12, .74, .98
+    t.balken((0, -.25, 0), (0, y0, 0), .085, .085, 1, up=(1, 0, 0))
+    t.balken((0, .50, .02), (0, .72, .12), .045, .05, 1, up=(1, 0, 0), krumm=0)
+    t.block((0, y0 - .012, .01), (.42, .03, .32), 'bretter', 1, fase=.008)
+    for a, (p, e) in enumerate(((b, d), (d, b), (b, d), (d, b))):
+        u = Teil(); u.fl(lambda q, v: ((q * 2 - 1) * p, y1 * (1 - v) + y0 * v, e), 3, 3, 'bretter', (.1, .1 + p * 2.4), (.1, .6), platz=0)
+        for q in (-1, 1):
+            u.balken((q * p, y0, e), (q * p, y1, e), .028, .028, 1, up=(1, 0, 0), krumm=0, enden=False, seg=1)
+        if a % 2:
+            u.add([(-p, y1, e), (p, y1, e), (0, y1 + .10, e)], uvc('bretter', [.1, .5, .3], [.5, .5, .2]), [(0, 1, 2)], HOLZ, 0)
+        c, s = math.cos(a * PI / 2), math.sin(a * PI / 2); t.merge(u, [[c, 0, s], [0, 1, 0], [-s, 0, c]])
+    for q in (1, -1):
+        for i in range(2):
+            z0, z1 = (.005 + i * .085, .11 + i * .085); f = lambda z: y1 + .125 - z * .74 + .012 * (1 - i)
+            K = [(-.225, f(z0), q * z0), (-.225, f(z1), q * z1), (.225, f(z1), q * z1), (.225, f(z0), q * z0)]
+            K2 = [(-.225, f(z1), q * z1), (-.225, f(z1) - .02, q * z1), (.225, f(z1) - .02, q * z1), (.225, f(z1), q * z1)]
+            for Q in (K, K2):
+                t.quad(Q if q > 0 else Q[::-1], 'schindel', (.05, .5), (.1 + .3 * i, .38 + .3 * i), HOLZ, 1)
+            t.quad(([(x, y - .02, z) for x, y, z in K])[::-1] if q > 0 else [(x, y - .02, z) for x, y, z in K], 'bretter', (.1, .6), (.1, .3), HOLZ, 1)
+    t.block((0, y1 - .055, d + .004), (.19, .022, .014), 'misc', 2, GLAS, fase=.003)
+    t.block((0, y1 - .030, d + .012), (.23, .035, .012), 'misc', 2, METALL, fase=.004)
+    t.dreh([(0, .022), (.016, .014), (.018, 0)], 'misc', 8, wdh=1, stoff=METALL, platz=2, c=(.10, y0 + .09, d + .006))
+    return t
+
+
+T['briefkasten'] = briefkasten
+
+
 def holzstoss():
     """Scheitholz 1,2 breit, 0,7 hoch, Stirnseiten nach +z"""
     t = Teil()
@@ -1999,7 +2088,7 @@ if __name__ == '__main__':
             continue
         FEIN = k[-2:] != '_1'
         rng = np.random.default_rng(sum(map(ord, k.replace('_1', ''))))
-        P, N, TT, U, G, F, a = f().fertig(boden=0 if k.replace('_1', '') in ('brunnen', 'fass', 'fasswasser', 'kiste', 'marktstand', 'backofen', 'esse', 'amboss', 'karren', 'heuballen', 'holzstoss', 'zaunpfahl', 'krug', 'waffenstaender') else None)
+        P, N, TT, U, G, F, a = f().fertig(boden=0 if k.replace('_1', '') in ('brunnen', 'fass', 'fasswasser', 'kiste', 'marktstand', 'backofen', 'esse', 'amboss', 'karren', 'heuballen', 'holzstoss', 'zaunpfahl', 'krug', 'waffenstaender', 'truhe', 'briefkasten') else None)
         assert np.abs(P).max() < SC, k
         A = np.zeros(len(P), dtype=[('p', '<i2', 3), ('g', '<u2'), ('n', 'i1', 3), ('a', 'u1'), ('t', 'i1', 4), ('u', '<u2', 2)])
         A['p'], A['g'], A['n'], A['a'], A['t'], A['u'] = np.round(P / SC * 32767), G, np.round(N * 127), np.round(np.clip(a, 0, 1) * 255), np.round(np.c_[TT[:, :3], TT[:, 3]] * 127), np.round(np.clip(U, 0, 1) * 65535)

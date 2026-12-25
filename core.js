@@ -201,7 +201,7 @@ const TADD={
  schild:{stall:[-4,-4],farm:[8,-5],field:[4,5],houses:[[-9,4,4,3,'Federhalle'],[-10,-5,3,3,'Schildschmiede'],[-6,-11,3,3,'Rabenhorst'],[11,2,3,3,'Wachhaus']],roof:'#5a5a6a',snow:1,stone:1},
  schwarz:{stall:[-5,2],farm:[-5,9],field:[3,8],houses:[[-11,3,4,3,'Gesindehaus'],[-11,-6,3,3,'Köhlerkate'],[-8,-12,3,3,'Kerkerturm'],[9,3,3,3,'Hehlerei']],roof:'#2a2a32',stone:1}};
 if(SAH)TADD.palm={stall:[-4,-4],farm:[6,-10],field:[4,5],houses:[[-9,4,4,3,'Palmholzhütte'],[-10,-5,3,3,'Kräuterhaus'],[-5,-11,3,3,'Dattelspeicher'],[9,1,3,3,'Brunnenhaus']],roof:'#c8a060',flat:1};
-if(MOR)TADD.dorn={stall:[-4,3],farm:[8,-6],field:[2,5],houses:[[-9,4,4,3,'Köhlerei'],[-10,-5,3,3,'Holzfällerhaus'],[-6,-11,3,3,'Kate der Witwe'],[8,1,3,3,'Krämerei']],roof:'#2e2a2a'};
+if(MOR)TADD.dorn={stall:[-4,3],farm:[8,-6],field:[2,5],houses:[[-9,4,4,3,'Köhlerei'],[-10,-5,3,3,'Holzfällerhaus'],[-6,-11,3,3,'Kate der Witwe'],[7,1,3,3,'Krämerei']],roof:'#2e2a2a'};
 const TFIELDS=[],JOBS_ADD={},SHOP_ADD={};
 for(const tid in TADD){const a=TADD[tid],ex={};for(const k of ['snow','stone','stilt','flat'])if(a[k])ex[k]=1;
  tb(tid+'_mkt',tid,a.stall[0],a.stall[1],3,2,{kind:'stall',roof:'#b03a2a',name:'Markt',sign:'⚖️'});
@@ -577,7 +577,13 @@ const solidPx=(px,py)=>{const tx=Math.floor(px/TILE),ty=Math.floor(py/TILE),t=ti
 // Kreis gegen Stamm: zwischen zwei benachbarten Bäumen passt man immer hindurch
 const trunkNear=(x,y,r)=>{const tx=Math.floor(x/TILE),ty=Math.floor(y/TILE),lim=r*.6+5;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const qx=tx+dx,qy=ty+dy;const tq=qx<WW?tileAt(qx,qy):0;if(tq!==T.TREE&&tq!==T.DEAD)continue;const ex=x-(qx+.5)*TILE,ey=y-(qy+.62)*TILE;if(ex*ex+ey*ey<lim*lim)return true;}return false;};
 // v37: Schafkoppeln mit festen Zäunen + echte Schafe
-let PENS=null;function pens(){if(PENS)return PENS;PENS=[];for(const b of BUILD){if(b.annex!=='pen')continue;const px=(b.x-4.2)*TILE,pz=(b.y+.2)*TILE,pw=3.4*TILE,pd=3*TILE;const segs=[[px,pz,px+pw,pz],[px,pz+pd,px+pw,pz+pd],[px,pz,px,pz+pd],[px+pw,pz,px+pw,pz+pd*.5]];PENS.push({b,px,pz,pw,pd,segs,gx:px+pw,gy:pz+pd*.75});}return PENS;}
+// Platz für das Gehege eines Hofs: links neben dem Haus, sonst rechts, dahinter oder in der Nähe. Nie auf Wegen, Beeten oder vor einer Haustür.
+function gehegePlatz(b){if(b.pen)return b.pen;const frei=new Set([T.GRASS,T.GRASS2,T.DGRASS,T.FLOWER,T.DIRT,T.SAND,T.SNOW,T.ASH,T.SWAMP]),ok=(ox,oy)=>{const x0=Math.floor(b.x+ox),x1=Math.floor(b.x+ox+3.4),y0=Math.floor(b.y+oy),y1=Math.floor(b.y+oy+3);for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)if(!frei.has(map[y*W+x]))return false;for(let y=y0-1;y<=y1+1;y++)for(let x=x0-1;x<=x1+1;x++)if(map[y*W+x]===T.WATER)return false;
+  for(const q of BUILD)if(q!==b&&!q.wild&&x0<=q.door.tx+1&&x1>=q.door.tx-1&&y0<=q.y+q.h+(q.kind==='keep'?6:2)&&y1>=q.y+q.h)return false;return true;};
+ const L=[[-4.2,.2],[b.w+.8,.2],[-4.2,-1.8],[b.w+.8,-1.8],[.2,-3.8],[-4.2,1.2],[b.w+.8,1.2]];for(let r=2;r<13;r++)for(let k=0;k<24;k++){const a=k/24*6.283;L.push([Math.round(b.w/2-1.7+Math.cos(a)*(r+3))+.2,Math.round(Math.sin(a)*(r+3))+.2]);}
+ for(const [x,y] of L)if(ok(x,y))return b.pen=[x,y];return b.pen=[-4.2,.2];}
+G.gehegePlatz=gehegePlatz;
+let PENS=null;function pens(){if(PENS)return PENS;PENS=[];for(const b of BUILD){if(b.annex!=='pen')continue;const gp=gehegePlatz(b),px=(b.x+gp[0])*TILE,pz=(b.y+gp[1])*TILE,pw=3.4*TILE,pd=3*TILE;const segs=[[px,pz,px+pw,pz],[px,pz+pd,px+pw,pz+pd],[px,pz,px,pz+pd],[px+pw,pz,px+pw,pz+pd*.5]];PENS.push({b,px,pz,pw,pd,segs,gx:px+pw,gy:pz+pd*.75});}return PENS;}
 G.pens=pens;
 const penSegD=(x,y,s)=>{const dx=s[2]-s[0],dy=s[3]-s[1],l=dx*dx+dy*dy||1;let t=((x-s[0])*dx+(y-s[1])*dy)/l;t=Math.max(0,Math.min(1,t));return Math.hypot(x-s[0]-t*dx,y-s[1]-t*dy);};
 function penBlock(x,y,r){if(x>=WW*TILE)return false;for(const p of pens()){if(x<p.px-r-6||x>p.px+p.pw+r+6||y<p.pz-r-6||y>p.pz+p.pd+r+6)continue;for(const s2 of p.segs)if(penSegD(x,y,s2)<r+3)return true;}return false;}

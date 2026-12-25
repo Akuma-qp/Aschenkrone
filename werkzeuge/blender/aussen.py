@@ -343,6 +343,58 @@ def wegstein():
     return t
 
 
+@teil('runenstein')
+def runenstein():
+    """aufgerichteter Findling mit glatter Vorder- und Rückseite für die Runen, dazu Keilsteine am Fuß. Leuchten kommt aus dem Spiel. 1 Stein"""
+    t = Teil(); r = np.random.default_rng(1212)
+    ebenen = [(1, .10, 0, .335), (-1, .07, 0, .345), (.55, .86, .05, 1.86), (-.75, .62, 0, 1.50), (.05, 1, 0, 2.17), (0, .035, 1, .205), (.02, .03, -1, .205), (.8, 0, .6, .37), (-.8, 0, .6, .37), (.8, .05, -.6, .38), (-.75, 0, -.66, .36), (0, -1, 0, .45)]
+    A = np.array([e[:3] for e in ebenen], float); L = np.linalg.norm(A, axis=1); A /= L[:, None]; D = np.array([e[3] for e in ebenen]) / L
+    n = rausch(np.random.default_rng(5), np.zeros((1, 3)), 1)
+    def f(P):
+        q = np.random.default_rng(9); flach = np.clip((np.abs(P[:, 0]) - .13) / .12, 0, 1)
+        return (P @ A.T - D).max(-1) + rausch(q, P, .55, 3) * (.006 + .020 * flach)
+    haufen(t, f, (-.5, -.4, -.35), (.5, 2.4, .35), .035, 620, 150, 'fels', 1.1)
+    for i in range(8):
+        a = i * TAU / 8 + r.uniform(-.25, .25); g = r.uniform(.07, .14)
+        brocken(t, 500 + i, (math.cos(a) * .47, g * .35, math.sin(a) * .34), (g * 1.5, g, g * 1.2), 70, 16)
+    return t
+
+
+def riesenpilz(H, R, hut, rand, seed, warzen):
+    """mannshoher Pilz: gewellter Hut, Lamellen, Ring am Stiel. 1 Hut, 2 Stiel und Lamellen, 3 Warzen"""
+    t = Teil(); r = np.random.default_rng(seed); w = r.uniform(0, TAU, 6); lx, lz = r.uniform(-.10, .10, 2)
+    mx = lambda y: lx * (y / H) ** 2; mz = lambda y: lz * (y / H) ** 2
+    welle = lambda a: 1 + .05 * np.sin(3 * a + w[0]) + .03 * np.sin(5 * a + w[1]); haeng = lambda a: .045 * np.sin(4 * a + w[2]) + .03 * np.sin(7 * a + w[3])
+    def oben(a, v):                                                             # v 0 Mitte .. 1 Rand, danach eingerollt
+        q = v * PI * .5 * (1 + rand); x = R * np.sin(q) * (1 + (welle(a) - 1) * v ** 2); y = H + hut * np.cos(q) * (1 - .12 * np.sin(q * 2)) + haeng(a) * v ** 3
+        return np.stack([lx + np.sin(a) * x, y, lz + np.cos(a) * x], -1)
+    nu, nv = (26, 9) if B.FEIN else (12, 4)
+    A, V = np.meshgrid(np.linspace(0, TAU, nu + 1), np.linspace(0, 1, nv + 1)); P = oben(A, V); P += (np.sin(P[..., :1] * 19 + w[4]) * np.sin(P[..., 2:] * 17 + w[5])) * [0, .012, 0]; P[:, -1] = P[:, 0]
+    i = np.arange(nv)[:, None] * (nu + 1) + np.arange(nu); F = np.concatenate([np.stack([i, i + nu + 1, i + nu + 2], -1).reshape(-1, 3), np.stack([i, i + nu + 2, i + 1], -1).reshape(-1, 3)])
+    kleide(t, P.reshape(-1, 3), F, 'fels', .75, MATT, 0)
+    L = 16 if B.FEIN else 8; y0 = H - .02
+    for k in range(L):                                                          # Lamellen: Unterseite strahlenförmig gestreift
+        a0, a1 = k / L * TAU, (k + 1) / L * TAU
+        def g(u, v):
+            a = a1 + (a0 - a1) * u; e = oben(np.array(a), np.array(1.)); m = np.array([lx + math.sin(a) * .09, y0 + hut * .30, lz + math.cos(a) * .09]); b = (e - [lx, 0, lz]) * [.985, 1, .985] + [lx, 0, lz]
+            q = b * (1 - v) + m * v; q[1] += .06 * math.sin(PI * v); return tuple(q)
+        t.fl(g, 2, 3, 'aehre', (.55, .95), (.05, .9), MATT, 1)
+    n = 7; st = lambda y: .085 + .055 * math.exp(-y * 5) + .012 * math.sin(y * 7 + w[0])
+    for k in range(2):
+        t.fl(lambda u, v: (lambda a, y: (mx(y) + math.sin(a) * st(y), y, mz(y) + math.cos(a) * st(y)))((k + u) * PI, (y0 + hut * .30) * (1 - v) - .12 * v), 6 if B.FEIN else 3, n if B.FEIN else 3, 'aehre', (.55, .95), (.02, .98), MATT, 1)
+    yr = H * .70
+    if B.FEIN:                                                                  # Ring
+        for k in range(3):
+            t.fl(lambda u, v: (lambda a, q: (mx(yr) + math.sin(a) * q, yr - .10 * v - .015 * math.sin(a * 6) * v, mz(yr) + math.cos(a) * q))((k + u) * TAU / 3, st(yr) + .09 * v ** .7), 6, 2, 'aehre', (.55, .95), (.1, .5), MATT, 1)
+    for k in range(warzen if B.FEIN else warzen // 3):
+        a, v = r.uniform(0, TAU), r.uniform(.05, .92) ** .6; c = oben(np.array(a), np.array(v)); g = r.uniform(.030, .060) * (1.15 - .5 * v)
+        brocken(t, seed * 50 + k, tuple(c - [0, g * .15, 0]), (g, g * .55, g), 26, 10, 'fels', .4, 2)
+    return t
+
+
+T['riesenpilz0'] = lambda: riesenpilz(.80, .52, .42, .16, 11, 26); T['riesenpilz1'] = lambda: riesenpilz(.92, .60, .20, .10, 23, 0)
+
+
 # ---------------------------------------------------------------- Feld und Garten
 def halmblatt(t, p, a, L, w, neig, feld='aehre', ur=(.55, .95), platz=1, n=3):
     """schmales gebogenes Blatt; p Ansatz, a Richtung"""
