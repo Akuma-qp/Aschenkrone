@@ -24,7 +24,7 @@ function toggleCam(){const P=G.P;G.settings.cam=G.settings.cam==='fp'?'top':'fp'
 ui.toggleCam=toggleCam;
 // ===================== Toasts =====================
 const toastsEl=$('toasts');
-function toast(txt,col,big,it){const d=document.createElement('div');d.className='toast'+(big?' big':'');if(it){const im=new Image();im.src=G.icon(it).url;d.appendChild(im);d.style.borderColor=RAR[it.rarity||0].c;}const s=document.createElement('span');s.textContent=G.wtx?G.wtx(txt):txt;if(col)s.style.color=col;d.appendChild(s);toastsEl.appendChild(d);while(toastsEl.children.length>4)toastsEl.firstChild.remove();setTimeout(()=>d.remove(),big?4500:3000);}
+function toast(txt,col,big,it){const d=document.createElement('div');d.className='toast'+(big?' big':'');if(it){const im=new Image();im.src=G.icon(it).url;d.appendChild(im);d.style.borderColor=RAR[it.rarity||0].c;}const s=document.createElement('span');s.textContent=G.nameStellen(G.wtx?G.wtx(txt):txt);if(col)s.style.color=col;d.appendChild(s);toastsEl.appendChild(d);while(toastsEl.children.length>4)toastsEl.firstChild.remove();setTimeout(()=>d.remove(),big?4500:3000);}
 ui.toast=toast;
 ui.onGLLost=()=>{use3d=false;c3d.style.display='none';G.settings.mode='2d';G.saveSettings();toast('Dein Gerät hat die 3D-Grafik zurückgesetzt. 2D ist jetzt aktiv. Mit Grafikqualität „Niedrig“ kannst du 3D erneut versuchen.','#ff8a80',true);};
 // ===================== Hotbar & Inventar =====================
@@ -122,7 +122,7 @@ function renderInfo(){if(!invOpen)return;const P=G.P,info=$('itemInfo');const k=
  if(it.type==='food')btn('Benutzen',()=>{G.useItem(idx);if(!P.inv[idx])invSel=null;renderInv();});
  if(!shopId){btn(moveArm?'↔ Ziel antippen …':'↔ Verschieben',()=>{moveArm=!moveArm;renderInv();});if(!inEq&&idx>=9&&!it.stack||(!inEq&&idx>=9&&it.type!=='furn')){btn('⬇ In die Hotbar',()=>{let t=-1;for(let i=0;i<9;i++)if(!P.inv[i]){t=i;break;}if(t<0)t=P.sel;moveSlot(k,'i'+t);renderInv();});}}
  
- if(it.id==='werkbank'&&!shopId)btn('🪚 Aufstellen',()=>{if(G.placeBench()){invSel=null;closeInv();}});
+ if(G.STATION[it.id]&&!shopId)btn(G.STATION[it.id].ic+' Aufstellen',()=>{if(G.placeBench(null,null,it.id)){invSel=null;closeInv();}});
  if(it.id==='hammer')btn('📦 Möbellager öffnen',()=>{closeInv();ui.openFurnBox();});
  if(it.id==='hammer'&&idx>=9)btn('In die Hand nehmen',()=>{const o=P.inv[P.sel];P.inv[P.sel]=it;P.inv[idx]=o;invSel=null;G.invDirty=true;renderInv();});
  if(!inEq&&!shopId&&(it.type==='furn'||it.type==='tool'))btn('🗑 Wegwerfen',()=>{if(!confirmDrop){confirmDrop=k;toast('Nochmal tippen zum Wegwerfen','#ffcc80');return;}confirmDrop=null;setS(k,null);invSel=null;G.sfx('click');renderInv();},'warn');
@@ -145,7 +145,7 @@ function saveScroll(){const o=[];const root=$('inv');if(!root)return o;root.quer
 function restoreScroll(o,late){if(!late&&o.length){requestAnimationFrame(()=>restoreScroll(o,1));setTimeout(()=>restoreScroll(o,2),120);}const root=$('inv');if(!root)return;const all=[...root.querySelectorAll('*')];for(const [id,i,cls,t] of o){const e=id?root.querySelector(id):all[i];if(e&&(id||e.className===cls))e.scrollTop=t;}}
 function renderInv(){const _sv=saveScroll();try{return renderInv_();}finally{restoreScroll(_sv);}}
 function renderInv_(){if(!invOpen)return;const P=G.P;ensureBag();for(const k of ['ring2','amulet2']){const e=invEls['e:'+k];if(e){const c=G.xslotCap(k);e.style.display=c>=0||P.eq[k]?'':'none';e.title=c>=0?(c>=5?'Zusatzplatz (alle Seltenheiten)':'Zusatzplatz (bis '+['Gewöhnlich','Ungewöhnlich','Selten','Episch','Legendär','Mythisch'][c]+')'):'';}}const S=G.S=G.calc();
- $('invTitle').textContent=shopId?`${G.SHOPS[shopId].n} · 🪙 ${P.gold} Gold`:'⚜ Inventar ⚜';renderShop();
+ $('invTitle').textContent=shopId?`${G.SHOPS[shopId].n} · 🪙 ${P.gold} Gold`:`⚜ ${G.heldName()||'Inventar'} ⚜`;renderShop();
  for(const k in invEls){const it=getS(k),e=invEls[k];setSlotEl(e,it);e.classList.toggle('pick',invSel===k);e.classList.toggle('mark',marked.has(k));e.classList.toggle('low',!!it&&!lvOK(it));if(k[0]==='e')e.classList.toggle('eqe',!it);if(k[0]==='i'&&+k.slice(1)<9)e.classList.toggle('sel',+k.slice(1)===P.sel&&invSel!==k);}
  const w=G.held();
  $('statBox').innerHTML=`Stufe <b>${P.level}</b><br>❤ Leben <b>${Math.ceil(P.hp)}/${S.maxhp}</b><br>⚡ Ausdauer <b>${S.maxSta}</b><br>🔷 Mana <b>${S.maxMp}</b><br>⚔ Schaden <b>${Math.round(S.total)}</b><br>🛡 Rüstung <b>${S.def}</b><br>🗡/🏹/🔮 <b>${S.melee}/${S.ranged}/${S.spell}%</b><br>✚ Resist. <b>${S.res}%</b><br>🎯 Krit <b>${S.crit}%</b><br>💨 Tempo <b>+${S.spd}%</b><br>🍀 Glück <b>+${S.luck}%</b><div style="clear:both;font-size:10px;margin-top:2px;color:#5a3d1e">In der Hand: ${w?G.iname(w):'nichts'}${S.tooHigh?' <b style="float:none;color:#c62828">(Stufe zu niedrig!)</b>':''}</div>`;
@@ -213,30 +213,30 @@ function renderQBook(){const QL=G.questLog(),m=QL.main;let h=`<div class="qbh">�
 // --- v70: Handwerk
 let crCat='all';
 function renderCraft(){const _sv=saveScroll();try{return renderCraft_();}finally{restoreScroll(_sv);}}
-function renderCraft_(){const el=$('crBook'),cats=[['all','Alle'],['ok','✔ Machbar'],['a','🏹 Munition'],['v','🧪 Tränke & Salben'],['g','⚔ Ausrüstung'],['m','🪑 Möbel & Werkbank']],nb=G.nearBench();
+function renderCraft_(){const el=$('crBook'),cats=[['all','Alle'],['ok','✔ Machbar'],['e','🔥 Schmelzen'],['w','⛏ Werkzeug'],['a','🏹 Munition'],['v','🧪 Tränke & Salben'],['g','⚔ Ausrüstung'],['m','🪑 Möbel & Werkbank']],ST=G.STATION,nah={1:G.nearBench('werkbank'),2:G.nearBench('schmelzofen')},rang=r=>r.wb?nah[r.wb]?0:2:1;
  const list=G.CRAFT.filter(r=>crCat==='all'||(crCat==='ok'?!G.craftWhy(r):r.cat===crCat));
  let h=`<div class="gtoc">${cats.map(([k,l])=>`<button data-c="${k}" class="${crCat===k?'on':''}">${l}</button>`).join('')}</div>`;
  if(!list.length)h+='<div class="qbc qbe">Dafür fehlen dir noch Materialien. Unter „Alle“ siehst du, was du brauchst.</div>';
- let sec=null;list.sort((a,b)=>((a.wb||0)-(b.wb||0))*(nb?-1:1));
- for(const r of list){if(sec!==(r.wb||0)){sec=r.wb||0;h+=`<div class="qbh">${sec?'🪚 An der Werkbank'+(nb?'':' <small>(keine in der Nähe)</small>'):'✋ Überall'}</div>`;}
+ let sec=null;list.sort((a,b)=>rang(a)-rang(b)||(a.wb||0)-(b.wb||0));
+ for(const r of list){if(sec!==(r.wb||0)){sec=r.wb||0;h+=`<div class="qbh">${sec?(sec===2?'🔥 Am Schmelzofen':'🪚 An der Werkbank')+(nah[sec]?'':sec===2?' <small>(keiner in der Nähe, einer steht in der Schmiede)</small>':' <small>(keine in der Nähe)</small>'):'✋ Überall'}</div>`;}
   const it=G.craftItem(r),S=it.stack&&G.STACK[it.id],why=G.craftWhy(r),R=G.RAR[it.rarity||0],low=r.lv&&G.P.level<r.lv[0];
   const eff=r.furn?S.desc+' · kommt ins Möbellager, aufstellen mit dem Schreinerhammer':S?S.desc:`${R.n} · Stufe ${it.ilvl}${it.dmg?' · '+it.dmg+' Schaden':''}${it.def?' · '+it.def+' Rüstung':''}${r.f?' · '+G.AFX[r.f](it.af[r.f]):''}${r.rar?' · dazu zufällige Boni':''}${r.set?' · '+G.SETS[r.set].b2:''}`;
-  const ing=Object.keys(r.in).map(k=>{const c=G.countItem(k),n=r.in[k];return `<span class="cri ${c>=n?'ok':''}">${G.STACK[k].ic||'🌿'} ${G.STACK[k].name} ${c}/${n}</span>`;}).join('');
-  h+=`<div class="shopI crr"><span class="slot sm" style="background-image:url(${G.icon(it).url});border-color:${R.c}"></span><span class="sn">${it.name}${it.stack&&it.count>1?' ×'+it.count:''}<small>${eff}</small><span class="cris">${ing}</span></span><span class="crb"><button class="btn ${why?'dis':''}" data-r="${r.id}" data-n="1">${low?'Ab Stufe '+r.lv[0]:'Herstellen'}</button>${r.out&&r.id!=='werkbank'&&!G.craftWhy(r,5)?`<button class="btn" data-r="${r.id}" data-n="5">5-mal</button>`:''}</span></div>`;}
- h+=`<div class="hint" style="margin-top:6px">Holz, Stöcke und Harz bekommst du, wenn du mit einer Axt Bäume fällst. Trophäen lassen Monster selten fallen.</div>`;
- if(nb&&!nb.fix)h+='<div style="margin-top:8px"><button class="btn" id="crTake">📦 Werkbank einpacken</button></div>';
- el.innerHTML=h;if($('crTake'))$('crTake').onclick=()=>{if(G.takeBench()){renderInv();renderCraft();}};el.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{crCat=b.dataset.c;renderCraft();});
+  const ing=Object.keys(r.in).map(k=>{const c=G.countItem(k),n=r.in[k];return `<span class="cri ${c>=n?'ok':''}"><img src="${G.icon(G.mkStack(k,1)).url}" alt="" style="width:18px;height:18px;vertical-align:-4px"> ${G.STACK[k].name} ${c}/${n}</span>`;}).join('');
+  h+=`<div class="shopI crr"><span class="slot sm" style="background-image:url(${G.icon(it).url});border-color:${R.c}"></span><span class="sn">${it.name}${it.stack&&it.count>1?' ×'+it.count:''}<small>${eff}</small><span class="cris">${ing}</span></span><span class="crb"><button class="btn ${why?'dis':''}" data-r="${r.id}" data-n="1">${low?'Ab Stufe '+r.lv[0]:'Herstellen'}</button>${r.out&&!ST[r.out]&&r.cat!=='w'&&!G.craftWhy(r,5)?`<button class="btn" data-r="${r.id}" data-n="5">5-mal</button>`:''}</span></div>`;}
+ h+=`<div class="hint" style="margin-top:6px">Holz, Stöcke und Harz bekommst du, wenn du mit einer Axt Bäume fällst. Steine, Kohle und Erze schlägst du mit einer Spitzhacke aus Felsen${G.QUARRY?`, zum Beispiel im Steinbruch im ${G.QUARRY.dir} vor den Mauern`:''}. Trophäen lassen Monster selten fallen.</div>`;
+ for(const i of [1,2])if(nah[i]&&!nah[i].fix)h+=`<div style="margin-top:8px"><button class="btn" data-take="${nah[i].id}">📦 ${ST[nah[i].id].n} einpacken</button></div>`;
+ el.innerHTML=h;el.querySelectorAll('[data-take]').forEach(b=>b.onclick=()=>{if(G.takeBench(b.dataset.take)){renderInv();renderCraft();}});el.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{crCat=b.dataset.c;renderCraft();});
  el.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{if(G.craft(b.dataset.r,+b.dataset.n)){renderInv();renderCraft();}});}
-ui.openCraft=()=>{if(!invOpen)openInv();setInvTab('craft');};
+ui.openCraft=c=>{if(c)crCat=c;else if(crCat==='e')crCat='all';if(!invOpen)openInv();setInvTab('craft');};
 ui.openQuests=()=>{if(!invOpen)openInv();setInvTab('quest');};
 function openInv(mode){if(G.P.dead)return;ui._ovT=performance.now();closeDialog();if(mode!=='shop')shopId=null;invMode=mode||'normal';invOpen=true;$('invTabs').style.display=mode==='shop'?'none':'flex';setInvTab('inv');skBadge();invSel=null;hoverK=null;marked.clear();markMode=false;G.attackHeld=false;$('inv').classList.add('show');renderInv();}
 function closeInv(){invOpen=false;invSel=null;shopId=null;marked.clear();markMode=false;$('inv').classList.remove('show');G.invDirty=true;}
 ui.openInv=openInv;
 $('invClose').addEventListener('click',closeInv);document.querySelectorAll('#invTabs button').forEach(b=>b.addEventListener('click',()=>setInvTab(b.dataset.t)));$('inv').addEventListener('click',e=>{if(e.target.id==='inv'&&performance.now()-(ui._ovT||0)>500)closeInv();});
 // ===================== Dialog =====================
-function openDialog(n){ui.dlgNpc=n;G.attackHeld=false;renderDialog();const t=NPCTIP[n.id];if(t)showTip(t[0],t[1]);}
+function openDialog(n){G.nameBeginn(n);ui.dlgNpc=n;G.attackHeld=false;renderDialog();const t=NPCTIP[n.id];if(t)showTip(t[0],t[1]);}
 // ===== Dezente Tipps (einmalig, links unter der Quest-Anzeige) =====
-const NPCTIP={hilda:['smith','💡 Bei Hilda kannst du Waffen & Rüstungen kaufen, Beute verkaufen und unter „Schmiede“ Ausrüstung umschmieden.'],holger:['carp','💡 Holger verkauft im Handwerkshof (Mo–Sa 9–18 Uhr) Möbel einzeln und den Schreinerhammer. Mit dem Hammer in der Hand richtest du dein Haus frei ein – und im Dorf stellst du Deko auf.'],wirt:['beer','💡 Bier hebt die Stimmung – ab 3 Krügen torkelst du, ab 10 kippst du um.'],greta:['sell','💡 Jeder Händler kauft dir Beute ab: Tippe im Shop auf einen Gegenstand in deiner Tasche und dann auf „Verkaufen“.']};
+const NPCTIP={hilda:['smith','💡 Bei Hilda kannst du Waffen & Rüstungen kaufen, Beute verkaufen und unter „Schmiede“ Ausrüstung umschmieden. Hier gibt es auch Axt, Spitzhacke, Harke und Gießkanne.'],holger:['carp','💡 Holger verkauft im Handwerkshof (Mo–Sa 9–18 Uhr) Möbel einzeln und den Schreinerhammer. Mit dem Hammer in der Hand richtest du dein Haus frei ein – und im Dorf stellst du Deko auf.'],wirt:['beer','💡 Bier hebt die Stimmung – ab 3 Krügen torkelst du, ab 10 kippst du um.'],greta:['sell','💡 Jeder Händler kauft dir Beute ab: Tippe im Shop auf einen Gegenstand in deiner Tasche und dann auf „Verkaufen“.']};
 const TIPS=[
  {k:'skill',c:P=>G.skillPts&&G.skillPts()>0,t:()=>`💡 Du hast ${G.skillPts()} freie Fähigkeitspunkte – Inventar → ⭐ Fähigkeiten.`},
  {k:'carp',c:P=>P.main>=2,t:()=>NPCTIP.holger[1].replace('Bei Holger','Beim Schreiner Holger in Eichenhain')},
@@ -264,22 +264,22 @@ ui.openDialog=openDialog;
 let lastSpoken='';
 function recEl(lv){const c=G.recC(lv),e=document.createElement('span');e.className='rec rec'+c;e.textContent=` (Stufe ${lv}${c==='g'?' – passt':c==='y'?' – knapp':' – gefährlich'})`;return e;}ui.recEl=recEl;
 ui.showText=(n,t,b)=>{ui.dlgNpc=n;ui._custom={t,b:b||[]};};
-function renderDialog(){const n=ui.dlgNpc;if(!n)return;G.S=G.calc();const cu=ui._custom;ui._custom=null;const d=cu||G.npcDialog(n),el=$('dialog');if((G.SAH||G.MOR)&&d){d.t=G.wtx(d.t);(d.b||[]).forEach(x=>{if(x&&x.l)x.l=G.wtx(x.l);});}if(d.t!==lastSpoken){lastSpoken=d.t;G.voice&&G.voice.speak(n,d.t);}el.innerHTML=`<div class="dn">${n.name}</div><div class="dt"></div><div class="btns"></div>`;el.querySelector('.dt').textContent=d.t;if(d.rec)el.querySelector('.dt').appendChild(recEl(d.rec));const bb=el.querySelector('.btns');
- const add=(l,f,cls)=>{const e=document.createElement('button');e.className='btn'+(cls?' '+cls:'');e.textContent=l;e.addEventListener('click',f);bb.appendChild(e);return e;};
+function renderDialog(){const n=ui.dlgNpc;if(!n)return;G.S=G.calc();const cu=ui._custom;ui._custom=null;const d=cu||G.npcDialog(n),el=$('dialog');if((G.SAH||G.MOR)&&d){d.t=G.wtx(d.t);(d.b||[]).forEach(x=>{if(x&&x.l)x.l=G.wtx(x.l);});}const dt=G.nameText(n,d.t);if(dt!==lastSpoken){lastSpoken=dt;G.voice&&G.voice.speak(n,dt);}el.innerHTML=`<div class="dn">${n.name}</div><div class="dt"></div><div class="btns"></div>`;el.querySelector('.dt').textContent=dt;if(d.rec)el.querySelector('.dt').appendChild(recEl(d.rec));const bb=el.querySelector('.btns');
+ const add=(l,f,cls)=>{const e=document.createElement('button');e.className='btn'+(cls?' '+cls:'');e.textContent=G.nameStellen(l);e.addEventListener('click',f);bb.appendChild(e);return e;};
  const SERV=/Handeln|Ausrüstung|Schmiede|Heile mich|→|Gold|Hammer|Saat|Später|Geschenk|Kopfgeld|Gefängnis|Fliehen|Möbel|Werkzeug|Deko|ausbauen|Schaufenster|Kartenladen|Zimmer|spielen|Spielautomat|Geschlossen|Laden|Kerker/;const isQ=b=>b.q||!SERV.test(b.l);const qb=d.b.filter(isQ),sb=d.b.filter(b=>!isQ(b));
  if(qb.length){const h=document.createElement('div');h.className='dqh';h.textContent='❗ Quest';bb.appendChild(h);}
  qb.forEach(b=>{const e=add('❗ '+b.l.replace(/^📜\s*/,''),()=>{if(b.f)b.f();if(b.c)closeDialog();else renderDialog();G.save();},'qopt');if(b.r)e.appendChild(recEl(b.r));});
  if(qb.length&&sb.length){const h=document.createElement('div');h.className='dqh dqs';h.textContent='Sonstiges';bb.appendChild(h);}
  sb.forEach(b=>add(b.l,()=>{if(b.f)b.f();if(b.c)closeDialog();else renderDialog();G.save();}));
  if(!cu)add('💬 Unterhalten',()=>{closeDialog();openChat(n);},'blue');add(cu?'Weiter':'Tschüss',cu?renderDialog:closeDialog);el.style.display=pcMode?'block':'flex';}
-ui.closeDialog=()=>closeDialog();function closeDialog(){if(ui.dlgNpc&&G.voice)G.voice.stop();lastSpoken='';ui.dlgNpc=null;$('dialog').style.display='none';}
+ui.closeDialog=()=>closeDialog();function closeDialog(){if(ui.dlgNpc&&G.voice)G.voice.stop();G.nameEnde(ui.dlgNpc);lastSpoken='';ui.dlgNpc=null;$('dialog').style.display='none';}
 // ===================== Gespräche (KI) =====================
 let sampleFn=null,aiTried=false,aiOff=false;
 async function getSample(){if(sampleFn)return sampleFn;if(aiOff)return null;if(!window.claude||!window.claude.use){return null;}
  if(!aiTried){aiTried=true;try{sampleFn=await Promise.race([window.claude.use('sample'),new Promise(r=>setTimeout(()=>r(null),10000))]);}catch(e){sampleFn=null;}if(!sampleFn)aiOff=true;}return sampleFn;}
 setTimeout(()=>{getSample();},1500);
 ui.openChat=n=>openChat(n);function openChat(n){chatNpc=n;G.attackHeld=false;$('chatName').textContent='💬 '+n.name;const log=$('chatLog');log.innerHTML='';const hist=G.P.chat[n.id]||[];
- hist.slice(-8).forEach(h=>addMsg(h.r,h.t,n));const a=G.affOf(n.id);const gr=a<=-35?`${n.short} dreht sich weg und will nicht mit dir reden.`:(G.chatGreet(n)||G.pick(n.greet||['Sei gegrüßt.']));addMsg('n',gr,n);G.voice&&G.voice.speak(n,gr);chatHead(n);
+ hist.slice(-8).forEach(h=>addMsg(h.r,h.t,n));const a=G.affOf(n.id);let gr=a<=-35?`${n.short} dreht sich weg und will nicht mit dir reden.`:(G.chatGreet(n)||G.pick(n.greet||['Sei gegrüßt.']));gr=G.nameText(n,gr);addMsg('n',gr,n);G.voice&&G.voice.speak(n,gr);chatHead(n);
  $('chatNote').textContent='Wähle, was dein Ritter sagt. Freundlich oder frech – die Figur merkt es sich.';
  renderOpts(n);$('chat').classList.add('show');}
 function chatHead(n){const a=G.affOf(n.id),nm=G.affName(a);$('chatName').innerHTML='';const t=document.createElement('span');t.textContent='💬 '+n.name;const b=document.createElement('small');b.className='affB '+(a>=10?'ag':a<=-15?'ab':'an');b.textContent=nm;$('chatName').appendChild(t);$('chatName').appendChild(b);}
@@ -294,7 +294,8 @@ function buildPrompt(n,hist,op){const lines=hist.slice(-12).map(h=>(h.r==='p'?'R
 Deine Rolle: ${n.persona}
 Die Welt: ${G.LORE}
 Aktueller Spielstand: ${G.storyContext()}
-Regeln:
+${G.heldName()?`Der Ritter heißt ${G.heldName()}. Nenne den Namen höchstens gelegentlich.
+`:''}Regeln:
 - Antworte ausschließlich als ${n.short}, auf Deutsch, in 1 bis 3 kurzen Sätzen (höchstens 60 Wörter), im Ton einer mittelalterlichen Welt.
 - Reagiere direkt und persönlich auf das, was der Ritter gerade gesagt hat, und bleib bei deiner Persönlichkeit.
 - Erfinde keine Belohnungen, Gegenstände, Orte oder Spielregeln, die oben nicht vorkommen, und versprich nichts.
@@ -383,7 +384,7 @@ function importSlot(n){const {ov,close}=saveModal('📂 Spielstand in Platz '+n+
 ui.exportSlot=exportSlot;ui.importSlot=importSlot;window.__save={packSave,unpackSave,exportSlot,importSlot};
 function openSlots(){const el=$('slotList');el.innerHTML='';for(let n=1;n<=3;n++){const inf=G.slotInfo(n),d=document.createElement('div');d.className='slotCard'+(G.slot===n?' cur':'');
   const dt=inf&&inf.at?new Date(inf.at).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
-  d.innerHTML=`<div class="sh">Spielstand ${n}</div>`+(inf?`<div class="si">⚔ Stufe ${inf.lvl} · 🪙 ${inf.gold} Gold${inf.diff?' · '+({easy:'Leicht',normal:'Normal',hard:'Schwer',hc:'Hardcore'}[inf.diff]||inf.diff):''}${dt?'<br><small>zuletzt: '+dt+'</small>':''}</div><div class="sb"><button class="btn" data-a="load">▶ Laden</button><button class="btn" data-a="new">✦ Neu</button><button class="btn red" data-a="del">🗑</button></div><div class="sb"><button class="btn" data-a="exp">💾 Sichern</button><button class="btn" data-a="imp">📂 Wiederherstellen</button></div>`:`<div class="si"><i>leer</i></div><div class="sb"><button class="btn" data-a="new">✦ Neues Spiel</button><button class="btn" data-a="imp">📂 Wiederherstellen</button></div>`);
+  d.innerHTML=`<div class="sh">Spielstand ${n}</div>`+(inf?`<div class="si">${inf.name?`<b>${AKName.putzen(inf.name)}</b><br>`:''}⚔ Stufe ${inf.lvl} · 🪙 ${inf.gold} Gold${inf.diff?' · '+({easy:'Leicht',normal:'Normal',hard:'Schwer',hc:'Hardcore'}[inf.diff]||inf.diff):''}${dt?'<br><small>zuletzt: '+dt+'</small>':''}</div><div class="sb"><button class="btn" data-a="load">▶ Laden</button><button class="btn" data-a="new">✦ Neu</button><button class="btn red" data-a="del">🗑</button></div><div class="sb"><button class="btn" data-a="exp">💾 Sichern</button><button class="btn" data-a="imp">📂 Wiederherstellen</button></div>`:`<div class="si"><i>leer</i></div><div class="sb"><button class="btn" data-a="new">✦ Neues Spiel</button><button class="btn" data-a="imp">📂 Wiederherstellen</button></div>`);
   d.querySelectorAll('button').forEach(b=>b.onclick=()=>{const a=b.dataset.a;if(a==='exp'){exportSlot(n);return;}if(a==='imp'){importSlot(n);return;}if(a==='load'){G.setSlot(n);if(G.slotWorld(n)!==G.WORLD){G.switchWorld(G.slotWorld(n),{a:'load',slot:n});return;}if(G.load()){show('slotSel',0);show('menu',0);enterGame(true);}else toast('Spielstand defekt','#ff8a80');}
    else if(a==='new'){if(inf&&!b.dataset.ok){b.dataset.ok=1;b.textContent='Überschreiben?';return;}G.setSlot(n);show('slotSel',0);buildRealm();show('realmSel',1);}
    else if(a==='del'){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Sicher?';return;}G.wipeSlot(n);openSlots();}});el.appendChild(d);}show('slotSel',1);}
@@ -408,10 +409,11 @@ $('diffGo').addEventListener('click',()=>{show('diffSel',0);openChar(false);});
 // Charakter-Editor: Oberfläche und Auswahl stehen in held.js
 const held=window.AKHeld({G,el:$('charSel'),toast,init3d(){try{G.R3D.init(c3d);}catch(e){}},
  cancel(edit){show('charSel',0);if(!edit)show('diffSel',1);},
- done(look,edit){show('charSel',0);if(edit){G.P.look=look;G.save();toast('Aussehen gespeichert','#ffd54a');return;}show('menu',0);G.wipe();G.newGame(pickDiff);G.P.look=look;G.save();cutscene(G.SAH?'intro_s':G.MOR?'intro_m':'intro',()=>enterGame(false));}});
-function openChar(edit){show('charSel',1);held.open(edit&&G.P&&G.P.look||null,edit);}
+ done(look,edit){if(edit){show('charSel',0);G.P.look=look;AKName.setzen();G.save();toast('Aussehen gespeichert','#ffd54a');return;}
+  AKName.vorStart(()=>{show('charSel',0);show('menu',0);G.wipe();G.newGame(pickDiff);G.P.look=look;AKName.setzen();G.save();cutscene(G.SAH?'intro_s':G.MOR?'intro_m':'intro',()=>enterGame(false));});}});
+function openChar(edit){show('charSel',1);if(!edit)filmLade(G.SAH?'intro_s':G.MOR?'intro_m':'intro');held.open(edit&&G.P&&G.P.look||null,edit);AKName.oeffnen($('charSel'),edit);}
 $('pLook').addEventListener('click',()=>{pauseOpen=false;show('pause',0);openChar(true);});
-function enterGame(cont){perfGrace=8;fogLoad();{const w=G.settings.win;if(w==='full'||w==='borderless')applyWin(w,1);}state='game';$('hud').style.display='block';show('menu',0);applyMode();G.invDirty=true;G.S=G.calc();
+function enterGame(cont){if(film)film.ende();perfGrace=8;fogLoad();{const w=G.settings.win;if(w==='full'||w==='borderless')applyWin(w,1);}state='game';$('hud').style.display='block';show('menu',0);applyMode();G.invDirty=true;G.S=G.calc();
  if(cont)toast(`Willkommen zurück! ${G.chapter()}`,'#ffd54a',true);else if(G.P.main===0)toast('📜 Folge dem goldenen ★ im Kompass zu Heilerin Mara','#ffd54a',true);}
 ui.cutscene=(id)=>{G.save();cutscene(id,()=>enterGame(true));};
 // ===================== Zwischensequenzen =====================
@@ -442,7 +444,9 @@ const CUTS={intro_m:[['seals','Eldmar. Drei Siegel hielten die alten Mächte des
  ['gates','In jener Nacht öffneten sich die Tore Valhallas für dich. Doch du bliebst. Solange Eldmar dich braucht, braucht es seinen Ritter.'],
  ['dawn','Ende der Hauptgeschichte. Du kannst weiterspielen, Bosse jagen, mythische Beute finden und deine Verbündeten besuchen.']]};
 let cs=null;
-function cutscene(id,cb){state='cutscene';show('menu',0);$('hud').style.display='none';c3d.style.display='none';closeDialog();closeChat();cs={list:CUTS[id],i:0,t:0,chars:0,hold:0,cb,shown:''};show('cs',1);}
+// Gerechnete Filmbilder (filmbild.js). In der 2D-Ansicht und ohne die Bilder bleiben die gemalten Szenen.
+const film=window.AKFILM?window.AKFILM(G):null,filmAn=()=>!!film&&G.settings.mode!=='2d',filmLade=id=>{if(filmAn()&&CUTS[id])film.lade([...new Set(CUTS[id].map(c=>c[0]))]);};
+function cutscene(id,cb){filmLade(id);state='cutscene';show('menu',0);$('hud').style.display='none';c3d.style.display='none';closeDialog();closeChat();cs={list:CUTS[id].map(([b,t])=>[b,G.nameStellen(t)]),i:0,t:0,chars:0,hold:0,cb,shown:''};show('cs',1);}
 function csNext(){cs.i++;cs.t=0;cs.chars=0;cs.hold=0;if(cs.i>=cs.list.length)csEnd();}
 function csEnd(){if(!cs)return;const cb=cs.cb;cs=null;show('cs',0);$('csText').textContent='';cb&&cb();}
 $('cs').addEventListener('click',e=>{if(!cs||e.target.id==='csSkip')return;const txt=cs.list[cs.i][1];if(cs.chars<txt.length)cs.chars=txt.length;else csNext();});
@@ -609,7 +613,12 @@ const SCN={
   knight(g,w*.38,h*.92,m/300,{up:true,col:'#0a0a12',t,rim:'rgba(255,240,200,.9)',blade:'rgba(255,255,230,.9)'});lady(g,w*.48,h*.92,m/330,'#1a0a22',{t,gold:'#d8b030'});post(g,w,h,t,.3);},
  gates(g,w,h,t){SCN.valhalla(g,w,h,99);const m=Math.min(w,h),gw=m*.5,gy=h*.2,gh=h*.45,o=Math.min(1,t/4);g.fillStyle='rgba(255,255,240,1)';g.fillRect(w/2-gw/2*o,gy,gw*o,gh);glow(g,w/2,gy+gh/2,m*.6*o,'255,250,220',.5*o);}};
 window.__SCN=SCN;
-function drawCS(dt){cs.t+=dt;const [scn,text]=cs.list[cs.i];ctx.setTransform(DPR,0,0,DPR,0,0);SCN[scn](ctx,VW,VH,cs.t);
+// Titelbild: Filmbild, sobald es geladen ist (weich eingeblendet), bis dahin die gemalte Landschaft
+let filmT=0;function drawMenu(dt){const an=filmAn();if(an)film.lade(['menu']);const da=an&&film.bereit('menu');filmT=da?filmT+dt:0;if(!da||filmT<1)SCN.menu(ctx,VW,VH,mt);if(da){ctx.globalAlpha=Math.min(1,filmT);film.zeichne(ctx,VW,VH,DPR,'menu',filmT,45);ctx.globalAlpha=1;}}
+function drawCS(dt){const [scn,text]=cs.list[cs.i];ctx.setTransform(DPR,0,0,DPR,0,0);
+ // Beim ersten Bild einer Szene entscheiden: Filmbild, sonst nach kurzem Warten auf das Laden die gemalte Szene
+ if(cs.art!==cs.i){const w=filmAn()&&!film.fehlt(scn)&&!film.bereit(scn);cs.wart=(cs.wart||0)+dt;if(w&&cs.wart<6){ctx.fillStyle='#000';ctx.fillRect(0,0,VW,VH);return;}cs.art=cs.i;cs.wart=0;cs.film=filmAn()&&film.bereit(scn);}
+ cs.t+=dt;if(!(cs.film&&film.zeichne(ctx,VW,VH,DPR,scn,cs.t,text.length/24+5)))SCN[scn](ctx,VW,VH,cs.t);
  const bar=VH*.07;ctx.fillStyle='#000';ctx.fillRect(0,0,VW,bar);ctx.fillRect(0,VH-bar,VW,bar);
  if(cs.t<.8){ctx.fillStyle=`rgba(0,0,0,${1-cs.t/.8})`;ctx.fillRect(0,0,VW,VH);}
  cs.chars+=dt*24;const s=text.slice(0,Math.floor(cs.chars));if(s!==cs.shown){cs.shown=s;$('csText').textContent=s;}
@@ -645,7 +654,7 @@ function fogRebuild(P){const R=(x,y,r)=>fogReveal(x,y,r);
  if(P.met)for(const t of G.TOWNS)if(G.NPCS.some(n=>P.met[n.id]&&n.town===t.id))R(t.x,t.y,t.r+6);
  const bs=P.bossSeen||{};for(const b of G.BUILD){if(!b.wild||!b.room)continue;const id=b.id;if(bs['d_'+id])R(b.door.tx,b.door.ty,10);}
 try{const rooms={hut:'hut',wolf:'wolfden',ash:'cellar',nest:'banditcave',turm:'wtower',grotte:'grotto',zwerg:'dwarf',n3:'mistgate'};for(const k in rooms)if(G.pastStep&&G.pastStep(k)){const b=G.BUILD.find(q=>q.id===rooms[k]);if(b)R(b.door.tx,b.door.ty,12);}}catch(e){}
- if(P.ptrees)for(const k in P.ptrees)R(Math.floor(k/2048),k%2048,4);if(P.chopped)for(const k in P.chopped)R(Math.floor(k/2048),k%2048,4);
+ if(P.ptrees)for(const k in P.ptrees)R(Math.floor(k/2048),k%2048,4);if(P.chopped)for(const k in P.chopped)R(Math.floor(k/2048),k%2048,4);if(P.mined)for(const k in P.mined)R(Math.floor(k/2048),k%2048,4);
  if(G.farm)for(const f of G.farm.values())R(f.tx,f.ty,4);}
 function fogStore(){const by=new Uint8Array(Math.ceil(fog.length/8));for(let i=0;i<fog.length;i++)if(fog[i])by[i>>3]|=1<<(i&7);let s='';for(let i=0;i<by.length;i++)s+=String.fromCharCode(by[i]);G.P.fog=btoa(s);}
 function fogReveal(tx,ty,r){const c0=Math.floor((tx-r)/FG),c1=Math.floor((tx+r)/FG),r0=Math.floor((ty-r)/FG),r1=Math.floor((ty+r)/FG);for(let cy=Math.max(0,r0);cy<=Math.min(FH-1,r1);cy++)for(let cx=Math.max(0,c0);cx<=Math.min(FW-1,c1);cx++){const dx=(cx+.5)*FG-tx,dy=(cy+.5)*FG-ty;if(dx*dx+dy*dy<=r*r&&!fog[cy*FW+cx]){fog[cy*FW+cx]=1;fogDirty=true;}}}
@@ -898,7 +907,7 @@ let fpsAcc=0;function loop(now){{const lim=+(G.settings.fps||60);if(lim>0&&last)
   stepT-=dt;const P=G.P;if(P.moving&&!P.dead&&!G.paused()&&stepT<=0){stepT=P.dodgeT>0?.12:.31*140/((G.S&&G.S.speed)||140);const tt=G.tileAt(Math.floor(P.x/TILE),Math.floor(P.y/TILE));const T_=G.T;const surf=G.room?(tt===T_.STONEF||G.room.floor===T_.STONEF?'hard':'wood'):[T_.COBBLE,T_.PATH,T_.ASH,T_.DIRT].includes(tt)?'hard':[T_.SWAMP,T_.SAND].includes(tt)?'wet':'soft';G.sfx&&G.sfx('step',{surf});}
   moodT-=dt;if(moodT<=0&&G.setMood){moodT=1;const nb=G.mons.some(m=>m.boss&&!m.dead&&Math.hypot(m.x-P.x,m.y-P.y)<520);const b=G.biome(Math.floor(P.x/TILE),Math.floor(P.y/TILE));const tw=G.townAt&&G.townAt(Math.floor(P.x/TILE),Math.floor(P.y/TILE));G.setMood(nb?'boss':G.room?(G.room.dungeon?'dungeon':'house'):(b==='village'||(tw&&tw.id!=='glut'))?(tw&&tw.id==='frost'?'frost':tw&&tw.id==='sand'?'desert':tw&&tw.id==='nebel'?'mist':'village'):(b==='winter'||b==='peaks')?'frost':(b==='meadow'||b==='forest')?'wild':b==='ash'||tw?'ash':b==='desert'?'desert':b==='mist'?'mist':b==='dark'?'shadow':b==='waste'?'waste':'dark');}
   drawOverlay();try{fogTick(dt);}catch(e){}hudT-=dt;if(hudT<=0){hudT=.1;try{hud();}catch(e){if(!ui._hudErr){ui._hudErr=1;console.error('HUD',e);}}}saveT-=dt;if(saveT<=0){saveT=+G.settings.autosave||10;if(!G.P.dead)idleSave();}}
- else if(state==='menu'){if(G.setMood)G.setMood('menu');mt+=dt;ctx.setTransform(DPR,0,0,DPR,0,0);SCN.menu(ctx,VW,VH,mt);}
+ else if(state==='menu'){if(G.setMood)G.setMood('menu');mt+=dt;ctx.setTransform(DPR,0,0,DPR,0,0);drawMenu(dt);}
  else if(state==='cutscene'&&cs)drawCS(dt);
  if($('charSel').classList.contains('show'))held.tick(dt);
  }catch(err){console.error(err);}
@@ -1034,7 +1043,7 @@ ui.openBoard=function(){const P=G.P;G.guildBoard();const W=ov22('📋 Auftragsbr
  render();};
 ui.openMail=function(){const W=ov22('✉ Dein Briefkasten',480);let cur=null;const esc=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));const WD=['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag'];const ds=d=>WD[d%7]+', Tag '+(d+1);
  const render=()=>{const L=G.mailList();if(cur){const m=L.find(x=>x.id===cur);if(!m){cur=null;return render();}G.mailRead(m.id);
-   W.body.innerHTML=`<div class="mlL"><div class="mlH"><b>${esc(m.f)}</b><span>${ds(m.d)}</span></div><div class="mlS">${esc(m.s)}</div><div class="mlT">${esc(m.t)}</div>${m.g?`<div class="mlG">${m.gc?'Beilage angenommen: ':'Beilage: '}<b>${esc(G.mailGiftName(m))}</b>${m.gc?'':' <button class="btn" data-a="claim">Annehmen</button>'}</div>`:''}</div><div class="mlB"><button class="btn" data-a="back">Zurück</button><button class="btn" data-a="del">Löschen</button></div>`;}
+   W.body.innerHTML=`<div class="mlL"><div class="mlH"><b>${esc(m.f)}</b><span>${ds(m.d)}</span></div>${G.heldName()?`<div class="mlA">An ${esc(G.heldName())}</div>`:''}<div class="mlS">${esc(m.s)}</div><div class="mlT">${esc(m.t)}</div>${m.g?`<div class="mlG">${m.gc?'Beilage angenommen: ':'Beilage: '}<b>${esc(G.mailGiftName(m))}</b>${m.gc?'':' <button class="btn" data-a="claim">Annehmen</button>'}</div>`:''}</div><div class="mlB"><button class="btn" data-a="back">Zurück</button><button class="btn" data-a="del">Löschen</button></div>`;}
   else{W.body.innerHTML=L.length?`<div class="mlList">${L.map(m=>`<div class="mlR${m.r?'':' un'}" data-id="${m.id}"><i class="mlDot"></i><div class="mlRt"><div class="mlRf">${esc(m.f.split(' · ')[0])}<span>${ds(m.d)}</span></div><div class="mlRs">${esc(m.s)}${m.g&&!m.gc?' <em>+ Beilage</em>':''}</div></div></div>`).join('')}</div><div class="mlB"><button class="btn" data-a="delr">Gelesene löschen</button></div>`:'<div class="mlE">Dein Briefkasten ist leer. Schau später wieder vorbei.</div>';}
   ui.hudDirty=true;};
  W.body.onclick=e=>{const a=e.target.closest('[data-a]'),r=e.target.closest('.mlR');if(a){const k=a.dataset.a;if(k==='back')cur=null;else if(k==='del'){G.mailDel(cur);cur=null;}else if(k==='claim'){G.mailClaim(cur);G.save&&G.save();}else if(k==='delr')G.mailDelRead();render();return;}if(r){cur=+r.dataset.id;render();}};render();};

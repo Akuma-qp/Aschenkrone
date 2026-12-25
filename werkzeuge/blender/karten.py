@@ -111,6 +111,47 @@ elif K=='schilf':
         stick([.25+(x-.25)*.5,0,-.5],[x,0,h],.0035,.0025,[.55,.62,.38]);e0=rng.uniform(0,6)
         for k in range(13):e=e0+k/13*6.283;leaf([x,-.01,h],[math.cos(e),-.35,math.sin(e)*.75],[0,-1,.35],.058,.026,np.array([.95,.95,.95])*rng.uniform(.88,1.03),'x',.2)
         pebble([x,-.03,h],.016,[.86,.66,.16])
+elif K=='palme':   # Dattelpalmwedel, hochkant: Mittelrippe mit gefalteten Fiedern
+    res=(256,1024);br=np.array([.66,.60,.36])
+    for i in range(24):
+        t=i/24;u=(i+1)/24;stick([0,0,-.495+.95*t],[0,0,-.495+.95*u],.0085*(1-t*.75),.0085*(1-u*.75),br,6)
+    for i in range(74):
+        t=.13+.86*i/73;z=-.495+.95*t;L=.112*min(1,(t-.06)*4.5)**.6*(1-max(0,t-.80)*1.6)
+        for sd in(-1,1):
+            an=1.05-.55*t+rng.normal(0,.05);c=G(.06)*(.80+.3*t)
+            for ww,f in((.0125,.92),):leaf([0,rng.normal(0,.006),z],[sd*math.sin(an),rng.normal(-.1,.12),math.cos(an)],[0,-1,rng.normal(.2,.25)],L*rng.uniform(.9,1.1),ww,c,'x',rng.uniform(.05,.22))
+elif K=='akazie':   # doppelt gefiederte Blättchen an feinen Zweigen mit Dornen
+    br=np.array([.42,.35,.27])
+    def fieder(p,d,L):
+        d=np.array(d,float);d/=np.linalg.norm(d);n=11;p=np.array(p,float)
+        stick(p,p+d*L,.0016,.0008,br,3)
+        for i in range(n):
+            q=p+d*L*(i+.6)/n
+            for sd in(-1,1):an=sd*1.15;e=[d[0]*math.cos(an)-d[2]*math.sin(an),rng.normal(-.2,.3),d[0]*math.sin(an)+d[2]*math.cos(an)];leaf(q,e,[rng.normal(0,.4),-1,rng.normal(.2,.4)],.017,.0095,G(.08),'x',.05)
+    def zw(a,d,L,lv):
+        p=np.array(a,float);d=np.array(d,float);n=7
+        for i in range(n):
+            q=p+d*L/n;stick(p,q,.0075*(1-i/n*.7)/(lv*1.4+1),.0075*(1-(i+1)/n*.7)/(lv*1.4+1),br);d=d+rng.normal(0,.10,3)*[1,.5,1];d/=np.linalg.norm(d)
+            for k in range(6):an=rng.uniform(-1.6,1.6);fieder(p+(q-p)*rng.random(),[d[0]*math.cos(an)-d[2]*math.sin(an),rng.normal(0,.3),d[0]*math.sin(an)+d[2]*math.cos(an)],rng.uniform(.05,.085))
+            if lv<1 and i>0:
+                for sd in(-1,1):an=sd*rng.uniform(.6,1.0);zw(q,[d[0]*math.cos(an)-d[2]*math.sin(an),rng.normal(0,.2),d[0]*math.sin(an)+d[2]*math.cos(an)],L*.42*(1-i/n*.5),1)
+            p=q
+    zw([0,0,-.49],[.02,0,1],.86,0);zw([0,0,-.44],[-.6,0,.75],.52,0);zw([0,0,-.44],[.6,0,.75],.52,0)
+elif K=='salbei':   # Wüstenstrauch: viele Ruten, kleine graugrüne Blätter
+    br=np.array([.50,.44,.36])
+    for i in range(46):
+        p=np.array([rng.normal(0,.05),rng.normal(0,.05),-.495]);a=rng.normal(0,.50);d=np.array([math.sin(a),rng.normal(0,.3),math.cos(a)]);L=rng.uniform(.45,.92)*(1-abs(a)*.16);n=9
+        for j in range(n):
+            q=p+d*L/n;stick(p,q,.0042*(1-j/n*.75),.0042*(1-(j+1)/n*.75),br*rng.uniform(.8,1.1),4);d=d+rng.normal(0,.10,3)*[1,.5,1];d/=np.linalg.norm(d)
+            if j>2:
+                for k in range(7):e=rng.normal(0,1,3)+d*.9;leaf(p+(q-p)*rng.random(),e/np.linalg.norm(e),[rng.normal(0,.5),-1,.3],rng.uniform(.020,.034),.0115,np.array([.62,.65,.54])*rng.uniform(.82,1.15),'x',.15)
+            p=q
+elif K=='duerr':   # trockenes Wüstengras, strohfarben
+    for i in range(150):
+        x=rng.normal(0,.07);L=rng.uniform(.4,.95);a=rng.choice([0,math.pi])+rng.normal(0,.6);c=np.array([.80,.70,.48])*rng.uniform(.75,1.12);blade([x,rng.normal(0,.05),-.5],[math.cos(a),math.sin(a),0],L,.0085,rng.uniform(.15,.95),c*.62,c)
+    for i in range(12):
+        x=rng.normal(0,.05);t=np.array([x+rng.normal(0,.20),0,rng.uniform(.18,.44)]);stick([x,0,-.5],t,.0030,.0018,[.78,.68,.46],4)
+        for k in range(20):q=t-np.array([(t[0]-x)*.012*k,0,k*.0085]);e=rng.normal(0,.02,3);leaf(q,[e[0],e[1],.03],[0,-1,0],.030,.009,[.86,.76,.54],'x',0)
 n=len(V);o=mesh('k',V,F);a=o.data.color_attributes.new('vc','FLOAT_COLOR','POINT');c=np.clip(np.array(C),0,1);lin=np.where(c<=.04045,c/12.92,((c+.055)/1.055)**2.4);a.data.foreach_set('color',np.c_[lin,np.ones(n)].astype(np.float32).ravel())
 m=bpy.data.materials.new('m');m.use_nodes=True;b=m.node_tree.nodes['Principled BSDF'];q=m.node_tree.nodes.new('ShaderNodeAttribute');q.attribute_name='vc';m.node_tree.links.new(q.outputs['Color'],b.inputs['Base Color']);b.inputs['Roughness'].default_value=1;b.inputs['Specular IOR Level'].default_value=0;o.data.materials.append(m)
 sc.world=bpy.data.worlds.new('w');sc.world.use_nodes=True;sc.world.node_tree.nodes['Background'].inputs[0].default_value=(1,1,1,1)

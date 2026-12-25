@@ -928,6 +928,27 @@ def modelle(R, N, M, K):
     geraet('hoe', NA.rake, (0, -.54, 0), (.27, .50, .36))
     geraet('torch', NA.torch, (0, -.30, 0), (.23, .30, .23), weg=('ring',))
     geraet('lute', SY.lute, (0, .55 * .19, -.24 * .19), .19, (0, 0, 0))
+    # ================================================================ Werkzeuge zum Abbauen, eigene Datei rs_werkzeug
+    def werkzeug(name, fn, eisen, loc, s):
+        def bau():
+            icon(fn, 'chest', loc, s, type('Lose', (), {'group': staticmethod(R.group)}), (180, 0, 0))
+            for m in bpy.data.materials:
+                if m.name.startswith(eisen):
+                    m.name = 'm1_' + m.name
+        T['werkzeug/' + name] = bau
+
+    def mit(fn):                                 # Drehung des Icons weglassen
+        def f():
+            alt = R.group
+            R.group = lambda ob, *a, **k: alt(ob, (0, 0, 0), (0, 0, 0), 1)
+            try:
+                fn()
+            finally:
+                R.group = alt
+        return f
+    import bergbau as BB
+    werkzeug('axt', mit(R.axe), 'axteisen', (0, -.20, 0), .27)
+    werkzeug('spitzhacke', lambda: R.group(BB.spitzhacke(), (0, 0, 0), (0, 0, 0), 1), 'hackeneisen', (0, -.26, 0), .30)
 
     # ================================================================ Krone
     def krone():
@@ -962,6 +983,8 @@ def modelle(R, N, M, K):
         k = grid('kragen', lambda u, v: (.098 * math.cos(-PI / 2 + (u - .5) * 4.6) * (1 + .16 * math.sin(v * PI)), .612 + .066 * v, .006 + .095 * math.sin(-PI / 2 + (u - .5) * 4.6) * (1 + .22 * math.sin(v * PI))), 20, 5, m, raw=True)
         kn(solid(k, .008, 1), {'chest': .6, 'neck': .4})
     T['umhang/cape'] = umhang
+    import dorf3d
+    dorf3d.teile(T, dict(R=R, RU=RU, K=K, kn=kn, V=V, fell=fell, grid=grid, tube=tube, solid=solid, rivet=rivet, ip=ip, box=box, huelle=huelle, schale=schale, arm=arm))
     return T
 
 
