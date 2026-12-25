@@ -8,9 +8,13 @@ R.toScreen=(x,y)=>({x:(x-camX)*Z,y:(y-camY)*Z});
 function relief(g,tx,ty,px,py){const a=G.hgt(tx,ty),b=G.hgt(tx+1,ty+1),s=(a-b)*.45;if(s>0.01){g.fillStyle=`rgba(255,250,220,${Math.min(.28,s)})`;g.fillRect(px,py,TILE,TILE);}else if(s<-0.01){g.fillStyle=`rgba(0,0,20,${Math.min(.32,-s)})`;g.fillRect(px,py,TILE,TILE);}}
 const vnz=(x,y,sd)=>{const x0=Math.floor(x),y0=Math.floor(y),fx=x-x0,fy=y-y0,sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy);const a=h2(x0,y0,sd),b=h2(x0+1,y0,sd),c=h2(x0,y0+1,sd),d=h2(x0+1,y0+1,sd);return a+(b-a)*sx+(c-a)*sy+(a-b-c+d)*sx*sy;};
 function crack(g,tx,ty,px,py,col,p){if(h2(tx,ty,150)>p)return;g.strokeStyle=col;g.lineWidth=1;g.beginPath();let x=px+4+h2(tx,ty,151)*24,y=py+4+h2(tx,ty,152)*24;g.moveTo(x,y);for(let i=0;i<3;i++){x+=(h2(tx,ty,153+i)-.5)*14;y+=(h2(tx,ty,156+i)-.5)*14;g.lineTo(Math.max(px+1,Math.min(px+31,x)),Math.max(py+1,Math.min(py+31,y)));}g.stroke();}
-function patch(g,tx,ty,px,py,green){for(let j=0;j<8;j++)for(let i=0;i<8;i++){const x=tx+i/8+.0625,y=ty+j/8+.0625;const n=vnz(x*.45,y*.45,301),m=vnz(x*1.3,y*1.3,302);let k=(n-.5)*.26+(m-.5)*.12+(h2(tx*8+i,ty*8+j,305)-.5)*.05;
- if(green){const yl=Math.max(0,vnz(x*.28,y*.28,303)-.6)*1.5;if(yl>0.02){g.fillStyle=`rgba(190,165,60,${Math.min(.2,yl*.45)})`;g.fillRect(px+i*4,py+j*4,4,4);}}
- g.fillStyle=k>0?`rgba(255,248,220,${k*.5})`:`rgba(10,20,0,${-k*.7})`;g.fillRect(px+i*4,py+j*4,4,4);}}
+// Körnung eines Feldes: 8x8 Punkte, einmal gerechnet und als kleines Bild vergrößert aufgelegt
+const PC=document.createElement('canvas');PC.width=PC.height=8;const PG=PC.getContext('2d',{willReadFrequently:true}),PI=PG.createImageData(8,8);
+function patch(g,tx,ty,px,py,green){const D=PI.data;for(let j=0;j<8;j++)for(let i=0;i<8;i++){const x=tx+i/8+.0625,y=ty+j/8+.0625;const n=vnz(x*.45,y*.45,301),m=vnz(x*1.3,y*1.3,302);const k=(n-.5)*.26+(m-.5)*.12+(h2(tx*8+i,ty*8+j,305)-.5)*.05;
+  // erst Gelb (a1), darüber hell oder dunkel (a2), zu einer Farbe zusammengefasst
+  let a1=0;if(green){const yl=Math.max(0,vnz(x*.28,y*.28,303)-.6)*1.5;if(yl>.02)a1=Math.min(.2,yl*.45);}const h=k>0,a2=h?k*.5:-k*.7,b1=a1*(1-a2),a=a2+b1,o=(j*8+i)*4;if(a<=0){D[o+3]=0;continue;}
+  D[o]=((h?255:10)*a2+190*b1)/a;D[o+1]=((h?248:20)*a2+165*b1)/a;D[o+2]=((h?220:0)*a2+60*b1)/a;D[o+3]=a*255;}
+ PG.putImageData(PI,0,0);const s=g.imageSmoothingEnabled;g.imageSmoothingEnabled=false;g.drawImage(PC,px,py,TILE,TILE);g.imageSmoothingEnabled=s;}
 function tufts(g,tx,ty,px,py,col){const n=3+Math.floor(h2(tx,ty,230)*3);for(let k=0;k<n;k++){const x=px+3+h2(tx,ty,200+k)*25,y=py+6+h2(tx,ty,210+k)*23;g.fillStyle=shade(col,-28);g.fillRect(x,y-3,1.5,4);g.fillRect(x+2,y-4,1.5,5);g.fillRect(x+4,y-2,1.5,3);g.fillStyle=shade(col,22);g.fillRect(x+2,y-5,1.5,2);g.fillRect(x,y-4,1.5,1.5);}}
 // v21: verschiedene Baumarten (Eiche, Birke, Kiefer, Weide, Ahorn, Kirsche, Riese, dunkle Tanne, dürrer Baum)
 const TREECOL={beech:[70,124,44],linden:[62,116,46],alder:[40,78,36],oak:[54,108,40],giant:[44,96,34],birch:[110,160,60],maple:[196,96,34],cherry:[240,168,190],dark:[40,58,46],dry:[96,98,58],willow:[70,112,58]};
@@ -51,7 +55,7 @@ function drawDeco(g,tx,ty,px,py,v){const b=G.biome(tx,ty),dk=b==='dark'||b==='mi
   if(v===2){g.strokeStyle=gc(60,46,30,1);g.lineWidth=1;for(let i=0;i<4;i++){const x=cx-10+i*7;g.beginPath();g.moveTo(x,cy+4);g.lineTo(x+(i%2?4:-4),cy-8);g.stroke();}}
   else if(G.berryAt&&G.berryAt(tx,ty)===2){for(let i=0;i<8;i++){const a=h2(tx,ty,490+i)*6.283,rr=(4+h2(tx,ty,495+i)*7)*S;const x=cx+Math.cos(a)*rr,y=cy-8*S+Math.sin(a)*rr*.6;g.fillStyle=i%3?'#d8304a':'#9a1a32';g.beginPath();g.arc(x,y,1.7,0,7);g.fill();g.fillStyle='rgba(255,220,220,.7)';g.fillRect(x-.8,y-.9,.8,.8);}}return;}
  if(v===4){const cols=['#f8c818','#e8281e','#9a7ae0','#f05a8a','#ffffff','#3a6ae8'],c=cols[Math.floor(h2(tx,ty,500)*cols.length)];for(let i=0;i<3;i++){const x=px+7+i*9+h2(tx,ty,510+i)*3,y=py+26,hh=12+h2(tx,ty,520+i)*8;g.strokeStyle='#4a8a3a';g.lineWidth=2;g.beginPath();g.moveTo(x,y);g.lineTo(x,y-hh);g.stroke();g.fillStyle='#4a8a3a';g.beginPath();g.ellipse(x+3,y-hh*.45,3.5,1.6,.5,0,7);g.fill();g.fillStyle=c;for(let k=0;k<6;k++){const a=k/6*6.283;g.beginPath();g.ellipse(x+Math.cos(a)*3.2,y-hh+Math.sin(a)*3.2,2.6,1.7,a,0,7);g.fill();}g.fillStyle='#6a4a1a';g.beginPath();g.arc(x,y-hh,2,0,7);g.fill();}}}
-R.flush=()=>{chunks.clear();GMIX.clear();};R.dirtyTile=(tx,ty)=>{for(let y=ty-1;y<=ty+2;y++)for(let x=tx-1;x<=tx+2;x++)GMIX.delete(y*W+x);const cx=Math.floor(tx/CH),cy=Math.floor(ty/CH);for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const qx=Math.floor((tx+dx)/CH),qy=Math.floor((ty+dy)/CH);chunks.delete(qx+','+qy);}};
+R.flush=()=>{chunks.clear();alt.clear();arbeit=null;GMIX.clear();};R.dirtyTile=(tx,ty)=>{for(let y=ty-1;y<=ty+2;y++)for(let x=tx-1;x<=tx+2;x++)GMIX.delete(y*W+x);const cx=Math.floor(tx/CH),cy=Math.floor(ty/CH);for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const qx=Math.floor((tx+dx)/CH),qy=Math.floor((ty+dy)/CH);const k=qx+','+qy;if(chunks.has(k))alt.add(k);if(arbeit&&arbeit.k===k)arbeit=null;}};
 // Weiche Übergänge zwischen Bodenfarben: an jeder Feldecke gilt das Mittel der Felder ringsum, dazwischen wird in kleinen Pixeln gemischt
 const GMIX=new Map(),BODEN=new Set([T.GRASS,T.GRASS2,T.FLOWER,T.DGRASS,T.SWAMP]),GRAS2=new Set([...BODEN,T.TREE,T.MUSH,T.STUMP,T.DEAD]);// Bäume, Pilze und Stümpfe übernehmen die Farbe der Umgebung
 function cornerCol(x,y){const k=y*W+x;let v=GMIX.get(k);if(v!==undefined)return v;let r=0,q=0,b=0,n=0;for(let j=-2;j<2;j++)for(let i=-2;i<2;i++){const t=G.tileAt(x+i,y+j);if(!BODEN.has(t))continue;const c=hex2(t===T.DGRASS?GC.dark:t===T.SWAMP?GC.swamp:GC[G.biome(x+i,y+j)]);r+=c[0];q+=c[1];b+=c[2];n++;}
@@ -208,14 +212,23 @@ function drawAmbient2(vw2,vh2){const c=ctx,TT=G.time,x0=Math.floor(camX/TILE),y0
  if(L>.55){const im=puff2([0,0,0]),PX=1500,PY=1100;for(let i=0;i<4;i++){const wx=((i*430+TT*14-camX)%PX+PX)%PX-420,wy=((i*347-camY+TT*3)%PY+PY)%PY-280;c.globalAlpha=.13*(L-.55)/.45;c.drawImage(im,camX+wx,camY+wy,420,250);c.drawImage(im,camX+wx+130,camY+wy+50,330,190);}}
  else if(!G.SAH){for(let i=0;i<14;i++){const a=Math.sin(TT*1.5+i*2.3);if(a<0)continue;const wx=((i*97+Math.sin(TT*.4+i)*30-camX)%vw2+vw2)%vw2,wy=((i*61+Math.cos(TT*.5+i*2)*22-camY)%vh2+vh2)%vh2;c.globalAlpha=a*.85;c.drawImage(puff2([.8,1,.4]),camX+wx-7,camY+wy-7,14,14);c.fillStyle='#f4ffb0';c.fillRect(camX+wx-1,camY+wy-1,2,2);}}
  c.globalAlpha=1;}
-function getChunk(cx,cy){const k=cx+','+cy;let c=chunks.get(k);if(c){chunks.delete(k);chunks.set(k,c);return c;}c=document.createElement('canvas');c.width=c.height=Math.round(CH*TILE*CK);const g=c.getContext('2d');g.scale(CK,CK);for(let y=0;y<CH;y++)for(let x=0;x<CH;x++){const tx=cx*CH+x,ty=cy*CH+y;if(tx<W&&ty<H)drawTile(g,tx,ty,x*TILE,y*TILE);}
+// Ein Kachelbild malen, nach jeder Zeile ist eine Pause möglich (siehe vorausMalen)
+function* malen(cx,cy){const k=cx+','+cy,c=document.createElement('canvas');c.width=c.height=Math.round(CH*TILE*CK);const g=c.getContext('2d');g.scale(CK,CK);for(let y=0;y<CH;y++){yield;for(let x=0;x<CH;x++){const tx=cx*CH+x,ty=cy*CH+y;if(tx<W&&ty<H)drawTile(g,tx,ty,x*TILE,y*TILE);}}
  if(cx*CH>=G.WW){for(let y=-2;y<=CH;y++)for(let x=-2;x<=CH+1;x++){const tx=cx*CH+x,ty=cy*CH+y;if(tx>=G.WW&&ty>=0&&tx<W&&ty<H)drawRoomLight(g,tx,ty,x*TILE,y*TILE);}}
- else for(let y=0;y<CH;y++)for(let x=0;x<CH;x++){const tx=cx*CH+x,ty=cy*CH+y;if(tx<G.WW&&ty<H)drawEdges(g,tx,ty,x*TILE,y*TILE);}
+ else for(let y=0;y<CH;y++){yield;for(let x=0;x<CH;x++){const tx=cx*CH+x,ty=cy*CH+y;if(tx<G.WW&&ty<H)drawEdges(g,tx,ty,x*TILE,y*TILE);}}
  if(cx*CH<G.WW){g.fillStyle='rgba(8,18,10,.26)';for(let y=-1;y<=CH;y++)for(let x=-2;x<=CH;x++){const tx=cx*CH+x,ty=cy*CH+y;if(tx<0||ty<0||tx>=G.WW||ty>=H)continue;const t=G.map[ty*W+tx];const X=x*TILE,Y=y*TILE;
   if(t===T.TREE){g.beginPath();g.ellipse(X+30,Y+12,17,9,-.5,0,7);g.fill();}else if(t===T.ROCK){g.beginPath();g.ellipse(X+24,Y+16,10,6,-.5,0,7);g.fill();}else if(t===T.DEAD){g.beginPath();g.ellipse(X+25,Y+18,9,3,-.6,0,7);g.fill();}else if(t===T.CWALL||t===T.TOWER||t===T.FWALL){g.fillRect(X+TILE,Y-6,10,TILE);}else if(t===T.WALL){g.beginPath();g.ellipse(X+22,Y+26,12,4,0,0,7);g.fill();}}
-  for(let y=-1;y<=CH;y++)for(let x=-1;x<=CH;x++){const tx=cx*CH+x,ty=cy*CH+y;if(tx<0||ty<0||tx>=G.WW||ty>=H)continue;const dv=G.decoAt(tx,ty);if(dv)drawDeco(g,tx,ty,x*TILE,y*TILE,dv);}
-  for(let y=-1;y<=CH;y++)for(let x=-1;x<=CH;x++){const tx=cx*CH+x,ty=cy*CH+y;if(tx<0||ty<0||tx>=G.WW||ty>=H)continue;if(G.map[ty*W+tx]===T.TREE)drawTreeObj(g,tx,ty,x*TILE,y*TILE);}}
- chunks.set(k,c);if(chunks.size>(CK>1.5?(VW/VH>2?30:18):30))chunks.delete(chunks.keys().next().value);return c;}
+  yield;for(let y=-1;y<=CH;y++)for(let x=-1;x<=CH;x++){const tx=cx*CH+x,ty=cy*CH+y;if(tx<0||ty<0||tx>=G.WW||ty>=H)continue;const dv=G.decoAt(tx,ty);if(dv)drawDeco(g,tx,ty,x*TILE,y*TILE,dv);}
+  yield;for(let y=-1;y<=CH;y++)for(let x=-1;x<=CH;x++){const tx=cx*CH+x,ty=cy*CH+y;if(tx<0||ty<0||tx>=G.WW||ty>=H)continue;if(G.map[ty*W+tx]===T.TREE)drawTreeObj(g,tx,ty,x*TILE,y*TILE);}}
+ alt.delete(k);chunks.delete(k);chunks.set(k,c);while(chunks.size>(CK>1.5?(VW/VH>2?30:18):30))chunks.delete(chunks.keys().next().value);return c;}
+// Fertiges Kachelbild holen. alt = Bilder, in denen sich etwas geändert hat: Sie bleiben zu sehen, bis das neue fertig ist
+const alt=new Set();let arbeit=null;
+function getChunk(cx,cy){const k=cx+','+cy,c=chunks.get(k);if(c){chunks.delete(k);chunks.set(k,c);return c;}
+ const m=arbeit&&arbeit.k===k?arbeit.m:malen(cx,cy);if(arbeit&&arbeit.k===k)arbeit=null;let r;do r=m.next();while(!r.done);return r.value;}
+// Jedes Bild ein paar Millisekunden: erst Geändertes im Bild neu malen, dann das, was gleich am Rand auftaucht (x0..y1 = sichtbare Kachelbilder, rx, ry = dazu der Rand)
+function vorausMalen(x0,y0,x1,y1,rx0,ry0,rx1,ry1){const bis=performance.now()+3;do{if(!arbeit){let w=null,wd=1e9;for(let cy=ry0;cy<=ry1;cy++)for(let cx=rx0;cx<=rx1;cx++){if(cx<0||cy<0||cx*CH>=G.WW||cy*CH>=H)continue;const k=cx+','+cy,d=cx>=x0&&cx<=x1&&cy>=y0&&cy<=y1;if(chunks.has(k)&&!alt.has(k)){if(!d){const c=chunks.get(k);chunks.delete(k);chunks.set(k,c);}continue;}
+   const p=(d?0:1e3)+Math.hypot((cx+.5)*CH-G.P.x/TILE,(cy+.5)*CH-G.P.y/TILE);if(p<wd){wd=p;w=[k,cx,cy];}}if(!w)return;arbeit={k:w[0],m:malen(w[1],w[2])};alt.delete(w[0]);}
+  if(arbeit.m.next().done)arbeit=null;}while(performance.now()<bis);}
 
 // ---------- Figuren ----------
 // Neue Schnitte und Längen auf die Formen abbilden, die 2D und die einfache 3D-Figur zeichnen können
@@ -903,8 +916,8 @@ R.render=function(c,vw,vh,dpr){ctx=c;VW=vw;VH=vh;DPR=dpr;const P=G.P;R._fp=false
  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#111';ctx.fillRect(0,0,c.canvas.width,c.canvas.height);
  const zm={near:1.3,normal:1,far:.78}[G.settings.zoom]||1;Z=Math.max(.6,Math.min(1.7,Math.min(VW,VH)/(11.5*TILE)))*zm*(1+.1*(G.cpV||0)*(G.cpK||1));
  const vw2=VW/Z,vh2=VH/Z;if(G.room){camX=P.x-vw2/2;camY=P.y-vh2/2;}else{camX=Math.max(0,Math.min(G.WW*TILE-vw2,P.x-vw2/2));camY=Math.max(0,Math.min(H*TILE-vh2,P.y-vh2/2));}{const sk=G.shake||0;if(sk>.01){const a=sk*sk*16/Z;camX+=(Math.random()-.5)*a;camY+=(Math.random()-.5)*a;}}
- const sc=DPR*Z;const nk=Math.max(1,Math.min(2.5,Math.ceil(sc*2)/2));if(nk!==CK){CK=nk;chunks.clear();}ctx.setTransform(sc,0,0,sc,-Math.round(camX*sc),-Math.round(camY*sc));
- const CS=CH*TILE;if(G.room){const rm=G.room;ctx.save();ctx.beginPath();{const hb=rm.player?G.homeBand():[-1,rm.h];ctx.rect((rm.x0-1)*TILE,(rm.y0+hb[0])*TILE,(rm.w+2)*TILE,(hb[1]-hb[0]+1)*TILE);}ctx.clip();}for(let cy=Math.floor(camY/CS);cy<=Math.floor((camY+vh2)/CS);cy++)for(let cx=Math.floor(camX/CS);cx<=Math.floor((camX+vw2)/CS);cx++){if(cx<0||cy<0||cx*CH>=W||cy*CH>=H)continue;if((cx*CH>=G.WW)!==!!G.room)continue;ctx.drawImage(getChunk(cx,cy),cx*CS,cy*CS,CS,CS);}if(G.room)ctx.restore();
+ const sc=DPR*Z;const nk=Math.max(1,Math.min(2.5,Math.ceil(sc*2)/2));if(nk!==CK){CK=nk;chunks.clear();alt.clear();arbeit=null;}ctx.setTransform(sc,0,0,sc,-Math.round(camX*sc),-Math.round(camY*sc));
+ const CS=CH*TILE;if(G.room){const rm=G.room;ctx.save();ctx.beginPath();{const hb=rm.player?G.homeBand():[-1,rm.h];ctx.rect((rm.x0-1)*TILE,(rm.y0+hb[0])*TILE,(rm.w+2)*TILE,(hb[1]-hb[0]+1)*TILE);}ctx.clip();}for(let cy=Math.floor(camY/CS);cy<=Math.floor((camY+vh2)/CS);cy++)for(let cx=Math.floor(camX/CS);cx<=Math.floor((camX+vw2)/CS);cx++){if(cx<0||cy<0||cx*CH>=W||cy*CH>=H)continue;if((cx*CH>=G.WW)!==!!G.room)continue;if(G.room)alt.delete(cx+','+cy)&&chunks.delete(cx+','+cy);ctx.drawImage(getChunk(cx,cy),cx*CS,cy*CS,CS,CS);}if(G.room)ctx.restore();else{const f=v=>Math.floor(v/CS),r=6*TILE;vorausMalen(f(camX),f(camY),f(camX+vw2),f(camY+vh2),f(camX-r),f(camY-r),f(camX+vw2+r),f(camY+vh2+r));}
  const vis=(x,y,m)=>x>camX-m&&x<camX+vw2+m&&y>camY-m&&y<camY+vh2+m;
  // Siegel
  if(!G.flags.barrier&&vis(G.LAIR.x*TILE,G.LAIR.y*TILE,500)){for(let ty=G.LAIR.y-10;ty<=G.LAIR.y+10;ty++)for(let tx=G.LAIR.x-10;tx<=G.LAIR.x+10;tx++){if(G.tileAt(tx,ty)!==T.BARRIER)continue;const a=.35+Math.sin(G.time*3+tx*.7+ty*.5)*.15;ctx.fillStyle=`rgba(190,80,255,${a})`;ctx.fillRect(tx*TILE,ty*TILE,TILE,TILE);ctx.fillStyle=`rgba(255,200,255,${a*.6})`;ctx.fillRect(tx*TILE+12,ty*TILE+(G.time*30+tx*7)%32,3,8);}}
