@@ -1,6 +1,6 @@
 # Ausrüstung für die Figuren: gleiche Formen und Stoffe wie die Icons (tools/icons/ruestung.py), an Körper und Knochen angepasst.
 # Aufruf:  python3 ruestung3d.py bau mensch|frau ORDNER set/teil …    (je Teil eine .npz)
-#          python3 ruestung3d.py pack mensch|frau ORDNER              (je Set modelle/rs_<set>_m|f.bin + _f.webp + _n.webp)
+#          python3 ruestung3d.py pack mensch|frau ORDNER [set …]     (je Set modelle/rs_<set>_m|f.bin + _f.webp + _n.webp)
 # Maße wie im Körpermodell: Y oben, +Z vorn. Bereiche (Farbe im Spiel): 1 Stoff/Leder gefärbt, 2 fest, 3 Metall gefärbt, 6 Metall fest, 8 Fell, Federn und Steine ungefärbt.
 # Materialnamen bestimmen den Bereich: c1_ = 1, m1_ = 3, h8_ = 8, sonst 2 oder 6.
 import glob, json, math, os, struct, sys
@@ -872,6 +872,28 @@ def modelle(R, N, M, K):
     for k in ('feuer', 'frost', 'sturm', 'licht'):
         waffe('buch/tome' + {'feuer': 'fire', 'frost': 'frost', 'sturm': 'storm', 'licht': 'light'}[k], lambda k=k: A.tome(k), (0, -.05, 0), .19, natur=('stein',))
 
+    # ================================================================ Werkzeuge zum Abbauen, eigene Datei rs_werkzeug
+    def werkzeug(name, fn, eisen, loc, s):
+        def bau():
+            icon(fn, 'chest', loc, s, type('Lose', (), {'group': staticmethod(R.group)}), (180, 0, 0))
+            for m in bpy.data.materials:
+                if m.name.startswith(eisen):
+                    m.name = 'm1_' + m.name
+        T['werkzeug/' + name] = bau
+
+    def mit(fn):                                 # Drehung des Icons weglassen
+        def f():
+            alt = R.group
+            R.group = lambda ob, *a, **k: alt(ob, (0, 0, 0), (0, 0, 0), 1)
+            try:
+                fn()
+            finally:
+                R.group = alt
+        return f
+    import bergbau as BB
+    werkzeug('axt', mit(R.axe), 'axteisen', (0, -.20, 0), .27)
+    werkzeug('spitzhacke', lambda: R.group(BB.spitzhacke(), (0, 0, 0), (0, 0, 0), 1), 'hackeneisen', (0, -.26, 0), .30)
+
     # ================================================================ Krone
     def krone():
         L, S_ = (0, KOPF[1] + .100, KOPF[2] + .010), (.112, .098, .134)
@@ -1113,6 +1135,45 @@ def bau(wer, out, namen):
         print('fertig', wer, name, len(E), 'Punkte', len(tri), 'Dreiecke', E[:, :3].min(0).round(2), E[:, :3].max(0).round(2), flush=True)
 
 
+# Griffstärke der Waffen: (von, bis, Radius) entlang des Schafts. So dick, dass eine Hand ihn wirklich umschließt (siehe haende.py)
+GRIFF = {'waffe_sword': (-.075, .115, .0165), 'waffe_dagger': (-.065, .075, .0155), 'waffe_bow': (-.06, .06, .0165), 'waffe_longbow': (-.06, .06, .0165),
+         'gross_greatsword': (-.23, .17, .0175), 'gross_crossbow': (-.09, .05, .022), 'stange_axe': (-.50, .20, .0175), 'stange_halberd': (-.80, .37, .0170),
+         'stange_spear': (-.88, .37, .0170), 'stange_scythe': (-1.05, .11, .0170), 'wucht_mace': (-.42, .11, .0170), 'wucht_warhammer': (-.62, .17, .0185), 'wucht_flail': (-.36, .11, .0170)}
+
+
+def schlank(P, T, y0, y1, r1, rand=.05, rmax=.066):
+    """Schaft zwischen y0 und y1 auf Radius r1 bringen, zum Rand hin weich auslaufend"""
+    ys = np.linspace(y0 - rand, y1 + rand, 41)
+    q, mitte, f = P[T], [], []
+    for y in ys:
+        t = q[(q[..., 1].min(1) <= y) & (q[..., 1].max(1) >= y)]
+        s = []
+        for a, b in ((0, 1), (1, 2), (2, 0)):
+            A, B = t[:, a], t[:, b]
+            m = (A[:, 1] - y) * (B[:, 1] - y) < 0
+            w = ((y - A[m, 1]) / (B[m, 1] - A[m, 1]))[:, None]
+            s.append((A[m] + (B[m] - A[m]) * w)[:, [0, 2]])
+        s = np.concatenate(s) if s else np.zeros((0, 2))
+        s = s[np.hypot(*s.T) < rmax]
+        if len(s) < 4:
+            mitte.append((0, 0)), f.append(1)
+            continue
+        c = (s.min(0) + s.max(0)) / 2
+        mitte.append(c), f.append(min(1, r1 / np.hypot(*(s - c).T).max()))
+    f, mitte = np.array(f), np.array(mitte)
+    k = np.clip(np.minimum(ys - y0, y1 - ys) / rand + 1, 0, 1)
+    f = 1 - (1 - f) * k * k * (3 - 2 * k)
+    m = (P[:, 1] > ys[0]) & (P[:, 1] < ys[-1])
+    c = np.stack([np.interp(P[m, 1], ys, mitte[:, i]) for i in (0, 1)], 1)
+    d = P[m][:, [0, 2]] - c
+    # was weit außen liegt (Klinge, Parierstange, Sehne), bleibt wie es ist
+    a = np.clip((rmax + .02 - np.hypot(*d.T)) / .02, 0, 1)
+    g = 1 - (1 - np.interp(P[m, 1], ys, f)) * a
+    P = P.copy()
+    P[np.nonzero(m)[0][:, None], [0, 2]] = c + d * g[:, None]
+    return P
+
+
 def pack(wer, d, satz):
     """Ein Set (helm, chest, legs, boots oder cape) in eine Datei; Kantenlängen sind Zweierpotenzen"""
     from PIL import Image
@@ -1128,7 +1189,9 @@ def pack(wer, d, satz):
         x, y = i % sp * P, i // sp * P
         F[y:y + P, x:x + P] = np.array(Image.fromarray(z['f']).resize((P, P), Image.LANCZOS))
         Nn[y:y + P, x:x + P] = np.array(Image.fromarray(z['n']).resize((P, P), Image.LANCZOS))
-        v, W = z['v'], z['w']
+        v, W = z['v'].copy(), z['w']
+        if os.path.basename(f)[:-4] in GRIFF:
+            v[:, :3] = schlank(v[:, :3], z['t'].reshape(-1, 3), *GRIFF[os.path.basename(f)[:-4]])
         a = np.zeros(len(v), DT)
         a['p'], a['r'] = np.round(v[:, :3] / 2 * 32767), v[:, 12]
         a['n'][:, :3], a['t'][:, :3], a['t'][:, 3] = np.round(v[:, 3:6] * 127), np.round(v[:, 6:9] * 127), np.sign(v[:, 9]) * 127
@@ -1155,4 +1218,4 @@ def pack(wer, d, satz):
 
 
 if __name__ == '__main__':
-    bau(sys.argv[2], sys.argv[3], sys.argv[4:]) if sys.argv[1] == 'bau' else [pack(*sys.argv[2:4], q) for q in sorted({os.path.basename(f).split('_')[0] for f in glob.glob(os.path.join(sys.argv[3], '*.npz'))})]
+    bau(sys.argv[2], sys.argv[3], sys.argv[4:]) if sys.argv[1] == 'bau' else [pack(*sys.argv[2:4], q) for q in sys.argv[4:] or sorted({os.path.basename(f).split('_')[0] for f in glob.glob(os.path.join(sys.argv[3], '*.npz'))})]

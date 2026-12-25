@@ -1170,6 +1170,8 @@ if __name__ == '__main__':
     from symbole import SYMBOLE        # Menüs, Orte, Wetter, Casino
     from tiere import TIERE
     from moebel import MOEBEL, mask_scene  # Möbel und Dorf-Deko
+    from bergbau import BERGBAU, WELT  # Kohle, Erze, Barren, Schmelzofen
+    MOEBEL.update(WELT)
     ICONS.update(EQUIP)
     ICONS.update(RUEST)
     ICONS.update(NATUR)
@@ -1177,4 +1179,5 @@ if __name__ == '__main__':
     ICONS.update(SYMBOLE)
     ICONS.update(TIERE)
     ICONS.update(MOEBEL)
+    ICONS.update(BERGBAU)
     main()
