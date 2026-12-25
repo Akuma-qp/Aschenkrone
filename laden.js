@@ -48,7 +48,7 @@ async function start(){
  const urls=[...$('spiel').content.querySelectorAll('script[src]')].map(s=>s.getAttribute('src')),z=zaehler(),t0=performance.now();
  // Anteil des Holens am Start: gemessen, sonst geschätzt. Beim Reichswechsel ist der Start nur der kleinere Teil des Balkens.
  const ende=direkt?22:100,teil=ende*(alt&&alt.h>=0&&alt.c>0?Math.min(.85,Math.max(.3,alt.h/(alt.h+alt.c+alt.r))):.7);
- const uhr=setInterval(()=>{zeig(teil*z.da/z.alles,'Das Spiel wird geholt · '+mb(z.da)+' von '+mb(z.alles)+' MB');restzeit(z);},120);
+ const uhr=setInterval(()=>{zeig(teil*z.da/z.alles,'Das Spiel wird geladen · '+mb(z.da)+' von '+mb(z.alles)+' MB');restzeit(z);},120);
  const holen=async(u,p)=>{for(let v=0;;v++)try{const r=await fetch(u);if(!r.ok)throw new Error(r.status);await lesen(r,p);return;}catch(e){if(v>2)throw e;await warte(700*(v+1)*(v+1));}};
  try{await Promise.all(urls.map(u=>[u,z.neu(u)]).map(([u,p])=>holen(u,p)));}catch(e){clearInterval(uhr);console.error('Laden',e);fehler();return;}
  clearInterval(uhr);dauerT.textContent='';const t1=performance.now();
@@ -87,7 +87,7 @@ async function welt(o){
  if(inWelt)return;inWelt=true;const G=window.G;
  if(!direkt||!offen)auf(G.WORLD);const ab=stand,p=(k,t,s)=>zeig(ab+(100-ab)*k,t,s);
  try{const v=vorladen();let A=.05;   // Anteil, ab dem gebaut wird: sind die Modelle schon da, ist Bauen fast alles
-  if(v&&!v.fertig){A=.87;let weiter=false;const t0=performance.now(),g=v.z.alles,uhr=setInterval(()=>{const z=v.z;p(.85*z.da/z.alles,'Die Welt wird geholt · '+mb(z.da)+' von '+mb(z.alles)+' MB');const r=restzeit(z);
+  if(v&&!v.fertig){A=.87;let weiter=false;const t0=performance.now(),g=v.z.alles,uhr=setInterval(()=>{const z=v.z;p(.85*z.da/z.alles,'Die Welt wird geladen · '+mb(z.da)+' von '+mb(z.alles)+' MB');const r=restzeit(z);
     if(knopf.hidden&&performance.now()-t0>9000&&(r>8||!r)){knopf.textContent='Schon losspielen, der Rest lädt nach';knopf.hidden=false;knopf.onclick=()=>{weiter=true;};}},120);
    await Promise.race([v.p,(async()=>{while(!weiter)await warte(100);})()]);clearInterval(uhr);knopf.hidden=true;dauerT.textContent='';}
   p(A,'Gelände und Häuser werden gebaut');await bild();G.laedt=true;o.los();
@@ -98,6 +98,8 @@ async function welt(o){
  G.laedt=false;inWelt=false;zu();if(o.fertig)o.fertig();
 }
 window.AKLaden={start,welt,vorladen,
+ // wahr, solange der Bildschirm beim Betreten der Welt steht (die Apps fragen sonst mittendrin nach einem Neustart)
+ get laeuft(){return inWelt;},
  // f läuft, sobald die Modelle da sind (oder keine gebraucht werden), spätestens nach zwei Minuten
  danach(f){if(vor&&vor.fertig){f();return;}let e=0;const g=()=>{if(!e++)f();};fertigL.push(g);setTimeout(g,120000);}};
 if(direkt)szene(welt0||'aldmark');tipps(1);

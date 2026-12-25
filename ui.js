@@ -1188,5 +1188,5 @@ ui.openCasino=function(game){const P=G.P,T={roulette:'🎡 Roulette',slots:'🎰
 // v52: nach einem Weltwechsel (Neu laden) direkt dort weitermachen, wo der Spieler war
 setTimeout(()=>{let pd=null;try{pd=JSON.parse(sessionStorage.getItem('aschen_pend')||'null');sessionStorage.removeItem('aschen_pend');}catch(e){}if(!pd||!pd.a)return;if(pd.slot)G.setSlot(pd.slot);
  if(pd.a==='load'){if(G.load()){show('menu',0);show('slotSel',0);enterGame(true);}}else if(pd.a==='new'){G._pickRealm=pd.realm;show('menu',0);buildDiff();show('diffSel',1);}},60);
-window.__ui={enterGame,cutscene,get state(){return state;},applyMode,openChar,setLook:held.setLook};
+window.__ui={enterGame,cutscene,get state(){return window.AKLaden&&AKLaden.laeuft?'laden':state;},applyMode,openChar,setLook:held.setLook};
 })();

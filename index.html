@@ -218,7 +218,7 @@ body:not(.pc) #bRotL,body:not(.pc) #bRotR,body:not(.pc) #bTiltU,body:not(.pc) #b
 #boot{position:fixed;inset:0;z-index:9999;overflow:hidden;background:#1a1016;color:#f3e6cc;font:500 15px/1.4 'Alegreya Sans',Georgia,serif;transition:opacity .9s ease;touch-action:none}
 #boot.zu{opacity:0;pointer-events:none}#boot [hidden]{display:none}
 /* Bühne im Seitenverhältnis des Bildes, deckt immer den ganzen Schirm; im Hochformat schwenkt sie vom Helden zur Burg */
-#bootB{position:absolute;left:50%;top:50%;width:max(100vw,177.8vh);aspect-ratio:16/9;margin:0;transform:translate(min(-43%,-50vw),-50%);background:linear-gradient(#4a3d6e,#a87a86 42%,#8a5a44 60%,#2a1812)}
+#bootB{position:absolute;left:50%;top:50%;width:max(100vw,177.8vh);height:max(56.25vw,100vh);margin:0;transform:translate(min(-43%,-50vw),-50%);background:linear-gradient(#4a3d6e,#a87a86 42%,#8a5a44 60%,#2a1812)}
 #bootB div{position:absolute;background-size:100% 100%;will-change:transform}
 #bootG{inset:0;background-image:url(bilder/laden_grund.webp);animation:bzoom 40s ease-out both}
 #bootL{inset:0;background-image:url(bilder/laden_licht.webp);mix-blend-mode:screen;animation:bzoom 40s ease-out both,bflack 3.7s ease-in-out infinite}
@@ -255,7 +255,7 @@ body:not(.pc) #bRotL,body:not(.pc) #bRotR,body:not(.pc) #bTiltU,body:not(.pc) #b
 <div id="bootB"><div id="bootG"></div><div id="bootS"></div><div id="bootL"></div><div id="bootD"></div><div id="bootN"></div><div id="bootV"></div></div>
 <div id="bootFunken"></div>
 <div id="bootU"><h1 id="bootH">Aschenkrone</h1><h2 id="bootH2">Die Chroniken von Eldmar</h2>
-<div id="bootZ"><span id="bootT">Das Spiel wird geholt</span><span id="bootP">0 %</span></div><div id="bootW"><div id="bootF"></div></div><div id="bootR"></div>
+<div id="bootZ"><span id="bootT">Das Spiel wird geladen</span><span id="bootP">0 %</span></div><div id="bootW"><div id="bootF"></div></div><div id="bootR"></div>
 <div id="bootTip"></div><button id="bootK" hidden></button></div></div>
 <canvas id="c3d" class="full"></canvas>
 <canvas id="c2d" class="full"></canvas>
