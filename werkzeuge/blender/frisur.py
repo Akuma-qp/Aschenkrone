@@ -128,7 +128,7 @@ def tight(G,n=230,k=None,wd=.022):
 def skull(d,off=.006):d=U_(np.array(d,float));_,i=ht.query(C+d*.12);i=ht.query(C+d*np.linalg.norm(hs[i]-C))[1];return C+d*(np.linalg.norm(hs[i]-C)+off)
 NAP=skull([0,1,-.25]);HIGH=skull([0,.75,.65]);CROWN=skull([0,.25,1])
 BK=lambda z:[0,.135,z]
-short=lambda p:np.interp(p[2],[.74,.80,.86,.93],[.022,.038,.058,.060])
+short_=lambda p:np.interp(p[2],[.74,.80,.86,.93],[.022,.038,.058,.060])
 def rim(fl,L,wd,seg,lift,n=75,**k):
     a,e=elev(co);i=np.where((np.abs(e-hairline(a))<3.5)&(co[:,2]>.73))[0];i=rng.choice(i,min(n,len(i)),replace=False);grow(co[i],nm[i],fl,L,wd,seg,lift,**k)
 top=TC[:,2]>.865
@@ -144,11 +144,11 @@ def bun_():
 @st
 def messy():
     if FR:hang(.70,290,.0,.023,6,.005,.12,lift=.3)
-    else:P,N=samp(ON,380);grow(P,N,flow(.5),lambda p:short(p)*1.25,.019,4,.36,.3);rim(flow(.4),lambda p:short(p)*.9,.015,3,.3)
+    else:P,N=samp(ON,380);grow(P,N,flow(.5),lambda p:short_(p)*1.25,.019,4,.36,.3);rim(flow(.4),lambda p:short_(p)*.9,.015,3,.3)
 @st
 def curly():
     if FR:hang(.66,300,0,.020,12,.013,.085,.014,.22)
-    else:P,N=samp(ON,430);grow(P,N,flow(.6,.4),lambda p:short(p)*1.05,.015,7,.5,.1,curl=.007,cw=.024);rim(flow(.4),lambda p:short(p)*.7,.013,5,.4,curl=.005,cw=.02)
+    else:P,N=samp(ON,430);grow(P,N,flow(.6,.4),lambda p:short_(p)*1.05,.015,7,.5,.1,curl=.007,cw=.024);rim(flow(.4),lambda p:short_(p)*.7,.013,5,.4,curl=.005,cw=.02)
 @st
 def long():hang(.50 if FR else .60,320,seg=7)
 @st
@@ -159,6 +159,9 @@ def buzz():P,N=samp(ON,520);grow(P,N,back(.3),lambda p:.010,.015,1,.12)
 def undercut():
     P,N=samp(ON,240);grow(P,N,back(.3),lambda p:.008,.015,1,.12);k=ON&(TC[:,2]>.875)&(np.abs(TC[:,0])<.062);P,N=samp(k,240)
     f=part(.045 if not FR else .04,.1);grow(P,N,f,lambda p:.085 if not FR else .15,.022,6,.2,.8,.15,.006 if FR else 0)
+@st
+def short():
+    P,N=samp(ON,430);grow(P,N,flow(),short_,.019,4,.17);rim(flow(),lambda p:short_(p)*.8,.015,3,.22,90)
 @st
 def side():
     P,N=samp(ON&(TC[:,2]>.86),230);grow(P,N,part(.035,.08),lambda p:.082,.021,6,.14,.7,.2);P,N=samp(ON&(TC[:,2]<=.865),200);grow(P,N,back(.12),lambda p:np.interp(p[2],[.74,.86],[.02,.045]),.018,3,.10);rim(part(.035),lambda p:np.interp(p[2],[.74,.8,.87,.93],[.012,.022,.07,.08]),.015,4,.16)
@@ -192,11 +195,17 @@ def pixie():P,N=samp(ON,400);grow(P,N,part(.03,.14),lambda p:np.interp(p[2],[.74
 def spacebuns():
     global KC
     for s in(-1,1):KC=co[:,0]*s>0;g=skull([s*.72,.18,.85]);tight(g,120,TC[:,0]*s>-.003);bun(g-U_(g-C)*.004,g-C,.030,2.4,.0115)
-ALL=['long','wavy','tail','braid','twin','sidebraid','bun','crown','bob','pixie','curly','messy','shoulder','highpony','spacebuns','undercut','buzz'] if FR else ['side','messy','curly','long','tail','braid','bun','mohawk','undercut','topknot','shoulder','buzz']
+ALL=(['short'] if FR else [])+['long','wavy','tail','braid','twin','sidebraid','bun','crown','bob','pixie','curly','messy','shoulder','highpony','spacebuns','side','mohawk','topknot','undercut','buzz']
+# Schon gebaute Frisuren bleiben unverändert, neue werden hinten angehängt. ALLES=1 baut alle neu.
+F_=OUT+('frisur_f' if FR else 'frisur_m')+'.bin';ALT=None
+if os.path.exists(F_) and not os.environ.get('ALLES'):
+    b_=open(F_,'rb').read();n_=struct.unpack('<I',b_[4:8])[0];ALT=(json.loads(b_[8:8+n_]),b_[8+n_:])
+hat=lambda n:bool(ALT) and n in ALT[0]['r']
 KC=None
-for n in ALL:start(n);S[n]()
+for n in ALL:
+    if not hat(n):start(n);S[n]()
 # ---- Bärte
-if not FR:
+if not hat('b_full'):
     a,e=elev(TC);z=TC[:,2];x=np.abs(TC[:,0]);y=TC[:,1];FULL=(z<np.interp(a,[0,20,35,60,85],[.737,.737,.752,.785,.835]))&(z>np.interp(a,[0,40,90],[.700,.708,.75]))&(y<-.045)&(a<92);MU=(np.abs(z-(.7645-x*.25))<.0055)&(x<.036)&(y<-.10);CH=FULL&(x<.026);JAW=FULL&(z<np.interp(a,[0,30,60,85],[.722,.728,.765,.835]))
     dn=lambda s=1.1,nz=.16:(lambda p,n:np.array([np.sign(p[0])*s*(p[2]>.755),.04,-1.0])+rng.normal(0,nz,3));mu=lambda p:.017
     def B_(n,*l):
@@ -220,6 +229,7 @@ if not FR:
 # ---- Export
 parts=[]
 for n,c in OUTP.items():
+    if hat(n):continue
     V=np.array(c['V']);N=np.array(c['N']);U=np.array(c['U']);T=np.array(c['T']);U=np.c_[.75+U[:,0]*.25,1-U[:,1]*.5]
     if n[:2]=='b_':N=U_(N*[1,1,.4]+[0,-.1,.45])
     _,i=wt.query(V,k=8);W=WB[i].mean(1);H=np.zeros_like(W);H[:,BN.index('head')]=1;k=np.clip((V[:,2]-(.60 if n[:2]!='b_' else .5))/.10,0,1)[:,None]
@@ -227,9 +237,22 @@ for n,c in OUTP.items():
     W=W*(1-k)+H*k;W[:,5:]*=.0 if n[:2]!='b_' else 1;W/=W.sum(1,keepdims=True)+1e-9;j,w=top4(W);parts.append((n,yup(V),yup(N),np.tile([1.,0,0,1],(len(V),1)),U,np.full(len(V),4),j,w,T));print(n,len(V),len(T),end=' | ')
 # Kompaktes Format AKH1: je Punkt Lage, Richtung, Bildstelle, zwei Knochen; Dreiecke zählen je Frisur ab null
 R_={};vb=[[],[],[],[],[]];ib=[];b=io=0
+if ALT:
+    h0,d0=ALT;b,io,R_=h0['v'],h0['i'],h0['r'];o_=0
+    for l,t_,k_ in((vb[0],'<i2',3),(vb[1],'<u2',2),(ib,'<u2',0),(vb[2],'i1',3),(vb[3],'u1',2),(vb[4],'u1',1)):
+        a=np.frombuffer(d0,t_,io if not k_ else b*k_,o_);o_+=a.nbytes;l.append(a.reshape(-1,k_) if k_ else a)
 for n,p,nr,tg,uv,rg_,jo,we,tr in parts:
     w2=we[:,:2]/we[:,:2].sum(1,keepdims=True);R_[n]=[io,len(tr)*3,b]
     for l,a in zip(vb,(np.round(np.clip(p/2,-1,1)*32767).astype('<i2'),np.round(np.clip(uv,0,1)*65535).astype('<u2'),np.round(nr*127).astype('i1'),jo[:,:2].astype('u1'),np.round(w2[:,:1]*255).astype('u1'))):l.append(a)
     ib.append(tr.ravel().astype('<u2'));b+=len(p);io+=len(tr)*3
-h=json.dumps(dict(v=b,i=io,s=2.0,r=R_),separators=(',',':')).encode();h+=b' '*((4-len(h)%4)%4);F_=OUT+('frisur_f' if FR else 'frisur_m')+'.bin'
+# Offenes Haar: Strähnen, die quer vor der Kehle hängen, fallen weg
+Pa=np.concatenate(vb[0])/32767*2;Ia=np.concatenate(ib).astype(int)
+from scipy.sparse import coo_matrix;from scipy.sparse.csgraph import connected_components
+for n,(a,c,f) in R_.items():
+    if n in('kappe','twin','braid','sidebraid','tail') or n[:2]=='b_':continue
+    t=Ia[a:a+c].reshape(-1,3);m=t.max()+1;p=Pa[f:f+m];k=connected_components(coo_matrix((np.ones(len(t)*2),(np.r_[t[:,0],t[:,1]],np.r_[t[:,1],t[:,2]])),(m,m)),False)[1]
+    weg=np.unique(k[(np.abs(p[:,0])<.047)&(p[:,2]>.0)&(p[:,1]<.715)]);x=np.isin(k[t[:,0]],weg)
+    if x.any():t[x]=0;Ia[a:a+c]=t.ravel();print(n,'Kehle frei:',x.sum())
+ib=[Ia.astype('<u2')]
+h=json.dumps(dict(v=b,i=io,s=2.0,r=R_),separators=(',',':')).encode();h+=b' '*((4-len(h)%4)%4)
 open(F_,'wb').write(b'AKH1'+struct.pack('<I',len(h))+h+b''.join(np.concatenate(vb[k]).tobytes() for k in(0,1))+np.concatenate(ib).tobytes()+b''.join(np.concatenate(vb[k]).tobytes() for k in(2,3,4)));print('\n',F_,b,io//3,os.path.getsize(F_)//1024,'KB')
