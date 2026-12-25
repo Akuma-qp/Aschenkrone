@@ -98,17 +98,10 @@ const FS='#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprec
  '  float fr=0.03+0.97*pow(1.0-max(dot(V,wn),0.0),5.0);vec3 deep=(alb*alb)*vec3(0.35,0.5,0.55);vec3 sky=(uFog*uFog)*vec3(0.8,0.9,1.0)*(0.75+0.35*vn(p*0.7+t*0.05));col=mix(deep*(0.45+0.55*sh),sky,clamp(0.05+fr*1.05,0.0,0.72));float sp2=smoothstep(0.82,0.95,vn(p*6.0+vec2(t*.6,-t*.4)));col+=sky*sp2*0.25*sh;vec3 hh=normalize(uSun+V);col+=uSunC*pow(max(dot(wn,hh),0.0),140.0)*3.0*sh;a=uA*(0.72+0.28*fr);}'+
  '\n#endif\n'+
  ' else{vec3 l=(alb*alb);float wrap=0.0;float gs=0.04,gx=24.0;vec3 gem=vec3(0.0);\n#if Q>=1\n'+
-<<<<<<< HEAD
- '  if(m>0.5&&m<1.5){if(vW.x<uMS.x&&vW.x>0.0){vec2 p=vW.xz;float kf=clamp(1.0-d/24.0,0.0,1.0),km=clamp(1.0-d/62.0,0.0,1.0);nsmp(p);vec2 wq=(N2.gb-0.5)*0.8+(N4.gb-0.5)*0.2*km;'+
- '   dsmpG(p);vec4 t0=texture2D(uMat,(floor(p+wq)+0.5)/uMS);vec2 bn=vec2(0.0);float gsp=0.0;vec3 c0=gmat(floor(t0.a*255.0+0.5),t0.rgb*t0.rgb,p,kf,km,bn,gsp,gem);float gh0=GH;\n#if Q>=2\n'+
- '   vec2 wq2=(N3.gb-0.5)*0.55+(vec2(N4.a,N5.g)-0.5)*0.3*km;vec4 t1=texture2D(uMat,(floor(p+wq2)+0.5)/uMS);'+
- '   if(abs(t1.a-t0.a)>0.001||distance(t1.rgb,t0.rgb)>0.02){vec2 bn2=vec2(0.0);float gsp2=0.0;vec3 gem2=vec3(0.0);vec3 c1=gmat(floor(t1.a*255.0+0.5),t1.rgb*t1.rgb,p,kf,km,bn2,gsp2,gem2);float w=smoothstep(0.3,0.7,vn(p*8.5+3.0)*0.7+N5.b*0.3*kf+0.15*(1.0-kf)+(GH-gh0)*0.9*km);c0=mix(c0,c1,w);bn=mix(bn,bn2,w);gsp=mix(gsp,gsp2,w);gem=mix(gem,gem2,w);}\n#endif\n'+
-=======
- '  if(m>0.5&&m<1.5){if(vW.x<uMS.x&&vW.x>0.0||vW.x>uMS.x&&m>1.42){vec2 p=vW.xz;float kf=clamp(1.0-d/24.0,0.0,1.0),km=clamp(1.0-d/62.0,0.0,1.0);vec2 wq=vec2(vn(p*1.7)-0.5,vn(p*1.7+19.1)-0.5)*0.8+vec2(vn(p*6.1)-0.5,vn(p*6.1+5.3)-0.5)*0.2*km;'+
+ '  if(m>0.5&&m<1.5){if(vW.x<uMS.x&&vW.x>0.0||vW.x>uMS.x&&m>1.42){vec2 p=vW.xz;float kf=clamp(1.0-d/24.0,0.0,1.0),km=clamp(1.0-d/62.0,0.0,1.0);nsmp(p);vec2 wq=(N2.gb-0.5)*0.8+(N4.gb-0.5)*0.2*km;'+
  '   dsmpG(p);vec4 t0=p.x>uMS.x?vec4(vC,7.0/255.0):texture2D(uMat,(floor(p+wq)+0.5)/uMS);vec2 bn=vec2(0.0);float gsp=0.0;vec3 c0=gmat(floor(t0.a*255.0+0.5),t0.rgb*t0.rgb,p,kf,km,bn,gsp,gem);float gh0=GH;\n#if Q>=2\n'+
- '   vec2 wq2=vec2(vn(p*3.3+40.0)-0.5,vn(p*3.3+71.0)-0.5)*0.55+vec2(vn(p*13.0)-0.5,vn(p*13.0+9.0)-0.5)*0.3*km;vec4 t1=p.x>uMS.x?t0:texture2D(uMat,(floor(p+wq2)+0.5)/uMS);'+
- '   if(abs(t1.a-t0.a)>0.001||distance(t1.rgb,t0.rgb)>0.02){vec2 bn2=vec2(0.0);float gsp2=0.0;vec3 gem2=vec3(0.0);vec3 c1=gmat(floor(t1.a*255.0+0.5),t1.rgb*t1.rgb,p,kf,km,bn2,gsp2,gem2);float w=smoothstep(0.3,0.7,vn(p*8.5+3.0)*0.7+vn(p*21.0)*0.3*kf+0.15*(1.0-kf)+(GH-gh0)*0.9*km);c0=mix(c0,c1,w);bn=mix(bn,bn2,w);gsp=mix(gsp,gsp2,w);gem=mix(gem,gem2,w);}\n#endif\n'+
->>>>>>> github/main
+ '   vec2 wq2=(N3.gb-0.5)*0.55+(vec2(N4.a,N5.g)-0.5)*0.3*km;vec4 t1=p.x>uMS.x?t0:texture2D(uMat,(floor(p+wq2)+0.5)/uMS);'+
+ '   if(abs(t1.a-t0.a)>0.001||distance(t1.rgb,t0.rgb)>0.02){vec2 bn2=vec2(0.0);float gsp2=0.0;vec3 gem2=vec3(0.0);vec3 c1=gmat(floor(t1.a*255.0+0.5),t1.rgb*t1.rgb,p,kf,km,bn2,gsp2,gem2);float w=smoothstep(0.3,0.7,vn(p*8.5+3.0)*0.7+N5.b*0.3*kf+0.15*(1.0-kf)+(GH-gh0)*0.9*km);c0=mix(c0,c1,w);bn=mix(bn,bn2,w);gsp=mix(gsp,gsp2,w);gem=mix(gem,gem2,w);}\n#endif\n'+
  '   l=c0;n=normalize(n+vec3(bn.x,0.0,bn.y)*0.55);if(gsp>0.0){gs=gsp*0.5;gx=70.0;}}else{l*=0.85+0.3*vn(vW.xz*6.0);}'+
  '   float sl=1.0-normalize(vN).y,rk=smoothstep(0.25,0.6,sl);vec3 rc=mix(vec3(0.075,0.068,0.06),l*0.8,0.22)*(0.6+0.8*vn(vW.xz*3.0+vW.y*2.0))*(0.5+1.0*DH0.b);l=mix(l,rc,rk*0.75);n=normalize(n-vec3(DX0.b,0.0,DY0.b)*rk*16.0);}'+
 '  else if(m>2.5&&m<3.5){vec3 q3=vW*vec3(7.0,8.0,7.0);float a1=vn(q3.xz+q3.y*0.73),a2=vn(q3.zy*1.9+q3.x*0.41);float lc=a1*0.6+a2*0.4;vec3 an=abs(n);vec2 lp=(an.y>0.62?vW.xz:(an.x>an.z?vW.zy:vW.xy))*10.0+vec2(a1,a2)*1.6;vec2 lr=vec2(0.0);float lid=0.5;float le=1.0;if(d<42.0)le=vor(lp,lr,lid);float gap=smoothstep(0.0,0.16,le);float sil=abs(dot(n,V));'+
