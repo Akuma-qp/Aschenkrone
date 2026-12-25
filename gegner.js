@@ -152,6 +152,7 @@ const NV={
  boar_turtle:['Schnapphals','Zieht den Kopf ein und schnappt dann überraschend weit nach vorn.',0,95,S(1.6,[0,m=>{line(m,'bite',.8,m.r+74,28,1.05);}])],
  rabbit_toad:['Zungenschuss','Bläst die Kehle auf und zieht dich mit der Zunge heran. Seitlich ausweichen.',30,190,S(1.5,[0,m=>{const a=toP(m);line(m,'shot',.75,178,20,.55,{knock:.17,ka:a+PI,vis:'tongue',af:.4,c:'235,130,140'});}])],
  boar_lizard:['Schwanzhieb','Dreht sich um und fegt dich mit dem Schwanz weg.',0,95,S(1.6,[0,m=>{cone(m,'spin',.7,1.4,58,.8,{knock:.1});}])],
+ kobold_ghost:['Windhose','Dreht sich immer schneller und fegt dann über dich hinweg. Zur Seite gehen, der Sand bremst.',30,190,S(2,...rush(0,.75,210,.7,{pose:'spin',fly:1,over:80,d:.38,slow:1,trail:tail({mul:0,c:'225,195,130',col:[.88,.74,.48]})}))],
  wolf_croc:['Todesschnapper','Liegt still, dann schießt der Kiefer vor. Nicht vor dem Maul stehen.',0,130,S(1.7,[0,m=>{line(m,'bite',.8,m.r+92,34,1.05,{fx:()=>lunge(m,toP(m),Math.max(0,Math.min(44,G.ATK.distP(m)-m.r-8)))});}])],
  wasp_vulture:['Flügelschlag','Bläst dich mit den Flügeln weg.',0,110,S(1.5,[0,m=>{cone(m,'wings',.6,.7,82,.35,{knock:.18,vis:'cloud',col:[.8,.75,.65],af:.4,c:'225,215,190'});}])]};
 // Zunge der Kröte: schnellt aus dem Maul und wieder zurück

@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Aschenkrone – Die Chroniken von Eldmar</title>
+<link rel="preload" as="image" href="bilder/laden_grund.webp" fetchpriority="high">
+<link rel="preload" as="image" href="bilder/laden_vorn.webp"><link rel="preload" as="image" href="bilder/laden_drache.webp">
+<link rel="preload" as="font" type="font/woff2" href="fonts/alegreya-latin-800-normal.woff2" crossorigin>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:Georgia,'Palatino Linotype','Book Antiqua',serif;color:#2b1a0a;overscroll-behavior:none}
@@ -100,7 +103,7 @@ body:not(.pc) #quests.qc{padding-bottom:4px;min-height:30px}
 #bossbar{position:fixed;left:50%;transform:translateX(-50%);top:calc(166px + env(safe-area-inset-top));width:min(72vw,330px);display:none;text-align:center;pointer-events:none;color:#ffcdd2;font-weight:bold;font-size:13px;text-shadow:0 1px 3px #000}
 #bossbar .bar{height:13px;border-color:#5a0000}body:not(.pc) #bossbar{top:calc(6px + env(safe-area-inset-top));z-index:7;width:min(52vw,300px);font-size:12px;line-height:1.15}body:not(.pc) #bossbar .bar{height:11px}body:not(.pc).bossOn #skyclock{display:none}
 #bbf{background:linear-gradient(#ff5252,#8b0000)}
-.overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:10;padding:calc(8px + env(safe-area-inset-top)) 6px calc(8px + env(safe-area-inset-bottom))}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:10;padding:calc(8px + env(safe-area-inset-top)) 6px calc(8px + env(safe-area-inset-bottom))}#help{z-index:11}
 .overlay.show{display:flex}
 .panel{width:min(440px,100%);max-height:100%;overflow-y:auto;padding:10px;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain}
 .ph{display:flex;justify-content:space-between;align-items:center;font-size:18px;font-weight:bold;border-bottom:2px solid #8a6a3a;padding-bottom:5px;margin-bottom:8px;letter-spacing:1px;color:#4a2a10}
@@ -125,7 +128,7 @@ body:not(.pc) #quests.qc{padding-bottom:4px;min-height:30px}
 .shopL{max-height:190px;overflow-y:auto;display:flex;flex-direction:column;gap:3px}.shopI{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.35);border:1px solid #a88a5a;border-radius:5px;padding:3px 5px}.slot.sm{--s:34px}.sn{flex:1;font-weight:bold;font-size:12.5px;line-height:1.15}.sn small{display:block;font-weight:normal;font-size:10.5px;color:#6b5233}
 .btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
 .btn{font-family:inherit;font-size:13px;font-weight:bold;padding:8px 12px;border-radius:6px;border:2px solid #5a3d1e;background:linear-gradient(#ecd08a,#b8893a);color:#2b1a0a}
-.btn.red{background:linear-gradient(#e57373,#b23b3b);color:#fff}
+.btn.red{background:linear-gradient(#b84040,#8f2626);color:#fff}
 .btn.blue{background:linear-gradient(#bfe3ff,#5a9ad0)}
 .btn.big{font-size:17px;padding:12px 18px;width:100%}
 #dialog{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));width:min(480px,96vw);padding:10px 12px;display:none;z-index:9;max-height:70vh;overflow-y:auto}
@@ -168,7 +171,7 @@ table.dr td,table.dr th{border-bottom:1px solid #c9a86a;padding:3px 4px;text-ali
 /* Zwischensequenz */
 #cs{position:fixed;inset:0;z-index:12;display:none}
 #cs.show{display:block}
-#csText{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(60px + env(safe-area-inset-bottom));width:min(560px,92vw);color:#f4e6c4;font-size:clamp(15px,4.3vw,19px);line-height:1.5;text-align:center;text-shadow:0 2px 6px #000,0 0 12px #000;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.55) 20%,rgba(0,0,0,.55) 80%,rgba(0,0,0,0));padding:14px 10px;font-style:italic}
+#csText{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(60px + env(safe-area-inset-bottom));width:min(720px,96vw);color:#f4e6c4;font-size:clamp(15px,4.3vw,19px);line-height:1.5;text-align:center;text-shadow:0 2px 6px #000,0 0 12px #000;background:radial-gradient(closest-side,rgba(0,0,0,.62),rgba(0,0,0,.50) 55%,rgba(0,0,0,0));padding:22px 34px;box-sizing:border-box;font-style:italic}
 #csSkip{position:absolute;right:calc(12px + env(safe-area-inset-right));top:calc(12px + env(safe-area-inset-top));font-family:inherit;font-size:13px;padding:7px 12px;border-radius:6px;border:2px solid rgba(244,230,196,.6);background:rgba(0,0,0,.45);color:#f4e6c4}
 .ctab{flex:1;min-width:60px;font:bold 12px Georgia;cursor:pointer}.krow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:3px 0;font-size:13px}.kbtn{min-width:110px;padding:4px 8px;border:2px solid #5a3d1e;border-radius:6px;background:#f4e6c4;font:bold 13px Georgia;color:#3b2612;cursor:pointer}.kbtn.cap{background:#ffd54a;animation:kb 1s infinite}@keyframes kb{50%{background:#fff3b0}}body:not(.pc) .pcOnly{display:none}
 #stBook{max-height:calc(100vh - 150px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;color:#3b2410;font-size:13.5px}.stT{width:100%;border-collapse:collapse}.stT td{padding:5px 6px;border-bottom:1px solid rgba(90,60,30,.25)}.stT td:last-child{text-align:right}.stH{font-weight:bold;margin:10px 0 2px;color:#5a3d1e}
@@ -192,8 +195,9 @@ body:not(.pc) #bRotL,body:not(.pc) #bRotR,body:not(.pc) #bTiltU,body:not(.pc) #b
 .slot.uqs{border-color:#ff2a2a!important;animation:uqp 1.6s ease-in-out infinite}@keyframes uqp{0%,100%{box-shadow:0 0 4px 1px rgba(255,40,40,.7),inset 0 0 8px rgba(255,40,40,.6)}50%{box-shadow:0 0 12px 3px rgba(255,40,40,1),inset 0 0 14px rgba(255,60,60,.9)}}.uqTag{margin:6px 0 2px;text-align:center;font-weight:bold;letter-spacing:2px;color:#ff2a2a;text-shadow:0 0 6px rgba(255,40,40,.9),0 0 12px rgba(255,0,0,.6);animation:uqt 1.6s ease-in-out infinite}@keyframes uqt{50%{text-shadow:0 0 10px rgba(255,60,60,1),0 0 20px rgba(255,0,0,.9)}}.uqTxt{color:#b0101a!important;font-weight:bold}
 .docP{background:linear-gradient(#f6ead0,#ead8ac);border:1px solid #a8844a;border-radius:6px;padding:10px;color:#2b1a0a;font-family:Georgia,serif}.docP canvas{display:block;margin:4px auto 8px}.docPg{margin:6px 0;padding:6px 8px;border-left:3px solid #a8844a;background:rgba(255,250,235,.5);line-height:1.5;font-style:italic}.docPg ul{margin:4px 0 0 18px;padding:0;font-style:normal}.docL{position:relative;white-space:normal;line-height:1.55;padding:8px 10px 26px;font-style:italic}.docSeal{position:absolute;right:12px;bottom:4px;width:30px;height:30px;border-radius:50%;box-shadow:inset 0 0 6px rgba(0,0,0,.6),0 1px 2px rgba(0,0,0,.5)}.docN{margin-top:8px;font-size:13px;color:#5a3d1e}.docT{margin:8px 0;padding:8px;border:1px dashed #7a5a20;background:rgba(255,240,190,.6);line-height:1.5}
 </style>
-<link rel="stylesheet" href="held.css?v=94">
-<link rel="stylesheet" href="name.css?v=94">
+<link rel="stylesheet" href="held.css?v=106">
+<link rel="stylesheet" href="name.css?v=106">
+<link rel="stylesheet" href="handy.css?v=106">
 <!-- PWA: App-Infos & Icons -->
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#3b2410">
@@ -208,10 +212,51 @@ body:not(.pc) #bRotL,body:not(.pc) #bRotR,body:not(.pc) #bTiltU,body:not(.pc) #b
 
 </head>
 <body>
-<div id="boot"><style>#boot{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 40%,#3a2414 0%,#1a0f09 55%,#070403 100%);color:#f0dcb0;font-family:Georgia,serif;transition:opacity .6s;overflow:hidden}#boot .bcr{width:min(120px,26vw);filter:drop-shadow(0 0 14px #ff8a3088);animation:bpul 3s ease-in-out infinite}@keyframes bpul{50%{filter:drop-shadow(0 0 24px #ffb04aaa)}}#boot h1{margin:10px 0 0;font-size:clamp(26px,6vw,46px);letter-spacing:3px;color:#ffd77a;text-shadow:0 2px 0 #5a3010,0 0 18px #ff9a3a88}#boot h2{margin:2px 0 22px;font-size:clamp(13px,2.6vw,17px);font-weight:normal;font-style:italic;color:#c8a878}#boot .bb{width:min(420px,80vw);height:16px;border:2px solid #c9a050;border-radius:9px;background:#1a0f08;box-shadow:0 0 0 2px #3a2410,inset 0 2px 6px #000;overflow:hidden;position:relative}#boot .bf{position:absolute;inset:0;transform-origin:left;transform:scaleX(.03);background:linear-gradient(90deg,#7a2a08,#e0701a 60%,#ffd77a);box-shadow:0 0 12px #ff9a3a;animation:bfill 6s cubic-bezier(.2,.7,.3,1) forwards}#boot .bf::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);animation:bsh 1.4s linear infinite}@keyframes bsh{from{transform:translateX(-100%)}to{transform:translateX(100%)}}@keyframes bfill{to{transform:scaleX(.9)}}#boot .bt{margin-top:8px;font-size:13px;color:#d8c098;min-height:1.3em}#boot .btip{position:absolute;bottom:7vh;width:min(560px,88vw);text-align:center;font-size:14px;color:#e8d0a0;line-height:1.45;padding:10px 14px;border-top:1px solid #c9a05055;border-bottom:1px solid #c9a05055}#boot .btip b{color:#ffd77a}#boot i.em{position:absolute;bottom:-10px;width:4px;height:4px;border-radius:50%;background:#ffb04a;box-shadow:0 0 6px #ff8a30;animation:bem linear infinite;opacity:0}@keyframes bem{0%{transform:translateY(0);opacity:0}10%{opacity:.9}100%{transform:translateY(-105vh) translateX(30px);opacity:0}}</style>
-<svg class="bcr" viewBox="0 0 64 52"><defs><linearGradient id="bcg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bcb6ae"/><stop offset=".55" stop-color="#6e6862"/><stop offset="1" stop-color="#3a3430"/></linearGradient></defs><path d="M6 44 L3 14 L18 26 L24 6 L32 22 L40 6 L46 26 L61 14 L58 44 Z" fill="url(#bcg)" stroke="#2a2420" stroke-width="2" stroke-linejoin="round"/><path d="M14 36 Q20 33 22 37 M30 30 Q33 34 36 31 M44 37 Q47 33 52 36" stroke="#ff7a20" stroke-width="1.6" fill="none" opacity=".9"/><rect x="5" y="42" width="54" height="7" rx="2" fill="#4a423c" stroke="#2a2420" stroke-width="2"/><circle cx="32" cy="45.5" r="2.6" fill="#ff5a20"/><circle cx="18" cy="45.5" r="1.8" fill="#c83a14"/><circle cx="46" cy="45.5" r="1.8" fill="#c83a14"/><circle cx="24" cy="6" r="2" fill="#ffb04a"/><circle cx="40" cy="6" r="2" fill="#ffb04a"/></svg>
-<h1>Aschenkrone</h1><h2>Die Chroniken von Eldmar</h2><div class="bb"><div class="bf" id="bootF"></div></div><div class="bt" id="bootT">Die Welt erwacht …</div><div class="btip" id="bootTip"></div>
-<script>(function(){var T=['<b>Tipp:</b> Beim Schmied kannst du Ausrüstung umschmieden – sie bekommt dann neue Werte.','<b>Tipp:</b> Am Auftragsbrett der Gilde steigst du vom Bronze- bis zum Adamantit-Rang auf.','<b>Tipp:</b> Schlafen kannst du ab 21 Uhr. Im eigenen, gemütlichen Bett erholst du dich am besten.','<b>Tipp:</b> An Büschen vor den Mauern wachsen Waldbeeren – einfach pflücken.','<b>Tipp:</b> Runensteine halten den Aschenfluch von Dörfern fern – auch von Fietes Weiher.','<b>Tipp:</b> Weiche glühenden Kreisen der Bosse mit der Rolle aus.','<b>Tipp:</b> Greta verkauft Rucksäcke, die dein Inventar vergrößern.','<b>Tipp:</b> Kartograf Edwin trägt Städte auf deiner Karte ein – gegen gutes Gold.','<b>Tipp:</b> Jagdtrophäen verkaufst du am besten bei der Abenteurergilde.','<b>Tipp:</b> Bäcker Bernd backt aus Feldfrüchten Gerichte, die dich stärken.','<b>Tipp:</b> Drei Karotten – und ein Pferd vertraut dir.','<b>Tipp:</b> Einzigartige Gegenstände leuchten rot und fallen meist von Bossen.','<b>Tipp:</b> Jeder neue Spielstand verteilt Bäume, Blumen und Büsche neu.','<b>Tipp:</b> Im Guide-Buch steht, was jeder Händler anbietet.','<b>Tipp:</b> Nebenbei haben viele Dorfbewohner eigene Anliegen – ein Abstecher lohnt sich.'];document.getElementById('bootTip').innerHTML=T[Math.floor(Math.random()*T.length)];var b=document.getElementById('boot');for(var i=0;i<18;i++){var e=document.createElement('i');e.className='em';e.style.left=(Math.random()*100)+'%';e.style.animationDuration=(4+Math.random()*5)+'s';e.style.animationDelay=(Math.random()*5)+'s';b.appendChild(e);}window.__boot=function(p,t){var f=document.getElementById('bootF'),x=document.getElementById('bootT');if(f){f.style.animation='none';f.style.transition='transform .35s';f.style.transform='scaleX('+(p/100)+')';}if(x)x.textContent=Math.round(p)+' % · '+t;};})();</script></div>
+<div id="boot" role="progressbar" aria-label="Aschenkrone lädt" aria-valuemin="0" aria-valuemax="100"><style>
+@font-face{font-family:Alegreya;font-weight:800;font-display:swap;src:url(fonts/alegreya-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:'Alegreya Sans';font-weight:500;font-display:swap;src:url(fonts/alegreya-sans-latin-500-normal.woff2) format('woff2')}
+#boot{position:fixed;inset:0;z-index:9999;overflow:hidden;background:#1a1016;color:#f3e6cc;font:500 15px/1.4 'Alegreya Sans',Georgia,serif;transition:opacity .9s ease;touch-action:none}
+#boot.zu{opacity:0;pointer-events:none}#boot [hidden]{display:none}
+/* Bühne im Seitenverhältnis des Bildes, deckt immer den ganzen Schirm; im Hochformat schwenkt sie vom Helden zur Burg */
+#bootB{position:absolute;left:50%;top:50%;width:max(100vw,177.8vh);height:max(56.25vw,100vh);margin:0;transform:translate(min(-43%,-50vw),-50%);background:linear-gradient(#4a3d6e,#a87a86 42%,#8a5a44 60%,#2a1812)}
+#bootB div{position:absolute;background-size:100% 100%;will-change:transform}
+#bootG{inset:0;background-image:url(bilder/laden_grund.webp);animation:bzoom 40s ease-out both}
+#bootL{inset:0;background-image:url(bilder/laden_licht.webp);mix-blend-mode:screen;animation:bzoom 40s ease-out both,bflack 3.7s ease-in-out infinite}
+#bootD{left:9.4375%;top:11.2222%;width:24.3125%;height:22.1111%;background-image:url(bilder/laden_drache.webp);animation:bflug 34s cubic-bezier(.3,.1,.5,1) both}
+#bootN{left:-20%;right:-20%;top:42%;height:42%;background:radial-gradient(38% 50% at 30% 55%,rgba(255,196,150,.34),transparent),radial-gradient(30% 40% at 68% 45%,rgba(214,160,170,.28),transparent),radial-gradient(26% 36% at 88% 65%,rgba(255,190,130,.22),transparent);animation:bnebel 26s ease-in-out infinite alternate}
+#bootV{left:0;bottom:-.4%;width:64.0625%;height:38.8889%;transform-origin:0 100%;background-image:url(bilder/laden_vorn.webp);animation:bvorn 40s ease-out both}
+#bootS{inset:0;display:none;background-size:cover!important;animation:bzoom 40s ease-out both}
+#boot.flach #bootS{display:block}#boot.flach #bootG,#boot.flach #bootL,#boot.flach #bootD,#boot.flach #bootV{display:none}
+#boot.flach #bootN{opacity:.45}#boot.flach #bootU{background:linear-gradient(transparent,rgba(10,5,8,.72) 38%,rgba(10,5,8,.93) 80%)}
+@keyframes bzoom{from{transform:scale(1.012)}to{transform:scale(1.06)}}
+@keyframes bvorn{from{transform:scale(1.015)}to{transform:scale(1.15)}}
+@keyframes bflug{from{transform:translate(-9%,9%) scale(.95) rotate(1deg)}to{transform:translate(7%,-5%) scale(1.05) rotate(-1.5deg)}}
+@keyframes bnebel{from{transform:translateX(-7%)}to{transform:translateX(9%)}}
+@keyframes bflack{0%,100%{opacity:.75}22%{opacity:.4}41%{opacity:.85}63%{opacity:.5}82%{opacity:.95}}
+@keyframes bschwenk{from{transform:translate(min(-16%,-51vw),-50%)}to{transform:translate(-62%,-50%)}}
+@media (max-aspect-ratio:4/5){#bootB{left:50%;animation:bschwenk 44s ease-in-out infinite alternate}#boot.flach #bootB{animation:none}}
+#bootFunken i{position:absolute;bottom:-12px;width:var(--g);height:var(--g);border-radius:50%;background:#ffc46a;box-shadow:0 0 calc(var(--g)*2.2) calc(var(--g)*.5) #ff7a24;opacity:0;animation:bfunk linear infinite}
+@keyframes bfunk{0%{transform:none;opacity:0}8%{opacity:.95}60%{opacity:.6}100%{transform:translate(var(--x),-82vh) scale(.35);opacity:0}}
+#bootU{position:absolute;inset:auto 0 0;padding:16vh calc(24px + env(safe-area-inset-right)) calc(26px + env(safe-area-inset-bottom)) calc(24px + env(safe-area-inset-left));display:flex;flex-direction:column;align-items:center;text-align:center;background:radial-gradient(min(64%,560px) 92% at 50% 100%,rgba(10,5,8,.88) 32%,rgba(10,5,8,.58) 68%,transparent),linear-gradient(transparent 26%,rgba(10,5,8,.7))}
+#bootU>*{width:min(620px,100%)}
+#boot h1{margin:0;font:800 clamp(38px,9.4vw,84px)/1 Alegreya,Georgia,serif;letter-spacing:.045em;white-space:nowrap;width:auto;background:linear-gradient(#fff3cf 12%,#f3c566 48%,#b8691f 88%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 1px rgba(30,10,0,.85)) drop-shadow(0 0 22px rgba(255,140,50,.42))}
+#boot h2{margin:6px 0 clamp(16px,3.4vh,30px);font:500 clamp(15px,2.4vw,20px)/1.2 'Alegreya Sans',Georgia,serif;color:#ecd3aa;letter-spacing:.05em;text-shadow:0 1px 6px #000}
+#bootZ{display:flex;justify-content:space-between;gap:14px;font-variant-numeric:tabular-nums;text-shadow:0 1px 4px #000}
+#bootT{text-align:left}#bootP{color:#ffd98c;white-space:nowrap}
+#bootW{height:5px;margin:7px 0 6px;border-radius:3px;background:rgba(255,226,180,.17);position:relative;overflow:hidden}
+#bootF{position:absolute;inset:0;border-radius:3px;transform:translateX(-100%);background:linear-gradient(90deg,#8e3510,#e8791f 55%,#ffc75e 90%,#fff4cf)}
+#bootR{min-height:1.4em;text-align:left;font-size:14px;color:#cdb592}
+#bootTip{margin-top:4px;min-height:2.8em;color:#dcc7a4;transition:opacity .45s;text-shadow:0 1px 4px #000}
+#bootK{width:auto;margin:2px 0 10px;padding:11px 22px;border:1px solid #e2b44f;border-radius:6px;background:rgba(40,20,10,.85);color:#ffe2a4;font:500 16px 'Alegreya Sans',Georgia,serif}
+@media (min-width:1000px) and (min-height:700px){#boot{font-size:18px}#bootR{font-size:16px}#bootU>*{width:min(720px,100%)}#bootW{height:6px}}
+@media (max-height:480px){#bootU{padding-top:9vh;padding-bottom:calc(12px + env(safe-area-inset-bottom))}#boot h1{font-size:clamp(34px,12vh,56px)}#boot h2{margin:3px 0 8px;font-size:15px}#bootTip{min-height:1.4em;margin-top:0}}
+@media (prefers-reduced-motion:reduce){#boot *{animation:none!important}#bootFunken{display:none}}
+</style>
+<div id="bootB"><div id="bootG"></div><div id="bootS"></div><div id="bootL"></div><div id="bootD"></div><div id="bootN"></div><div id="bootV"></div></div>
+<div id="bootFunken"></div>
+<div id="bootU"><h1 id="bootH">Aschenkrone</h1><h2 id="bootH2">Die Chroniken von Eldmar</h2>
+<div id="bootZ"><span id="bootT">Das Spiel wird geladen</span><span id="bootP">0 %</span></div><div id="bootW"><div id="bootF"></div></div><div id="bootR"></div>
+<div id="bootTip"></div><button id="bootK" hidden></button></div></div>
 <canvas id="c3d" class="full"></canvas>
 <canvas id="c2d" class="full"></canvas>
 <div id="flash"></div>
@@ -345,7 +390,7 @@ body:not(.pc) #bRotL,body:not(.pc) #bRotR,body:not(.pc) #bTiltU,body:not(.pc) #b
   <h3>Die Geschichte</h3>
   <p>Folge dem goldenen ★ im Kompass oben. Er zeigt immer zum nächsten Ziel der Hauptgeschichte. Bevor du dich dem Drachen stellen kannst, musst du Ignaroks drei Herolde besiegen: Vael den Schnitter, Mortholz den Baumhirten und Khepri den Sandkönig. Jeder trägt einen Glutsiegel-Splitter. Nebenquests bekommst du bei Dorfbewohnern mit einem <b>!</b>. Ein graues ! bedeutet: Du brauchst eine höhere Stufe.</p>
   <h3>Kämpfen</h3>
-  <p>Gegner über deiner Stufe teilen mehr Schaden aus und stecken mehr ein. Je nach Schwierigkeit ist das deutlich spürbar! Achte auf die Farbe der Stufe: <span style="color:#d32f2f">rot</span> = sehr gefährlich, <span style="color:#e65100">orange</span> = schwer. Schützen und Schamanen schießen aus der Ferne, Wildschweine und Lavaechsen stürmen auf dich zu, und Spinnen, Hexen und Moorleichen vergiften dich. Heiltränke heilen auch Gift. Fliehst du ins Dorf oder läufst zu weit weg, geben Monster auf, kehren heim und heilen sich vollständig.</p>
+  <p>Gegner über deiner Stufe teilen mehr Schaden aus und stecken mehr ein. Je nach Schwierigkeit ist das deutlich spürbar! Achte auf die Farbe der Stufe: <span style="color:#a01818">rot</span> = sehr gefährlich, <span style="color:#8f3300">orange</span> = schwer. Schützen und Schamanen schießen aus der Ferne, Wildschweine und Lavaechsen stürmen auf dich zu, und Spinnen, Hexen und Moorleichen vergiften dich. Heiltränke heilen auch Gift. Fliehst du ins Dorf oder läufst zu weit weg, geben Monster auf, kehren heim und heilen sich vollständig.</p>
   <h3>Beute &amp; Seltenheiten (aktuelle Schwierigkeit)</h3>
   <p id="dropInfo"></p>
   <table class="dr" id="dropTable"></table>
@@ -413,6 +458,9 @@ body:not(.pc) #bRotL,body:not(.pc) #bRotR,body:not(.pc) #bTiltU,body:not(.pc) #b
   <div class="snote">Vollbild fängt auch Esc und die Windows-Taste ab (Esc gedrückt halten zum Verlassen). Randlos: Vollbild, das du mit Esc/Alt+Tab normal verlässt. Falls der Browser Vollbild blockiert, öffne das Spiel in einem eigenen Tab.</div>
   <div class="slabel">GUI-Größe (Hotbar, Inventar, Knöpfe)</div>
   <div class="seg" data-k="gui"><button data-v="95">Klein</button><button data-v="112">Normal</button><button data-v="128">Groß</button><button data-v="145">Sehr groß</button><button data-v="165">Riesig</button></div>
+  <div class="slabel">Spielansicht am Handy</div>
+  <div class="seg" data-k="klar"><button data-v="1">Aufgeräumt</button><button data-v="0">Alles anzeigen</button></div>
+  <div class="snote">Aufgeräumt: Gold und Ort erscheinen nur kurz, wenn sich etwas ändert, und leere Plätze der Schnellleiste sind ausgeblendet. Tippe oben links auf deine Stufe, um alle Werte zu sehen.</div>
   <div class="slabel">Minimap-Größe</div>
   <div class="seg" data-k="mini"><button data-v="96">Klein</button><button data-v="140">Mittel</button><button data-v="190">Groß</button><button data-v="240">Riesig</button><button data-v="0">Aus</button></div>
   <div class="slabel">Schadenszahlen</div>
@@ -535,43 +583,48 @@ body:not(.pc) #bRotL,body:not(.pc) #bRotR,body:not(.pc) #bTiltU,body:not(.pc) #b
 <div id="charSel" class="overlay"></div>
 <div id="cs"><div id="csText"></div><button id="csSkip">Überspringen ⏭</button><div id="csTap">▶ Tippen / Klicken zum Weiterlesen</div></div>
 
-<script src="icons-art.js?v=94"></script>
-<script src="icons.js?v=94"></script>
-<script>window.__boot&&__boot(18,"Erschaffe die Welt …")</script>
-<script src="core.js?v=94"></script>
-<script src="dialoge.js?v=94"></script>
-<script src="dungeon-themen.js?v=94"></script>
-<script src="dungeon.js?v=94"></script>
-<script src="angriffe.js?v=94"></script>
-<script src="angriffe2.js?v=94"></script>
-<script src="angriffe3.js?v=94"></script>
-<script src="angriffe4.js?v=94"></script>
-<script src="gegner.js?v=94"></script>
-<script src="angriffe5.js?v=94"></script>
-<script src="physik.js?v=94"></script>
-<script src="puppe.js?v=94"></script>
-<script>window.__boot&&__boot(62,"Stimme die Lauten …")</script>
-<script src="sound.js?v=94"></script>
-<script>window.__boot&&__boot(70,"Male die Karten …")</script>
-<script src="r2d.js?v=94"></script>
-<script>window.__boot&&__boot(80,"Baue Burgen und Wälder …")</script>
-<script src="r3m.js?v=94"></script>
-<script src="haare3d.js?v=94"></script>
-<script src="ruestung3d.js?v=94"></script>
-<script src="bau3d.js?v=94"></script>
-<script src="aussen3d.js?v=94"></script>
-<script src="aussehen3d.js?v=94"></script>
-<script src="moebel3d.js?v=94"></script>
-<script src="r3d.js?v=94"></script>
-<script>window.__boot&&__boot(92,"Öffne die Tore …")</script>
-<script src="held.js?v=94"></script>
-<script src="name.js?v=94"></script>
-<script src="ui.js?v=94"></script>
-<script>(function(){window.__boot&&__boot(100,"Bereit!");setTimeout(function(){var b=document.getElementById("boot");if(b){b.style.opacity=0;b.style.pointerEvents="none";setTimeout(function(){b.remove();},650);}},450);})();</script>
+<!-- Alle Spielskripte in der richtigen Reihenfolge. laden.js holt sie mit Fortschritt und startet sie. Neue Skripte hier eintragen. -->
+<template id="spiel">
+<script src="icons-art.js?v=106"></script>
+<script src="icons.js?v=106"></script>
+<script src="core.js?v=106"></script>
+<script src="dialoge.js?v=106"></script>
+<script src="dungeon-themen.js?v=106"></script>
+<script src="dungeon.js?v=106"></script>
+<script src="angriffe.js?v=106"></script>
+<script src="angriffe2.js?v=106"></script>
+<script src="angriffe3.js?v=106"></script>
+<script src="angriffe4.js?v=106"></script>
+<script src="gegner.js?v=106"></script>
+<script src="angriffe5.js?v=106"></script>
+<script src="physik.js?v=106"></script>
+<script src="puppe.js?v=106"></script>
+<script src="sound.js?v=106"></script>
+<script src="r2d.js?v=106"></script>
+<script src="r3m.js?v=106"></script>
+<script src="haare3d.js?v=106"></script>
+<script src="ruestung3d.js?v=106"></script>
+<script src="bau3d.js?v=106"></script>
+<script src="aussen3d.js?v=106"></script>
+<script src="land3d.js?v=106"></script>
+<script src="innen3d.js?v=106"></script>
+<script src="haut.js?v=106"></script>
+<script src="aussehen3d.js?v=106"></script>
+<script src="moebel3d.js?v=106"></script>
+<script src="r3d.js?v=106"></script>
+<script src="held.js?v=106"></script>
+<script src="name.js?v=106"></script>
+<script src="filmbild.js?v=106"></script>
+<script src="ui.js?v=106"></script>
+<script src="handy.js?v=106"></script>
+</template>
+<script src="laden.js?v=106"></script>
+<script>AKLaden.start();</script>
 <!-- PWA: Service Worker starten (für Offline-Betrieb) -->
 <script>
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
+  // erst nach den Modellen, sonst lädt beides gleichzeitig und der erste Start dauert länger
+  AKLaden.danach(() => {
     navigator.serviceWorker.register('./service-worker.js').catch(e => console.warn('Service Worker:', e));
   });
 }

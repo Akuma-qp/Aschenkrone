@@ -4,7 +4,7 @@
 // Neue Einstellungen: Wert in STD eintragen, in panel() anzeigen, in lookDraw() (r2d.js) an die Renderer weitergeben.
 window.AKHeld=function(api){
 const {G,el,done,cancel,toast,init3d}=api;
-const STD={gender:'m',skin:'#f1c27d',flush:0,hair:'#6b3e1e',grey:0,style:'short',hairL:'mittel',eyes:'#3a6ea8',eyes2:null,brows:'normal',browC:null,beard:null,beardC:null,lips:null,lidC:null,marks:[],paintC:'#1f2e8c',ear:'none',build:'normal',height:.5,bust:0,tunic:'#3d6fb6',legs:'#4a3a2a',boots:'#422914',belt:'#422914',cut:'pants',cape:'none',inkl:1};
+const STD={gender:'m',skin:'#f1c27d',flush:0,hair:'#6b3e1e',grey:0,style:'short',hairL:'mittel',hairP:null,hair2:'#d8b060',eyes:'#3a6ea8',eyes2:null,brows:'normal',browC:null,beard:null,beardC:null,lips:null,lidC:null,marks:[],paintC:'#1f2e8c',falten:0,tatG:null,tatH:null,tatS:null,tatC:'#1d2a33',ear:'none',build:'normal',height:.5,bust:0,tunic:'#3d6fb6',legs:'#4a3a2a',boots:'#422914',belt:'#422914',cut:'pants',cape:'none',inkl:1};
 // Körperregler: Mitte .5 = Grundfigur. lookDraw reicht sie als km weiter, aussehen3d.js dehnt damit die Knochen
 const FORM={oben:[['f_schulter','Schulterbreite','schmal','breit'],['f_brustk','Brustkorb','schmal','kräftig'],['f_taille','Taille','schmal','breit'],['f_bauch','Bauch','flach','rund'],['f_rumpf','Oberkörperlänge','kurz','lang']],
  arme:[['f_ober','Oberarme','dünn','kräftig'],['f_unter','Unterarme','dünn','kräftig'],['f_hand','Hände','klein','groß'],['f_arml','Armlänge','kurz','lang']],
@@ -27,17 +27,21 @@ const gsatz=o=>{const r={};for(const k of GKEYS)r[k]=o[k.slice(2)]==null?.5:o[k.
 // Vorgaben je Körper. Alles andere steht jedem offen; inkl = Aussehen stammt aus dem Editor, in dem es keine Sperren nach Geschlecht mehr gibt
 const EIGEN={m:{style:'short',bust:0,lips:null},f:{style:'long',bust:.35,lips:'#b5615a'}},std=g=>Object.assign({},STD,EIGEN[g==='f'?'f':'m'],{gender:g==='f'?'f':'m'});
 const HAIR=['#0e0a08','#1e1410','#3a2414','#4a2a14','#6b3e1e','#8a5226','#a0622a','#c07a3a','#d8b060','#ecd496','#e8e0d0','#9a9a9e','#a02818','#d04a20','#3a3a48','#2a4a8a','#6a2a7a','#2a6a4a'];
+const BUNT=['#e05a9a','#f0a8c8','#8a4ad0','#3a8ae0','#30b8b0','#4ab850','#e03028','#f08030'];
 const STOFF=['#3d6fb6','#2a4a7a','#a03030','#7a1a2a','#3a7a3a','#2a5a3a','#6a4a8a','#8a6a3a','#5a3a22','#2a2a30','#c8a040','#d8d0c0','#c86a3a','#4a8a8a'];
 const LEDER=['#4a3a2a','#422914','#6a4a2a','#8a6a3a','#2a2a30','#17120f','#5a5a5e','#7a1a2a','#2a4a7a','#2a5a3a','#b8a888'];
 const O={
  skin:['#fbe3cc','#f6d5b0','#f3cda6','#f1c27d','#e5b088','#dca27c','#d9a066','#c68a58','#c07c50','#b07a4a','#a06a42','#8d5a36','#7a4e2d','#6a4228','#5a3822','#4e3020','#3a2418','#2c1a12'],
- style:[['edgar','Edgar'],['fade','Übergang'],['crop','Kurzer Pony'],['curtain','Mittelscheitel'],['quiff','Tolle'],['slick','Zurückgekämmt'],['undercut','Undercut'],['mullet','Mullet'],['wolf','Wolf Cut'],['short','Kurz'],['pixie','Kurz gestuft'],['side','Seitenscheitel'],['messy','Zerzaust'],['curly','Locken'],['afro','Afro'],['dreads','Dreadlocks'],['rasta','Rastazöpfe'],['wavy','Wellig'],['bob','Bob'],['bangs','Pony'],['hime','Hime Cut'],['shoulder','Schulterlang'],['long','Lang offen'],['halfup','Halb hoch'],['tail','Pferdeschwanz'],['highpony','Hoher Zopf'],['braid','Flechtzopf'],['sidebraid','Seitenzopf'],['twin','Zwei Zöpfe'],['crown','Kranzfrisur'],['bun','Dutt'],['spacebuns','Zwei Dutts'],['topknot','Haarknoten'],['mohawk','Irokese'],['buzz','Kurzgeschoren'],['bald','Glatze']],
+ style:[['edgar','Edgar'],['fade','Übergang'],['crop','Kurzer Pony'],['curtain','Mittelscheitel'],['quiff','Tolle'],['slick','Zurückgekämmt'],['undercut','Undercut'],['mullet','Mullet'],['lockmullet','Lockiger Mullet'],['wolf','Wolf Cut'],['wolfwild','Wolf Cut, strubbelig'],['short','Kurz'],['pixie','Kurz gestuft'],['side','Seitenscheitel'],['messy','Zerzaust'],['curly','Locken'],['afro','Afro'],['dreads','Dreadlocks'],['rasta','Rastazöpfe'],['wavy','Wellig'],['bob','Bob'],['bangs','Pony'],['hime','Hime Cut'],['shoulder','Schulterlang'],['long','Lang offen'],['halfup','Halb hoch'],['tail','Pferdeschwanz'],['highpony','Hoher Zopf'],['braid','Flechtzopf'],['sidebraid','Seitenzopf'],['twin','Zwei Zöpfe'],['crown','Kranzfrisur'],['bun','Dutt'],['spacebuns','Zwei Dutts'],['topknot','Haarknoten'],['mohawk','Irokese'],['buzz','Kurzgeschoren'],['bald','Glatze']],
+ hairP:[[null,'Ohne'],['fein','Feine Strähnen'],['breit','Breite Strähnen'],['vorn','Vorne'],['spitzen','Spitzen'],['verlauf','Verlauf'],['unter','Unterhaar'],['halb','Halb und halb']],
  hairL:[['kurz','Kurz'],['mittel','Mittel'],['lang','Lang']],
  beard:[[null,'Ohne'],['stubble','Stoppeln'],['mustache','Schnurrbart'],['goatee','Kinnbart'],['anchor','Ankerbart'],['mutton','Koteletten'],['small','Kranzbart'],['short','Kurz'],['full','Vollbart'],['forked','Gabelbart'],['braided','Zopfbart'],['long','Langbart']],
  eyes:['#3a6ea8','#5a9ad8','#4a8a4a','#7aa05a','#6a4020','#8a5a2a','#2a2a2a','#7a9ab0','#a07020','#7a3a8a'],
  brows:[['thin','Schmal'],['normal','Normal'],['thick','Buschig']],
  lid:['#6a4a3a','#3a2a2a','#8a5a6a','#5a4a7a','#3a5a7a','#4a6a4a','#b08a4a'],
  lips:['#c98a80','#b5615a','#d8707a','#b02838','#7a2a3a','#8a5a50'],
+ tatG:[[null,'Ohne'],['runen','Stirnrunen'],['mond','Mond'],['krieger','Kriegerstreifen'],['kinnlinien','Kinnlinien'],['augenband','Augenband'],['ranke','Ranke']],tatH:[[null,'Ohne'],['knoten','Flechtband'],['runenband','Runenband'],['rabe','Vogel'],['schlange','Schlange']],tatS:[[null,'Ohne'],['schwingen','Schwingen'],['dornen','Dornen'],['sonne','Sonne'],['sterne','Sternbild']],
+ tatC:['#1d2a33','#2a4a7a','#7a1f1f','#1f5a44','#5a2f6a','#7a4a24','#e8e2d4'],
  marks:[['freckles','Sommersprossen'],['scar','Narbe'],['mole','Schönheitsfleck'],['paint','Kriegsbemalung']],
  paint:['#1f2e8c','#a02020','#e8e2d4','#1a1a1c','#2a6a3a','#c8902a'],
  ear:[['none','Keine'],['gold','Gold'],['silver','Silber']],
@@ -62,9 +66,9 @@ const VORL={m:[V('Dorfheld',{}),
   V('Kämpferin',{gender:'f',hair:'#0e0a08',style:'buzz',skin:'#6a4228',eyes:'#8a5a2a',build:'musc',height:.75,ear:'silver',tunic:'#a03030'}),
   V('Schankmaid',{gender:'f',hair:'#c07a3a',style:'crown',skin:'#f6d5b0',flush:.6,build:'normal',bust:.7,height:.4,tunic:'#8a6a3a',cut:'skirt'})]};
 const BER=[['vor','Vorlagen',[['fertig','Fertige Helden'],['eigene','Gemerkt']]],['koe','Körper',[['figur','Figur'],['oben','Oberkörper'],['arme','Arme'],['beine','Beine'],['khals','Kopf und Hals']]],['ges','Gesicht',[['fgesicht','Gesichter'],['augen','Augen'],['brauen','Brauen'],['nase','Nase'],['mund','Mund'],['gform','Gesichtsform']]],
- ['haa','Haare',[['frisur','Frisur'],['bart','Bart'],['farbe','Haarfarbe']]],['hau','Haut',[['ton','Hautton'],['zeichen','Zeichen']]],['kle','Kleidung',[['stoff','Farben'],['schnitt','Schnitt und Umhang'],['schmuck','Schmuck']]]];
+ ['haa','Haare',[['frisur','Frisur'],['bart','Bart'],['farbe','Haarfarbe']]],['hau','Haut',[['ton','Hautton'],['alter','Alter'],['zeichen','Zeichen'],['tatg','Tattoo Gesicht'],['tath','Tattoo Hals'],['tats','Tattoo Schultern']]],['kle','Kleidung',[['stoff','Farben'],['schnitt','Schnitt und Umhang'],['schmuck','Schmuck']]]];
 // Welche Werte zu welchem Bereich gehören (für „Bereich würfeln“ und „Zurücksetzen“)
-const FELD={koe:['build','height','bust'].concat(FKEYS),ges:['eyes','eyes2','brows','browC','lips','lidC'].concat(GKEYS),haa:['hair','grey','style','hairL','beard','beardC'],hau:['skin','flush','marks','paintC'],kle:['tunic','legs','boots','belt','cut','cape','ear']};
+const FELD={koe:['build','height','bust'].concat(FKEYS),ges:['eyes','eyes2','brows','browC','lips','lidC'].concat(GKEYS),haa:['hair','grey','style','hairL','hairP','hair2','beard','beardC'],hau:['skin','flush','marks','paintC','falten','tatG','tatH','tatS','tatC'],kle:['tunic','legs','boots','belt','cut','cape','ear']};
 const P={vor:'<circle cx="8" cy="8" r="3"/><path d="M3 19c0-4 2-6 5-6s5 2 5 6M16 13.200c3 0 5 1.800 5 5.800"/><circle cx="17" cy="9" r="2.400"/>',koe:'<circle cx="12" cy="4.500" r="2.300"/><path d="M7 9.500h10M12 9v6M12 15l-3 6M12 15l3 6M7 9.500l-1 5M17 9.500l1 5"/>',
  ges:'<path d="M6 9c0-4 2.500-6 6-6s6 2 6 6c0 6-3 11-6 11S6 15 6 9zM9 10h1.500M13.500 10H15M12 11v3M10 16.500h4"/>',haa:'<path d="M7 13c-3-6 0-10 5-10s8 4 5 10M8 12c2-1 3-3 3.500-5 1 2.500 3 4 5 4.500M8 13c0 5 2 8 4 8s4-3 4-8"/>',
  hau:'<path d="M6 9c0-4 2.500-6 6-6s6 2 6 6c0 6-3 11-6 11S6 15 6 9zM14 5l-3 8M12.300 6.500l2 1M11 10l2 1"/>',kle:'<path d="M9 4l-5 3 2 4 2-1v10h8V10l2 1 2-4-5-3c-1 2-5 2-6 0z"/>',
@@ -93,8 +97,8 @@ function wurf(b,g){const r=Math.random;
  const mitte=()=>+Math.max(.05,Math.min(.95,.5+(r()+r()-1)*.38)).toFixed(2);
  if(b==='koe')return{...Object.fromEntries(FKEYS.map(k=>[k,mitte()])),build:pick(O.build),height:+r().toFixed(2),bust:g==='f'?+r().toFixed(2):r()<.08?+(r()*.6).toFixed(2):0};
  if(b==='ges')return{...Object.fromEntries(GKEYS.map(k=>[k,mitte()])),eyes:pick(O.eyes),eyes2:r()<.06?pick(O.eyes):null,brows:pick(O.brows),browC:null,lips:g==='f'||r()<.1?pick(O.lips):null};
- if(b==='haa')return{hair:pick(HAIR.slice(0,14)),grey:r()<.2?+r().toFixed(2):0,style:pick(O.style),hairL:pick(O.hairL),beard:r()<(g==='f'?.06:.55)?pick(O.beard):null,beardC:null};
- if(b==='hau')return{skin:pick(O.skin),flush:r()<.4?+(r()*.7).toFixed(2):0,marks:O.marks.filter(()=>r()<.13).map(m=>m[0]),paintC:pick(O.paint)};
+ if(b==='haa')return{hair:pick(HAIR.slice(0,14)),grey:r()<.2?+r().toFixed(2):0,style:pick(O.style),hairL:pick(O.hairL),hairP:r()<.2?pick(O.hairP):null,hair2:pick(HAIR.concat(BUNT)),beard:r()<(g==='f'?.06:.55)?pick(O.beard):null,beardC:null};
+ if(b==='hau')return{skin:pick(O.skin),flush:r()<.4?+(r()*.7).toFixed(2):0,marks:O.marks.filter(()=>r()<.13).map(m=>m[0]),paintC:pick(O.paint),falten:r()<.25?+(r()*.9).toFixed(2):0,tatG:r()<.12?pick(O.tatG.slice(1)):null,tatH:r()<.12?pick(O.tatH.slice(1)):null,tatS:r()<.12?pick(O.tatS.slice(1)):null,tatC:pick(O.tatC)};
  return{tunic:pick(STOFF),legs:pick(LEDER),boots:pick(LEDER.slice(0,6)),belt:pick(LEDER.slice(0,6)),cut:r()<(g==='f'?.4:.12)?'skirt':'pants',cape:r()<.35?pick(O.cape):'none',ear:r()<.3?pick(O.ear):'none'};}
 function wuerfeln(b){if(b)return set(wurf(b,L.gender));const o={};for(const k in FELD)Object.assign(o,wurf(k,L.gender));set(o);}
 const slots=()=>{try{const a=JSON.parse(localStorage.getItem(SLOTS)||'[]');return[0,1,2].map(i=>a&&a[i]&&typeof a[i]==='object'?a[i]:null);}catch(e){return[null,null,null];}};
@@ -114,7 +118,7 @@ let sid=0;
 function regler(k,name,lo,hi){const d=mk('div','sld'),id='hs'+(++sid),v=Math.round((L[k]||0)*100);d.innerHTML=`<div><label for="${id}">${name}</label><span>${lo} bis ${hi}</span></div><input id="${id}" type="range" min="0" max="100" value="${v}" style="--v:${v}%">`;
  const i=d.querySelector('input');let first=true;i.addEventListener('input',()=>{if(first){undo.push(L);first=false;knoepfe();}L=Object.assign({},L,{[k]:i.value/100});i.style.setProperty('--v',i.value+'%');});i.addEventListener('change',()=>{first=true;});return d;}
 function kachel(name,look,on,v,fn,dreh){const b=mk('button','ht'+(on?' on':'')),c=mk('canvas');c.width=c.height=168;b.append(c,document.createTextNode(name));b.setAttribute('aria-pressed',!!on);b.addEventListener('click',fn);jobs.push([c,look,v,dreh]);return b;}
-const kacheln=(k,opts)=>{const d=mk('div','tiles');for(const [v,n] of opts)d.append(kachel(n,Object.assign({},L,{[k]:v,cape:'none'}),L[k]===v,'kachel',()=>set({[k]:v}),k==='style'?.95:.35));return d;};
+const kacheln=(k,opts,v0)=>{const d=mk('div','tiles');for(const [v,n] of opts)d.append(kachel(n,Object.assign({},L,{[k]:v,cape:'none'}),L[k]===v,v0||'kachel',()=>set({[k]:v}),k==='style'?.95:.35));return d;};
 
 const geschlecht=()=>{const d=mk('div','row');for(const [v,n] of [['m','Mann'],['f','Frau']])d.append(btn(n,L.gender===v,()=>koerper(v)));return d;};
 // Einzelne Körperteile zeigt nur die neue 3D-Figur
@@ -133,8 +137,11 @@ function panel(p){const s=cur(),A=(...e)=>p.append(...e);
  else if(s==='mund')A(grp('Lippen',farben('lips',O.lips,'Natürlich')));
  else if(s==='frisur'){if(L.style!=='bald')A(grp('Länge',wahl('hairL',O.hairL)));A(kacheln('style',O.style));}
  else if(s==='bart'){A(kacheln('beard',O.beard));if(L.beard)A(grp('Bartfarbe',farben('beardC',HAIR.slice(0,14),'Wie Haare')));}
- else if(s==='farbe')A(grp('Haarfarbe',farben('hair',HAIR)),regler('grey','Graue Haare','keine','ganz grau'));
+ else if(s==='farbe'){A(grp('Haarfarbe',farben('hair',HAIR)),regler('grey','Graue Haare','keine','ganz grau'));
+  if(L.style!=='bald'){A(grp('Gefärbte Strähnen',wahl('hairP',O.hairP)));if(L.hairP)A(grp('Farbe der Strähnen',farben('hair2',HAIR.concat(BUNT))));}}
  else if(s==='ton')A(grp('Hautton',farben('skin',O.skin)),regler('flush','Rötung','keine','kräftig'));
+ else if(s==='alter'){A(regler('falten','Falten','glatt','tief'));if(!nah3d())A(hinweis());}
+ else if(s==='tatg'||s==='tath'||s==='tats'){const k={tatg:'tatG',tath:'tatH',tats:'tatS'}[s];A(kacheln(k,O[k],s==='tatg'?'kachel':'hals'));if(L.tatG||L.tatH||L.tatS)A(grp('Farbe für alle Tattoos',farben('tatC',O.tatC)));if(!nah3d())A(hinweis());}
  else if(s==='zeichen'){const d=mk('div','row');for(const [v,n] of O.marks){const on=L.marks.includes(v);d.append(btn(n,on,()=>set({marks:on?L.marks.filter(m=>m!==v):L.marks.concat(v)})));}A(grp('Alles kombinierbar',d));if(L.marks.includes('paint'))A(grp('Farbe der Bemalung',farben('paintC',O.paint)));}
  else if(s==='stoff')A(grp('Oberteil',farben('tunic',STOFF)),grp('Hose',farben('legs',LEDER)),grp('Stiefel',farben('boots',LEDER)),grp('Gürtel',farben('belt',LEDER)));
  else if(s==='schnitt')A(grp('Schnitt',wahl('cut',O.cut)),grp('Umhang',farben('cape',O.cape,'Ohne')));
@@ -170,7 +177,7 @@ function anordnung(){const w=el.clientWidth,h=el.clientHeight;const m=w<h?'m-hoc
 
 // ---------- Bild ----------
 // Kamera je Ansicht: Höhe des Blickpunkts, Nähe, Höhe der Kamera darüber
-const CAM={ganz:[.8,.82,.25],brust:[1.24,1.65,.12],kopf:[1.5,3.3,.05],gesicht:[1.525,4.7,.04],kachel:[1.5,3.6,.05]};
+const CAM={ganz:[.8,.82,.25],brust:[1.24,1.65,.12],kopf:[1.5,3.3,.05],gesicht:[1.525,4.7,.04],kachel:[1.5,3.6,.05],hals:[1.45,5.2,.05]};
 function zeichne(c,look,v,r,an){const ld=G.lookDraw(look),k=CAM[v],ht=v==='ganz'?1:ld.ht,M=G.R3D&&G.R3D.MD,hoch=ld.km&&M&&M.hoeher?M.hoeher(ld.km,ld.fem)*ld.ht*.95:0,fern=v==='ganz'?1+Math.max(0,hoch)*.5:1;let o;
  if(gear&&c===cv&&G.P){const old=G.P.look;G.P.look=look;try{o=G.playerLook();}finally{G.P.look=old;}}else o=Object.assign({},ld,{body:look.tunic,legs:ld.legsC,cape:ld.lcape,wkind:'none'});
  Object.assign(o,{fx:Math.sin(r),fy:Math.cos(r),moving:false,anim:an,swing:0,scale:1,zoom:k[1]/fern,ty:k[0]*ht+hoch*(v==='ganz'?.5:1)-.62,pvCy:k[2]});
