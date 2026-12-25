@@ -22,6 +22,8 @@ const FILES = [
   './r3d.js',
   './held.js',
   './held.css',
+  './name.js',
+  './name.css',
   './fonts/alegreya-latin-800-normal.woff2',
   './fonts/alegreya-sans-latin-500-normal.woff2',
   './fonts/alegreya-sans-latin-700-normal.woff2',
