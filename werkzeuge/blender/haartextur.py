@@ -27,10 +27,10 @@ for c in range(8):
     elif c<7:F,A=karte(120,.30,welle=.17,wl=[.17,.21][c-5],buend=3,spitze=(.80,1.0),dick=(1.0,2.0))
     else:
         # Stoppeln: Schwellwertbild, je höher der Wert, desto länger bleibt das Haar beim Ausdünnen stehen
-        h=H//2;F=np.full((h,W),118.);A=np.full((h,W),.0);A[:]=rng.uniform(.50,.62,(h,W))
+        h=H//2;F=np.full((h,W),146.);A=np.full((h,W),.0);A[:]=rng.uniform(.50,.62,(h,W))
         Z0=np.zeros((h,W))
         for i in range(4200):
-            x,y=rng.integers(0,W),rng.integers(0,h);l=rng.integers(4,9);d=rng.normal(0,.35);w=rng.uniform(.60,1.2);g=rng.uniform(125,215)
+            x,y=rng.integers(0,W),rng.integers(0,h);l=rng.integers(4,9);d=rng.normal(0,.35);w=rng.uniform(.60,1.2);g=rng.uniform(150,225)
             for s in range(l):
                 X,Y=int(x+d*s)%W,(y+s)%h
                 if w>A[Y,X] or not Z0[Y,X]:A[Y,X]=w;F[Y,X]=g;Z0[Y,X]=1

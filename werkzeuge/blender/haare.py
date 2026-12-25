@@ -69,9 +69,9 @@ def rohr(c,r,seiten=5,wdh=1.,flach=1.,k=(1,1,1),ao=1.,o=None):
     v=s[:,None]*np.cos(a)[None,:,None]+q[:,None]*np.sin(a)[None,:,None]*flach;t=np.linspace(0,1,n)*wdh;y=.52+.46*np.abs((t%1)*2-1)
     uv=np.stack([np.broadcast_to((7.04+.92*np.abs(np.linspace(0,2,seiten+1)-1))/8,(n,seiten+1)),np.broadcast_to(y[:,None],(n,seiten+1))],-1);gitter(c[:,None]+v*r[:,None,None],U(v),uv,np.asarray(ao)*np.ones((n,seiten+1)),0,k)
 # ---- Kopfhaut mit Haaransatz und Übergang. dichte(az,el) 0..1
-def kappe(dichte=None,off=.0036,weich=4.,na=44,ne=14,glanz=.80,ansatz=None):
+def kappe(dichte=None,off=.0036,weich=4.,na=44,ne=14,glanz=.97,ansatz=None):
     a=np.linspace(-180,180,na+1);hl=(ansatz or hairline)(a);t=np.linspace(0,1,ne+1)**1.25;E=hl[None]+(89.-hl[None])*t[:,None];Az=np.broadcast_to(a,E.shape);d=dirs(Az,E);P=C+d*(rad(C+d,RO)+off)[...,None]
-    N=U(d);w=np.clip((E-hl)/weich,0,1);f=w if dichte is None else np.minimum(w,dichte(np.abs(Az),E));u=(7+np.where(np.arange(na+1)%2,.98,.02))/8;v=np.where(np.arange(ne+1)%2,.24,.0)
+    N=U(d);w=np.clip((E-hl)/weich,0,1);f=w if dichte is None else np.minimum(w,dichte(np.abs(Az),E));u=(7+np.where(np.arange(na+1)%2,.90,.10))/8;v=np.where(np.arange(ne+1)%2,.22,.03)
     gitter(P,N,np.stack([np.broadcast_to(u,E.shape),np.broadcast_to(v[:,None],E.shape)],-1),glanz,1-f)
 # ---- Strähnen wachsen lassen
 def wachse(P,L,flow,lay,vol=.012,lift=.15,steif=.55,grav=.3,steps=22,seg=7,body=.010,eng=.25,gesicht=True,frei=False,luft=None):
@@ -101,7 +101,7 @@ def schnitt(Q,cut,P,jit=.03):
         e=T.copy()
         if l is not None:e=np.minimum(e,(l(P) if callable(l) else np.full(len(P),l))*(1+rng.normal(0,jit,len(P))))
         if z is not None:
-            a,_=ang(Q);zz=(z(np.abs(a)) if callable(z) else np.full(Q.shape[:2],z))+rng.normal(0,.0022,len(Q))[:,None];u=(Q[...,2]<zz)&(np.arange(Q.shape[1])>0);i=np.argmax(u,1);w=u.any(1);e=np.where(w,np.minimum(e,S[np.arange(len(Q)),i]),e)
+            a,_=ang(Q);zz=(z(np.abs(a)) if callable(z) else np.full(Q.shape[:2],z))+rng.normal(0,.0022,len(Q))[:,None];u=(Q[...,2]<zz)&(np.arange(Q.shape[1])>0);i=np.argmax(u,1);w=u.any(1);r=np.arange(len(Q));j=np.maximum(i-1,0);z0,z1=Q[r,j,2]-zz[r,j],Q[r,i,2]-zz[r,i];t=np.where(z0>0,z0/np.maximum(z0-z1,1e-6),0).clip(0,1);e=np.where(w,np.minimum(e,S[r,j]+(S[r,i]-S[r,j])*t),e)
         out.append(e)
     return np.stack(out,1)
 def kuerze(Q,l,seg):
@@ -110,9 +110,9 @@ def kuerze(Q,l,seg):
     for i in range(n):
         for j in range(3):R[i,:,j]=np.interp(t*l[i],S[i],Q[i,:,j])
     return R
-def haar(P,L,flow,cut,wd,seg=7,layr=(0,1),mn=.012,welle=0,wl=.06,karte={},seitlich=False,**kw):
+def haar(P,L,flow,cut,wd,seg=7,layr=(0,1),mn=.012,welle=0,wl=.06,karte={},seitlich=False,weg=0,**kw):
     """cut: (kurz, mittel, lang)"""
-    lay=np.linspace(*layr,len(P))[rng.permutation(len(P))];Q=wachse(P,L,flow,lay,**kw);g=ruhig(Q);P,lay,Q=P[g],lay[g],Q[g];l=np.maximum(schnitt(Q,cut,P),mn);m=l.max(1);R=kuerze(Q,m,seg)
+    lay=np.linspace(*layr,len(P))[rng.permutation(len(P))];Q=wachse(P,L,flow,lay,**kw);g=ruhig(Q);P,lay,Q=P[g],lay[g],Q[g];l=np.maximum(schnitt(Q,cut,P),mn);l=np.where(l<weg,0,l);g=l.max(1)>0;P,lay,Q,l=P[g],lay[g],Q[g],l[g];m=l.max(1);R=kuerze(Q,m,seg)
     if welle:
         tg=U(np.gradient(R,axis=1));o=U(R-C);sd=U(np.cross(tg,o));s=np.linspace(0,1,seg+1)[None]*m[:,None];ph=np.round(np.arctan2(P[:,0],-P[:,1])*2.2)*1.7+rng.normal(0,.5,len(P));k=np.minimum(1,s/.05)[...,None]*welle
         R=R+sd*k*np.sin(s/wl*6.283+ph[:,None])[...,None]+o*k*.55*(1+np.cos(s/wl*6.283+ph[:,None]))[...,None]
@@ -149,10 +149,10 @@ kurzfeld=lambda f:(lambda P:np.interp(P[:,2],[.74,.80,.86,.92],np.array([.016,.0
 # Offenes Haar
 def offen(cuts,px=.012,n=430,wd=.026,seg=8,vol=.016,pony=None,welle=0,wl=.07,hint=.55,karte={},L=None,body=.011,ansatz=80,**kw):
     kappe();P=RT(n);zmin=min(c for c in cuts if not callable(c)) if not callable(cuts[0]) else .6;Lm=L or (.98-zmin)*1.25
-    f=scheitel(px,hint=hint);c=[(z,None) for z in cuts];haar(P,Lm,f,c,wd,seg,vol=vol,welle=welle,wl=wl,karte=karte,body=body,**kw)
-    haar(rand_(ansatz,0,150),Lm,f,c,wd*.72,seg,(.5,1),vol=vol,welle=welle,wl=wl,karte=karte,body=body,**kw)
+    f=scheitel(px,hint=hint);c=[(z,None) for z in cuts];haar(P,Lm,f,c,wd,seg,vol=vol,welle=welle,wl=wl,karte=karte,body=body,weg=.034,**kw)
+    haar(rand_(ansatz,0,150),Lm,f,c,wd*.72,seg,(.5,1),vol=vol,welle=welle,wl=wl,karte=karte,body=body,weg=.034,**kw)
     # Scheitel: schmale Strähnen genau an der Linie
-    y=np.linspace(-.125,.0,34);x=px+np.where(np.arange(34)%2,1,-1)*.0022;d=U(np.stack([x,y+.045,np.full(34,.12)],-1));haar(C+d*rad(C+d)[:,None],Lm,f,c,wd*.8,seg,(.75,1),vol=vol,welle=welle,wl=wl,karte=karte,body=body,**kw)
+    y=np.linspace(-.125,.0,34);x=px+np.where(np.arange(34)%2,1,-1)*.0022;d=U(np.stack([x,y+.045,np.full(34,.12)],-1));haar(C+d*rad(C+d)[:,None],Lm,f,c,wd*.8,seg,(.75,1),vol=vol,welle=welle,wl=wl,karte=karte,body=body,weg=.034,**kw)
 def pony(cut,n=90,L=.13,wd=.020,vol=.012,breit=.058,**kw):
     P=samp(ON&(np.abs(TC[:,0])<breit)&(TC[:,1]<-.055)&(TC[:,2]>.865),n);haar(P,L,lambda q,P:tang(np.stack([(q[:,0])*3.,np.full(len(q),-1.),np.full(len(q),-.35)],-1),q),cut,wd,6,(.3,1),vol=vol,gesicht=False,grav=.5,**kw)
 @st('long')
@@ -303,10 +303,10 @@ def _():
 @st('wolf')
 def _():
     # Wolf Cut: viele Stufen, volles Deckhaar, ausgedünnte Spitzen, Vorhangpony
-    kappe();f=scheitel(.0,vor=.35,hint=.5);K=dict(sp=(3,1,4,4),tilt=.34,taper=.5)
+    kappe();f=scheitel(.0,vor=.35,hint=.5);K=dict(sp=(3,1,4,4),tilt=.34,taper=.5)   # Spitzen licht
     haar(RT(190,TC[:,2]>.86),.30,f,[(.80,.085),(.765,.13),(.735,.18)],.024,7,(.5,1),vol=.032,lift=.42,welle=.004,wl=.09,karte=K,eng=.8,body=0,grav=.3)
-    haar(RT(150),.34,f,[(.745,.14),(.715,.19),(.675,.25)],.024,8,(.3,.8),vol=.022,lift=.25,welle=.005,wl=.09,karte=K,eng=.6,grav=.4)
-    haar(RT(210,TC[:,1]>-.055),.55,scheitel(.0,hint=.75),[(.70,None),(.625,None),(.53,None)],.023,9,(0,.5),vol=.016,welle=.005,wl=.10,karte=K,grav=.45)
+    haar(RT(150),.34,f,[(.745,.14),(.715,.19),(.675,.25)],.024,8,(.3,.8),vol=.022,lift=.25,welle=.005,wl=.09,karte=K,eng=.6,grav=.4,body=.017)
+    haar(RT(210,TC[:,1]>-.025),.55,scheitel(.0,hint=.75),[(.70,None),(.625,None),(.53,None)],.023,9,(0,.5),vol=.016,welle=.005,wl=.10,karte=K,grav=.45,body=.017)
 @st('curtain')
 def _():
     # Mittelscheitel, vorn wie ein Vorhang zu beiden Seiten
