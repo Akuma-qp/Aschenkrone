@@ -73,6 +73,9 @@ function sturz(m){const art=ART(m),P=G.P;for(const s of G.stecken)if(s.m===m)s.t
  let lx=ux*by-uy*bx,lz=ux*bx+uy*by;if(art==='seite'){lx=lx<0?-1:1;lz=0;}
  const c=Object.assign({},m,{dead:false,leiche:1,hitT:0,squash:0,wind:0,swing:0,act:null,arm:null,st:null,sg:null,burn:null,mvg:0,moving:false,frozenT:0,stunT:0,invT:0,zielt:0,jump:0,anim:m.anim||0,room:G.room||null,uhr:G.time,
   todX:m.x,todY:m.y,kx:frisch?ux*Math.min(v,330)*.6*schwer:0,ky:frisch?uy*Math.min(v,330)*.6*schwer:0,z:0,vz:frisch?80*schwer:0,ps:{p:0,r:0,w:0,y:0,z:0,s:0,f:0,phi:Math.atan2(lx,lz),dick:0,ab:0,art},art,w:.05,wv:frisch?2.2*Math.min(1,schwer):.8,t:0,dreh:frisch?rnd(-1,1)*schwer:0,dauer:m.boss?2.7:1.5,dir2:Math.abs(ux)>.2?Math.sign(ux):(m.fx<0?1:-1)});
+ // Startwerte für die Körperphysik (puppe.js): Schlag, eigener Lauf und die Haltung im letzten Augenblick
+ {const l=m.moving||m.mvg>.3?(m.spd||m.t&&m.t.spd||60)*.6:0;c.stoss={x:frisch?ux*Math.min(v,420)*.42*schwer:0,y:frisch?uy*Math.min(v,420)*.42*schwer:0,lx:bx*l,ly:by*l};c.lauf={moving:m.moving,mvg:m.mvg,act:m.act,arm:m.arm,wind:m.wind,swing:m.swing};
+ c.aufprall=()=>{staub(c.x,c.y+4,c.r>15?10:6,24+c.r*2.2,bodenfarbe(c.x,c.y));if(c.r>=16&&Math.hypot(c.x-G.P.x,c.y-G.P.y)<400)G.addShake(c.boss?.28:.1);};}
  // Wo der Körper am Ende liegt: Mitte (mx,my) und halbe Länge (lx,ly), gemessen ab den Füßen
  {const wx=lx*by+lz*bx,wy=lz*by-lx*bx,hu=m.shape==='hum',o=art==='zerfliess'?0:hu?TILE*.85*(m.scale||1):m.r*(art==='seite'?.6:.9),l=art==='zerfliess'?0:hu?o*.8:m.r*.9;c.mx=wx*o;c.my=wy*o;c.lx=(art==='seite'?bx:wx)*l;c.ly=(art==='seite'?by:wy)*l;}
  c.halb=art==='seite'?m.r/TILE*(m.fly?.45:.62):m.shape==='hum'?.13*(m.scale||1):m.r/TILE*.35;c.ps.dir=c.dir2;
@@ -89,10 +92,11 @@ function puff(x,y,r,boss,lx,ly,dx2,dy2){const n=boss?(low()?11:22):low()?5:9,R=b
 G.puffFx=(p,zwei)=>{const a=[],X=p.x+(zwei?p.dx2:0),Y=p.y+(zwei?p.dy2:0),k=1-Math.exp(-p.t*7/p.max);for(const q of p.b){const u=p.t/(p.max*q[7]);if(u>=1)continue;const h=q[8]*.92;a.push(['b',X+q[0]+q[3]*k,Y+q[1]+q[4]*k,q[2]+q[5]*(k+u*.5),q[6]*(.55+.6*k),[h,h*.97,h*.92],Math.min(1,p.t/.05)*.85*(1-u)*(1-u*u)]);}return a;};
 function puffTick(dt){if(!G.puffs.length)return;for(const p of G.puffs)p.t+=dt;G.puffs=G.puffs.filter(p=>p.t<p.max);}
 function leichenTick(dt){if(!G.leichen.length)return;let weg=0;for(const c of G.leichen){c.t+=dt;if(c.room!==(G.room||null)){gibBeute(c);weg=c.weg=1;continue;}
+  if(c.puppe&&!c.gepufft){G.puppeTick(c.puppe,dt);if(c.t>=c.dauer){c.mx=c.my=0;c.ps.w=0;c.lx=c.bx*c.r;c.ly=c.by*c.r;}}
   if(c.t>=c.dauer&&!c.gepufft){c.gepufft=1;const w=c.ps.w,co=Math.cos(w),si=Math.sin(w),d=(a,b)=>{const x=c[a],y=c[b];c[a]=x*co+y*si;c[b]=y*co-x*si;};d('mx','my');d('lx','ly');
    puff(c.x+c.mx,c.y+c.my,c.r,c.boss,c.lx,c.ly,c.art==='zerfliess'?0:c.dir2*(c.shape==='hum'?c.r*1.3:c.r*.4)-c.mx,c.r*.8-c.my);}
   if(c.t>=c.dauer+.12){gibBeute(c);weg=c.weg=1;continue;}
-  const q=c.ps;
+  if(c.puppe)continue;const q=c.ps;
   if(c.kx||c.ky){const nx=c.x+c.kx*dt,ny=c.y+c.ky*dt,r=Math.min(c.cr||8,9);if(G.canMove(nx,c.y,r))c.x=nx;else c.kx*=-.4;if(G.canMove(c.x,ny,r))c.y=ny;else c.ky*=-.4;const f=Math.exp(-dt*(c.z>0?1.2:6.5));c.kx*=f;c.ky*=f;if(Math.abs(c.kx)+Math.abs(c.ky)<4)c.kx=c.ky=0;}
   if(c.vz||c.z>0){c.vz-=620*dt;c.z+=c.vz*dt;if(c.z<=0){c.z=0;c.vz=c.vz<-70?-c.vz*.25:0;}}
   c.jump=c.z/TILE*.9/3;

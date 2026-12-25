@@ -283,7 +283,7 @@ function buildDetTex(){try{if(!detPix){const t0=performance.now();detPix=genDeta
 // Gemeinsame Licht-/Kamera-Werte: einmal setzen und merken, damit der Modell-Shader (r3m.js) dieselben Werte bekommt
 const UVAL={},UB={};const ub=(k,n)=>UB[k]||(UB[k]=UVAL[k]=new Float32Array(n));
 const su1f=(k,a)=>{ub(k,1)[0]=a;gl.uniform1f(L[k],a);},su2f=(k,a,b)=>{const o=ub(k,2);o[0]=a;o[1]=b;gl.uniform2f(L[k],a,b);},su3f=(k,a,b,c)=>{const o=ub(k,3);o[0]=a;o[1]=b;o[2]=c;gl.uniform3f(L[k],a,b,c);},su4f=(k,a,b,c,d)=>{const o=ub(k,4);o[0]=a;o[1]=b;o[2]=c;o[3]=d;gl.uniform4f(L[k],a,b,c,d);},su3fv=(k,v)=>su3f(k,v[0],v[1],v[2]),sum4=(k,m)=>{UVAL[k]=m;gl.uniformMatrix4fv(L[k],false,m);};
-const MD=window.AKM?window.AKM({G,R,C,fs:q=>FSQ(q),sfs:SFS,uv:UVAL,q:()=>({low:0,mid:1,high:2}[G.settings.quality]||0),progS:()=>progS,progM:()=>progM}):null;if(MD&&window.AKHA)window.AKHA(MD,{G,C,q:()=>({low:0,mid:1,high:2}[G.settings.quality]||0),ver:''});if(MD&&window.AKRS)window.AKRS(MD,{G,C});if(MD&&window.AKAU)window.AKAU(MD,{G,C});R.MD=MD;if(MD)R.modelsReady=MD.load;
+const MD=window.AKM?window.AKM({G,R,C,boden:(x,z)=>groundH(x,z),fs:q=>FSQ(q),sfs:SFS,uv:UVAL,q:()=>({low:0,mid:1,high:2}[G.settings.quality]||0),progS:()=>progS,progM:()=>progM}):null;if(MD&&window.AKHA)window.AKHA(MD,{G,C,q:()=>({low:0,mid:1,high:2}[G.settings.quality]||0),ver:''});if(MD&&window.AKRS)window.AKRS(MD,{G,C});if(MD&&window.AKAU)window.AKAU(MD,{G,C});R.MD=MD;if(MD)R.modelsReady=MD.load;
 const FAPI={G,R,C,fs:q=>FSQ(q),sfs:SFS,uv:UVAL,q:()=>({low:0,mid:1,high:2}[G.settings.quality]||0),progS:()=>progS,progM:()=>progM},FD=window.AKF?window.AKF(FAPI,'moebel'):null,HD=window.AKF?window.AKF(FAPI,'hausrat'):null,BD=window.AKF?window.AKF(FAPI,'bergbau'):null,HM=window.AKH?window.AKH({G,T,h2,FD,HD}):null;R.FD=FD;R.HD=HD;
 const fEnd=mb=>FD&&(mb.f_moebel||mb.f_hausrat||mb.f_bergbau)?[FD.end(mb),HD.end(mb),BD.end(mb)]:null,fDraw=f=>{if(f){FD.draw(f[0]);HD.draw(f[1]);BD.draw(f[2]);}},fFree=f=>{if(f){FD.free(f[0]);HD.free(f[1]);BD.free(f[2]);}};
 const UN=['uMO','uVP','uM','uT','uCam','uSun','uSunC','uFog','uFogR','uA','uE','uFl','uAmbS','uAmbG','uTime','uSVP','uSh','uSOn','uSTx','uRes','uExp','uWat','uPL','uPLR','uMS','uStat','uCut','uCutY','uHX','uHF','uGn'];
@@ -1621,7 +1621,7 @@ R.render=function(){if(!gl||R.lost)return;const P=G.P;{const np=getProg();if(np!
   if(p.k==='spark'){const sp=Math.hypot(p.vx,p.vy)||1,ln=Math.min(.35,sp/TILE*.05)+.05;B=mTRS(x,py,z,Math.atan2(p.vx,p.vy),0,0,1,1,1);part(U.box,0,0,0,0,0,0,.025,.025,ln,C(p.c),1,al);continue;}
   if(p.k==='ring'){const f=1-p.life/.45,r=(p.r0+(p.r1-p.r0)*Math.min(1,f*1.3))/TILE;B=mTRS(x,gy+.04,z,0,0,0,1,1,1);part(U.ring,0,0,0,0,0,0,r,1,r,C(p.c),.6,Math.max(0,.6*(1-f)));continue;}
   if(p.k==='heart'){const sc=.09+(1-Math.min(1,p.life))*.05,hc=C(p.c);B=mTRS(x,py,z,-(G.camYaw||0),0,0,1,1,1);part(U.sph,-sc*.48,sc*.35,0,0,0,0,sc*1.15,sc*1.15,sc*.6,hc,.4,al);part(U.sph,sc*.48,sc*.35,0,0,0,0,sc*1.15,sc*1.15,sc*.6,hc,.4,al);part(U.cone,0,sc*.25,0,Math.PI,0,0,sc*1.9,sc*1.3,sc*.6,hc,.4,al);continue;}
-  if(p.k==='dust'){const f=1-p.life/.6,r=.06+f*.13;B=mTRS(x,gy+.06+f*.15,z,0,0,0,1,1,1);part(U.sph,0,0,0,0,0,0,r,r*.6,r,C(p.c),0,.22*(1-f));continue;}
+  if(p.k==='dust'){staubQ.push(p);continue;}
   B=mTRS(x,py,z,0,0,0,1,1,1);const r=p.k==='blood'?.045:p.k==='chunk'?.07:p.smoke?.09:.055;part(U.sph,0,0,0,0,0,0,r,r,r,C(p.c),p.k==='blood'||p.k==='chunk'?0:.6,al);}
  if(MD)MD.flush(SP,CUTV);if(FD){FD.flush(SP,CUTV);HD.flush(SP,CUTV);BD.flush(SP,CUTV);}
  return {waters,ghosts};};
@@ -1687,7 +1687,7 @@ function hazPut(h,e,geo){const gh=(px,py)=>{const x=px/TILE,z=py/TILE;return[x,g
   if(!full)for(let j=0;j<nv;j++){q(rim,F(0,j/nv),F(su,j/nv),F(su,(j+1)/nv),F(0,(j+1)/nv));q(rim,F(1-su,j/nv),F(1,j/nv),F(1,(j+1)/nv),F(1-su,(j+1)/nv));}}
  for(const [k,mb] of [['f',fill],['r',rim]]){let g=e[k];if(!g)g=e[k]={buf:gl.createBuffer(),n:0};gl.bindBuffer(gl.ARRAY_BUFFER,g.buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(mb.a),h.up?gl.DYNAMIC_DRAW:gl.STATIC_DRAW);g.n=mb.a.length/10;}e.key=geo;}
 // Einzelne Effektform zeichnen (Liste siehe G.hazFx in angriffe.js und G.prFx in gegner.js); weiche Flecken sammelt PF
-const prQ=[];
+const prQ=[],staubQ=[];
 function fxPrim(f,PF){const x=f[1]/TILE,z=f[2]/TILE,y=groundH(x,z);
    if(f[0]==='b')PF.push({x,y:y+f[3]/TILE,z,r:f[4]/TILE*1.7,c:f[5],a:f[6],s:PF.length%37});
    else if(f[0]==='s'){const w=f[4]/TILE*2,H2=f[3]/TILE;B=mTRS(x,y-.05,z,0,f[6]*1.2,-f[5]*1.2,1,1,1);part(U.cone,0,0,0,0,0,0,w,H2,w,f[7],0,1);}
@@ -1703,6 +1703,7 @@ function drawHaz(vis){const now=G.haz||[],PF=[];for(const [h,e] of hzB)if(h.gone
   if(al>0.01){curFl=0;DMO=0;draw(e.f,I4,c,al,1);DMO=0;draw(e.r,I4,c,h.live===2?al:wait||h.faint?.3:.55+.4*p,1);}
   for(const f of G.hazFx(h))fxPrim(f,PF);}
  for(const p of prQ)for(const f of G.prFx(p)||[])fxPrim(f,PF);prQ.length=0;
+ for(const p of staubQ){const f=Math.max(0,1-p.life/.6);fxPrim(['b',p.x,p.y,3+f*7,4+f*8,C(p.c),.5*(1-f)*Math.min(1,.35+f*4)],PF);}staubQ.length=0;
  for(const p of G.puffs||[])if(vis(p.x/TILE,p.y/TILE,3))for(const f of G.puffFx(p))fxPrim(f,PF);
  drawPuffs(PF,G.room?.75:Math.max(.25,G.dayInfo().light));}
 function drawSky(di,LT){const nk=clamp01(1-(LT-.22)/.78),nt=clamp01((nk-.25)/.6);gl.useProgram(progSky);const t=Math.tan(R._fov/2),asp=VW/VH;const F=FPF,rl=Math.hypot(F[2],F[0])||1,Rv=[-F[2]/rl,0,F[0]/rl],Uv=[Rv[1]*F[2]-Rv[2]*F[1],Rv[2]*F[0]-Rv[0]*F[2],Rv[0]*F[1]-Rv[1]*F[0]];
