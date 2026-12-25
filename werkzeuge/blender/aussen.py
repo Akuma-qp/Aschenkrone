@@ -530,7 +530,7 @@ def ruinwand(seed, H):
                 if B.FEIN:
                     t.block((m, y + hh / 2 - .01, r.normal(0, .012)), (b - a - .012, hh - .012, .46 + r.uniform(-.03, .04)), 'fels', 1, None, .75, .028, r.normal(0, .06) if rand else r.normal(0, .015), .012)
                 else:
-                    t.block((m, y + hh / 2, 0), (b - a, hh, .46), 'fels', 1, None, .75, sicht='xXYzZ')
+                    t.block((m, y + hh / 2, 0), (b - a, hh, .46), 'bruch', 1, None, .9, sicht='xXYzZ')   # Fugen stecken hier im Bild
             x += L
         y += hr
     if B.FEIN:                                                                 # Kern, damit durch die Fugen nichts durchscheint
@@ -924,7 +924,7 @@ def pyramide():
                     else: continue
                 hh = hs * (.55 if fehlt else 1) + r.normal(0, .010)
                 p = np.array([(x0 + x1) / 2, y + hh / 2 - .15 * (k == 0), a - tief / 2 - ein])
-                t.block((c * p[0] + q * p[2], p[1], -q * p[0] + c * p[2] + zm), (x1 - x0 - .012, hh + .3 * (k == 0), tief), *(('fels', 2) if r.random() < .55 else ('sand', 1)), STEIN, 1.5 if B.FEIN else 1.5, .035, dr * PI / 2 + r.normal(0, .010), .016, 'xXYZ' if not B.FEIN or fehlt else 'xXYZ')
+                t.block((c * p[0] + q * p[2], p[1], -q * p[0] + c * p[2] + zm), (x1 - x0 - .012, hh + .3 * (k == 0), tief), *(('fels', 2) if r.random() < .55 and B.FEIN else ('sand', 1)), STEIN, 1.5 if B.FEIN else 1.5, .035, dr * PI / 2 + r.normal(0, .010), .016, 'xXYZ' if not B.FEIN or fehlt else 'xXYZ')
         s2 = 1 - (k + 1) / (n + .15)
         t.fl(lambda u, v: ((u - .5) * (w - .7), y + hs * .93, zm + (v - .5) * (d - .7)), max(1, int(w / 2)), max(1, int(d / 2)), 'erde', platz=3)
     # Spitze

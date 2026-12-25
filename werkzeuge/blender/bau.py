@@ -153,7 +153,7 @@ class Teil:
             n = np.zeros(3); n[ax] = sg
             gu, gv = abs(u_ @ g), abs(v_ @ g)
             fu, fv = min(fase, gu * .45), min(fase, gv * .45)
-            if not FEIN:
+            if not FEIN or fase <= 0:
                 P = [T(u_ * x + v_ * y + n * g[ax]) for x, y in ((-gu, gv), (-gu, -gv), (gu, -gv), (gu, gv))]
                 W, H_ = min(1, 2 * gu / k), min(1, 2 * gv / k)
                 o = [ph[0] * (1 - W), ph[1] * (1 - H_)]
@@ -1513,6 +1513,482 @@ def waffenstaender():
 
 
 T['waffenstaender'] = waffenstaender
+
+
+# ================================================================ Burg und Befestigung
+def stamm(t, x, z, r, h, wdh=1, y0=-.35):
+    """Palisadenstamm mit behauener Spitze"""
+    k = rng.uniform(.94, 1.06)
+    t.dreh([(.012, h), (r * .55, h - .15), (r * .97, h - .30)], 'bretter', 7, c=(x, 0, z), wdh=wdh, stoff=HOLZ, platz=1, kv=.5)
+    t.dreh([(r * .97, h - .30), (r * k, h * .4), (r * 1.06, y0)], 'bretter', 7, c=(x, 0, z), wdh=wdh, stoff=HOLZ, platz=2, kv=2.0)
+
+
+def palisade(x0=-.6, x1=.6, n=5):
+    t = Teil()
+    w = (x1 - x0) / n
+    for i in range(n):
+        stamm(t, x0 + (i + .5) * w + rng.uniform(-.012, .012), rng.uniform(-.02, .02), w * .52, 1.52 + rng.uniform(-.10, .12))
+    for y in (.45, 1.0):
+        for z in (.145, -.145):
+            t.balken((x0, y, z), (x1, y, z), .065, .10, 2, fase=.27, enden=False, seg=1)
+    return t
+
+
+T['palisade'] = palisade
+T['palisadehalb'] = lambda: palisade(0, .5, 2)
+
+
+def palpfosten():
+    t = Teil()
+    stamm(t, 0, 0, .165, 1.78)
+    return t
+
+
+T['palpfosten'] = palpfosten
+MH = 2.4
+
+
+def mauerwand():
+    """Burgmauer, 1 breit, von -0,5 bis 2,4; unten Anlauf"""
+    t = Teil()
+    ph = rng.random(2) * 6
+    t.wand(-.5, .5, -.6, MH, lambda x, y: .10 * max(0, 1 - (y + .1) / .8) ** 1.5 + .010 * math.sin(x * TAU + ph[0]) * math.sin(y * 3 + ph[1]), 'quader', 4, 5, platz=1)
+    return t
+
+
+def mauerkrone():
+    """Brüstung über der Mauer: Kragsteine, Gesims, eine Zinne; y = 0 Mauerkante"""
+    t = Teil()
+    for x in (-.375, -.125, .125, .375):
+        t.block((x, -.10, .06), (.11, .17, .16), 'quader', 1, fase=0, sicht='xXyZ', k=2)
+    t.block((0, .02, .045), (1.0, .09, .24), 'quader', 1, fase=.018, sicht='yYZ')
+    t.block((0, .19, .02), (1.0, .26, .20), 'quader', 1, fase=.012, sicht='YzZ')
+    t.block((0, .49, .02), (.52, .36, .20), 'quader', 1, fase=.018, sicht='xXzZ')
+    t.block((0, .70, .02), (.58, .07, .27), 'quader', 1, fase=.022, k=2)
+    return t
+
+
+def mauergang():
+    t = Teil()
+    t.fl(lambda u, v: (-.5 + u, 0, -.5 + v), 1, 1, 'quader', platz=1)
+    return t
+
+
+T['mauerwand'], T['mauerkrone'], T['mauergang'] = mauerwand, mauerkrone, mauergang
+
+
+def scharte():
+    t = Teil()
+    t.quad([(-.045, .30, .012), (-.045, -.30, .012), (.045, -.30, .012), (.045, .30, .012)], 'misc', (.05, .15), (.05, .2), MATT)
+    t.quad([(-.13, .05, .012), (-.13, -.04, .012), (.13, -.04, .012), (.13, .05, .012)], 'misc', (.05, .15), (.05, .2), MATT)
+    for q in (1, -1):
+        for y in (.20, -.20):
+            t.block((q * .115, y, .02), (.14, .28, .06), 'quader', 1, fase=0, k=2, sicht='xXyYZ')
+    for y in (.36, -.36):
+        t.block((0, y, .025), (.38, .10, .08), 'quader', 1, fase=.016, k=2, sicht='xXyYZ')
+    return t
+
+
+T['schiessscharte'] = scharte
+
+
+def turmrund():
+    """runder Turm, Radius 1 oben, Höhe 4, unten Anlauf"""
+    t = Teil()
+    t.dreh([(1.0, 4), (1.0, 3.2), (1.0, 2.4), (1.0, 1.6), (1.01, .8), (1.06, .25), (1.14, -.6)], 'quader', 24, wdh=6, platz=1)
+    return t
+
+
+def turmkranz():
+    """Wehrgang für Radius 1: Kragsteine, Ring, 8 Zinnen; y = 0 Turmkante"""
+    t = Teil()
+    for i in range(20):
+        a = i / 20 * TAU
+        t.block((math.sin(a) * 1.06, -.12, math.cos(a) * 1.06), (.13, .20, .20), 'quader', 1, fase=0, yaw=a, sicht='xXyZ', k=2)
+    t.dreh([(1.0, .30), (1.17, .30), (1.19, .27), (1.19, .05), (1.21, .02), (1.21, -.03), (1.0, -.03)], 'quader', 24, wdh=7, platz=1)
+    t.dreh([(0, .06), (1.0, .06)], 'quader', 16, wdh=2, platz=1)
+    t.dreh([(1.0, .06), (1.0, .30)], 'quader', 24, wdh=6, platz=1)
+    for i in range(9):
+        a = i / 9 * TAU
+        t.block((math.sin(a) * 1.09, .46, math.cos(a) * 1.09), (.46, .36, .20), 'quader', 1, fase=.018, yaw=a, sicht='xXzZ')
+        t.block((math.sin(a) * 1.09, .665, math.cos(a) * 1.09), (.52, .07, .27), 'quader', 1, fase=.022, yaw=a, k=2)
+    return t
+
+
+T['turmrund'], T['turmkranz'] = turmrund, turmkranz
+
+
+def fahne():
+    """Fahnenstange 1,3 hoch mit wehendem Tuch"""
+    t = Teil()
+    t.rohr([(0, -.1, 0), (0, 1.30, 0)], [.022, .016], n=5)
+    t.dreh([(0, .05), (.038, .0), (0, -.05)], 'misc', 8, c=(0, 1.33, 0), wdh=1, stoff=METALL, kv=9, platz=0)
+    f = lambda u, v: (.02 + .72 * u, 1.24 - .40 * v - .08 * u + (.06 * u if v > .5 else 0) * (v - .5), .07 * math.sin(u * 7 + v) * u ** .6)
+    t.fl(f, 9, 4, 'misc', (.03, .47), (.55, .95), MATT, 1)
+    return t
+
+
+T['fahne'] = fahne
+
+
+def banner():
+    """Wandbanner 0,8 x 2, Oberkante y = 0; Farbplatz 1 Tuch, 3 Wappen"""
+    t = Teil()
+    t.rohr([(-.50, .02, .07), (.50, .02, .07)], .022, (1, 0), 6)
+    for q in (1, -1):
+        t.rohr([(q * .34, .02, .07), (q * .34, .03, -.02)], .012, n=4)
+        t.dreh([(0, .05), (.036, 0), (0, -.05)], 'misc', 8, c=(q * .52, .02, .07), wdh=1, stoff=METALL, kv=9)
+    z = lambda x, v: .06 + .018 * math.sin(x * 16) * v
+    def f(u, v):
+        x = -.40 + .80 * u
+        return (x, -1.72 * v - (.30 * (1 - abs(2 * u - 1)) * v ** 6), z(x, v))
+    t.fl(f, 10, 8, 'misc', (.02, .48), (.52, .98), MATT, 1)
+    # Wappen: Schild mit Krone
+    P = [(-.20, -.42), (-.20, -.72), (-.13, -.88), (0, -.99), (.13, -.88), (.20, -.72), (.20, -.42)]
+    t.add([(0, -.65, .085)] + [(x, y, .083) for x, y in P], uvc('misc', [.75] + [.75 + x for x, y in P], [.25] + [.25 + (y + .65) * .4 for x, y in P]), [(0, i, i % 7 + 1) for i in range(1, 8)], METALL, 3, [(0, 0, 1)] * 8)
+    P = [(-.17, -.36), (-.20, -.17), (-.10, -.26), (0, -.13), (.10, -.26), (.20, -.17), (.17, -.36)]
+    t.add([(0, -.32, .085)] + [(x, y, .083) for x, y in P], uvc('misc', [.75] + [.75 + x for x, y in P], [.25] + [.25 + (y + .3) * .4 for x, y in P]), [(0, i, i % 7 + 1) for i in range(1, 8)], METALL, 3, [(0, 0, 1)] * 8)
+    for a in ((-.40, .40),):
+        t.quad([(a[0], -.04, .083), (a[0], -.09, .083), (a[1], -.09, .083), (a[1], -.04, .083)], 'misc', (.55, .95), (.1, .2), METALL, 3)
+    return t
+
+
+T['banner'] = banner
+
+
+def burgfenster():
+    """hohes Spitzbogenfenster 0,5 x 1,1, Unterkante y = 0"""
+    t = Teil()
+    b, h = .44, .72
+    bogenblatt(t, b, h, -.01, [('fenster', (.03, .47), 0, h + b / 2, .02, .98)], GLAS)
+    t.F[-1] = t.F[-1]
+    steinbogen(t, b, h, 'quader', 1, w=.12, tief=.14, n=7)
+    t.block((0, -.05, .05), (b + .36, .10, .22), 'quader', 1, fase=.02)
+    return t
+
+
+T['burgfenster'] = burgfenster
+
+
+def burgtor():
+    """zweiflügeliges Tor mit Fallgatter, lichte Breite 1,6, Höhe 2,1"""
+    t = Teil()
+    b, h = 1.60, 1.25
+    top = h + b / 2
+    for q in (0, 1):
+        x0, x1 = (-b / 2, 0) if q == 0 else (0, b / 2)
+        for y0, y1, feld in ((0, top / 2, 'tuer2'), (top / 2, top, 'tuer')):
+            def f(u, v):
+                y = y1 + (y0 - y1) * v
+                x = x0 + (x1 - x0) * u
+                g = math.sqrt(max(0, (b / 2) ** 2 - max(0, y - h) ** 2))
+                return (max(-g, min(g, x)), y, -.06)
+            t.fl(f, 4, 1 if y1 <= h else 9, feld, (0, 1) if q == 0 else (1, 0), (0, 1))
+    steinbogen(t, b, h, 'quader', 1, w=.26, tief=.30, n=13)
+    for i in range(7):                                                          # hochgezogenes Fallgatter
+        x = -.66 + i * .22
+        y = h + math.sqrt((b / 2) ** 2 - x * x) - .02
+        t.balken((x, y, .02), (x, y - .34 - .08 * (1 - abs(x)), .02), .05, .05, 0, stoff=METALL, feld='lehm', krumm=0, enden=False, seg=1, up=(0, 0, 1), spitz=.3)
+    t.block((0, .02, .16), (b + .5, .08, .5), 'quader', 1, fase=.02)
+    return t
+
+
+T['burgtor'] = burgtor
+
+
+def lehmturm():
+    """Lehmturm für Saharim: Radius 1 oben, Höhe 4, Balkenköpfe"""
+    t = Teil()
+    t.dreh([(1.0, 4), (1.02, 2.6), (1.08, 1.2), (1.16, -.6)], 'lehm', 18, wdh=5, platz=1)
+    for y in (1.3, 2.7):
+        for i in range(9):
+            a = (i + y) / 9 * TAU
+            t.balken((math.sin(a) * .95, y, math.cos(a) * .95), (math.sin(a) * 1.28, y, math.cos(a) * 1.28), .10, .10, 2, fase=.29, seg=1)
+    return t
+
+
+def lehmkranz():
+    t = Teil()
+    t.dreh([(1.06, .20), (1.06, .0)], 'fliesen', 24, stoff=GLASUR, platz=3, wdh=16, kv=.40)
+    t.dreh([(0, .22), (1.0, .22), (1.09, .22), (1.10, .20), (1.06, .20)], 'lehm', 18, wdh=5, platz=1)
+    t.dreh([(1.06, 0), (1.10, .0), (1.0, -.06)], 'lehm', 18, wdh=5, platz=1)
+    for i in range(10):
+        a = i / 10 * TAU
+        u = zinne()
+        c, s = math.cos(a), math.sin(a)
+        t.merge(u, [[c, 0, s], [0, 1.1, 0], [-s, 0, c]], (s * 1.04, .22, c * 1.04))
+    return t
+
+
+T['lehmturm'], T['lehmkranz'] = lehmturm, lehmkranz
+
+
+def torbogen():
+    """Torbau zwischen den Tortürmen: 5 breit, 1,3 tief, Oberkante 4,1; y = 0 Boden"""
+    t = Teil()
+    a = lambda x: 1.95 + .85 * math.sqrt(max(0, 1 - (x / 2.45) ** 2))
+    n = 6 if FEIN else 3
+    for q in (1, -1):
+        for i in range(5):
+            X = [-2.5 + i + j / n for j in range(n + 1)]
+            for y1, y0 in ((4.1, 3.1), (3.1, None)):
+                P, U, V, F = [], [], [], []
+                for j, x in enumerate(X):
+                    lo = a(x) if y0 is None else y0
+                    for y in (y1, lo):
+                        P.append((x * q, y, .65 * q)); U.append(j / n); V.append(y1 - y)
+                    if j:
+                        k = 2 * j
+                        F += [(k - 2, k - 1, k + 1), (k - 2, k + 1, k)]
+                t.add(P, uvc('quader', U, [min(.999, v) for v in V]), F, STEIN, 1, [(0, 0, q)] * len(P))
+    m = 20 if FEIN else 10
+    for i in range(m):                                                          # Laibung und Bogensteine
+        x0, x1 = -2.45 + 4.9 * i / m, -2.45 + 4.9 * (i + 1) / m
+        y0, y1 = a(x0), a(x1)
+        t.quad([(x0, y0, -.65), (x0, y0, .65), (x1, y1, .65), (x1, y1, -.65)], 'quader', (0, .999), (i % 4 / 4, i % 4 / 4 + .249), STEIN, 1)
+    w = 15
+    B = np.array([(-math.cos(PI * u) * 2.45, a(-math.cos(PI * u) * 2.45)) for u in np.linspace(.0, 1, w + 1)])
+    for q in (1, -1):
+        for i in range(w):
+            c, d = (B[i] + B[i + 1]) / 2, B[i + 1] - B[i]
+            l = math.hypot(*d); d = d / l
+            u = Teil(); mitte = i == w // 2
+            u.block((0, .16, 0), (l - .008, .46 if mitte else .34, .22 if mitte else .15), 'quader', 1, fase=.02, sicht='xXyYZ' if q > 0 else 'xXyYz')
+            t.merge(u, [[d[0], -d[1], 0], [d[1], d[0], 0], [0, 0, 1]], (c[0], c[1], .65 * q))
+    for i in range(11):                                                         # Fallgatter, hochgezogen
+        x = -2.1 + i * .42
+        t.balken((x, a(x) + .02, 0), (x, a(x) - .42, 0), .06, .06, 0, stoff=METALL, feld='lehm', krumm=0, enden=False, seg=1, up=(0, 0, 1), spitz=.25)
+    for i in range(10):
+        x0, x1 = -2.1 + i * .42, -2.1 + (i + 1) * .42
+        t.balken((x0, a(x0) - .17, 0), (x1, a(x1) - .17, 0), .05, .05, 0, stoff=METALL, feld='lehm', krumm=0, enden=False, seg=1, up=(0, 0, 1))
+    return t
+
+
+T['torbogen'] = torbogen
+
+
+# ================================================================ Wasser
+def seerose(bl):
+    def f():
+        t = Teil()
+        n = 11 if FEIN else 7
+        for i in range(5):
+            w, r = i * 2.4 + rng.uniform(-.3, .3), .10 + .055 * i
+            x, z, g = math.cos(w) * r * 1.2, math.sin(w) * r * 1.2, rng.uniform(.10, .17)
+            d = rng.random() * TAU
+            P = [(x, .008, z)] + [(x + math.cos(d + .16 + k / n * (TAU - .32)) * g, .012 + (.014 * (k % 2)) + (.03 if k in (3, 4) and i % 2 else 0), z + math.sin(d + .16 + k / n * (TAU - .32)) * g) for k in range(n + 1)]
+            t.add(P, uvc('misc', [.25 + (q[0] - x) for q in P], [.75 + (q[2] - z) for q in P]), [(0, k + 2, k + 1) for k in range(n)], MATT, 1, [(0, 1, 0)] * len(P))
+        if bl:
+            x, z = .02, .03
+            for ring, (m, l, h) in enumerate(((8, .115, .045), (7, .085, .085), (5, .05, .10))):
+                for k in range(m):
+                    a = (k + ring * .5) / m * TAU
+                    c, s = math.cos(a), math.sin(a)
+                    b = l * .30
+                    A, E, L, R = (x + c * .015, .02, z + s * .015), (x + c * l, h + .02, z + s * l), (x + c * l * .6 - s * b, h * .45 + .02, z + s * l * .6 + c * b), (x + c * l * .6 + s * b, h * .45 + .02, z + s * l * .6 - c * b)
+                    t.add([A, L, E, R], uvc('misc', [.6, .6, .7, .7], [.6, .7, .7, .6]), [(0, 1, 2), (0, 2, 3), (2, 1, 0), (3, 2, 0)], MATT, 3, [(c * .3, .9, s * .3)] * 4)
+            t.dreh([(0, .075), (.022, .06), (.022, .03)], 'misc', 7, c=(x, 0, z), wdh=1, stoff=METALL, platz=0)
+        return t
+    return f
+
+
+T['seerose'], T['seeblatt'] = seerose(True), seerose(False)
+
+
+def koralle():
+    """verzweigte Koralle, etwa 0,5 hoch"""
+    t = Teil()
+    def ast(p, w, h, l, r, tiefe):
+        q = (p[0] + math.cos(w) * l * .55, p[1] + h, p[2] + math.sin(w) * l * .55)
+        m = tuple((p[i] + q[i]) / 2 + rng.uniform(-.012, .012) for i in range(3))
+        t.rohr([p, m, q], [r, r * .85, r * (.7 if tiefe else .55)], quad4=(0, 1), n=5, stoff=MATT, platz=1)
+        if tiefe:
+            for k in (-1, 1):
+                ast(q, w + k * rng.uniform(.4, .9), h * .8, l * .85, r * .68, tiefe - 1)
+    for i in range(5):
+        ast((0, 0, 0), i * TAU / 5 + rng.uniform(-.3, .3), .19, .20, .034, 2 if FEIN else 1)
+    return t
+
+
+T['koralle'] = koralle
+
+
+def hirnkoralle():
+    t = Teil()
+    f = lambda u, v: (lambda a, b, r: (math.cos(a) * math.sin(b) * r, math.cos(b) * r * .75, -math.sin(a) * math.sin(b) * r))(u * TAU, v * PI * .6, .24 * (1 + .07 * math.sin(u * TAU * 9 + 3 * math.sin(v * 9)) * math.sin(v * PI)))
+    t.fl(f, 30 if FEIN else 10, 8 if FEIN else 4, 'lehm', stoff=MATT, platz=1)
+    return t
+
+
+T['hirnkoralle'] = hirnkoralle
+
+
+# ================================================================ Fische: Kopf nach +z, Farbplatz 1 Rücken, 2 Bauch, 3 Flossen
+def leib(t, prof, nz=16, nu=14, glatt=False):
+    """prof = [(z, halbe Breite, oben, unten)] vom Schwanz zum Kopf"""
+    P = np.array(prof, float)
+    ur, vr = ((.20, .23), (.70, .73)) if glatt else ((.03, .47), (.53, .97))
+    if not FEIN:
+        nz, nu = 8, 6
+    def form(u, v, seite):
+        z = P[0, 0] + (P[-1, 0] - P[0, 0]) * (.5 - .5 * math.cos(PI * v))
+        w, o, b = (float(np.interp(z, P[:, 0], P[:, i])) for i in (1, 2, 3))
+        m = o * .35 + b * .65
+        a = PI * u
+        return (math.cos(a) * w * seite, m + math.sin(a) * ((o - m) if seite > 0 else (b - m)), z)
+    t.fl(lambda u, v: form(u, 1 - v, 1), nu, nz, 'misc', ur, vr, MATT, 1)
+    t.fl(lambda u, v: form(u, 1 - v, -1), nu, nz, 'misc', ur, vr, MATT, 2)
+
+
+def flosse(t, P, platz=3, dick=(0, 0, 0)):
+    """flache Flosse, beidseitig"""
+    P = np.array(P, float)
+    n = np.cross(P[1] - P[0], P[2] - P[0]); n = n / np.linalg.norm(n)
+    m = P - P.min(0)
+    i, j = np.argsort(-m.max(0))[:2]
+    u, v = m[:, i] / max(1e-6, m[:, i].max()) * .4 + .04, m[:, j] / max(1e-6, m[:, j].max()) * .4 + .54
+    F = [(0, k, k + 1) for k in range(1, len(P) - 1)]
+    for q in (1, -1):
+        t.add([tuple(p + n * .002 * q) for p in P], uvc('misc', list(u), list(v)), F if q > 0 else [f[::-1] for f in F], MATT, platz, [tuple(n * q)] * len(P))
+
+
+def auge(t, x, y, z, r):
+    for q in (1, -1):
+        t.dreh([(0, r), (r * .8, r * .5), (r, 0), (r * .7, -r * .6)], 'misc', 7, c=(q * x, y, z), wdh=1, stoff=METALL, platz=0)
+
+
+def fisch(hoch=1.0, breit=1.0, bart=False):
+    def f():
+        t = Teil()
+        h, b = hoch, breit
+        leib(t, [(-.15, .006, .018 * h, -.016 * h), (-.10, .018 * b, .034 * h, -.032 * h), (-.02, .036 * b, .066 * h, -.056 * h), (.06, .042 * b, .066 * h, -.056 * h), (.12, .032 * b, .042 * h, -.040 * h), (.155, .014 * b, .016 * h, -.018 * h), (.165, .002, .002, -.004)])
+        flosse(t, [(0, .05 * h, .06), (0, .055 * h, -.07), (0, .085 * h, -.075), (0, .115 * h, -.01), (0, .10 * h, .03)])
+        flosse(t, [(0, -.045 * h, -.02), (0, -.025 * h, -.10), (0, -.075 * h, -.085)])
+        for q in (1, -1):
+            flosse(t, [(q * .036 * b, -.012, .075), (q * .075 * b, -.040, .005), (q * .040 * b, -.032, .03)])
+            if bart:
+                t.rohr([(q * .018, -.02, .15), (q * .07, -.05, .17), (q * .11, -.045, .12)], [.004, .001, .001][:3], n=3)
+        auge(t, .030 * b, .014 * h, .115, .010)
+        return t
+    return f
+
+
+def schwanz(h=1.0):
+    """Schwanzflosse, Gelenk im Ursprung"""
+    def f():
+        t = Teil()
+        flosse(t, [(0, 0, .012), (0, .012 * h, 0), (0, .075 * h, -.085), (0, .030 * h, -.062), (0, 0, -.048), (0, -.030 * h, -.062), (0, -.070 * h, -.085), (0, -.012 * h, 0)])
+        return t
+    return f
+
+
+T['fisch'], T['fischhoch'], T['wels'] = fisch(), fisch(1.55, .8), fisch(.8, 1.5, True)
+T['schwanz'] = schwanz()
+
+
+def hai():
+    t = Teil()
+    leib(t, [(-.95, .02, -.24, -.30), (-.70, .06, -.20, -.33), (-.25, .17, -.12, -.42), (.20, .22, -.09, -.46), (.55, .19, -.12, -.44), (.80, .11, -.19, -.37), (.95, .03, -.25, -.31), (.98, .002, -.275, -.285)], 22, 16, True)
+    flosse(t, [(0, -.12, .24), (0, -.13, -.10), (0, .10, -.14), (0, .19, -.10), (0, .10, .02)], 1)
+    flosse(t, [(0, -.20, -.58), (0, -.22, -.70), (0, -.13, -.72)], 1)
+    for q in (1, -1):
+        flosse(t, [(q * .17, -.36, .36), (q * .62, -.50, -.02), (q * .50, -.46, .02), (q * .19, -.37, .14)], 1)
+        flosse(t, [(q * .07, -.32, -.40), (q * .20, -.40, -.56), (q * .06, -.32, -.52)], 1)
+        for i in range(5):                                                       # Kiemen
+            flosse(t, [(q * (.20 - i * .003), -.20, .50 - i * .035), (q * (.205 - i * .003), -.32, .49 - i * .035), (q * (.20 - i * .003), -.20, .492 - i * .035)], 0)
+    auge(t, .135, -.21, .72, .020)
+    return t
+
+
+def haischwanz():
+    t = Teil()
+    flosse(t, [(0, 0, .05), (0, .03, 0), (0, .34, -.30), (0, .28, -.30), (0, .02, -.13), (0, -.17, -.17), (0, -.03, 0)], 1)
+    return t
+
+
+def wal():
+    t = Teil()
+    leib(t, [(-2.35, .10, .12, -.10), (-1.7, .26, .22, -.22), (-.8, .62, .50, -.55), (.2, .92, .68, -.85), (1.1, .94, .66, -.86), (1.8, .72, .50, -.66), (2.3, .34, .26, -.34), (2.48, .02, .02, -.06)], 26, 20, True)
+    flosse(t, [(0, .54, -.85), (0, .38, -1.25), (0, .70, -1.28), (0, .66, -1.12)], 1)
+    for q in (1, -1):
+        flosse(t, [(q * .80, -.35, 1.15), (q * 1.45, -.72, .75), (q * 1.95, -.95, .10), (q * 1.75, -.88, .10), (q * 1.15, -.60, .45), (q * .82, -.42, .65)], 1)
+        t.rohr([(q * .10, -.08, 2.47), (q * .45, -.16, 2.18), (q * .76, -.10, 1.75), (q * .90, -.22, 1.35)], [.02, .03, .03, .01], (0, 1), n=5, stoff=MATT, platz=2)
+        for i in range(7 if FEIN else 3):                                          # Kehlfurchen
+            k = i * (1 if FEIN else 2)
+            t.rohr([(q * (.05 + k * .10), -.40 - .05 * (6 - k) / 6, 2.12 - k * .05), (q * (.06 + k * .125), -.87 + k * k * .010, 1.2), (q * (.05 + k * .12), -.86 + k * k * .012, .1)], [.012, .022, .006], (0, 0), n=4, stoff=MATT, platz=0)
+    auge(t, .86, -.10, 1.40, .045)
+    return t
+
+
+def fluke():
+    t = Teil()
+    for q in (1, -1):
+        flosse(t, [(0, 0, .10), (q * .12, .02, .05), (q * .75, .05, -.35), (q * 1.05, .03, -.72), (q * .60, .02, -.62), (q * .15, .0, -.52), (0, 0, -.42)], 1)
+    return t
+
+
+T['hai'], T['haischwanz'], T['wal'], T['fluke'] = hai, haischwanz, wal, fluke
+
+
+def ortstor(art='holz'):
+    """Tor im Ortsring, lichte Weite 2,9, läuft entlang x; Platz 1 Holz/Stein, 2 Balken, 3 Dach"""
+    t = Teil()
+    if art == 'holz':
+        for q in (1, -1):
+            t.balken((q * 1.62, -.4, 0), (q * 1.62, 3.0, 0), .30, .30, 2, up=(0, 0, 1), enden=False, krumm=.008)
+            for z in (.50, -.50):                                                 # Streben nach vorn und hinten
+                t.balken((q * 1.62, -.2, z * 1.5), (q * 1.62, 1.55, z * .22), .15, .15, 2, up=(1, 0, 0), enden=False)
+            t.balken((q * 1.62, 1.75, 0), (q * .95, 2.52, 0), .14, .14, 2, up=(0, 0, 1), enden=False)
+            for y in (.55, 1.9):                                                   # Eisenbänder
+                t.block((q * 1.62, y, 0), (.325, .07, .325), 'misc', 0, stoff=METALL, fase=.01, k=8, sicht='xXzZ')
+        for z in (.17, -.17):
+            t.balken((-2.05, 2.62, z), (2.05, 2.62, z), .13, .24, 2, up=(0, 1, 0))
+        t.balken((-1.9, 3.02, 0), (1.9, 3.02, 0), .16, .16, 2)
+    else:
+        feld = 'quader' if art == 'stein' else 'lehm'
+        for q in (1, -1):
+            t.block((q * 1.72, 1.505, 0), (.62, 2.28, .92), feld, 1, fase=.03, k=1.6 if art == 'stein' else 3.2, sicht='xXzZ')
+            t.block((q * 1.72, -.05, 0), (.74, .8, 1.04), feld, 1, fase=.03)
+            t.block((q * 1.72, 2.72, 0), (.76, .12, 1.06), feld, 1, fase=.03)
+        for z in (.26, -.26):
+            t.balken((-1.5, 2.55, z), (1.5, 2.55, z), .16, .22, 2, enden=False)
+    # Schindeldach entlang x
+    nx, r = (12, 5) if FEIN else (4, 2)
+    L, B, y0, y1 = 2.2, .78, 2.86, 3.36
+    n = np.array([0, B, y1 - y0]) / math.hypot(B, y1 - y0)
+    for q in (1, -1):
+        for i in range(r):
+            a, b = i / r, (i + 1) / r + .04
+            h = .03
+            for j in range(4 if FEIN else 2):
+                m = 4 if FEIN else 2
+                x0, x1 = -L + 2 * L * j / m, -L + 2 * L * (j + 1) / m
+                P = lambda x, k, d: (x, y1 + (y0 - y1) * k + n[1] * d, q * (B * k + n[2] * d))
+                E = [P(x0 if q > 0 else x1, a, .01), P(x0 if q > 0 else x1, b, h), P(x1 if q > 0 else x0, b, h), P(x1 if q > 0 else x0, a, .01)]
+                t.quad(E, 'schindel', (0, .999), (i / 7, (i + 1) / 7), None, 3)
+        E = [(-L, y1 - .03, 0), (-L, y0 - .03, q * B), (L, y0 - .03, q * B), (L, y1 - .03, 0)]
+        t.quad(E[::-1] if q > 0 else E, 'bretter', (0, .99), (0, .5), HOLZ, 2)
+        for x in (-L, L):
+            t.balken((x, y1 + .0, 0), (x, y0 - .02, q * (B + .02)), .05, .12, 2, up=(0, 1, 0), enden=False)
+        t.balken((-L, y0 + .0, q * B), (L, y0 + .0, q * B), .05, .07, 2)
+    t.balken((-L - .04, y1 + .045, 0), (L + .04, y1 + .045, 0), .15, .09, 2)
+    # Ortsschild an Ketten
+    for q in (1, -1):
+        t.rohr([(q * .42, 2.52, 0), (q * .42, 2.22, 0)], .012, n=4)
+    t.block((0, 2.03, 0), (1.12, .275, .06), 'bretter', 0, stoff=HOLZ, fase=.012)
+    for y in (1.86, 2.20):
+        t.block((0, y, 0), (1.18, .05, .085), 'balken', 2, fase=.01)
+    # Fackeln in Eisenhaltern
+    for q in (1, -1):
+        for z in (1, -1):
+            zf = z * (.16 if art == 'holz' else .47)
+            t.rohr([(q * 1.62, 1.72, zf), (q * 1.62, 1.66, zf + z * .16), (q * 1.62, 1.78, zf + z * .20)], .014, n=4)
+            t.balken((q * 1.62, 1.55, zf + z * .16), (q * 1.62, 2.02, zf + z * .24), .055, .055, 2, up=(1, 0, 0), enden=False, seg=1)
+            t.dreh([(.05, 2.09), (.062, 2.04), (.045, 1.96)], 'misc', 8, c=(q * 1.62, 0, zf + z * .24), wdh=1, stoff=METALL, platz=0)
+    return t
+
+
+T['tor_holz'], T['tor_stein'], T['tor_lehm'] = (lambda: ortstor('holz')), (lambda: ortstor('stein')), (lambda: ortstor('lehm'))
 
 if __name__ == '__main__':
     ziel = sys.argv[1]
