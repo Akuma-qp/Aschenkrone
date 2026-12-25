@@ -319,9 +319,9 @@ function lookDraw(L){L=L||{};const gr=c=>mixC(c,'#b9b6b0',L.grey);const st=L.sty
  brust=fem||frei?(typeof L.bust==='number'?L.bust:{s:0,l:.7,xl:1}[L.bust]??.35):0;return{hair:bald?null:gr(L.hair||'#6b3e1e'),hairStyle:st,skin:mixC(L.skin||'#f1c27d','#c8503c',(L.flush||0)*.28),eyeC:L.eyes||'#3a6ea8',eye2:L.eyes2||null,browC:L.browC||null,beard:(frei||!fem)&&L.beard?(L.beardC||gr(bald?'#5a4030':(L.hair||'#5a4030'))):null,beardS:frei||!fem?L.beard:null,fem,build:L.build||'normal',ht:typeof L.height==='number'?.93+L.height*.14:L.height==='s'?.95:L.height==='l'?1.05:1,brows:L.brows||'normal',marks:L.marks||(L.mark?[L.mark]:[]),paintC:L.paintC||null,legsC:L.legs||'#4a3a2a',boots:L.boots||null,beltC:L.belt||null,lips,lipC:lips,ear:L.ear||'none',skirt:L.cut==='skirt',brust,bust:fem||brust>0?.72+brust*.83:0,lcape:L.cape&&L.cape!=='none'?L.cape:null};}
 G.lookDraw=lookDraw;
 function playerLook(){const o=playerLook0();try{lookBySet(o);lookTeile(o);}catch(e){}return o;}
-// Teile mit eigenem 3D-Modell (ruestung3d.js): [Set, Farbe] je Platz. Leder und Stoff wie das Icon in Set-Farbe, Metall nach Seltenheit
+// Teile mit eigenem 3D-Modell (ruestung3d.js): [Set, Farbe] je Platz. Einfärbung wie das Icon im Inventar
 function lookTeile(o){const eq=G.P.eq,rs={};let n=0;if(eq.chest&&eq.chest.name==='Leinenhemd')o.plate=null;
- for(const s of ['helm','chest','legs','boots']){const t=eq[s];if(t&&t.name!=='Leinenhemd'&&t.set&&t.kind!=='crown'){const S=G.SETS[t.set];rs[s]=[t.set,S&&S.mat!=='metal'?S.c:armCol(t)];n++;}}if(n)o.rs=rs;}
+ for(const s of ['helm','chest','legs','boots']){const t=eq[s];if(t&&t.name!=='Leinenhemd'&&t.set&&t.kind!=='crown'){const S=G.SETS[t.set],[c,k]=G.artTint(t);rs[s]=[t.set,S.mat!=='metal'?S.c:c?mixC(G.METAL[2],c,k):armCol(t)];n++;}}if(n)o.rs=rs;}
 const ROBE_SETS={heiler:1,magier:1,nekromant:1,wasserpr:1,hitze:1},COAT_SETS={pelz:'#efe6d0',nomade:'#c8a878',rabenjaeger:null,pestarzt:null},PLATE_SETS={ritter:1,waechter:1,dornritter:1,grabwacht:1,unsterblich:1};
 function lookBySet(o){const eq=G.P.eq,ch=eq.chest,hm=eq.helm,lg=eq.legs;const cs=ch&&ch.set;
  if(cs){const col=armCol(ch);o.plate=null;o.dress=false;o.robe=false;o.coat=null;
