@@ -2276,7 +2276,7 @@ G.update=function(dt){G.shake=Math.max(0,(G.shake||0)-dt*2.4);if(G.cpT!=null){G.
 // ===================== Speichern =====================
 G.slot=+(()=>{try{return localStorage.getItem('aschen_slot')||1}catch(e){return 1}})()||1;const SK=n=>n===1?SAVEK:SAVEK+'_s'+n;G.SK=SK;G.rawSlot=n=>{try{return localStorage.getItem(SK(n))||(n===1?localStorage.getItem(SAVEK4):null);}catch(e){return null;}};
 G.setSlot=n=>{G.slot=n;try{localStorage.setItem('aschen_slot',n)}catch(e){}};
-G.slotInfo=n=>{try{const raw=localStorage.getItem(SK(n))||(n===1?localStorage.getItem(SAVEK4):null);if(!raw)return null;const s=JSON.parse(raw);if(!s||!s.P)return null;const p=s.P;return{lvl:p.lvl||1,gold:p.gold||0,diff:p.diff,at:p.savedAt||0,look:p.look||null,chapter:p.chapter||null};}catch(e){return null;}};
+G.slotInfo=n=>{try{const raw=localStorage.getItem(SK(n))||(n===1?localStorage.getItem(SAVEK4):null);if(!raw)return null;const s=JSON.parse(raw);if(!s||!s.P)return null;const p=s.P;return{name:p.name||'',lvl:p.lvl||1,gold:p.gold||0,diff:p.diff,at:p.savedAt||0,look:p.look||null,chapter:p.chapter||null};}catch(e){return null;}};
 G.wipeSlot=n=>{try{localStorage.removeItem(SK(n));if(n===1)localStorage.removeItem(SAVEK4);}catch(e){}};
 // v52: Welt eines Spielstands vorab lesen (Saharim-Spielstände brauchen die Saharim-Welt)
 G.slotWorld=n=>{try{const raw=localStorage.getItem(SK(n==null?G.slot:n));const o=JSON.parse(raw||'null');return o&&o.P&&(o.P.realm==='saharim'||o.P.realm==='morhaven')?o.P.realm:'aldmark';}catch(e){return'aldmark';}};
