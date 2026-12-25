@@ -6,7 +6,7 @@
 window.AKAUS=function(M,api){const {G}=api;let gl=null,FL=[],P=null,bf=null;
 const A={ok:{},tri:0,calls:0,initGL(){},load:()=>Promise.resolve(),flush(){}};window.AKBAU(A,Object.assign({},api,{datei:'aussen'}));
 const {initGL,load,flush,bauNew,bauEnd,bauDraw,bauFree,flushGh}=M;
-M.initGL=g=>{gl=g;P=bf=null;initGL(g);A.initGL(g);};
+M.initGL=g=>{gl=g;P=bf=null;initGL(g);A.initGL(g);};A.schneeig=(x,z)=>!!M.schneeig&&M.schneeig(x,z);
 M.load=()=>Promise.all([load(),A.load()]);
 M.flush=(sh,cut)=>{A.flush(sh,cut);M.tri+=A.tri;M.calls+=A.calls;A.tri=A.calls=0;flush(sh,cut);};
 M.bauNew=nah=>{const o=bauNew(nah);if(o)o.aus=A.bauNew(nah);return o;};

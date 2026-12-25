@@ -308,9 +308,11 @@ function gen(){
   map[y*W+x]=t;}
  const set=(x,y,t)=>{if(x>=3&&y>=3&&x<WW-3&&y<H-3)map[y*W+x]=t;};
  const get=(x,y)=>map[y*W+x];
- const road=(x,y)=>{if(dV(x,y)<RV-.5||inCastle(x,y)||townAt(x,y))return;const t=get(x,y),b=biome(x,y);if(t===T.FWALL||t===T.BARRIER)return;
+ const road=(x,y)=>{if(dV(x,y)<RV-.5||inCastle(x,y)||townAt(x,y))return;const t=get(x,y),b=biome(x,y);if(t===T.FWALL||t===T.BARRIER||t===T.BRIDGE)return;// Brücke bleibt Brücke, der breite Pinsel kommt an jedem Feld mehrmals vorbei
   set(x,y,t===T.WATER||t===T.ICE||t===T.LAVA?T.BRIDGE:(b==='desert'?T.PATH:T.PATH));};
  for(const R of ROADS)for(let i=0;i<R.length-1;i++){const [ax,ay]=R[i],[bx,by]=R[i+1];const L=Math.hypot(bx-ax,by-ay),nx=-(by-ay)/L,ny=(bx-ax)/L;for(let s=0;s<=L*2;s++){const u=s/(L*2),wb=Math.round(Math.sin((ax+ay+s*.5)*.12)*1.6*Math.min(1,s/6,(L*2-s)/6));const x=Math.round(ax+(bx-ax)*u+nx*wb),y=Math.round(ay+(by-ay)*u+ny*wb);road(x,y);road(x+1,y);road(x,y+1);road(x+1,y+1);RLIST.push(x,y);}}
+ // Pfützen am Wegrand sind keine Brücke wert: Stücke unter vier Feldern werden aufgeschüttet
+ {const war=new Set();for(let y=3;y<H-3;y++)for(let x=3;x<WW-3;x++){if(get(x,y)!==T.BRIDGE||war.has(y*W+x))continue;const c=[[x,y]];war.add(y*W+x);for(let i=0;i<c.length;i++)for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const p=c[i][0]+dx,q=c[i][1]+dy;if(get(p,q)===T.BRIDGE&&!war.has(q*W+p)){war.add(q*W+p);c.push([p,q]);}}if(c.length<4)for(const [p,q] of c)set(p,q,T.PATH);}}
  // Städte
  for(const tw of TOWNS){const gt={snow:T.SNOW,ash:T.ASH,swamp:T.SWAMP,forest:T.GRASS,sand:T.SAND,mist:T.DGRASS}[tw.gnd];
   for(let dy=-tw.r-3;dy<=tw.r+3;dy++)for(let dx=-tw.r-3;dx<=tw.r+3;dx++){const dd=Math.hypot(dx,dy),x=tw.x+dx,y=tw.y+dy;if(dd>=tw.r+2.6)continue;let t=gt;const a=Math.atan2(dy,dx);
@@ -2188,6 +2190,11 @@ function oreAt(tx,ty){if(tx<0||ty<0||tx>=WW||ty>=H)return null;const q=QORE.get(
 // Steinkreise und Steinmännchen bleiben stehen
 function oldStone(tx,ty){return POI.some(p=>(p.kind==='stones'||p.kind==='cairn'||p.kind==='rune')&&Math.abs(p.tx-tx)<5&&Math.abs(p.ty-ty)<5);}
 const ORECOL={kohle:'#26262b',kupfererz:'#c8703a',eisenerz:'#8a4a34',silbererz:'#d4dce6',golderz:'#f0b83a',glutstein:'#ff7a2a'};
+// Läuft die Brücke an dieser Stelle in x-Richtung? Klar längere Seite zuerst, sonst die Richtung des ganzen Stücks, damit die Bohlen einheitlich liegen
+let BRX=new Map();const istBr=(x,y)=>tileAt(x,y)===T.BRIDGE;
+G.brueckeX=(x,y)=>{const k0=x+','+y;if(BRX.has(k0))return BRX.get(k0);const c=[[x,y]],war=new Set([k0]);let x0=x,x1=x,y0=y,y1=y;for(let i=0;i<c.length&&i<400;i++)for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const p=c[i][0]+dx,q=c[i][1]+dy,k=p+','+q;if(war.has(k)||!istBr(p,q))continue;war.add(k);c.push([p,q]);x0=Math.min(x0,p);x1=Math.max(x1,p);y0=Math.min(y0,q);y1=Math.max(y1,q);}
+ const nass=(p,q)=>{const t=tileAt(p,q);return t===T.WATER||t===T.ICE||t===T.LAVA;},ganz=x1-x0!==y1-y0?x1-x0>y1-y0:!nass(x0-1,y)||!nass(x1+1,y);
+ for(const [p,q] of c){const n=(dx,dy)=>{let k=0;for(const s of [1,-1])for(let i=1;i<9&&istBr(p+dx*i*s,q+dy*i*s);i++)k++;return k;},d=n(1,0)-n(0,1);BRX.set(p+','+q,Math.abs(d)>=6?d>0:ganz);}return BRX.get(k0);};
 G.oreAt=oreAt;G.floorAt=(x,y)=>{const t=map[y*W+x];return t===T.ROCK&&QORE.has(fk(x,y))?QFLOOR:t;};// Boden unter den Felsen im Steinbruch
 G.ORECOL=ORECOL;
 const rockGround=(x,y)=>{if(QORE.has(fk(x,y)))return QFLOOR;const b=biome(x,y);return b==='winter'?T.SNOW:b==='swamp'?T.SWAMP:b==='dark'||b==='mist'||b==='heath'?T.DGRASS:b==='desert'||b==='dune'?T.SAND:b==='waste'||b==='peaks'?T.DIRT:b==='ash'?T.ASH:T.GRASS;};
@@ -4026,7 +4033,7 @@ G.compTick=dt=>{if(!P.comp||P.dead){G.COMP=null;return;}if(G.room){if(G.COMP)G.C
 let STEG=null;const stegSites=()=>{if(STEG)return STEG;STEG=[];const okL=(x,y)=>{const t=tileAt(x,y);return t!==T.WATER&&!SOLIDS[t];};for(let y=30;y<H-30&&STEG.length<10;y+=3)for(let x=30;x<WW-30&&STEG.length<10;x+=2){if(tileAt(x,y)!==T.WATER||okL(x-1,y)===false)continue;
   let L=0;while(tileAt(x+L,y)===T.WATER&&L<6)L++;if(L<2||L>4||!okL(x+L,y)||!okL(x-1,y))continue;const b=biome(x,y);if(b==='village'||townAt(x,y)||dV(x,y)<RV+20||h2(x,y,77)>.06)continue;
   if(STEG.some(s=>Math.hypot(s.x-x,s.y-y)<90))continue;let br=false;for(let yy=y-25;yy<=y+25&&!br;yy++)for(let xx=x-25;xx<=x+25;xx++)if(tileAt(xx,yy)===T.BRIDGE){br=true;break;}if(br)continue;STEG.push({id:x+'_'+y,x,y,L});}return STEG;};
-const stegBuild=s=>{for(let i=0;i<s.L;i++){setTileMod(s.x+i,s.y,T.BRIDGE);G.dirtyTile(s.x+i,s.y);}};
+const stegBuild=s=>{BRX.clear();for(let i=0;i<s.L;i++){setTileMod(s.x+i,s.y,T.BRIDGE);G.dirtyTile(s.x+i,s.y);}};
 G.v57Sites=()=>[stegSites(),hidSites()];G.v57Steg=()=>{const S=stegSites();P.stege=P.stege||{};for(const s of S)if(P.stege[s.id]&&tileAt(s.x,s.y)===T.WATER)stegBuild(s);};
 // --- Verborgene Schätze in den Nebellanden ---
 let HID=null;const hidSites=()=>{if(HID)return HID;HID=[];for(let i=0;i<4000&&HID.length<8;i++){const x=40+Math.floor(h2(i,5,91)*(WW-80)),y=40+Math.floor(h2(i,7,93)*(H-80));if(biome(x,y)!=='mist'||townAt(x,y))continue;const t=tileAt(x,y);if(SOLIDS[t]||t===T.WATER)continue;if(HID.some(s=>Math.hypot(s.x-x,s.y-y)<40))continue;HID.push({id:'h'+x+'_'+y,x,y});}return HID;};
