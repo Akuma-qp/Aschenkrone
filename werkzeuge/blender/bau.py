@@ -2320,6 +2320,37 @@ def pfeil():
     return t
 
 
+def dornen():
+    """Dornengestrüpp über zwei mal zwei Kacheln. 1 Ranke, 2 Dorn"""
+    t = Teil(); r = np.random.default_rng(21)
+    for i in range(15 if FEIN else 8):
+        a, d = r.uniform(0, TAU), .85 * math.sqrt(r.random()); x, z = math.cos(a) * d, math.sin(a) * d; b, L, h = r.uniform(0, TAU), r.uniform(.45, .85), r.uniform(.14, .42)
+        P = [(x + math.cos(b + .5 * q) * L * (q - .5), h * math.sin(PI * q) + .01, z + math.sin(b + .5 * q) * L * (q - .5)) for q in np.linspace(0, 1, 8)]
+        t.rohr(P, .022, n=5, platz=1, stoff=HOLZ)
+        for p in P[1:-1]:
+            for _ in range(2 if FEIN else 1):
+                e = r.uniform(-1, 1, 3) * .085; e[1] = abs(e[1]) + .02
+                t.rohr([p, tuple(np.array(p) + e)], [.013, .001], n=3, platz=2, stoff=HOLZ)
+    return t
+
+
+def steinbrocken():
+    """einzelner Felsbrocken, Halbmesser etwa 0.3, Mitte im Ursprung. 1 Stein"""
+    t = Teil(); r = np.random.default_rng(5); E = [Vector(v).normalized() for v in r.normal(size=(16, 3))]; D = r.uniform(.21, .30, 16)
+    def f(u, v):
+        n = Vector((math.sin(PI * v) * math.sin(u * TAU), math.cos(PI * v), math.sin(PI * v) * math.cos(u * TAU)))
+        return tuple(n * min([d / max(.05, n.dot(e)) for e, d in zip(E, D) if n.dot(e) > .05] + [.34]))
+    t.fl(f, 24, 14, 'bruch', (.1, .5), (.1, .4), STEIN, 1)
+    return t
+
+
+def schwimmer():
+    """Angelschwimmer. 1 rot, 2 hell"""
+    t = Teil(); t.dreh([(0, .13), (.012, .13), (.012, .07), (.045, .045), (.055, .01)], 'lehm', 10, stoff=GLASUR, platz=1); t.dreh([(.055, .01), (.040, -.03), (0, -.06)], 'lehm', 10, stoff=GLASUR, platz=2)
+    return t
+
+
+T.update(dornen=dornen, steinbrocken=steinbrocken, schwimmer=schwimmer)
 T.update(beutel=beutel, muenzen=muenzen, beet=beet, moehre=moehre, stachelplatte=lochplatte(3, .05, .88), stacheln=stacheln, rost=rost, druckplatte=druckplatte, bruchplatte=bruchplatte, pendelklinge=pendelklinge, falle_auf=fangeisen(0), falle_zu=fangeisen(1), pfeil=pfeil)
 
 
