@@ -28,7 +28,7 @@ function prog(){if(P)return P;const mk=(t,s)=>{const o=gl.createShader(t);gl.sha
 M.flamme=(x,y,z,s)=>{if(!gl||api.q()<1||!M.ok||!A.ok.bau)return false;FL.push([x,y,z,s]);return true;};
 M.flushGh=()=>{const L=FL;FL=[];if(L.length)try{const l=prog(),c=api.uv.uCam;L.sort((a,b)=>Math.hypot(b[0]-c[0],b[2]-c[2])-Math.hypot(a[0]-c[0],a[2]-c[2]));gl.useProgram(l.p);gl.uniformMatrix4fv(l.uVP,false,api.uv.uVP);gl.bindBuffer(gl.ARRAY_BUFFER,bf);for(let i=1;i<5;i++)gl.disableVertexAttribArray(i);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,8,0);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.disable(gl.CULL_FACE);
   for(const f of L){const dx=c[0]-f[0],dz=c[2]-f[2],d=Math.hypot(dx,dz)||1;gl.uniform4fv(l.uF,f);gl.uniform2f(l.uR,dz/d,-dx/d);gl.uniform2f(l.uZ,G.time%600,(f[0]*7.3+f[2]*3.1)%50);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);M.calls++;}
-  gl.depthMask(true);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.disable(gl.BLEND);for(let i=1;i<4;i++)gl.enableVertexAttribArray(i);gl.useProgram(api.progM());}catch(e){console.error('Flammen',e);M.flamme=()=>false;}
+  gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);/* Mischen bleibt an: danach kommen Geister, Zauber und Funken */for(let i=1;i<4;i++)gl.enableVertexAttribArray(i);gl.useProgram(api.progM());}catch(e){console.error('Flammen',e);M.flamme=()=>false;gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);}
  if(flushGh)flushGh();};
 
 // ---------- Aufbau größerer Dinge ----------
