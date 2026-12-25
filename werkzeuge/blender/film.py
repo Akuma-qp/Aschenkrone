@@ -150,6 +150,7 @@ def _fell(P,Nn,T_uv,C,tex,lang,lage_,out,n=110000,auge=None):
     p=(P[i]*w).sum(1);no=(Nn[i]*w).sum(1);no/=np.linalg.norm(no,axis=1,keepdims=True)+1e-6;uv=(T_uv[i]*w).sum(1);c=(im[np.clip((uv[:,1]*H).astype(int),0,H-1),np.clip((uv[:,0]*W).astype(int),0,W-1)]**2)*(C[i]*w).sum(1)*rn.uniform(.6,1.3,(n,1))
     kamm=np.array([0,.9,-.35]);kamm=kamm-no*(no@kamm)[:,None];L=lang*.6*rn.uniform(.5,1.1,(n,1))
     if auge is not None and len(auge): L=L*np.clip(np.min([np.linalg.norm(p-q,axis=1) for q in (auge[auge[:,0]>auge[:,0].mean()].mean(0),auge[auge[:,0]<=auge[:,0].mean()].mean(0))],0)*2.6-.02,.10,1)[:,None]
+    z=p[:,2]/max(P[...,2].max(),1e-6);bein=np.clip((z-.30)/.22,0,1)[:,None];L=L*(.22+.78*bein);kamm=kamm*bein+(1-bein)*np.array([0,.1,-1.]);no=no*(.45+.55*bein)
     d1=no*.55+kamm*.6+rn.normal(0,.12,(n,3));d2=no*.25+kamm*.95+rn.normal(0,.15,(n,3));pts=np.stack([p-no*.004,p+d1*L*.5,p+d1*L*.5+d2*L*.6],1)
     cu=bpy.data.hair_curves.new('fell');cu.add_curves([3]*n);cu.attributes['position'].data.foreach_set('vector',pts.astype(np.float32).ravel())
     ra=cu.attributes.get('radius') or cu.attributes.new('radius','FLOAT','POINT');ra.data.foreach_set('value',np.tile(np.array([.0022,.0018,.0004],np.float32),n));f=cu.attributes.new('farbe','FLOAT_COLOR','CURVE');f.data.foreach_set('color',np.hstack([c,np.ones((n,1))]).astype(np.float32).ravel())
