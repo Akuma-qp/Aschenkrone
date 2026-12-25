@@ -1961,17 +1961,28 @@ function fistAt(piv,y,skin,glove){const sk=glove?C(glove):skin,dk=mulc(sk,.78),l
  const tm=mMul(piv,mTRS(.02,y+.068,-.045,0,0,-.35,1,1,1));partP(U.sph,tm,0,0,0,.1,.04,.045,lt);partP(U.sph,tm,.05,-.005,-.005,.04,.035,.038,dk);}
 function armTo(ex,ey,ez,arm,skin,glove){const v=[ex,ey,ez],L=Math.hypot(ex,ey,ez),n=v.map(a=>a/L);const m=mTRS(ex/2,ey/2,ez/2,Math.atan2(n[0],n[2]),-Math.asin(n[1]),0,1,1,1);
  const w=m;partP(U.rbox,w,0,0,L*.12,.12,.12,L*.95,arm);partP(U.rbox,mMul(mTRS(0,0,0,0,0,0,1,1,1),mTRS(ex*.08,ey*.08,ez*.08,Math.atan2(n[0],n[2]),-Math.asin(n[1]),0,1,1,1)),0,0,0,.1,.1,.08,glove?C(glove):skin);partP(U.rbox,w,0,0,-L*.32,.135,.135,.06,mulc(arm,.6));}
-const VM={sword:'slash',dagger:'stab',axe:'chop',axt:'chop',spitzhacke:'chop',mace:'smash',warhammer:'smash',greatsword:'sweep',flail:'whirl',scythe:'reap'};
+const VM={sword:'slash',dagger:'stab',axe:'chop',axt:'chop',spitzhacke:'chop',hoe:'chop',torch:'smash',mace:'smash',warhammer:'smash',greatsword:'sweep',flail:'whirl',scythe:'reap'};
 function drawViewModel(){const _c=CMA;try{const po0=G.playerLook();CMA={skin:C(po0.skin||'#f1c27d')};drawViewModel0();}finally{CMA=_c;}}
 // Waffe in der Ich-Ansicht: neues Modell, sonst die alte Form
 function waffeIch(piv,k,wc,guard,zug){if(MD&&MD.waffe&&MD.waffe(k,mMul(B,piv),wc,zug||0))leuchten(piv,k,wc);else weapon(piv,k,wc,guard);}
 // Hand und Ärmel der neuen Figur in der Ich-Ansicht; false = alte Form
 function neuHand(o,p,ex,ey,ez,seite,art,oben){if(!MD||!MD.hand)return false;const e=mMul(B,mTRS(ex,ey,ez,0,0,0,1,1,1));return MD.hand(o,mMul(B,p),[e[12],e[13],e[14]],seite,art||'faust',oben);}
-function drawViewModel0(){const P=G.P,po=G.playerLook(),k=po.wkind||'sword',t=G.time;const mv=P.moving?1:0,bb=R._bob||0;const ba=R._bobA||0,sx=Math.sin(bb)*.007*ba+Math.sin(t*1.1)*.002,sy=-Math.abs(Math.cos(bb))*.006*ba+Math.sin(t*1.5)*.002;
+// Gegenstand in der Hand (Essen, Samen, Material) als Bild vom Icon, B = Lage der Hand
+let BP=null;const BT=new Map();
+function bildIch(it,x,y,z,s){try{if(!BP){const mk=(t,c)=>{const o=gl.createShader(t);gl.shaderSource(o,c);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o;},p=gl.createProgram();
+   gl.attachShader(p,mk(gl.VERTEX_SHADER,'attribute vec2 aP;uniform mat4 uM;uniform mat4 uVP;varying vec2 vU;void main(){vU=vec2(aP.x+.5,.5-aP.y);gl_Position=uVP*uM*vec4(aP,0.0,1.0);}'));gl.attachShader(p,mk(gl.FRAGMENT_SHADER,'precision mediump float;varying vec2 vU;uniform sampler2D uT;uniform vec3 uL;void main(){vec4 c=texture2D(uT,vU);if(c.a<.45)discard;gl_FragColor=vec4(c.rgb*uL,1.0);}'));
+   gl.bindAttribLocation(p,0,'aP');gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-.5,-.5,.5,-.5,-.5,.5,.5,.5]),gl.STATIC_DRAW);BP={gl,p,b};for(const u of ['uM','uVP','uT','uL'])BP[u]=gl.getUniformLocation(p,u);}
+  const cvs=(G.icon(it)||{}).cv;if(!cvs)return;let e=BT.get(cvs);if(!e){if(BT.size>24){for(const q of BT.values())gl.deleteTexture(q);BT.clear();}e=gl.createTexture();BT.set(cvs,e);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,e);const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(cvs,0,0,128,128);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);}
+  const li=Math.min(1,.35+.75*G.dayInfo().light);gl.useProgram(BP.p);gl.uniformMatrix4fv(BP.uM,false,mMul(B,mTRS(x,y,z,0,0,0,s,s,s)));gl.uniformMatrix4fv(BP.uVP,false,UVAL.uVP);gl.uniform1i(BP.uT,0);gl.uniform3f(BP.uL,li,li,li*.96);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,e);gl.bindBuffer(gl.ARRAY_BUFFER,BP.b);gl.disable(gl.CULL_FACE);for(let i=1;i<4;i++)gl.disableVertexAttribArray(i);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,8,0);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);for(let i=1;i<4;i++)gl.enableVertexAttribArray(i);gl.useProgram(progM);}
+ catch(e){console.error('Bild in der Hand',e);bildIch=()=>{};}}
+function drawViewModel0(){const P=G.P,po=G.playerLook(),k=po.wkind||'faust',t=G.time;const mv=P.moving?1:0,bb=R._bob||0;const ba=R._bobA||0,sx=Math.sin(bb)*.007*ba+Math.sin(t*1.1)*.002,sy=-Math.abs(Math.cos(bb))*.006*ba+Math.sin(t*1.5)*.002;
  const sw=P.swing>0?1-P.swing/.22:-1,thr=k==='spear'||k==='halberd',bow=k==='bow'||k==='longbow',tome=k.indexOf('tome')===0,xb=k==='crossbow';const arm=C(po.plate||po.arm||po.body||'#3d6fb6'),skin=C(po.skin||'#f1c27d');curFl=0;const I=mTRS(0,0,0,0,0,0,1,1,1);
  // Hand um den Griff piv auf Höhe y, Ellbogen bei (ex, ey, ez), seite -1 = linke Hand
  const handIch=(piv,y,ex,ey,ez,seite,art)=>{const p=mMul(piv,mTRS(0,y,0,0,0,0,1,1,1));if(neuHand(po,p,ex,ey,ez,seite,art))return;fistAt(piv,y,skin);armTo2([p[12],p[13],p[14]],ex,ey,ez,arm,skin);};
  const ease=x=>x<0?0:x>1?1:x*x*(3-2*x);
+ if(k==='faust'){ // nichts zum Kämpfen in der Hand: Fäuste oder der gewählte Gegenstand
+  const it=P.inv[P.sel],h=sw>=0?Math.sin(sw*Math.PI):0;B=camMat(.20+sx-h*.12,-.20+sy+h*.10,.46+h*.20,.5);handIch(mTRS(0,0,0,.25,2.75-h*.9,.25,1,1,1),0,.36,-.80,.95,1);
+  if(it){B=camMat(.20+sx-h*.12,-.20+sy+h*.10,.44+h*.20,.5);bildIch(it,-.03,.09,0,.24);}else{B=camMat(-.21+sx,-.23+sy-h*.02,.48,.5);handIch(mTRS(0,0,0,-.25,2.75,-.25,1,1,1),0,-.36,-.80,.95,-1);}return;}
  if(bow||xb){const dr=G.attackHeld?1:0;R._dr=(R._dr||0)+(dr-(R._dr||0))*.25;const d=R._dr;
   // Neue Figur: linke Hand am Bogen, rechte Hand an der Sehne, beide am selben Bogen ausgerichtet
   if(bow&&MD&&MD.waffe){B=camMat(-.13+d*.07+sx,-.13+d*.05+sy,.62-d*.02,.5);const piv=mTRS(0,0,0,Math.PI+.42-d*.10,0,.42-d*.26,1,1,1);if(MD.hand&&neuHand(po,piv,-.55,-.62,1.15,-1,'faust',1)){waffeIch(piv,k,po.wc,null,d);neuHand(po,mMul(piv,mTRS(0,0,-.178-.18*d,0,0,0,1,1,1)),.75,-.55,1.25,1,'sehne',1);return;}}
@@ -1989,7 +2000,7 @@ function drawViewModel0(){const P=G.P,po=G.playerLook(),k=po.wkind||'sword',t=G.
  else{rz=-.5;rx=2.0;ox=.22;oy=-.22;if(sw>=0){const e=ease(sw);const w=st==='reap'?1.9:st==='whirl'?2.2:1.7;rz=-w+e*w*2;rx=st==='reap'?1.5:1.62;ox=.36-e*.7;oy=st==='reap'?-.28:-.15;ry=.5-e;}}
  const two=k==='greatsword'||k==='warhammer'||k==='scythe';B=camMat(ox+sx,oy+sy-(two?.03:0),oz+(two?.06:0));const piv=mTRS(0,0,0,ry,rx,rz,1,1,1);waffeIch(piv,k,po.wc||'#9aa0a6',po.guard);
  const gy=k==='greatsword'?-.055:k==='warhammer'?-.05:k==='scythe'?-.05:k==='flail'?-.04:-.02;handIch(piv,gy,.42,-.8,1.05,1);
- if(two){const g2=k==='greatsword'?.075:-.33;handIch(piv,g2,-.5-ox*1.4,-.75,1.3,-1);}}
+ if(two){const g2=k==='greatsword'?.075:-.33;const hb=st==='smash'&&sw>=0?Math.max(0,Math.sin(Math.min(1,sw/.9)*Math.PI)):0;handIch(piv,g2,-.5-ox*1.4-hb*.55,-.75-hb*.45,1.3-hb*.5,-1);}}
 function armTo2(v,ex,ey,ez,arm,skin){const save=B;B=mMul(B,mTRS(v[0],v[1],v[2],0,0,0,1,1,1));armTo(ex-v[0],ey-v[1],ez-v[2],arm,skin);B=save;}
 function buildGrassHi(cx,cy){const x0=cx*CH,y0=cy*CH,mb=new MB(),up=[0,1,0];const dens=G.settings.quality==='high'?34:18;let n=0;
  for(let ty=y0;ty<Math.min(y0+CH,H);ty++)for(let tx=x0;tx<Math.min(x0+CH,WW);tx++){const t=G.map[ty*W+tx];if(!(t===T.GRASS||t===T.GRASS2||t===T.FLOWER||t===T.TREE||t===T.DGRASS||t===T.STUMP))continue;const bio=G.biome(tx,ty);if(bio==='ash'||bio==='winter'||bio==='desert'||bio==='waste')continue;
