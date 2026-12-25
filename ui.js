@@ -858,7 +858,7 @@ let perfA=0,perfT=0,perfCool=0;
 // drossel: Stromsparmodus und eingebettete Seiten halten den Browser auf 30 Bildern fest, manche Bildschirme zeigen nur 50. Ist es mit kleinster Auflösung kein bisschen schneller als vorher, bringt weniger Schärfe nichts und das Bild wird wieder scharf.
 let rafI=1000/60,ruhe=0,drossel=0,rsQ='',vorher=0,gut=0,decke=9,deckeBis=0,sperre=30,uhr=0;
 const rsMin=()=>(window.devicePixelRatio||1)>=2?.5:.6,rsKey=()=>'aschen_aufl_'+G.settings.quality;
-function rsSetzen(v){v=Math.max(rsMin(),Math.min(1,Math.round(v*100)/100));if(v===RS)return;RS=v;rsT=0;ruhe=0;if(use3d)G.R3D.resize(VW,VH,qPR());try{localStorage.setItem(rsKey(),RS);}catch(e){}}
+function rsSetzen(v){v=Math.max(rsMin(),Math.min(1,Math.round(v*100)/100));if(v===RS)return;RS=v;rsT=0;ruhe=0;G.R3D.kl=v<.97?Math.min(.9,.25+(1-v)*1.5):0;if(use3d)G.R3D.resize(VW,VH,qPR());try{localStorage.setItem(rsKey(),RS);}catch(e){}}
 function aufloesung(rdt){if(G.settings.dynres==='0'){rsSetzen(1);return;}
  if(rsQ!==G.settings.quality){rsQ=G.settings.quality;gut=0;decke=9;sperre=30;let v=1;try{v=+localStorage.getItem(rsKey())||1;}catch(e){}rsSetzen(v);return;}
  const lim=+(G.settings.fps||60),ziel=Math.max(1/60,lim>0?1/lim:0,drossel);rsT+=rdt;
