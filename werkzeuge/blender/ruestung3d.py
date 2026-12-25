@@ -872,6 +872,63 @@ def modelle(R, N, M, K):
     for k in ('feuer', 'frost', 'sturm', 'licht'):
         waffe('buch/tome' + {'feuer': 'fire', 'frost': 'frost', 'sturm': 'storm', 'licht': 'light'}[k], lambda k=k: A.tome(k), (0, -.05, 0), .19, natur=('stein',))
 
+    # ================================================================ Geräte: Zauberstab, Harke, Angel, Fackel, Laute (eigene Datei rs_geraet)
+    import natur as NA
+    import symbole as SY
+
+    def lose(ob, *a, **k):
+        return R.group(ob, (0, 0, 0), (0, 0, 0), 1)
+
+    def geraet(name, fn, loc, s, rot=(180, 0, 0), **k):
+        def bau():
+            alt = NA.group, SY.group, NA.flame, NA.bpy_light
+            NA.group = SY.group = lose
+            NA.flame, NA.bpy_light = (lambda *a, **q: []), (lambda *a, **q: None)      # Feuer malt das Spiel
+            try:
+                icon(fn, 'chest', loc, s, type('Lose', (), {'group': staticmethod(R.group)}), rot, **k)
+            finally:
+                NA.group, SY.group, NA.flame, NA.bpy_light = alt
+        T['geraet/' + name] = bau
+
+    def stab():
+        """Knorriger Stab, oben halten vier Wurzeln eine Kugel (die Kugel leuchtet, sie kommt aus r3d.js)"""
+        w = R.wood('stab', (.95, .80, .66))
+        ry = lambda v: .054 + .012 * abs(math.sin(v * 9.5 + .6)) ** 3 + .020 * max(0, v - .75) / .25
+
+        def f(u, v):
+            a, y = u * TAU, -1.02 + 2.12 * v
+            r = ry(v) * (1 + .10 * math.sin(3 * a + v * 16))
+            k = .030 * math.sin(v * 7) * min(1, abs(v - .45) * 4)
+            return r * math.cos(a) + k, y, r * math.sin(a) + k * .6
+        ob = [grid('stab', f, 24, 80, w, wrapu=True), lathe('fuss', [(.001, -1.06), (.058, -1.05), (.074, -1.0), (.072, -.90), (.058, -.88)], br(), 24)]
+        for i in range(4):
+            a = i * TAU / 4 + .4
+            q = lambda r, y, d=0, a=a: (r * math.cos(a + d), y, r * math.sin(a + d))
+            ob.append(tube('wurzel', [q(.05, .92), q(.11, 1.10, .15), q(.205, 1.27, .35), q(.225, 1.45, .55), q(.16, 1.62, .75), q(.085, 1.70, 1.0)], [.050, .052, .046, .038, .028, .010], w))
+        ob += [lathe('manschette', [(.076, .80), (.092, .82), (.092, .93), (.076, .95)], br(), 28)]
+        ob.append(tube('wickel', [(.060 * math.cos(t), -.20 + t * .0135, .060 * math.sin(t)) for t in np.linspace(0, 34, 130)], .021, R.leather('riemen', (.17, .075, .035))))
+        lose(ob)
+    geraet('staff', stab, (0, 0, 0), .42, (0, 0, 0))
+
+    def angel():
+        w = R.wood('rute', (1.4, 1.2, .95))
+        bogen = lambda y: .055 * max(0, (y - .2) / 2.6) ** 2 * 2.6     # Spitze leicht gebogen
+        ob = [tube('rute', [(0, y, bogen(y)) for y in np.linspace(-.35, 2.85, 14)], list(np.linspace(.050, .012, 14)), w)]
+        ob += [lathe('griff', [(.001, -.62), (.062, -.60), (.066, -.40), (.058, .0), (.064, .32), (.048, .40)], R.leather('kork', (.42, .27, .15), .8), 24), lathe('kappe', [(.001, -.65), (.060, -.64), (.070, -.58), (.066, -.54)], br(), 24)]
+        for y in (.75, 1.25, 1.75, 2.25, 2.80):
+            k = ring('oese', .030, .007, br(), (0, y, bogen(y) + .045))
+            k.rotation_euler = (0, 0, 0)
+            ob.append(k)
+        sp = lathe('spule', [(.001, -.075), (.135, -.075), (.145, -.06), (.080, -.04), (.080, .04), (.145, .06), (.135, .075), (.001, .075)], br(), 32)
+        sp.rotation_euler = (0, 0, PI / 2)
+        ob += [R.group([sp, tube('kurbel', [(.075, 0, 0), (.12, 0, 0), (.13, .08, 0)], .014, br()), N.egg((.155, .085, 0), (.035, .022, .022), w)], (0, .52, .19), (0, 0, 0), .59), box('fuss', (0, .52, .075), (.05, .16, .10), br(), .01)]
+        ob.append(tube('schnur', [(0, .55, .13)] + [(0, y, bogen(y) + .045) for y in (.75, 1.25, 1.75, 2.25, 2.80)], .0045, NA.tri('schnur', (.80, .78, .70), rough=.5), 5))
+        lose(ob)
+    geraet('rod', angel, (0, 0, 0), .42, (180, 0, 0))
+    geraet('hoe', NA.rake, (0, -.36, 0), (.27, .40, .36))
+    geraet('torch', NA.torch, (0, -.30, 0), .30)
+    geraet('lute', SY.lute, (0, .55 * .19, -.24 * .19), .19, (0, 0, 0))
+
     # ================================================================ Krone
     def krone():
         L, S_ = (0, KOPF[1] + .100, KOPF[2] + .010), (.112, .098, .134)
@@ -1114,7 +1171,8 @@ def bau(wer, out, namen):
 # Griffstärke der Waffen: (von, bis, Radius) entlang des Schafts. So dick, dass eine Hand ihn wirklich umschließt (siehe haende.py)
 GRIFF = {'waffe_sword': (-.075, .115, .0165), 'waffe_dagger': (-.065, .075, .0155), 'waffe_bow': (-.06, .06, .0165), 'waffe_longbow': (-.06, .06, .0165),
          'gross_greatsword': (-.23, .17, .0175), 'gross_crossbow': (-.09, .05, .022), 'stange_axe': (-.50, .20, .0175), 'stange_halberd': (-.80, .37, .0170),
-         'stange_spear': (-.88, .37, .0170), 'stange_scythe': (-1.05, .11, .0170), 'wucht_mace': (-.42, .11, .0170), 'wucht_warhammer': (-.62, .17, .0185), 'wucht_flail': (-.36, .11, .0170)}
+         'stange_spear': (-.88, .37, .0170), 'stange_scythe': (-1.05, .11, .0170), 'wucht_mace': (-.42, .11, .0170), 'wucht_warhammer': (-.62, .17, .0185), 'wucht_flail': (-.36, .11, .0170),
+         'geraet_staff': (-.14, .17, .0170), 'geraet_rod': (-.12, .22, .0165), 'geraet_hoe': (-.50, .36, .0165), 'geraet_torch': (-.24, .18, .0165)}
 
 
 def schlank(P, T, y0, y1, r1, rand=.05, rmax=.066):
@@ -1157,7 +1215,7 @@ def pack(wer, d, satz):
     fs = sorted(glob.glob(os.path.join(d, satz + '_*.npz')))
     sp = 2 ** math.ceil(math.log2(math.sqrt(len(fs))))
     P = max(np.load(f)['f'].shape[0] for f in fs)
-    H = P * sp
+    H = P * 2 ** math.ceil(math.log2(math.ceil(len(fs) / sp)))      # nur so viele Reihen wie nötig
     F, Nn = np.zeros((H, P * sp, 3), np.uint8), np.full((H, P * sp, 3), 128, np.uint8)
     vb, ib, rg, base = [], [], {}, 0
     for i, f in enumerate(fs):
