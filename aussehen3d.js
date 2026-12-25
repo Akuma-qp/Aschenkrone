@@ -7,7 +7,7 @@ window.AKAU=function(M,api){
 const D=M.data,char0=M.char,STUFE=[0,.35,.7,1],MAX=14,FIG={mensch:'m',kleid_m:'m',frau:'f',kleid:'f'};
 let feld=null,bild=null,tex=null,texGl=null;const merk=new Map();
 // Rüstung aus Stoff und Leder macht die Form mit, Metall bleibt starr
-const WEICH=/^rs_(waldlaeufer|robe|pelz|umhang)/;
+const WEICH=/^rs_(waldlaeufer|robe|pelz)/;
 const v=api.ver||'';
 fetch('./modelle/brust.json'+v).then(r=>{if(!r.ok)throw new Error('brust');return r.json();}).then(j=>{for(const g of 'mf')j[g].d=j[g].d.map(s=>Int8Array.from(atob(s),c=>c.charCodeAt(0)));feld=j;}).catch(e=>console.warn('Modell fehlt:',e.message));
 {const i=new Image();i.onload=()=>{bild=i;};i.onerror=()=>console.warn('Modell fehlt: gesicht');i.src='./modelle/gesicht.webp'+v;}
@@ -45,7 +45,7 @@ M.char=function(o,W,s,px){const Q=M.queue(),i0=Q.length,ws=char0(o,W,s,px),g=FIG
   if(form1&&x.hr){const [hn,hp]=x.hr,key=merke(hn+'|'+hp.join()+'|'+b,()=>haar(hn,hp,b,g));if(key&&!D[key].leer&&hp.every(k=>D[key].h.r[k]))x.hr=[key,hp];}}
  const mk=o.marks||(o.mark?[o.mark]:[]),hat=k=>mk.indexOf(k)>=0?1:0,lp=o.lipC?api.C(o.lipC):null;
  if(e.rg.length&&(lp||mk.length))e.ge={y:g==='f'?1:0,li:lp?[lp[0],lp[1],lp[2],.8]:[0,0,0,0],mk:[hat('freckles'),hat('mole'),hat('scar'),hat('paint')],pc:o.paintC?api.C(o.paintC):[.12,.18,.55]};
- if(o.ear&&o.ear!=='none'&&e.hr!==null||o.ear&&o.ear!=='none'&&o.hairStyle==='bald'){const n='ohrring_'+g;if(!D[n])D[n]=ring(g);const T=new Float32Array(30).fill(1);T.set(o.ear==='gold'?GOLD:SILBER,9);Q.push({n,M:e.M,B:e.B,T,fl:e.fl,rg:[D[n].h.r.ring],hr:null,T2:null});}
+ if(o.ear&&o.ear!=='none'&&!(o.rs&&o.rs.helm||o.helm||o.hood)){const n='ohrring_'+g;if(!D[n])D[n]=ring(g);const T=new Float32Array(30).fill(1);T.set(o.ear==='gold'?GOLD:SILBER,9);Q.push({n,M:e.M,B:e.B,T,fl:e.fl,rg:[D[n].h.r.ring],hr:null,T2:null});}
  return ws;};
 // Von M.flush gerufen: Masken und Farben für diese Figur setzen
 M.gesicht=(gl,l,e)=>{const g=e.ge;if(!l.uGa)return;if(!g||!bild){gl.uniform4f(l.uGa,0,0,0,0);return;}

@@ -5,6 +5,9 @@ def wfrom(p,k,t=tr):
     d,i=t.query(p,k=max(k,2));w=1/(d+.012)**1.5;w/=w.sum(1,keepdims=True);return (WB[i]*w[...,None]).sum(1)
 parts=[];NAME=('kleid' if FR else 'kleid_m') if os.environ.get('KL') else 'frau' if FR else 'mensch'
 for n,reg,k in(('head',0,3),('hands',0,2),('eyes',3,1),('tunika',1,24),('hose',2,14),('stiefel',6,10),('guertel',7,60),('schnalle',3,60),('beutel',3,60)):
+    if n=='stiefel' and os.environ.get('KL'):   # Schaft unter dem Kleid schlanker, sonst sticht er beim Gehen durch den Saum
+        for v_ in bpy.data.objects['stiefel_low'].data.vertices:
+            a_=np.array(J['joint-l-ankle'])*[np.sign(v_.co.x),1,1];t_=float(np.clip((v_.co.z+.68)/.08,0,1))*.55;v_.co.x+=(a_[0]-v_.co.x)*t_;v_.co.y+=(a_[1]-v_.co.y)*t_
     vi,p,nr,tg,uv,T=split(bpy.data.objects[n+'_low']);W=wfrom(p,k,trB if n=='hands' else tr)
     if n=='eyes':W=np.zeros((len(p),19));W[:,BN.index('head')]=1
     if n=='hands':

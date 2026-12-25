@@ -205,7 +205,7 @@ KC=None
 for n in ALL:
     if not hat(n):start(n);S[n]()
 # ---- Bärte
-if not hat('b_full'):
+if not hat('b_full') or FR and not hat('b_short'):
     a,e=elev(TC);z=TC[:,2];x=np.abs(TC[:,0]);y=TC[:,1];FULL=(z<np.interp(a,[0,20,35,60,85],[.737,.737,.752,.785,.835]))&(z>np.interp(a,[0,40,90],[.700,.708,.75]))&(y<-.045)&(a<92);MU=(np.abs(z-(.7645-x*.25))<.0055)&(x<.036)&(y<-.10);CH=FULL&(x<.026);JAW=FULL&(z<np.interp(a,[0,30,60,85],[.722,.728,.765,.835]))
     dn=lambda s=1.1,nz=.16:(lambda p,n:np.array([np.sign(p[0])*s*(p[2]>.755),.04,-1.0])+rng.normal(0,nz,3));mu=lambda p:.017
     def B_(n,*l):
@@ -219,6 +219,7 @@ if not hat('b_full'):
     B_('anchor',(FULL&(x<.030)&(z<.728),150,.022,.012,3,.16,.4),(FULL&(x<.007),50,.012,.010,2,.12,.3),(MU,90,.018,.0105,2,.12,.3))
     B_('mutton',(FULL&(x>.034),300,.017,.012,2,.2,.3))
     B_('small',(JAW,260,.013,.012,2,.12,.3))
+    if FR and not hat('b_short'):B_('short',(FULL,430,.021,.0125,2,.15,.35),(MU,90,.015,.011,2,.12,.3))   # Mann: steckt schon im Modell
     lf=lambda a_,b_:(lambda p:a_ if p[2]<.75 and abs(p[0])<.045 else b_)
     B_('full',(FULL,420,lf(.045,.026),.0135,3,.2,.5),(MU,90,.018,.012,2,.14,.3))
     B_('long',(FULL,430,lf(.125,.04),.017,6,.16,1.0),(MU,90,.024,.012,3,.14,.3))
@@ -245,13 +246,13 @@ for n,p,nr,tg,uv,rg_,jo,we,tr in parts:
     w2=we[:,:2]/we[:,:2].sum(1,keepdims=True);R_[n]=[io,len(tr)*3,b]
     for l,a in zip(vb,(np.round(np.clip(p/2,-1,1)*32767).astype('<i2'),np.round(np.clip(uv,0,1)*65535).astype('<u2'),np.round(nr*127).astype('i1'),jo[:,:2].astype('u1'),np.round(w2[:,:1]*255).astype('u1'))):l.append(a)
     ib.append(tr.ravel().astype('<u2'));b+=len(p);io+=len(tr)*3
-# Offenes Haar: Strähnen, die quer vor der Kehle hängen, fallen weg
+# Offenes Haar: Strähnen, die quer vor der Kehle hängen oder steil abstehen, fallen weg
 Pa=np.concatenate(vb[0])/32767*2;Ia=np.concatenate(ib).astype(int)
 from scipy.sparse import coo_matrix;from scipy.sparse.csgraph import connected_components
 for n,(a,c,f) in R_.items():
     if n in('kappe','twin','braid','sidebraid','tail') or n[:2]=='b_':continue
     t=Ia[a:a+c].reshape(-1,3);m=t.max()+1;p=Pa[f:f+m];k=connected_components(coo_matrix((np.ones(len(t)*2),(np.r_[t[:,0],t[:,1]],np.r_[t[:,1],t[:,2]])),(m,m)),False)[1]
-    weg=np.unique(k[(np.abs(p[:,0])<.047)&(p[:,2]>.0)&(p[:,1]<.715)]);x=np.isin(k[t[:,0]],weg)
+    weg=np.unique(k[(np.abs(p[:,0])<.047)&(p[:,2]>.0)&(p[:,1]<.715)|(n=='undercut')&(p[:,1]>.949)]);x=np.isin(k[t[:,0]],weg)
     if x.any():t[x]=0;Ia[a:a+c]=t.ravel();print(n,'Kehle frei:',x.sum())
 ib=[Ia.astype('<u2')]
 h=json.dumps(dict(v=b,i=io,s=2.0,r=R_),separators=(',',':')).encode();h+=b' '*((4-len(h)%4)%4)
