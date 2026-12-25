@@ -186,6 +186,10 @@ body:not(.pc) .overlay{background:rgba(0,0,0,.45)}body:not(.pc) .overlay .panel{
 .cpick{position:relative;display:inline-flex;align-items:center;gap:4px;padding:3px 8px 3px 3px;border:2px solid #5a3d1e;border-radius:8px;background:#f4e6c4;cursor:pointer;font-size:15px;margin-right:6px}.cpick input{position:absolute;opacity:0;width:100%;height:100%;left:0;top:0;cursor:pointer}.cpick span{width:30px;height:30px;border-radius:6px;border:2px solid #3b2612;display:inline-block}
 #csTap{position:absolute;left:0;right:0;bottom:calc(20px + env(safe-area-inset-bottom));text-align:center;color:#ffe9b0;font-size:14px;font-weight:bold;text-shadow:0 1px 4px #000;opacity:0}
 #bigmap .panel{width:auto;max-width:96vw}#mapC{max-width:none!important;flex:none}
+/* Hochformat: neun Plätze passen immer in die Breite */
+@media (max-aspect-ratio:1/1){.grid{--s:min(38px,calc((100vw/var(--gui,1) - 56px)/9))}}
+/* Handy quer: Karte links in voller Höhe, Titel und Knöpfe rechts daneben */
+@media (min-aspect-ratio:1/1) and (max-height:520px){body:not(.pc) #bigmap .panel{display:grid;grid-template-columns:auto 190px;grid-template-rows:auto auto 1fr;column-gap:10px;max-height:100%!important;overflow:hidden}body:not(.pc) #mapC{grid-area:1/1/4/2;margin:0}body:not(.pc) #bigmap .ph,body:not(.pc) #bigmap .mapBar,body:not(.pc) #bigmap .hint{grid-column:2}body:not(.pc) #bigmap .ph{font-size:15px;letter-spacing:0}body:not(.pc) #bigmap .mapBar{flex-wrap:wrap}}
 body.pc #inv .panel{width:min(820px,100%)}body.pc .invWrap{display:flex;gap:10px;align-items:stretch}body.pc .invL{flex:none}body.pc #itemInfo{flex:1;height:auto;min-height:420px;max-height:calc(100vh - 140px);margin-top:0}
 body:not(.pc) #bRotL,body:not(.pc) #bRotR,body:not(.pc) #bTiltU,body:not(.pc) #bTiltD,body:not(.pc) #bDodge{display:none!important}#joy.sprint{box-shadow:0 0 0 3px #ffd54a,0 0 16px #ffb300}.slotCard{border:2px solid #8b6a3a;border-radius:8px;padding:8px 10px;margin:8px 0;background:rgba(255,248,230,.6)}.slotCard.cur{border-color:#c8901f;box-shadow:0 0 0 2px #ffd77a}.slotCard .sh{font:bold 15px Georgia;color:#5a3d1e}.slotCard .si{font-size:13px;margin:4px 0}.slotCard .sb{display:flex;gap:6px;flex-wrap:wrap}.dsug{padding:5px 6px;border-bottom:1px solid #2a2620;cursor:pointer;font-size:13px}.dsug:hover{background:#2a2418}.dsug b{color:#ffd54a}.dsug small{color:#aaa}#devC{z-index:200}.mlList{display:flex;flex-direction:column;gap:5px}.mlR{display:flex;gap:8px;align-items:center;padding:7px 9px;border:1px solid #a88a5a;border-radius:8px;background:rgba(255,245,215,.55);cursor:pointer;color:#3b2410}.mlR.un{background:#fff3cf;border-color:#c89020;box-shadow:0 0 0 1px rgba(200,144,32,.35)}.mlR.un .mlRs{font-weight:bold}.mlDot{flex:none;width:9px;height:9px;border-radius:50%;background:transparent}.mlR.un .mlDot{background:#d0402a}.mlRt{flex:1;min-width:0}.mlRf{display:flex;justify-content:space-between;gap:6px;font-size:12px;color:#6b5233}.mlRf span{flex:none;font-size:11px}.mlRs{font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mlRs em{color:#8a5a00;font-size:11.5px}.mlE{padding:20px;text-align:center;color:#6b5233}.mlL{background:linear-gradient(#fbf1d8,#f1e0b6);border:1px solid #b89a62;border-radius:6px;padding:12px 14px;color:#2b1a0a;box-shadow:inset 0 0 18px rgba(140,100,40,.18)}.mlH{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:#6b5233;border-bottom:1px solid rgba(120,90,40,.3);padding-bottom:4px}.mlS{font-weight:bold;font-size:15px;margin:8px 0 6px;color:#5a3d1e}.mlT{white-space:pre-wrap;font-size:14px;line-height:1.5}.mlG{margin-top:10px;padding:7px 9px;border:1px dashed #b8902a;border-radius:6px;background:rgba(255,213,74,.15);font-size:13px}.mlB{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
 .stabs{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 10px;position:sticky;top:-2px;z-index:2;padding:4px 0;background:inherit}.stabs button{font-family:inherit;font-size:13px;font-weight:bold;padding:7px 10px;min-height:34px;border-radius:16px;border:2px solid #8a6a3a;background:#efe0bc;color:#5a3d1e}.stabs button.on{background:linear-gradient(#7a4a18,#4a2a0a);color:#ffe6a8;border-color:#3a200a}.stab{display:none}.stab.on{display:block}.sbtns{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.sbtns .btn{font-size:13px;padding:8px 12px}#fpsBox{position:fixed;left:calc(6px + env(safe-area-inset-left));top:calc(4px + env(safe-area-inset-top));z-index:60;font:bold 11px monospace;color:#bfff9a;background:rgba(0,0,0,.55);padding:2px 6px;border-radius:4px;pointer-events:none;display:none}body.noClock #skyclock{display:none!important}body.noQbox #quests{display:none!important}body.noMini #mini{display:none!important}#joy{transform:scale(var(--joyS,1))}
@@ -195,9 +199,9 @@ body:not(.pc) #bRotL,body:not(.pc) #bRotR,body:not(.pc) #bTiltU,body:not(.pc) #b
 .slot.uqs{border-color:#ff2a2a!important;animation:uqp 1.6s ease-in-out infinite}@keyframes uqp{0%,100%{box-shadow:0 0 4px 1px rgba(255,40,40,.7),inset 0 0 8px rgba(255,40,40,.6)}50%{box-shadow:0 0 12px 3px rgba(255,40,40,1),inset 0 0 14px rgba(255,60,60,.9)}}.uqTag{margin:6px 0 2px;text-align:center;font-weight:bold;letter-spacing:2px;color:#ff2a2a;text-shadow:0 0 6px rgba(255,40,40,.9),0 0 12px rgba(255,0,0,.6);animation:uqt 1.6s ease-in-out infinite}@keyframes uqt{50%{text-shadow:0 0 10px rgba(255,60,60,1),0 0 20px rgba(255,0,0,.9)}}.uqTxt{color:#b0101a!important;font-weight:bold}
 .docP{background:linear-gradient(#f6ead0,#ead8ac);border:1px solid #a8844a;border-radius:6px;padding:10px;color:#2b1a0a;font-family:Georgia,serif}.docP canvas{display:block;margin:4px auto 8px}.docPg{margin:6px 0;padding:6px 8px;border-left:3px solid #a8844a;background:rgba(255,250,235,.5);line-height:1.5;font-style:italic}.docPg ul{margin:4px 0 0 18px;padding:0;font-style:normal}.docL{position:relative;white-space:normal;line-height:1.55;padding:8px 10px 26px;font-style:italic}.docSeal{position:absolute;right:12px;bottom:4px;width:30px;height:30px;border-radius:50%;box-shadow:inset 0 0 6px rgba(0,0,0,.6),0 1px 2px rgba(0,0,0,.5)}.docN{margin-top:8px;font-size:13px;color:#5a3d1e}.docT{margin:8px 0;padding:8px;border:1px dashed #7a5a20;background:rgba(255,240,190,.6);line-height:1.5}
 </style>
-<link rel="stylesheet" href="held.css?v=108">
-<link rel="stylesheet" href="name.css?v=108">
-<link rel="stylesheet" href="handy.css?v=108">
+<link rel="stylesheet" href="held.css?v=109">
+<link rel="stylesheet" href="name.css?v=109">
+<link rel="stylesheet" href="handy.css?v=109">
 <!-- PWA: App-Infos & Icons -->
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#3b2410">
@@ -585,40 +589,40 @@ body:not(.pc) #bRotL,body:not(.pc) #bRotR,body:not(.pc) #bTiltU,body:not(.pc) #b
 
 <!-- Alle Spielskripte in der richtigen Reihenfolge. laden.js holt sie mit Fortschritt und startet sie. Neue Skripte hier eintragen. -->
 <template id="spiel">
-<script src="icons-art.js?v=108"></script>
-<script src="icons.js?v=108"></script>
-<script src="core.js?v=108"></script>
-<script src="dialoge.js?v=108"></script>
-<script src="dungeon-themen.js?v=108"></script>
-<script src="dungeon.js?v=108"></script>
-<script src="angriffe.js?v=108"></script>
-<script src="angriffe2.js?v=108"></script>
-<script src="angriffe3.js?v=108"></script>
-<script src="angriffe4.js?v=108"></script>
-<script src="gegner.js?v=108"></script>
-<script src="angriffe5.js?v=108"></script>
-<script src="physik.js?v=108"></script>
-<script src="puppe.js?v=108"></script>
-<script src="sound.js?v=108"></script>
-<script src="r2d.js?v=108"></script>
-<script src="r3m.js?v=108"></script>
-<script src="haare3d.js?v=108"></script>
-<script src="ruestung3d.js?v=108"></script>
-<script src="bau3d.js?v=108"></script>
-<script src="aussen3d.js?v=108"></script>
-<script src="land3d.js?v=108"></script>
-<script src="innen3d.js?v=108"></script>
-<script src="haut.js?v=108"></script>
-<script src="aussehen3d.js?v=108"></script>
-<script src="moebel3d.js?v=108"></script>
-<script src="r3d.js?v=108"></script>
-<script src="held.js?v=108"></script>
-<script src="name.js?v=108"></script>
-<script src="filmbild.js?v=108"></script>
-<script src="ui.js?v=108"></script>
-<script src="handy.js?v=108"></script>
+<script src="icons-art.js?v=109"></script>
+<script src="icons.js?v=109"></script>
+<script src="core.js?v=109"></script>
+<script src="dialoge.js?v=109"></script>
+<script src="dungeon-themen.js?v=109"></script>
+<script src="dungeon.js?v=109"></script>
+<script src="angriffe.js?v=109"></script>
+<script src="angriffe2.js?v=109"></script>
+<script src="angriffe3.js?v=109"></script>
+<script src="angriffe4.js?v=109"></script>
+<script src="gegner.js?v=109"></script>
+<script src="angriffe5.js?v=109"></script>
+<script src="physik.js?v=109"></script>
+<script src="puppe.js?v=109"></script>
+<script src="sound.js?v=109"></script>
+<script src="r2d.js?v=109"></script>
+<script src="r3m.js?v=109"></script>
+<script src="haare3d.js?v=109"></script>
+<script src="ruestung3d.js?v=109"></script>
+<script src="bau3d.js?v=109"></script>
+<script src="aussen3d.js?v=109"></script>
+<script src="land3d.js?v=109"></script>
+<script src="innen3d.js?v=109"></script>
+<script src="haut.js?v=109"></script>
+<script src="aussehen3d.js?v=109"></script>
+<script src="moebel3d.js?v=109"></script>
+<script src="r3d.js?v=109"></script>
+<script src="held.js?v=109"></script>
+<script src="name.js?v=109"></script>
+<script src="filmbild.js?v=109"></script>
+<script src="ui.js?v=109"></script>
+<script src="handy.js?v=109"></script>
 </template>
-<script src="laden.js?v=108"></script>
+<script src="laden.js?v=109"></script>
 <script>AKLaden.start();</script>
 <!-- PWA: Service Worker starten (für Offline-Betrieb) -->
 <script>
