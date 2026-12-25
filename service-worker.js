@@ -2,7 +2,7 @@
 // Mit Internet: holt immer die neueste Version (Updates kommen sofort an).
 // Ohne Internet: startet das Spiel aus dem Speicher.
 // Bei jedem Spiel-Update die Versionsnummer hier um 1 erhöhen.
-const CACHE = 'aschenkrone-v82';
+const CACHE = 'aschenkrone-v84';
 
 const FILES = [
   './',
@@ -18,6 +18,7 @@ const FILES = [
   './r3m.js',
   './moebel3d.js',
   './ruestung3d.js',
+  './aussehen3d.js',
   './r3d.js',
   './held.js',
   './held.css',
@@ -32,6 +33,30 @@ const FILES = [
   './icons/apple-touch-icon.png',
   './icons/favicon-48.png',
   './modelle/boden_erde.webp',
+  './modelle/rs_hut_f.bin',
+  './modelle/rs_hut_f_f.webp',
+  './modelle/rs_hut_f_n.webp',
+  './modelle/rs_hut_m.bin',
+  './modelle/rs_hut_m_f.webp',
+  './modelle/rs_hut_m_n.webp',
+  './modelle/rs_pelz_f.bin',
+  './modelle/rs_pelz_f_f.webp',
+  './modelle/rs_pelz_f_n.webp',
+  './modelle/rs_pelz_m.bin',
+  './modelle/rs_pelz_m_f.webp',
+  './modelle/rs_pelz_m_n.webp',
+  './modelle/rs_robe_f.bin',
+  './modelle/rs_robe_f_f.webp',
+  './modelle/rs_robe_f_n.webp',
+  './modelle/rs_robe_m.bin',
+  './modelle/rs_robe_m_f.webp',
+  './modelle/rs_robe_m_n.webp',
+  './modelle/rs_waechter_f.bin',
+  './modelle/rs_waechter_f_f.webp',
+  './modelle/rs_waechter_f_n.webp',
+  './modelle/rs_waechter_m.bin',
+  './modelle/rs_waechter_m_f.webp',
+  './modelle/rs_waechter_m_n.webp',
   './modelle/rs_ritter_f.bin',
   './modelle/rs_ritter_f_f.webp',
   './modelle/rs_ritter_f_n.webp',
@@ -62,6 +87,7 @@ const FILES = [
   './modelle/kleid_n.webp',
   './modelle/frisur_m.bin',
   './modelle/frisur_f.bin',
+  './modelle/kleid_m.bin', './modelle/kleid_m_f.webp', './modelle/kleid_m_n.webp', './modelle/brust.json', './modelle/gesicht.webp',
   './modelle/drache.bin',
   './modelle/drache_f.webp',
   './modelle/drache_n.webp',
