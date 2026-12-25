@@ -839,7 +839,24 @@ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.bt
 // ===================== Hauptschleife =====================
 let last=performance.now(),hudT=0,saveT=10,mt=0,stepT=0,moodT=0;
 let perfA=0,perfT=0,perfCool=0;
-let perfGrace=8;function perfWatch(rdt){if(window.__noPerf||state!=='game'||G.settings.mode!=='3d'||G.paused()||document.hidden){perfT=0;perfGrace=Math.max(perfGrace,2);return;}if(G.R3D._built>0)return;{const P=G.P,j=perfWatch.lp?Math.hypot(P.x-perfWatch.lp.x,P.y-perfWatch.lp.y):0;perfWatch.lp={x:P.x,y:P.y};if(j>TILE*15)perfGrace=Math.max(perfGrace,4);}if(G.room!==perfWatch.rm){perfWatch.rm=G.room;perfGrace=Math.max(perfGrace,3);}if(perfGrace>0){perfGrace-=rdt;perfA=1/60;perfT=0;return;}perfA=perfA*.95+rdt*.05;perfCool-=rdt;rsT+=rdt;if(G.settings.dynres==='0'){if(RS!==1){RS=1;resize();}}else if(rsT>.8){rsT=0;if(perfA>1/45&&RS>.62){RS=Math.max(.6,RS-.08);resize();}else if(perfA<1/58&&RS<1){RS=Math.min(1,RS+.04);resize();}}perfT=perfA>1/22&&RS<=.62?perfT+rdt:0;
+// ---------- Dynamische Auflösung ----------
+// Ziel ist die Bildrate, die Bildschirm und Einstellung hergeben. Ist das Gerät zu langsam, sinkt die Auflösung in wenigen großen Schritten.
+// Danach tastet sie sich hinauf. Fällt dabei die Bildrate, geht es auf den letzten guten Wert (gut) zurück, und der zu hohe (decke) ist erst eine, dann zwei, dann vier Minuten gesperrt. So pendelt nichts. Der gefundene Wert gilt beim nächsten Start gleich wieder.
+// drossel: Stromsparmodus und eingebettete Seiten halten den Browser auf 30 Bildern fest, manche Bildschirme zeigen nur 50. Ist es mit kleinster Auflösung kein bisschen schneller als vorher, bringt weniger Schärfe nichts und das Bild wird wieder scharf.
+let rafI=1000/60,ruhe=0,drossel=0,rsQ='',vorher=0,gut=0,decke=9,deckeBis=0,sperre=30,uhr=0;
+const rsMin=()=>(window.devicePixelRatio||1)>=2?.5:.6,rsKey=()=>'aschen_aufl_'+G.settings.quality;
+function rsSetzen(v){v=Math.max(rsMin(),Math.min(1,Math.round(v*100)/100));if(v===RS)return;RS=v;rsT=0;ruhe=0;if(use3d)G.R3D.resize(VW,VH,qPR());try{localStorage.setItem(rsKey(),RS);}catch(e){}}
+function aufloesung(rdt){if(G.settings.dynres==='0'){rsSetzen(1);return;}
+ if(rsQ!==G.settings.quality){rsQ=G.settings.quality;gut=0;decke=9;sperre=30;let v=1;try{v=+localStorage.getItem(rsKey())||1;}catch(e){}rsSetzen(v);return;}
+ const lim=+(G.settings.fps||60),ziel=Math.max(1/60,lim>0?1/lim:0,drossel);rsT+=rdt;
+ if(drossel&&perfA<drossel*.9)drossel=0;
+ uhr+=rdt;if(uhr>deckeBis)decke=9;
+ if(perfA>ziel*1.16){ruhe=0;if(rsT<1.2)return;
+  if(RS>rsMin()){if(RS===1)vorher=perfA;if(gut&&gut<RS){decke=RS;sperre=Math.min(600,sperre*2);deckeBis=uhr+sperre;const g=gut;gut=0;rsSetzen(g);}else rsSetzen(RS*Math.max(.8,Math.min(.9,Math.sqrt(ziel/perfA)+.04)));}
+  else if(!drossel&&(vorher?perfA>vorher*.94:Math.abs(perfA*30-1)<.03)){drossel=perfA;gut=0;rsSetzen(1);}}
+ else{ruhe+=rdt;if(ruhe>5&&RS<1&&RS+.06<decke){gut=RS;rsSetzen(Math.min(RS+.08,decke-.03));}}}
+document.addEventListener('visibilitychange',()=>{drossel=0;});
+let perfGrace=8;function perfWatch(rdt){if(window.__noPerf||state!=='game'||G.settings.mode!=='3d'||G.paused()||document.hidden){perfT=0;perfGrace=Math.max(perfGrace,2);return;}if(G.R3D._built>0)return;{const P=G.P,j=perfWatch.lp?Math.hypot(P.x-perfWatch.lp.x,P.y-perfWatch.lp.y):0;perfWatch.lp={x:P.x,y:P.y};if(j>TILE*15)perfGrace=Math.max(perfGrace,4);}if(G.room!==perfWatch.rm){perfWatch.rm=G.room;perfGrace=Math.max(perfGrace,3);}if(perfGrace>0){perfGrace-=rdt;perfA=1/60;perfT=0;return;}perfA=perfA*.95+rdt*.05;perfCool-=rdt;aufloesung(rdt);perfT=perfA>1/22&&RS<=rsMin()+.02?perfT+rdt:0;
  if(perfT>(perfA>1/15?3:9)&&perfCool<=0&&G.settings.quality!=='low'){const nq=G.settings.quality==='high'?'mid':'low';G.settings.quality=nq;G.saveSettings();G.R3D.dispose&&G.R3D.dispose();applyMode();refreshSettings();perfT=0;perfCool=15;perfA=0;toast(`⚙ Grafik automatisch auf „${nq==='mid'?'Mittel':'Niedrig'}“ gestellt, damit es flüssig läuft`,'#ffd54a',true);}}
 
 // ===== Entwickler-Konsole (passwortgeschützt) =====
@@ -891,7 +908,11 @@ function devRun(v){const P=G.P,a=v.replace(/^\//,'').split(/\s+/),c=a[0].toLower
 // v67 (Performance): Autosave läuft nicht mehr mitten im Frame, sondern in der nächsten Leerlaufzeit des Browsers (spätestens nach 2 s).
 // Beim Schließen/Verstecken der Seite wird weiterhin sofort gespeichert (siehe bye()).
 let saveQ=false;function idleSave(){if(saveQ)return;saveQ=true;const run=()=>{saveQ=false;try{if(state==='game'&&G.P&&!G.P.dead){try{fogStore();}catch(e){}G.save();}}catch(e){}};if(window.requestIdleCallback)requestIdleCallback(run,{timeout:2000});else setTimeout(run,0);}
-let fpsAcc=0;function loop(now){{const lim=+(G.settings.fps||60);if(lim>0&&last){const fi=1000/lim;if(now-last<fi-2.5){requestAnimationFrame(loop);return;}}}const dt=Math.min(.05,(now-last)/1000);const rdt=Math.min(.5,(now-last)/1000);last=now;
+let fpsAcc=0;let rafV=0,faellig=0;
+// Bildbegrenzung: Liegt der Bildschirm höchstens 30 % über der Grenze (etwa 75 Hz bei 60), wird jedes Bild gezeigt. Darüber wird im Mittel genau die eingestellte Zahl gezeichnet.
+function zuFrueh(now){const d=now-rafV;rafV=now;if(d>3)rafI=Math.min(rafI+.05,d);const lim=+(G.settings.fps||60);if(!(lim>0))return false;const fi=1000/lim;if(rafI>fi*.76)return false;
+ if(now<faellig-rafI*.4)return true;faellig=Math.max(faellig+fi,now);return false;}
+function loop(now){if(last&&zuFrueh(now)){requestAnimationFrame(loop);return;}const dt=Math.min(.05,(now-last)/1000);const rdt=Math.min(.5,(now-last)/1000);last=now;
  try{{const ig=state==='game'&&pcMode&&!G.paused()&&!ui.dlgNpc;if(ig!==ui._ig){ui._ig=ig;document.body.classList.toggle('ingame',ig);}}if(document.pointerLockElement&&(state!=='game'||G.paused()))document.exitPointerLock();if(pcMode)updMouseTile();else G.mouseTile=null;perfWatch(rdt);
  if(state==='game'){let mx=joy.dx,my=joy.dy;if(keys.w||keys.arrowup)my-=1;if(keys.s||keys.arrowdown)my+=1;if(keys.a)mx-=1;if(keys.d)mx+=1;if(isFP()){if(keys.arrowright)G.camYaw=(G.camYaw||0)+dt*2.4;if(keys.arrowleft)G.camYaw=(G.camYaw||0)-dt*2.4;const f=fpDir();const wx=-f.y*mx+f.x*(-my),wy=f.x*mx+f.y*(-my);mx=wx;my=wy;G.fpDir=f;if(!G.P.dead&&!G.paused()){G.P.fx=f.x;G.P.fy=f.y;}}else{G.fpDir=null;if(keys.arrowright)mx+=1;if(keys.arrowleft)mx-=1;if(use3d&&G.camRot){const r=G.camRot,c=Math.cos(r),sn=Math.sin(r);const wx=c*mx+sn*my,wy=-sn*mx+c*my;mx=wx;my=wy;}}if(rotHold)G.camRot=(G.camRot||0)+rotHold*dt*1.8;if(tiltHold)G.camTilt=Math.max(.22,Math.min(1.5,(G.camTilt==null?.893:G.camTilt)+tiltHold*dt*.9));G.input.x=mx;G.input.y=my;updAim();
   if(G.settings.showFps==='1'){const nw=performance.now();if(!fpsT)fpsT=nw;fpsN++;if(nw-fpsT>=500){$('fpsBox').textContent=Math.round(fpsN*1000/(nw-fpsT))+' FPS';fpsT=nw;fpsN=0;}}

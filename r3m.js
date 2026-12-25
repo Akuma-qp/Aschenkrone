@@ -37,7 +37,7 @@ async function load(n){const v=api.ver||'';const [b,f,r]=await Promise.all([fetc
  const dv=new DataView(b),hl=dv.getUint32(4,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,8,hl)));DATA[n]={h,vb:new Uint8Array(b,8+hl,h.v*28),ib:new Uint8Array(b,8+hl+h.v*28,h.i*2),f,r};M.ok[n]=true;}
 const img=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error(u));i.src=u;});
 // Zugriff für ruestung3d.js
-M.data=DATA;M.queue=()=>queue;
+M.data=DATA;M.queue=()=>queue;M.wirbelZahl=()=>wq.length;
 // Für aussehen3d.js: Netz einer Fassung wieder freigeben (Dreiecke und Texturen gehören dem Ausgangsmodell)
 M.weg=n=>{const g=GPU[n];if(g&&gl){gl.deleteBuffer(g.vb);if(!g.von)gl.deleteBuffer(g.ib);}delete GPU[n];};
 let lp=null;M.load=()=>lp||(lp=Promise.all(['mensch','frau','kleid','wolf','drache','baer','keiler','ratte','fuchs'].map(n=>load(n).catch(e=>console.warn('Modell fehlt:',n,e&&e.message))).concat(M.haarLaden?M.haarLaden():[]).concat(ladeSpar()).concat(loadNat().catch(e=>console.warn('Modell fehlt: natur',e&&e.message)))));
