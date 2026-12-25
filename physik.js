@@ -19,8 +19,9 @@ G.phLauf=(mx,my,dt)=>{const P=G.P,l=Math.hypot(mx,my);if(l>1){mx/=l;my/=l;}G._gl
  V.x+=((steht?0:mx)-V.x)*k;V.y+=((steht?0:my)-V.y)*k;
  if(steht&&Math.hypot(V.x,V.y)<.17)V.x=V.y=0;G._gleit=steht&&(V.x||V.y)?true:false;
  // Körperneigung aus der Beschleunigung, in Blickrichtung zerlegt
- const ax=(V.x-ox)/Math.max(dt,.004),ay=(V.y-oy)/Math.max(dt,.004),f=P.fx*ax+P.fy*ay,q=P.fy*ax-P.fx*ay,g=1-Math.exp(-dt*11);
- K.vor+=(cl(f*.028,-.2,.2)+(P.sprint?.1:0)-K.vor)*g;K.quer+=(cl(q*.026,-.2,.2)-K.quer)*g;return V;};
+ const ax=(V.x-ox)/Math.max(dt,.004),ay=(V.y-oy)/Math.max(dt,.004),f=P.fx*ax+P.fy*ay,q=P.fy*ax-P.fx*ay,g=1-Math.exp(-dt*8);
+ // Nur ein Hauch: in Kurven höchstens gut 2 Grad, sonst sieht Laufen im Kreis nach Umfallen aus
+ K.vor+=(cl(f*.01,-.07,.07)+(P.sprint?.05:0)-K.vor)*g;K.quer+=(cl(q*.006,-.04,.04)-K.quer)*g;return V;};
 // Ausweichrolle: schneller Antritt, dann auslaufend. Im Mittel 1, die Strecke bleibt also gleich
 G.phRolle=t=>.6+.8*cl(t/.26,0,1);
 
