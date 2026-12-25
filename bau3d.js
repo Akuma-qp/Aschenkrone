@@ -3,14 +3,14 @@
 // Teil setzen: M.bau(o,name,x,y,z,{r:Drehung um die Hochachse,s:[sx,sy,sz],f:[Farbe 1,2,3],sch:Scherung (y je x),moos:1}); o kommt aus M.bauNew(nah).
 // Ohne Datei oder bei Qualität "Niedrig" liefert bauNew null, dann zeichnet r3d.js die alten einfachen Formen.
 'use strict';
-window.AKBAU=function(M,api){const {G,C}=api,SZ=28;let gl=null,D=null,gt=null,PR={},Q=[],lad=null;
+window.AKBAU=function(M,api){const {G,C}=api,SZ=28,DN=api.datei||'bau';let gl=null,D=null,gt=null,PR={},Q=[],lad=null;
 const VER=((document.querySelector('script[src*="bau3d.js"]')||{}).src||'').replace(/^[^?]*/,'');const an=()=>!!(D&&gl&&api.q()>0);
 const img=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error(u));i.src=u;});
-async function laden(){const v=VER;const [b,f,n]=await Promise.all([fetch('./modelle/bau.bin'+v).then(r=>{if(!r.ok)throw new Error('bau');return r.arrayBuffer();}),img('./modelle/bau_f.webp'+v),img('./modelle/bau_n.webp'+v)]);
+async function laden(){const v=VER;const [b,f,n]=await Promise.all([fetch('./modelle/'+DN+'.bin'+v).then(r=>{if(!r.ok)throw new Error('bau');return r.arrayBuffer();}),img('./modelle/'+DN+'_f.webp'+v),img('./modelle/'+DN+'_n.webp'+v)]);
  const hl=new DataView(b).getUint32(4,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,8,hl))),o=8+hl;D={h,i16:new Int16Array(b.slice(o,o+h.v*20)),im:[f,n]};D.i8=new Int8Array(D.i16.buffer);D.u8=new Uint8Array(D.i16.buffer);D.u16=new Uint16Array(D.i16.buffer);D.ib=new Uint16Array(b.slice(o+h.v*20,o+h.v*20+h.i*2));M.ok.bau=true;if(api.R.dispose)api.R.dispose();}
 const ini=M.initGL,ldn=M.load,fls=M.flush;
 M.initGL=g=>{gl=g;gt=null;PR={};ini(g);};
-M.load=()=>{lad=lad||laden().catch(e=>console.warn('Modell fehlt: bau',e&&e.message));return Promise.all([ldn(),lad]);};
+M.load=()=>{lad=lad||laden().catch(e=>console.warn('Modell fehlt: '+DN,e&&e.message));return Promise.all([ldn(),lad]);};
 // nah = 1: feine Teile, sonst die sparsamen (Teilname + '_1')
 M.bauNew=nah=>{if(!an())return null;const o=[];o.nah=nah&&api.q()>1;return o;};
 const W1=[1,1,1],HZ=[.80,.66,.52];
