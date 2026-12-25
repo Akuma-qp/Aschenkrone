@@ -68,7 +68,7 @@ function griffNetz(n,l,r){const z=n+'|g'+l+'|'+r;if(M.data[z])return z;const d=M
  for(let i=0;i<c;i++){const k=neu.get(ix[i]);if(k===undefined)continue;const h=HD.k.indexOf(S[k*14]>0?l:r);if(h<0)continue;for(let j=0;j<3;j++){S[k*14+j]=P[(h*c+i)*3+j];vb[k*28+8+j]=N[(h*2*c+i)*3+j];vb[k*28+12+j]=N[((h*2+1)*c+i)*3+j];}}
  M.data[z]={h:{v:neu.size,i:m,s:d.h.s,r:{hand:[0,m]}},vb,ib:new Uint8Array(ib.buffer),von:n};return z;}
 // Finger der Figur ab Eintrag i0 der Warteschlange in die gewünschte Haltung bringen
-function finger(Q,i0,l,r){const e=Q[i0],n=e.n,h=M.data[n].h.r.hands,neu=[];for(let i=i0+1;i<Q.length;i++){const x=Q[i];if(HD.n[x.n]&&x.rg.some(r=>r[0]===M.data[x.n].h.r.chest[0])){x.n=griffNetz(x.n,l,r);x.rg=[M.data[x.n].h.r.hand];return;}}
+function finger(Q,i0,l,r){const e=Q[i0],n=e.n.split('|')[0],h=M.data[n].h.r.hands,neu=[];for(let i=i0+1;i<Q.length;i++){const x=Q[i];if(HD.n[x.n]&&x.rg.some(r=>r[0]===M.data[x.n].h.r.chest[0])){x.n=griffNetz(x.n,l,r);x.rg=[M.data[x.n].h.r.hand];return;}}
  let da=0;for(const [a,c] of e.rg){if(a<=h[0]&&a+c>=h[0]+h[1]){da=1;if(h[0]>a)neu.push([a,h[0]-a]);if(a+c>h[0]+h[1])neu.push([h[0]+h[1],a+c-h[0]-h[1]]);}else neu.push([a,c]);}
  if(!da||!HD.n[n==='kleid'?'frau':n])return;e.rg=neu;const z=griffNetz(n,l,r);Q.push({n:z,M:e.M,B:e.B,T:e.T,fl:e.fl,rg:[M.data[z].h.r.hand],hr:null,T2:null});}
 const m3=(a,b)=>{const o=[];for(let r=0;r<3;r++)for(let c=0;c<3;c++)o.push(a[r*3]*b[c]+a[r*3+1]*b[3+c]+a[r*3+2]*b[6+c]);return o;},v3=(a,v)=>[0,3,6].map(r=>a[r]*v[0]+a[r+1]*v[1]+a[r+2]*v[2]),ab=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],plus=(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k],mal=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],kreuz=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],eins=v=>{const l=Math.hypot(v[0],v[1],v[2])||1;return[v[0]/l,v[1]/l,v[2]/l];};
@@ -77,12 +77,12 @@ function dreh(a,b){a=eins(a);b=eins(b);const [x,y,z]=kreuz(a,b),c=mal(a,b),k=1/M
 const um=(n,w)=>{const [x,y,z]=n,c=Math.cos(w),s=Math.sin(w),k=1-c;return[x*x*k+c,x*y*k-z*s,x*z*k+y*s,x*y*k+z*s,y*y*k+c,y*z*k-x*s,x*z*k-y*s,y*z*k+x*s,z*z*k+c];},spalten=(a,b,c)=>[a[0],b[0],c[0],a[1],b[1],c[1],a[2],b[2],c[2]],quer=(v,s)=>eins(plus(v,s,-mal(v,s)));
 // Drehung der Hand: Schaft s läuft zur Zeigefingerseite heraus, die Finger zeigen so weit wie möglich nach f. Beim Buch zeigt s aus der Handfläche
 function handR(g,s,f,buch){const u=g[1],d=quer(g[2],u),x=kreuz(u,d);if(buch){const N=s.map(v=>v*Math.sign(mal(x,g[3]))),D=quer(f,s);return m3(spalten(kreuz(D,N),D,N),[...u,...d,...x]);}const D=quer(f,s);return m3(spalten(s,D,kreuz(s,D)),[...u,...d,...x]);}
-const lies=(B,i)=>({R:[0,1,2,4,5,6,8,9,10].map(k=>B[i*12+k]),t:[B[i*12+3],B[i*12+7],B[i*12+11]]}),an=(b,p)=>plus(v3(b.R,p),b.t),setz=(B,i,R,p,j)=>{const v=v3(R,j);for(let r=0;r<3;r++){for(let k=0;k<3;k++)B[i*12+r*4+k]=R[r*3+k];B[i*12+r*4+3]=p[r]-v[r];}};
+const lies=(B,i)=>({R:[0,1,2,4,5,6,8,9,10].map(k=>B[i*12+k]),t:[B[i*12+3],B[i*12+7],B[i*12+11]]}),an=(b,p)=>plus(v3(b.R,p),b.t),gr=(B,i)=>Math.hypot(B[i*12],B[i*12+4],B[i*12+8]),setz=(B,i,R,p,j)=>{const v=v3(R,j);for(let r=0;r<3;r++){for(let k=0;k<3;k++)B[i*12+r*4+k]=R[r*3+k];B[i*12+r*4+3]=p[r]-v[r];}};
 // Unterarm auf Ellbogen e und Handgelenk w legen, die Drehung um die Längsachse halb von der Hand übernehmen
 function unterarm(B,J,q,i,e,w,H){const la=lies(B,i),n=eins(ab(w,e)),j=ab(J.hand[q],J.larm[q]),A=m3(dreh(v3(la.R,j),n),la.R),C=m3(dreh(v3(H,j),n),H),p=quer([0,0,1],eins(j)),a=quer(v3(A,p),n),c=quer(v3(C,p),n);setz(B,i,m3(um(n,.5*Math.atan2(mal(kreuz(a,c),n),mal(a,c))),A),e,J.larm[q]);}
 // Arm so beugen, dass die Hand den Griff bei p umschließt. k = 0 bis 1 Anteil; außer Reichweite bleibt der Arm, wo er ist. ell = wohin der Ellbogen zeigt, fd = feste Fingerrichtung. Antwort: Hand greift wirklich
-function greifen(B,J,q,g,p,s,k,ell,fd){const o=q==='l'?0:1,ua=lies(B,7+o),la=lies(B,9+o),ha=lies(B,11+o),S=an(ua,J.uarm[q]),E0=an(la,J.larm[q]),W0=an(la,J.hand[q]),L1=Math.hypot(...ab(E0,S)),L2=Math.hypot(...ab(W0,E0)),L=(L1+L2)*.995,h=J.hand[q];
- let F=fd||eins(ab(p,S)),R,W,E=E0,D=1;for(let i=0;i<4;i++){R=handR(g,s,fd||F);W=ab(p,v3(R,ab(g[0],h)));D=Math.hypot(...ab(W,S));if(i===0)k*=1-Math.max(0,Math.min(1,(D/L-1.02)/.16));if(k<=.01)return false;
+function greifen(B,J,q,g,p,s,k,ell,fd){const o=q==='l'?0:1,ua=lies(B,7+o),la=lies(B,9+o),ha=lies(B,11+o),S=an(ua,J.uarm[q]),E0=an(la,J.larm[q]),W0=an(la,J.hand[q]),L1=Math.hypot(...ab(E0,S)),L2=Math.hypot(...ab(W0,E0)),L=(L1+L2)*.995,h=J.hand[q],hs=gr(B,11+o);
+ let F=fd||eins(ab(p,S)),R,W,E=E0,D=1;for(let i=0;i<4;i++){R=handR(g,s,fd||F).map(v=>v*hs);W=ab(p,v3(R,ab(g[0],h)));D=Math.hypot(...ab(W,S));if(i===0)k*=1-Math.max(0,Math.min(1,(D/L-1.02)/.16));if(k<=.01)return false;
   let Z=plus(W0.map(v=>v*(1-k)),W,k);const v=ab(Z,S);let d=Math.hypot(...v);if(d>L){Z=plus(S,v,L/d);d=L;}d=Math.max(d,Math.abs(L1-L2)+.02);const n=eins(v),a=(L1*L1-L2*L2+d*d)/(2*d),c=Math.sqrt(Math.max(0,L1*L1-a*a)),H=quer(ell||plus(ab(E0,S),[0,-.25,0]),n);E=plus(plus(S,n,a),H,c);W=Z;F=eins(ab(W,E));}
  setz(B,7+o,m3(dreh(ab(E0,S),ab(E,S)),ua.R),S,J.uarm[q]);unterarm(B,J,q,9+o,E,W,k>.5?R:ha.R);setz(B,11+o,k>.5?R:m3(dreh(ab(W0,E0),ab(W,E)),ha.R),W,h);return k>.5;}
 // Griffmitte je Waffe (x, z) und Stelle der zweiten Hand entlang des Schafts
@@ -100,27 +100,28 @@ function haltung(k,o,t){const sd=o.sdir===-1?-1:1,sl=o.swing>0;
  return null;}
 let zug=0;
 // Waffe in der Hand der Figur: Hand, Handgelenk und Lage der Waffe aufeinander abstimmen. ws = Vorschlag aus r3m.js
-function fassen(o,Q,i0,ws){zug=0;const e=Q[i0],n=e.n,k=o.wkind;if(!HD||!ws||!k||k==='none'||k==='lute'||!M.data[n].h.r.hands||e.rg.length<1)return ws;const J=M.data[n].h.j,B=e.B,G0=HD.g[/^(mensch|kleid_m)$/.test(n)?'mensch':'frau'],q=ws.lh?'r':'l',a=ws.lh?'l':'r',buch=k.indexOf('tome')===0,art=buch?'buch':k==='crossbow'?'abzug':'faust',g=G0[q][art],o2=q==='l'?0:1,m=ws.m,X=[m[0],m[1],m[2]],Z=[m[8],m[9],m[10]],f=[-m[4],-m[5],-m[6]];
+function fassen(o,Q,i0,ws){zug=0;const e=Q[i0],n=e.n.split('|')[0],k=o.wkind;if(!HD||!ws||!k||!M.data[n]||k==='none'||k==='lute'||!M.data[n].h.r.hands||e.rg.length<1)return ws;const J=M.data[n].h.j,B=e.B,G0=HD.g[/^(mensch|kleid_m)$/.test(n)?'mensch':'frau'],q=ws.lh?'r':'l',a=ws.lh?'l':'r',buch=k.indexOf('tome')===0,art=buch?'buch':k==='crossbow'?'abzug':'faust',g=G0[q][art],o2=q==='l'?0:1,m=ws.m,X=[m[0],m[1],m[2]],Z=[m[8],m[9],m[10]],f=[-m[4],-m[5],-m[6]];
  let w=-ws.wrx,auf=false;if(ws.lh){zug=Math.max(0,Math.min(1,(ws.wrx+1.2)/2.7));w=1.22+.35*zug;auf=true;}else if(w<0){w+=Math.PI;auf=true;}w=Math.max(.62,Math.min(2,w));
  const ch=lies(B,2),raum=v=>an(ch,v),ri=v=>eins(v3(ch.R,v)),la=lies(B,9+o2),hl=o.mon||o.sitLegs||o.climb?null:haltung(k,o,o.swing>0?1-o.swing/.22:0);
  if(ws.lh&&!o.mon&&!o.sitLegs)zug=o.swing>0?weich(o.swing/.12):o.windup?1:0;
- let s=plus(f.map(v=>v*Math.cos(w)),Z,Math.sin(w)),R,Mt,p,zw='',E=an(la,J.larm[q]),W=an(la,J.hand[q]),hand=g[0],d;
+ let s=plus(f.map(v=>v*Math.cos(w)),Z,Math.sin(w)),R,Mt,p,zw='',E=an(la,J.larm[q]),W=an(la,J.hand[q]),hand=g[0],d;const hs=gr(B,11+o2);
  const lage=(p,s,d)=>{const c=MITTE[k]||[0,0];let Y=auf?s:s.map(v=>-v),x,z;if(ws.lh){z=d;x=kreuz(Y,z);}else if(k==='crossbow'){z=quer(ri([0,1,0]),s);x=kreuz(Y,z);}else{x=d;z=kreuz(x,Y);}return[...x,...Y,...z,...plus(plus(p,x,-c[0]),z,-c[1])];},auf2=(y,z)=>plus(plus([Mt[9],Mt[10],Mt[11]],[Mt[3],Mt[4],Mt[5]],y),[Mt[6],Mt[7],Mt[8]],z);
  if(ws.lh&&(zug>.02||!o.mon&&o.swing>0&&!o.sitLegs)){ // Bogen heben: Griff vor die Schulter, Sehnenhand zieht zum Kinn
   R=handR(g,s,f);const p0=plus(W,v3(R,ab(hand,J.hand[q]))),v=o.mon?weich(zug*1.4):1,z1=ri([.10,.02,1]),s1=quer(ri([.10,1,0]),z1);s=eins(plus(s.map(a=>a*(1-v)),s1,v));d=quer(eins(plus(quer(f,s).map(a=>a*(1-v)),z1,v)),s);p=plus(p0.map(a=>a*(1-v)),raum([-.12,.54,.54]),v);
   greifen(B,J,q,g,p,s,1,null,d);Mt=lage(p,s,d);if(greifen(B,J,a,G0[a].sehne,auf2(0,SEHNE-SPANN*zug),s,Math.min(1,v*1.2),v3(ch.R,[1,.15,-.7])))zw='sehne';}
  else if(hl&&(p=raum(hl[0]),s=ri(hl[1]),greifen(B,J,q,g,p,s,1,hl[3]&&v3(ch.R,hl[3]),hl[4]&&ri(hl[4])))){const h=lies(B,11+o2);d=quer(v3(h.R,g[2]),s);p=an(h,hand);Mt=lage(p,s,d);if(greifen(B,J,a,G0[a].faust,auf2(hl[2],0),s,1))zw='faust';}
- else{if(buch){const N=quer([0,1,0],f);R=handR(g,N,f,1);p=plus(W,v3(R,ab(hand,J.hand[q])));Mt=buchLage(p,N,f);}else{R=handR(g,s,f);p=plus(W,v3(R,ab(hand,J.hand[q])));Mt=lage(p,s,quer(f,s));}
+ else{if(buch){const N=quer([0,1,0],f);R=handR(g,N,f,1).map(v=>v*hs);p=plus(W,v3(R,ab(hand,J.hand[q])));Mt=buchLage(p,N,f);}else{R=handR(g,s,f).map(v=>v*hs);p=plus(W,v3(R,ab(hand,J.hand[q])));Mt=lage(p,s,quer(f,s));}
   unterarm(B,J,q,9+o2,E,W,R);setz(B,11+o2,R,W,J.hand[q]);if(ZWEI[k]&&!o.sitLegs&&!o.climb&&greifen(B,J,a,G0[a].faust,auf2(ZWEI[k],0),s,1))zw='faust';}
  finger(Q,i0,q==='l'?art:zw,q==='l'?zw:art);
  // r3d.js rückt die Waffe noch um .01 entlang des Schafts
  const r=[Mt[3],Mt[4],Mt[5]];return{lh:ws.lh,wrx:0,m:[Mt[0],Mt[1],Mt[2],0,...r,0,Mt[6],Mt[7],Mt[8],0,Mt[9]-r[0]*.01,Mt[10]-r[1]*.01,Mt[11]-r[2]*.01,1]};}
 // Buch liegt mit dem Rücken auf der Handfläche: p = Punkt auf der Hand, N = aus der Hand heraus, f = Fingerrichtung
 function buchLage(p,N,f){const z=N,y=quer(f,N),x=kreuz(y,z),k=BUCH_K,o=plus(plus(p,z,.066*k),y,.05*k);return[...x.map(v=>v*k),...y.map(v=>v*k),...z.map(v=>v*k),...o];}
-{const char1=M.char;M.char=function(o,W,s,px){const Q=M.queue(),i0=Q.length,ws=char1(o,W,s,px);return o.nurHand?ws:fassen(o,Q,i0,ws);};}
+// aussehen3d.js ruft das zum Schluss auf, wenn Körperform und Regler feststehen
+M.fassen=(o,Q,i0,ws)=>o.nurHand||Q.length<=i0?ws:fassen(o,Q,i0,ws);
 // Hand mit Ärmel für die Ich-Ansicht: W = Lage des Griffs (Schaft entlang Y, Zeigefinger zur Klinge bei −Y; oben = 1: zu +Y), E = Ellbogen, seite 1 = rechte Hand.
 // Alle übrigen Knochen fallen in einem Punkt zusammen, vom Körper bleibt nichts zu sehen.
-const LEER={hair:null,beard:null,cape:null,lcape:null,crown:null,helm:null,hood:null,hat:null,witch:null,turban:null,beak:null,beakHat:null,diadem:null,boneCrown:null,nemes:null,glasses:null,ears:null,tail:null,wings:null,ear:'none',marks:[],mark:null,lipC:null,wkind:'none',nurHand:1,windup:0,swing:0,moving:false,anim:0,build:'normal',fat:0,musc:0,thin:0,flash:0,sitLegs:0,climb:0,ride:0};
+const LEER={hair:null,beard:null,cape:null,lcape:null,crown:null,helm:null,hood:null,hat:null,witch:null,turban:null,beak:null,beakHat:null,diadem:null,boneCrown:null,nemes:null,glasses:null,ears:null,tail:null,wings:null,ear:'none',marks:[],mark:null,lipC:null,wkind:'none',nurHand:1,windup:0,swing:0,moving:false,anim:0,build:'normal',fat:0,musc:0,thin:0,flash:0,sitLegs:0,climb:0,ride:0,km:null};
 M.hand=function(o,W,E,seite,art,oben){if(!HD||!M.on||G.settings.quality==='low')return false;const q=Object.assign({},o,LEER,{rs:o.rs&&o.rs.chest?{chest:o.rs.chest}:null});if(!M.can(q))return false;
  const Q=M.queue(),i0=Q.length;M.char(q,W1M,1,0);if(Q.length===i0)return false;const e0=Q[i0],J=M.data[e0.n].h.j,sd=seite<0?'l':'r',i=seite<0?0:1,g=HD.g[/^(mensch|kleid_m)/.test(e0.n)?'mensch':'frau'][sd][art],buch=art==='buch',k=Math.hypot(W[4],W[5],W[6])*1.12,p=[W[12],W[13],W[14]],y=eins([W[4],W[5],W[6]]),s=buch?eins([W[8],W[9],W[10]]):oben?y:y.map(v=>-v);
  // Rechnung in Figurgröße um den Griff herum, erst die Matrix MW legt alles in die Welt

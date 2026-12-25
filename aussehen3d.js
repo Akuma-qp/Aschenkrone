@@ -66,7 +66,7 @@ function dehne(B,o,J,n,boden,ws){const key=n+JSON.stringify(o.km);if(zN!==key){z
  if(ws)for(let r=0;r<3;r++)ws.m[12+r]+=punkt(B,hand,palm,r)-punkt(alt,hand,palm,r);}
 // Um wie viel der Kopf durch die Regler höher sitzt (für die Kamera im Editor)
 M.hoeher=(km,fem)=>{const d=D[fem?'frau':'mensch'];if(!km||!d)return 0;const J=d.h.j,z=masse(km);return(J.thigh.l[1]-J.foot.l[1])*(z.glied[4][1]-1)+(J.foot.l[1]-d.h.boden)*(z.glied[6][0]-1)+(J.neck[1]-J.spine[1])*(z.bauch[1]-1)+(J.head[1]-J.neck[1])*(z.hals[1]-1);};
-M.char=function(o,W,s,px){const Q=M.queue(),i0=Q.length,ws=char0(o,W,s,px),g=FIG[Q[i0]&&Q[i0].n];if(!g)return ws;const e=Q[i0];
+M.char=function(o,W,s,px){const Q=M.queue(),i0=Q.length,ws=char0(o,W,s,px),g=FIG[Q[i0]&&Q[i0].n];if(!g)return M.fassen?M.fassen(o,Q,i0,ws):ws;const e=Q[i0];
  if(o.km){const h=D[e.n].h;dehne(e.B,o,h.j,e.n,h.boden,ws);}
  const b=feld&&o.brust!=null?Math.round(Math.max(0,Math.min(1,o.brust))*40)/40:null,br=o.brows==='thin'?.55:o.brows==='thick'?1.65:1,form1=b!=null&&!(g==='m'&&b===0);
  for(let i=i0;i<Q.length;i++){const x=Q[i],n=x.n;if(i===i0){if(form1||br!==1)x.n=merke(n+'|'+(form1?b:'')+'|'+br,()=>koerper(n,form1?b:null,br));}else if(form1&&WEICH.test(n))x.n=merke(n+'|'+b,()=>koerper(n,b,1));
@@ -74,7 +74,7 @@ M.char=function(o,W,s,px){const Q=M.queue(),i0=Q.length,ws=char0(o,W,s,px),g=FIG
  const mk=o.marks||(o.mark?[o.mark]:[]),hat=k=>mk.indexOf(k)>=0?1:0,lp=o.lipC?api.C(o.lipC):null;
  if(e.rg.length&&(lp||mk.length))e.ge={y:g==='f'?1:0,li:lp?[lp[0],lp[1],lp[2],.8]:[0,0,0,0],mk:[hat('freckles'),hat('mole'),hat('scar'),hat('paint')],pc:o.paintC?api.C(o.paintC):[.12,.18,.55]};
  if(o.ear&&o.ear!=='none'&&!(o.rs&&o.rs.helm||o.helm||o.hood)){const n='ohrring_'+g;if(!D[n])D[n]=ring(g);const T=new Float32Array(30).fill(1);T.set(o.ear==='gold'?GOLD:SILBER,9);Q.push({n,M:e.M,B:e.B,T,fl:e.fl,rg:[D[n].h.r.ring],hr:null,T2:null});}
- return ws;};
+ return M.fassen?M.fassen(o,Q,i0,ws):ws;};
 // Von M.flush gerufen: Masken und Farben für diese Figur setzen
 M.gesicht=(gl,l,e)=>{const g=e.ge;if(!l.uGa)return;if(!g||!bild){gl.uniform4f(l.uGa,0,0,0,0);return;}
  if(!tex||texGl!==gl){texGl=gl;tex=gl.createTexture();gl.activeTexture(gl.TEXTURE13);gl.bindTexture(gl.TEXTURE_2D,tex);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,bild);for(const [k,w] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,w);gl.activeTexture(gl.TEXTURE0);}
