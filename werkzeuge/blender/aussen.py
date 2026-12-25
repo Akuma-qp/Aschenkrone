@@ -956,6 +956,111 @@ def feuerschale():
     return t
 
 
+# ---------------------------------------------------------------- Ignaroks Drachenhöhle
+def drachenkopf():
+    """Kopf und Kiefer aus dem Drachenmodell (Ruhehaltung) als verschweißte Netze: {Region: (P, F, Kieferpunkt?)}"""
+    b = open(__file__.rsplit('/', 1)[0] + '/../../modelle/drache.bin', 'rb').read()
+    n = struct.unpack('<I', b[4:8])[0]; h = json.loads(b[8:8 + n]); o = 8 + n
+    D = np.dtype([('p', '<i2', 3), ('r', '<i2'), ('n', 'i1', 4), ('t', 'i1', 4), ('u', '<u2', 2), ('j', 'u1', 4), ('w', 'u1', 4)])
+    v = np.frombuffer(b, D, h['v'], o); I = np.frombuffer(b, '<u2', h['i'], o + D.itemsize * h['v']).reshape(-1, 3).astype(int)
+    P = v['p'] / 32767 * h['s']; w = lambda *q: sum(np.where(v['j'] == k, v['w'].astype(int), 0).sum(1) for k in q)
+    kopf, kiefer = w(4, 5), w(6)
+    aus = {}
+    for r in ('leib', 'kiefer', 'horn', 'augel', 'auger'):
+        a, c = h['r'][r]; f = I[a // 3:(a + c) // 3]
+        for nm, g in (('oben', kopf), ('unten', kiefer)):
+            m = f[g[f].min(1) > 128]
+            if not len(m): continue
+            Q, iv = np.unique(np.round(P[m.ravel()], 4), axis=0, return_inverse=True); F = iv.reshape(-1, 3)
+            F = F[(F[:, 0] != F[:, 1]) & (F[:, 1] != F[:, 2]) & (F[:, 0] != F[:, 2])]
+            aus[r, nm] = (Q, F)
+    return aus
+
+
+def ausduennen(P, F, ziel):
+    me = bpy.data.meshes.new('n'); me.from_pydata(P.tolist(), [], F.tolist()); me.update()
+    ob = bpy.data.objects.new('n', me); bpy.context.scene.collection.objects.link(ob)
+    if len(F) > ziel:
+        ob.modifiers.new('d', 'DECIMATE').ratio = ziel / len(F)
+    e = ob.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh(); e.calc_loop_triangles()
+    P = np.array([v.co for v in e.vertices]); F = np.array([t.vertices for t in e.loop_triangles]); bpy.data.objects.remove(ob)
+    return P, F
+
+
+@teil('drachentor', False)
+def drachentor():
+    """Drachenkopf aus Fels über dem Höhlenmaul. z = 0 ist die Türschwelle, der Held läuft über den Unterkiefer hinein. 1 Fels, 2 Augen, 3 Hörner und Zähne"""
+    t = Teil(); r = np.random.default_rng(77); k = 12.6; kipp = -.20
+    c, s_ = math.cos(kipp), math.sin(kipp)
+    for (reg, nm), (P, F) in drachenkopf().items():
+        Q = (P - [0, 1.66, 1.12]) * [k * 1.38, k, k]
+        if nm == 'oben':
+            Q = np.stack([Q[:, 0], Q[:, 1] * c - Q[:, 2] * s_, Q[:, 1] * s_ + Q[:, 2] * c], -1) + [0, 2.15, -3.1]
+        else:
+            Q = Q * [1.08, .75, .62] + [0, -.02 * k, -1.7]
+        fein = 1.0 if B.FEIN else .22
+        ziel = dict(leib=5200, kiefer=1200, horn=2600, augel=160, auger=160)[reg] * fein
+        Q, F = ausduennen(Q, F, int(ziel))
+        if reg == 'leib' or reg == 'kiefer':                                  # verwittert: Kanten und Risse
+            Q = Q + (np.stack([rausch(np.random.default_rng(q), Q, 1.3) for q in (5, 6, 7)], -1)) * .055
+        auge = reg.startswith('auge')
+        kleide(t, Q, F, 'fels' if reg != 'horn' else 'hirn', 1.7 if reg != 'horn' else 1.2, LICHT if auge else STEIN, 2 if auge else 3 if reg == 'horn' else 1)
+    K = [klotz(r, (q * x, y, z), (g * 1.15, g * 1.3, g), 13) for q in (-1, 1) for x, y, z, g in ((4.1, .7, -.2, 1.2), (4.7, .3, 1.1, .7), (4.2, 2.6, -2.2, 1.6), (5.2, 1.8, -1.6, 1.6), (3.7, .2, 1.0, .5))]
+    K += [klotz(r, (0, 4.2, -6.6), (4.2, 3.6, 1.6), 15)]
+    haufen(t, lambda P: np.minimum.reduce([q(P) for q in K]) - .06 + .07 * rausch(np.random.default_rng(3), P, 1.4), (-7.2, -.7, -8.4), (7.2, 8.4, 2.6), .22, 4600, 900, k=1.9)
+    return Teil().merge(t, np.eye(3) * .5)                                   # halbe Größe wegen des Zahlenbereichs, im Spiel mit s = 2
+
+
+@teil('schlund', False)
+def schlund():
+    """Schwarzer Hintergrund im Drachenmaul. 1 Farbe"""
+    t = Teil()
+    t.fl(lambda u, v: (-2.6 + 5.2 * u, 3.6 * (1 - v), -.55), 1, 1, 'erde', platz=1)
+    return t
+
+
+@teil('felssaeule')
+def felssaeule():
+    """gewachsene Säule in der Drachenhalle, 2 x 2 Felder am Fuß, 3.6 hoch. 1 Fels"""
+    t = Teil(); r = np.random.default_rng(41)
+    K = [klotz(r, (0, .35, 0), (1.05, .62, 1.0), 15), klotz(r, (.05, 1.2, 0), (.74, .9, .72), 14), klotz(r, (-.04, 2.2, .04), (.62, .9, .64), 14), klotz(r, (.04, 3.1, -.02), (.70, .72, .70), 14)]
+    for i in range(8):
+        a = i / 8 * TAU + r.uniform(-.2, .2); g = r.uniform(.2, .36); K.append(klotz(r, (math.cos(a) * .92, g * .4, math.sin(a) * .92), (g, g * 1.2, g), 11))
+    haufen(t, lambda P: np.minimum.reduce([q(P) for q in K]) - .05 + .05 * rausch(np.random.default_rng(4), P, .8), (-1.5, -.4, -1.5), (1.5, 4.1, 1.5), .085, 2600, 520, k=1.5)
+    return t
+
+
+@teil('drachenei')
+def drachenei():
+    """Nest aus Geröll mit drei geschuppten Eiern. 1 Ei, 2 Geröll"""
+    t = Teil(); r = np.random.default_rng(9)
+    for x, z, g, kx, kz in ((-.17, .08, .30, .16, .1), (.20, .12, .26, -.2, .12), (.02, -.20, .33, .02, -.18)):
+        nu, nv = (18, 14) if B.FEIN else (9, 7)
+        def f(u, v, x=x, z=z, g=g, kx=kx, kz=kz):
+            a, b_ = u * TAU, v * PI; q = math.sin(b_) * (1 - .16 * math.cos(b_)); s = 1 + .035 * abs(math.sin(a * 5 + v * 9) * math.sin(v * 22))
+            y = math.cos(b_) * 1.38 * g * s
+            return (x + math.sin(a) * q * g * s + y * kx, g * 1.05 + y, z + math.cos(a) * q * g * s + y * kz)
+        t.fl(f, nu, nv, 'fels', (0, 2 / 3), (0, 1), 6, 1)
+    for i in range(13 if B.FEIN else 7):
+        a = i / (13 if B.FEIN else 7) * TAU; g = r.uniform(.07, .13)
+        P, F = netz(klotz(r, (math.cos(a) * .50, g * .5, math.sin(a) * .50), (g * 1.4, g, g), 10), (math.cos(a) * .5 - .25, -.1, math.sin(a) * .5 - .25), (math.cos(a) * .5 + .25, .3, math.sin(a) * .5 + .25), .045, 40 if B.FEIN else 16)
+        kleide(t, P, F, 'fels', 1.2, None, 2)
+    return t
+
+
+@teil('feuerkorb')
+def feuerkorb():
+    """Eisenkorb auf drei Beinen, Flamme bei y = .62. 1 Eisen, 2 Kohle"""
+    t = Teil()
+    t.dreh([(.30, .66), (.34, .67), (.335, .64), (.29, .50), (.18, .40), (0, .37)], 'misc', 18, wdh=2, platz=1, stoff=METALL)
+    for i in range(10 if B.FEIN else 6):
+        a = i * TAU / (10 if B.FEIN else 6); t.rohr([(math.sin(a) * .33, .60, math.cos(a) * .33), (math.sin(a) * .36, .74, math.cos(a) * .36), (math.sin(a) * .33, .82, math.cos(a) * .33)], [.018, .016, .006], n=5, platz=1)
+    for i in range(3):
+        a = i * TAU / 3 + .5; t.rohr([(math.sin(a) * .20, .46, math.cos(a) * .20), (math.sin(a) * .27, .22, math.cos(a) * .27), (math.sin(a) * .36, 0, math.cos(a) * .36)], [.026, .024, .03], n=6, platz=1)
+    feuerh = Teil(); feuerholz(feuerh, 5, .04, .15, .19, 2); t.merge(feuerh, None, (0, .52, 0))
+    return t
+
+
 @teil('pyramide')
 def pyramide():
     """Stufenpyramide 10 x 8 Kacheln aus Sandsteinblöcken, Tor vorn, Spitze vergoldet. 1 Sandstein mit Fugen, 2 glatter Stein"""

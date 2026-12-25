@@ -37,7 +37,7 @@ const HZ=[.62,.50,.40],SCH=[.10,.09,.09];
 // Höhle, Schrein, Pyramide; gH(x,z) = Bodenhöhe. b._fl merkt sich die Flammen für r3d.js
 M.ausBau=(o,b,cx,base,cz,gH)=>{if(!o||!o.aus)return false;const p=(k,x,y,z,e)=>A.bau(o.aus,k,x,y,z,e),zf=b.y+b.h,fl=b._fl=[];
  const fackel=(x,z)=>{const y=gH(x,z);p('fackel',x,y,z,{r:x,f:[HZ,[.55,.45,.36]]});fl.push([x,y+1.33,z,.34]);};
- if(b.kind==='cave'){base=Math.max(base,Math.min(gH(cx,zf+.15),base+1.6)-.06);const id=b.id,tief=id==='wolfden',k=tief?'hoehle2':b.x%8<4?'hoehle0':'hoehle1',rk=G.SAH?[1.04,.88,.68]:G.MOR&&!b.snow?[.70,.68,.66]:id==='mine'?[1.04,.92,.78]:b.snow?[1.0,1.04,1.10]:id==='banditcave'?[.98,.90,.80]:[.84,.82,.78];
+ if(b.kind==='cave'){base=Math.max(base,Math.min(gH(cx,zf+.15),base+1.6)-.06);const id=b.id,tief=id==='wolfden';if(id==='drachen'){const fz=zf+.1,f=[[.50,.42,.40],[3.6,1.2,.25],[.78,.70,.60]];p('drachentor',cx,base,fz,{s:2,f});p('schlund',cx,base-.05,fz-2.0,{f:[[.10,.03,.02]]});for(const q of [-1,1]){const x=cx+q*3.5,z=zf+3.4,y=gH(x,z);p('feuerkorb',x,y,z,{s:1.7,f:[[.42,.38,.36],SCH]});fl.push([x,y+.98,z,.95]);}fl.push([cx-.8,base+.12,fz-.9,.55],[cx+.8,base+.12,fz-.95,.6]);return true;}const k=tief?'hoehle2':b.x%8<4?'hoehle0':'hoehle1',rk=G.SAH?[1.04,.88,.68]:G.MOR&&!b.snow?[.70,.68,.66]:id==='mine'?[1.04,.92,.78]:b.snow?[1.0,1.04,1.10]:id==='banditcave'?[.98,.90,.80]:[.84,.82,.78];
   p(k,cx,base,cz,{f:[rk,[.05,.045,.04],m3(rk,.86)],moos:!b.snow&&!G.SAH&&id!=='mine'});
   if(b.snow&&!tief){p(k+'schnee',cx,base,cz,{f:[[1.06,1.13,1.28]]});if(id!=='dwarf')p('eiszapfen',cx,base+1.36,zf+.42,{});}
   if(id==='mine')p('stollen',cx,base,zf+.42,{f:[HZ]});

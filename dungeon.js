@@ -120,11 +120,16 @@ function build(r,D){const tu=r.tune=Object.assign({},TUNE,D.tune);
  D.rooms.forEach((q,k)=>{const [x0,y0,x1,y1]=q.r;Z[q.id]={x0,y0,x1,y1,k};for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)map[at(r,x,y)]=T[q.f];});
  const zid=new Int8Array(w*h).fill(-1),vm=new Int32Array(w*h);
  for(const q of D.rooms){const z=Z[q.id];for(let y=z.y0;y<=z.y1;y++)for(let x=z.x0;x<=z.x1;x++){zid[y*w+x]=z.k;vm[y*w+x]=1<<z.k;}}
+ // Freie Formen (runde Höhlen, Seen, Schatzhügel): D.form(x,y,Raum) gibt die Kachel oder nichts zurück
+ if(D.form)for(const q of D.rooms){const z=Z[q.id];for(let y=z.y0;y<=z.y1;y++)for(let x=z.x0;x<=z.x1;x++){const t=D.form(x,y,q);if(t){map[at(r,x,y)]=T[t];if(t!=='BRIDGE')keep.add(x+','+y);}}}
  r.gates=D.links.map(([a,c,x0,y0,x1,y1,gx0,gy0,gx1,gy1,nd])=>{for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){map[at(r,x,y)]=T.STONEF;vm[y*w+x]=1<<Z[a].k|1<<Z[c].k;kp(x,y,1);}
   return{x:r.x0+gx0,y:r.y0+gy0,x1:r.x0+gx1,y1:r.y0+gy1,vert:gy0===gy1,need:[].concat(nd).map(i=>Z[i].k),open:0,up:false};});
  kp(dx,h-1,1);kp(dx,h-2,1);kp(dx,2,2);
  const S=(x,y,t)=>{map[at(r,x,y)]=t;};
  for(const [t,x0,y0,x1=x0,y1=y0] of D.fixed)for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){S(x,y,T[t]);keep.add(x+','+y);}
+ if(D.form){const seen=new Uint8Array(w*h),q=[(h-1)*w+dx];seen[q[0]]=1;while(q.length){const i=q.pop(),x=i%w,y=(i-x)/w;for(const [ox,oy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+ox,ny=y+oy,j=ny*w+nx;if(nx<0||ny<0||nx>=w||ny>=h||seen[j]||SOLIDS[map[at(r,nx,ny)]])continue;seen[j]=1;q.push(j);}}
+  for(let i=0;i<w*h;i++)if(!seen[i]&&!SOLIDS[map[at(r,i%w,Math.floor(i/w))]])S(i%w,Math.floor(i/w),wl);}// abgeschnittene Ecken schließen
+ if(D.deko){r.deko=new Map();for(const [k,x,y,s,dr] of D.deko)r.deko.set((r.x0+x)+','+(r.y0+y),[k,s||1,dr||0]);}if(D.elara)r.elara=[r.x0+D.elara[0],r.y0+D.elara[1]];
  for(const [x,y] of D.chests){S(x,y,T.CHEST);kp(x,y,1);r.chests.push({tx:r.x0+x,ty:r.y0+y,loot:'dungeon',opened:false,at:0});}
  for(const q of D.rooms){if(q.mini)kp(q.mini.at[0],q.mini.at[1],1);if(q.rest){kp(q.rest[0],q.rest[1],1);S(q.rest[0],q.rest[1],T.STONEF);}}
  const bad=new Set();placeTraps(r,D,Z,bad,kp);
@@ -147,7 +152,7 @@ function build(r,D){const tu=r.tune=Object.assign({},TUNE,D.tune);
 // Alte Plätze erst alle leeren, dann die langen Dungeons in einem Raster rechts neben der Welt anlegen (4 Spalten, je 64x54 Felder)
 const DA=Object.keys(PLAN).map(id=>BUILD.find(q=>q.id===id)).filter(b=>b&&b.room&&b.room.dungeon);
 for(const {room:r} of DA)for(let y=-1;y<=r.h;y++)for(let x=-1;x<=r.w;x++)map[at(r,x,y)]=T.VOID;
-DA.forEach((b,i)=>{const D=PLAN[b.id];D.at=[G.WW+8+(i%4)*64,790+Math.floor(i/4)*54];build(b.room,D);});
+DA.forEach((b,i)=>{const D=PLAN[b.id];D.at=D.at||[G.WW+8+(i%4)*64,790+Math.floor(i/4)*54];build(b.room,D);});
 
 // ---- Ablauf
 const zoneAt=(r,px,py)=>{const x=Math.floor(px/TILE)-r.x0,y=Math.floor(py/TILE)-r.y0;return x<0||y<0||x>=r.w||y>=r.h?-1:r.zid[y*r.w+x];};
@@ -175,7 +180,7 @@ function spawnWave(r,k,i){const kinds=r.long.rooms[k].waves[i],sp=spots(r,k,kind
 function wake(r,k){const s=r.st[k],q=r.long.rooms[k];s.on=true;
  if(q.mini){const c=q.mini,m=G.mkMini(c.base,r.lvl+1,(r.x0+c.at[0]+.5)*TILE,(r.y0+c.at[1]+.5)*TILE);m.name=c.name;m.maxhp=m.hp=Math.round(m.maxhp*c.hp*r.tune.hp);m.dmg*=c.dmg*r.tune.dmg;Object.assign(m.B,{abil:c.abil,minion:c.minion});m.room=r.id;m.dz=k;m.dmini=1;G.mons.push(m);G.toast(`${c.name} versperrt dir den Weg!`,'#ff8a65',true);G.sfx('aggro',{type:'boss'});}
  if(q.waves.length)spawnWave(r,k,0);
- if(q.boss)G.toast('Die Kammer des Wächters!','#ff8a80',true);else if(!q.mini)G.toast(q.n+(q.opt?' – ein Umweg, der sich lohnen kann':''),'#ffd54f');}
+ if(q.boss&&q.still){}else if(q.boss)G.toast('Die Kammer des Wächters!','#ff8a80',true);else if(!q.mini)G.toast(q.n+(q.opt?' – ein Umweg, der sich lohnen kann':''),'#ffd54f');}
 const left=(r,k)=>{let n=0;for(const m of G.mons)if(!m.dead&&m.dz===k&&m.room===r.id)n++;return n;};
 function clear(r,k){const P=G.P,s=r.st[k],q=r.long.rooms[k];s.clr=true;const sv=(P.dun||(P.dun={}))[r.id]||(P.dun[r.id]={m:0,at:0,done:0});sv.m|=1<<k;sv.at=Date.now();
  if(q.boss)sv.done=1;// nach dem Endboss ist der Dungeon beim nächsten Besuch wieder voll
@@ -189,7 +194,7 @@ G.dlTick=dt=>{const r=G.room,P=G.P;if(!r||!r.long||!r.st||P.dead)return;
  for(const g of r.gates){if(g.up&&g.open<1)g.open=Math.min(1,g.open+dt*1.1);gateVDS(g);}// jedes Bild neu setzen: der Dorfumbau leert VDS
  const k=zoneAt(r,P.x,P.y);if(k>=0){r.zNow=k;if(!r.st[k].on&&!r.st[k].clr)wake(r,k);}
  r.st.forEach((s,i)=>{if(!s.on||s.clr)return;const q=r.long.rooms[i];
-  if(q.boss){if(!G.mons.some(m=>m.B&&m.B.dboss&&!m.dead&&m.room===r.id))clear(r,i);return;}
+  if(q.boss){if(!G.mons.some(m=>(m.hort||m.B&&m.B.dboss)&&!m.dead&&m.room===r.id))clear(r,i);return;}
   const n=left(r,i);if(s.wave+1<q.waves.length){if(n<=1){s.wt+=dt;if(s.wt>1.1){s.wt=0;s.wave++;G.toast('Verstärkung!','#ff8a65',true);G.sfx('horn');spawnWave(r,i,s.wave);}}}
   else if(!n)clear(r,i);});
  // Festhängende Gegner zurückholen, sonst bliebe ein Gitter für immer zu
