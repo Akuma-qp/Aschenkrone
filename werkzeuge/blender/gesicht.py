@@ -113,4 +113,4 @@ if __name__ == '__main__':
     alt = Image.open(f'{Q}/gesicht.webp').convert('RGB'); R = {}
     for n in ('mensch', 'frau', 'kleid', 'kleid_m'):
         g = 'f' if n in ('frau', 'kleid') else 'm'; D = netz(n, g); D['f'] = g == 'f'; D['nl'] = .7755 if g == 'm' else .7815; haut(n, D); R.setdefault(g, D)
-    b = np.concatenate([masken(R['m'], alt, 0), masken(R['f'], alt, 1)], 0); Image.fromarray(np.round(np.clip(b, 0, 1) * 255).astype('u1')).save(f'{Z}/gesicht.webp', quality=90, method=6); Image.fromarray(np.round(np.clip(b, 0, 1) * 255).astype('u1')).save('/tmp/w/ge.png')
+    b = np.concatenate([masken(R['m'], alt, 0), masken(R['f'], alt, 1)], 0); Image.fromarray(np.round(np.clip(b, 0, 1) * 255).astype('u1')).save(f'{Z}/gesicht.webp', quality=90, method=6)
