@@ -155,7 +155,7 @@ const NV={
  wolf_croc:['Todesschnapper','Liegt still, dann schießt der Kiefer vor. Nicht vor dem Maul stehen.',0,130,S(1.7,[0,m=>{line(m,'bite',.8,m.r+92,34,1.05,{fx:()=>lunge(m,toP(m),Math.max(0,Math.min(44,G.ATK.distP(m)-m.r-8)))});}])],
  wasp_vulture:['Flügelschlag','Bläst dich mit den Flügeln weg.',0,110,S(1.5,[0,m=>{cone(m,'wings',.6,.7,82,.35,{knock:.18,vis:'cloud',col:[.8,.75,.65],af:.4,c:'225,215,190'});}])]};
 // Zunge der Kröte: schnellt aus dem Maul und wieder zurück
-VIS.tongue=(h,add)=>{if(h.live!==2)return;const e=Math.sin(Math.min(1,h.lt/h.af)*PI),q=mund(h.m),x=q?q[0]:h.x,y=q?q[1]:h.y,z=q?q[2]:12,L=Math.max(6,(h.len-14)*e),c=at(x,y,h.a,L/2),s=at(x,y,h.a,L);add('d',c[0],c[1],z,h.a,L,4.2,[.88,.36,.42],0);add('o',s[0],s[1],z,5.5,[.95,.45,.5],0);};
+VIS.tongue=(h,add)=>{if(h.live!==2)return;const e=Math.sin(Math.min(1,h.lt/h.af)*PI),q=mund(h.m),x=q?q[0]:h.x,y=q?q[1]:h.y,z=q?q[2]:12,L=Math.max(6,(h.len-14)*e),c=at(x,y,h.a,L/2),s=at(x,y,h.a,L);add('d',c[0],c[1],z,h.a,L,2.4,[.88,.36,.42],0);add('o',s[0],s[1],z,3.6,[.95,.45,.5],0);};
 
 // ===================== 4) Fernkampf: abwechselnde Schüsse =====================
 // Ein Schuss mit Ablenkwinkel; ex setzt Aussehen und Flugverhalten

@@ -12,7 +12,7 @@ const raus=(m,x,y)=>{m.x=x;m.y=y;m.tief=0;m.schnell=1;fontaene(x,y,26,210);thud(
 
 // ---------- Effekte ----------
 // Sandstrudel: Körner kreisen nach innen und unten
-VIS.strudel=(h,add)=>{const t=G.time,e=h.live===2?1-h.lt/h.af:Math.min(1,h.age*2.5),R=h.zug||h.r;for(let i=0;i<46;i++){const u=1-((t*.42+i*.618)%1),a=i*2.4+t*2.2+(1-u)*7,d=R*u;add('b',h.x+Math.cos(a)*d,h.y+Math.sin(a)*d,3+u*9,(5+u*11)*e,i%3?[.78,.62,.36]:[.95,.82,.55],(.35+.45*(1-u))*e);}};
+VIS.strudel=(h,add)=>{const t=G.time,e=h.live===2?1-h.lt/h.af:Math.min(1,h.age*2.5),R=h.zug||h.r;for(let i=0;i<66;i++){const u=1-((t*.42+i*.618)%1),a=i%3*2.094+t*2.2+(1-u)*5+(i%5)*.09,d=R*u;add('b',h.x+Math.cos(a)*d,h.y+Math.sin(a)*d,4+u*9,(6+u*9)*e,i%2?[.7,.54,.3]:[.9,.75,.48],(.5+.4*(1-u))*e);}};
 // Aufgeworfener Sand entlang einer Bahn
 VIS.pflug=(h,add)=>{if(h.live<1)return;const e=h.live===2?1-h.lt/h.af:1,n=Math.max(4,Math.round(h.len/20)),c=Math.cos(h.a),s=Math.sin(h.a);for(let i=0;i<n;i++){const u=(i+.5)/n*h.len,q=G.h2(i,Math.floor(h.seed*31),3);for(const v of [-1,1])add('b',h.x+c*u-s*v*h.w*.32,h.y+s*u+c*v*h.w*.32,8+q*16*e,(11+q*9)*e,q>.5?[.92,.78,.5]:[.76,.6,.36],.75*e);}};
 
