@@ -12,7 +12,7 @@ const FILES = [
   './core.js',
   './dialoge.js',
   './dungeon-themen.js', './dungeon.js',
-  './angriffe.js', './angriffe2.js', './angriffe3.js', './angriffe4.js', './gegner.js',
+  './angriffe.js', './angriffe2.js', './angriffe3.js', './angriffe4.js', './gegner.js', './angriffe5.js',
   './sound.js',
   './r2d.js',
   './r3m.js',
