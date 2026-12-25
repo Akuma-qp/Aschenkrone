@@ -2,7 +2,7 @@
 // Mit Internet: holt immer die neueste Version (Updates kommen sofort an).
 // Ohne Internet: startet das Spiel aus dem Speicher.
 // Bei jedem Spiel-Update die Versionsnummer hier um 1 erhöhen.
-const CACHE = 'aschenkrone-v88';
+const CACHE = 'aschenkrone-v89';
 
 const FILES = [
   './',
@@ -17,6 +17,7 @@ const FILES = [
   './r2d.js',
   './r3m.js',
   './moebel3d.js',
+  './haare3d.js',
   './ruestung3d.js',
   './aussehen3d.js',
   './r3d.js',
@@ -135,9 +136,11 @@ const FILES = [
   './modelle/kleid.bin',
   './modelle/kleid_f.webp',
   './modelle/kleid_n.webp',
-  './modelle/frisur_m.bin',
-  './modelle/frisur_f.bin',
-  './modelle/kleid_m.bin', './modelle/kleid_m_f.webp', './modelle/kleid_m_n.webp', './modelle/brust.json', './modelle/gesicht.webp',
+  './modelle/haare_m.bin',
+  './modelle/haare_f.bin',
+  './modelle/haar_f.webp',
+  './modelle/haar_n.webp',
+  './modelle/kleid_m.bin', './modelle/kleid_m_f.webp', './modelle/kleid_m_n.webp', './modelle/brust.json','./modelle/haende.bin', './modelle/gesicht.webp',
   './modelle/drache.bin',
   './modelle/drache_f.webp',
   './modelle/drache_n.webp',
