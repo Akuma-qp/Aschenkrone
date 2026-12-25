@@ -872,6 +872,28 @@ def modelle(R, N, M, K):
     for k in ('feuer', 'frost', 'sturm', 'licht'):
         waffe('buch/tome' + {'feuer': 'fire', 'frost': 'frost', 'sturm': 'storm', 'licht': 'light'}[k], lambda k=k: A.tome(k), (0, -.05, 0), .19, natur=('stein',))
 
+    # ================================================================ Werkzeuge zum Abbauen, eigene Datei rs_werkzeug
+    def werkzeug(name, fn, eisen, loc, s):
+        def bau():
+            icon(fn, 'chest', loc, s, type('Lose', (), {'group': staticmethod(R.group)}), (180, 0, 0))
+            for m in bpy.data.materials:
+                if m.name.startswith(eisen):
+                    m.name = 'm1_' + m.name
+        T['werkzeug/' + name] = bau
+
+    def mit(fn):                                 # Drehung des Icons weglassen
+        def f():
+            alt = R.group
+            R.group = lambda ob, *a, **k: alt(ob, (0, 0, 0), (0, 0, 0), 1)
+            try:
+                fn()
+            finally:
+                R.group = alt
+        return f
+    import bergbau as BB
+    werkzeug('axt', mit(R.axe), 'axteisen', (0, -.20, 0), .27)
+    werkzeug('spitzhacke', lambda: R.group(BB.spitzhacke(), (0, 0, 0), (0, 0, 0), 1), 'hackeneisen', (0, -.26, 0), .30)
+
     # ================================================================ Krone
     def krone():
         L, S_ = (0, KOPF[1] + .100, KOPF[2] + .010), (.112, .098, .134)
