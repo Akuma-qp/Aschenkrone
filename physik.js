@@ -61,19 +61,36 @@ G.phStoss=(m,dt)=>{if(!m.kx&&!m.ky)return;if(!m.boss)schieb(m,m.kx*dt,m.ky*dt);c
 const blick=(m,dt)=>{if(m._blk==null||!m.fx&&!m.fy)m._blk=Math.atan2(m.fy||0,m.fx||1);const z=Math.atan2(m.fy,m.fx),d=wink(z-m._blk);m._blk+=d*(1-Math.exp(-dt*(m.boss?11:15)));m.bx=Math.cos(m._blk);m.by=Math.sin(m._blk);};
 
 // ---------- Besiegte Gegner ----------
-G.leichen=[];
+// Ablauf: umfallen, kurz liegen, Wölkchen, dann erst fällt die Beute. Sie wartet so lange in c.beute
+G.leichen=[];G.puffs=[];let neu=null;
 const ART=m=>{const s=m.shape;if(m.t&&m.t.worm||s==='worm'||s==='ghost'||m.type==='muecken'||m.hid||m.under)return null;return s==='blob'||s==='leech'?'zerfliess':s==='hum'||/^(treant|mushroom|vine|imp|werewolf|penguin|golem)$/.test(s)?'steif':'seite';};
-const kill0=G.v57Kill;G.v57Kill=m=>{if(kill0)kill0(m);try{sturz(m);}catch(e){console.error('Physik',e);}};
+const kill0=G.v57Kill;G.v57Kill=m=>{neu=null;if(kill0)kill0(m);try{sturz(m);}catch(e){console.error('Physik',e);}};
 function sturz(m){const art=ART(m),P=G.P;for(const s of G.stecken)if(s.m===m)s.t=0;if(!art||Math.hypot(m.x-P.x,m.y-P.y)>TILE*22)return;
  let kx=m.kx||0,ky=m.ky||0,v=Math.hypot(kx,ky);const frisch=v>30;if(!frisch){const a=Math.random()*6.283;kx=Math.cos(a);ky=Math.sin(a);v=1;}
  const schwer=cl(13/m.r,.35,1.3),ux=kx/v,uy=ky/v;if(m.bx==null)blick(m,1);const bx=m.bx,by=m.by;
  // Richtung im Körper: x = seitlich, z = nach vorn. Zweibeiner fallen mit dem Schlag, Vierbeiner auf die Flanke
  let lx=ux*by-uy*bx,lz=ux*bx+uy*by;if(art==='seite'){lx=lx<0?-1:1;lz=0;}
  const c=Object.assign({},m,{dead:false,leiche:1,hitT:0,squash:0,wind:0,swing:0,act:null,arm:null,st:null,sg:null,burn:null,mvg:0,moving:false,frozenT:0,stunT:0,invT:0,zielt:0,jump:0,anim:m.anim||0,room:G.room||null,uhr:G.time,
-  kx:frisch?ux*Math.min(v,330)*.6*schwer:0,ky:frisch?uy*Math.min(v,330)*.6*schwer:0,z:0,vz:frisch?80*schwer:0,ps:{p:0,r:0,w:0,y:0,z:0,s:0,f:0,phi:Math.atan2(lx,lz),dick:0,ab:0,art},art,w:.05,wv:frisch?2.2*Math.min(1,schwer):.8,t:0,dreh:frisch?rnd(-1,1)*schwer:0,dauer:low()?1.8:m.boss?7:4.5,dir2:Math.abs(ux)>.2?Math.sign(ux):(m.fx<0?1:-1)});
+  x0:m.x,y0:m.y,kx:frisch?ux*Math.min(v,330)*.6*schwer:0,ky:frisch?uy*Math.min(v,330)*.6*schwer:0,z:0,vz:frisch?80*schwer:0,ps:{p:0,r:0,w:0,y:0,z:0,s:0,f:0,phi:Math.atan2(lx,lz),dick:0,ab:0,art},art,w:.05,wv:frisch?2.2*Math.min(1,schwer):.8,t:0,dreh:frisch?rnd(-1,1)*schwer:0,dauer:m.boss?2.7:1.5,dir2:Math.abs(ux)>.2?Math.sign(ux):(m.fx<0?1:-1)});
+ // Wo der Körper am Ende liegt: Mitte (mx,my) und halbe Länge (lx,ly), gemessen ab den Füßen
+ {const wx=lx*by+lz*bx,wy=lz*by-lx*bx,hu=m.shape==='hum',o=art==='zerfliess'?0:hu?TILE*.85*(m.scale||1):m.r*(art==='seite'?.6:.9),l=art==='zerfliess'?0:hu?o*.8:m.r*.9;c.mx=wx*o;c.my=wy*o;c.lx=(art==='seite'?bx:wx)*l;c.ly=(art==='seite'?by:wy)*l;}
  c.halb=art==='seite'?m.r/TILE*(m.fly?.45:.62):m.shape==='hum'?.13*(m.scale||1):m.r/TILE*.35;c.ps.dir=c.dir2;
- G.leichen.push(c);const max=low()?4:12;if(G.leichen.length>max)G.leichen.shift();}
-function leichenTick(dt){if(!G.leichen.length)return;let weg=0;for(const c of G.leichen){c.t+=dt;if(c.room!==(G.room||null)||c.t>c.dauer+1.1){weg=c.weg=1;continue;}
+ G.leichen.push(c);neu=c;let zuviel=G.leichen.length-(low()?4:12);for(const o of G.leichen){if(zuviel--<=0)break;o.t=Math.max(o.t,o.dauer);}}
+// killMonster legt die Beute wie immer auf den Boden (ab Stelle n), hier wird sie bis zum Wölkchen zurückgehalten
+G.phBeute=(m,n)=>{const c=neu;neu=null;if(c){c.beute=G.grounds.splice(n);return;}if(!m.under&&Math.hypot(m.x-G.P.x,m.y-G.P.y)<TILE*22)puff(m.x,m.y,m.r,m.boss,0,0);};
+G.phWartet=id=>{let k=0;for(const c of G.leichen)for(const g of c.beute||[])if(g.it.id===id)k++;return k;};
+const gibBeute=c=>{const frei=G.canMove(c.x+c.mx,c.y+c.my,8),x=c.x+(frei?c.mx:0),y=c.y+(frei?c.my:0);for(const g of c.beute||[]){g.x+=x-c.x0;g.y+=y-c.y0;g.sx=x;g.sy=y;g.t=0;G.grounds.push(g);}c.beute=null;};
+function puff(x,y,r,boss,lx,ly,dx2,dy2){const n=boss?(low()?11:22):low()?5:9,R=boss?Math.max(34,r*1.15):Math.max(15,r),b=[];
+ for(let i=0;i<n;i++){const a=i/n*6.283+rnd(-.3,.3),v=R*rnd(.35,1),u=(i%2?1:-1)*Math.random(),h=1-.6*Math.abs(u);b.push([lx*u,ly*u,rnd(.2,.8)*R*h,Math.cos(a)*v,Math.sin(a)*v*.8,rnd(.3,1.1)*R*h,R*rnd(.45,.85),rnd(.8,1),rnd(.86,1)]);}
+ G.puffs.push({x,y,dx2:dx2||0,dy2:dy2||0,b,t:0,max:boss?1.25:.75});if(G.puffs.length>16)G.puffs.shift();if(G.sfx)G.sfx('puff',{x,y,gross:!!boss});}
+// Formen eines Wölkchens für beide Ansichten: schießt auf, bläht sich und verweht
+// (2D zeichnet die Gefallenen etwas anders hingelegt, dafür dx2, dy2)
+G.puffFx=(p,zwei)=>{const a=[],X=p.x+(zwei?p.dx2:0),Y=p.y+(zwei?p.dy2:0),k=1-Math.exp(-p.t*7/p.max);for(const q of p.b){const u=p.t/(p.max*q[7]);if(u>=1)continue;const h=q[8]*.92;a.push(['b',X+q[0]+q[3]*k,Y+q[1]+q[4]*k,q[2]+q[5]*(k+u*.5),q[6]*(.55+.6*k),[h,h*.97,h*.92],Math.min(1,p.t/.05)*.85*(1-u)*(1-u*u)]);}return a;};
+function puffTick(dt){if(!G.puffs.length)return;for(const p of G.puffs)p.t+=dt;G.puffs=G.puffs.filter(p=>p.t<p.max);}
+function leichenTick(dt){if(!G.leichen.length)return;let weg=0;for(const c of G.leichen){c.t+=dt;if(c.room!==(G.room||null)){gibBeute(c);weg=c.weg=1;continue;}
+  if(c.t>=c.dauer&&!c.gepufft){c.gepufft=1;const w=c.ps.w,co=Math.cos(w),si=Math.sin(w),d=(a,b)=>{const x=c[a],y=c[b];c[a]=x*co+y*si;c[b]=y*co-x*si;};d('mx','my');d('lx','ly');
+   puff(c.x+c.mx,c.y+c.my,c.r,c.boss,c.lx,c.ly,c.art==='zerfliess'?0:c.dir2*(c.shape==='hum'?c.r*1.3:c.r*.4)-c.mx,c.r*.8-c.my);}
+  if(c.t>=c.dauer+.12){gibBeute(c);weg=c.weg=1;continue;}
   const q=c.ps;
   if(c.kx||c.ky){const nx=c.x+c.kx*dt,ny=c.y+c.ky*dt,r=Math.min(c.cr||8,9);if(G.canMove(nx,c.y,r))c.x=nx;else c.kx*=-.4;if(G.canMove(c.x,ny,r))c.y=ny;else c.ky*=-.4;const f=Math.exp(-dt*(c.z>0?1.2:6.5));c.kx*=f;c.ky*=f;if(Math.abs(c.kx)+Math.abs(c.ky)<4)c.kx=c.ky=0;}
   if(c.vz||c.z>0){c.vz-=620*dt;c.z+=c.vz*dt;if(c.z<=0){c.z=0;c.vz=c.vz<-70?-c.vz*.25:0;}}
@@ -85,7 +102,7 @@ function leichenTick(dt){if(!G.leichen.length)return;let weg=0;for(const c of G.
     c.wv=-v*.2;if(v<1.1){c.wv=0;c.liegt=1;}}
    q.w+=c.dreh*dt;q.f=c.w;}
   q.dick=c.halb*Math.sin(Math.min(q.f,PI/2));
-  const e=cl((c.t-c.dauer)/1.1,0,1);q.ab=e*e;c.blass=1-e;}
+ }
  if(weg)G.leichen=G.leichen.filter(c=>!c.weg);}
 
 // ---------- Pfeile: Flugbogen und Steckenbleiben ----------
@@ -142,5 +159,5 @@ const upd0=G.update;G.update=function(dt){upd0(dt);const P=G.P;if(!P)return;
   K.duckV+=(-K.duck*210-K.duckV*19)*dt;K.duck+=K.duckV*dt;
   if(P.dead){if(!tot)tot={w:.06,v:1,f:0};if(tot.w<1.5){tot.v+=9*Math.sin(tot.w)*dt;tot.w=Math.min(1.5,tot.w+tot.v*dt);if(tot.w>=1.5)staub(P.x,P.y,7,45,bodenfarbe(P.x,P.y));}tot.f=tot.w;}else tot=null;
   for(const m of G.mons){if(m.dead||Math.abs(m.x-P.x)+Math.abs(m.y-P.y)>1100)continue;blick(m,dt);if(m.sg&&(m.kx||m.ky)){const f=Math.pow(.002,dt);m.kx*=f;m.ky*=f;}}
-  draengeln(dt);leichenTick(dt);steckTick(dt);baumTick(dt);}catch(e){if(!G._phErr){G._phErr=1;console.error('Physik',e);}}};
+  draengeln(dt);leichenTick(dt);puffTick(dt);steckTick(dt);baumTick(dt);}catch(e){if(!G._phErr){G._phErr=1;console.error('Physik',e);}}};
 })();
