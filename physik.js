@@ -71,7 +71,7 @@ function sturz(m){const art=ART(m),P=G.P;for(const s of G.stecken)if(s.m===m)s.t
  // Richtung im Körper: x = seitlich, z = nach vorn. Zweibeiner fallen mit dem Schlag, Vierbeiner auf die Flanke
  let lx=ux*by-uy*bx,lz=ux*bx+uy*by;if(art==='seite'){lx=lx<0?-1:1;lz=0;}
  const c=Object.assign({},m,{dead:false,leiche:1,hitT:0,squash:0,wind:0,swing:0,act:null,arm:null,st:null,sg:null,burn:null,mvg:0,moving:false,frozenT:0,stunT:0,invT:0,zielt:0,jump:0,anim:m.anim||0,room:G.room||null,uhr:G.time,
-  x0:m.x,y0:m.y,kx:frisch?ux*Math.min(v,330)*.6*schwer:0,ky:frisch?uy*Math.min(v,330)*.6*schwer:0,z:0,vz:frisch?80*schwer:0,ps:{p:0,r:0,w:0,y:0,z:0,s:0,f:0,phi:Math.atan2(lx,lz),dick:0,ab:0,art},art,w:.05,wv:frisch?2.2*Math.min(1,schwer):.8,t:0,dreh:frisch?rnd(-1,1)*schwer:0,dauer:m.boss?2.7:1.5,dir2:Math.abs(ux)>.2?Math.sign(ux):(m.fx<0?1:-1)});
+  todX:m.x,todY:m.y,kx:frisch?ux*Math.min(v,330)*.6*schwer:0,ky:frisch?uy*Math.min(v,330)*.6*schwer:0,z:0,vz:frisch?80*schwer:0,ps:{p:0,r:0,w:0,y:0,z:0,s:0,f:0,phi:Math.atan2(lx,lz),dick:0,ab:0,art},art,w:.05,wv:frisch?2.2*Math.min(1,schwer):.8,t:0,dreh:frisch?rnd(-1,1)*schwer:0,dauer:m.boss?2.7:1.5,dir2:Math.abs(ux)>.2?Math.sign(ux):(m.fx<0?1:-1)});
  // Wo der Körper am Ende liegt: Mitte (mx,my) und halbe Länge (lx,ly), gemessen ab den Füßen
  {const wx=lx*by+lz*bx,wy=lz*by-lx*bx,hu=m.shape==='hum',o=art==='zerfliess'?0:hu?TILE*.85*(m.scale||1):m.r*(art==='seite'?.6:.9),l=art==='zerfliess'?0:hu?o*.8:m.r*.9;c.mx=wx*o;c.my=wy*o;c.lx=(art==='seite'?bx:wx)*l;c.ly=(art==='seite'?by:wy)*l;}
  c.halb=art==='seite'?m.r/TILE*(m.fly?.45:.62):m.shape==='hum'?.13*(m.scale||1):m.r/TILE*.35;c.ps.dir=c.dir2;
@@ -79,7 +79,7 @@ function sturz(m){const art=ART(m),P=G.P;for(const s of G.stecken)if(s.m===m)s.t
 // killMonster legt die Beute wie immer auf den Boden (ab Stelle n), hier wird sie bis zum Wölkchen zurückgehalten
 G.phBeute=(m,n)=>{const c=neu;neu=null;if(c){c.beute=G.grounds.splice(n);return;}if(!m.under&&Math.hypot(m.x-G.P.x,m.y-G.P.y)<TILE*22)puff(m.x,m.y,m.r,m.boss,0,0);};
 G.phWartet=id=>{let k=0;for(const c of G.leichen)for(const g of c.beute||[])if(g.it.id===id)k++;return k;};
-const gibBeute=c=>{const frei=G.canMove(c.x+c.mx,c.y+c.my,8),x=c.x+(frei?c.mx:0),y=c.y+(frei?c.my:0);for(const g of c.beute||[]){g.x+=x-c.x0;g.y+=y-c.y0;g.sx=x;g.sy=y;g.t=0;G.grounds.push(g);}c.beute=null;};
+const gibBeute=c=>{const frei=G.canMove(c.x+c.mx,c.y+c.my,8),x=c.x+(frei?c.mx:0),y=c.y+(frei?c.my:0);for(const g of c.beute||[]){g.x+=x-c.todX;g.y+=y-c.todY;g.sx=x;g.sy=y;g.t=0;G.grounds.push(g);}c.beute=null;};
 function puff(x,y,r,boss,lx,ly,dx2,dy2){const n=boss?(low()?11:22):low()?5:9,R=boss?Math.max(34,r*1.15):Math.max(15,r),b=[];
  for(let i=0;i<n;i++){const a=i/n*6.283+rnd(-.3,.3),v=R*rnd(.35,1),u=(i%2?1:-1)*Math.random(),h=1-.6*Math.abs(u);b.push([lx*u,ly*u,rnd(.2,.8)*R*h,Math.cos(a)*v,Math.sin(a)*v*.8,rnd(.3,1.1)*R*h,R*rnd(.45,.85),rnd(.8,1),rnd(.86,1)]);}
  G.puffs.push({x,y,dx2:dx2||0,dy2:dy2||0,b,t:0,max:boss?1.25:.75});if(G.puffs.length>16)G.puffs.shift();if(G.sfx)G.sfx('puff',{x,y,gross:!!boss});}
