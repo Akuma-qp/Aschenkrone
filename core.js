@@ -728,7 +728,7 @@ const sellPrice=it=>it.stack?(STACK[it.id].sell||0)*it.count:Math.min(it.cv!=nul
 Object.assign(G,{PRE,rollPre,reqLvl,iname,reforgeCost,itemEff,RAR,RMULT,rollRar,METAL,AFX,SLOTN,WKIND,SETS,STACK,mkStack,genItem,sellPrice,itemScore,lootItem});
 
 // Gerendertes Bild für einen Gegenstand (Namen siehe icons-art.js), sonst zeichnet drawIcon selbst
-const ARTID={stein:'stein',kohle:'kohle',kupfererz:'kupfererz',eisenerz:'eisenerz',silbererz:'silbererz',golderz:'golderz',kupferbarren:'kupferbarren',eisenbarren:'eisenbarren',silberbarren:'silberbarren',goldbarren:'goldbarren',spitzhacke:'spitzhacke',stahlspitzhacke:'spitzhacke',stahlaxt:'axt',
+const ARTID={harke:'harke',stein:'stein',kohle:'kohle',kupfererz:'kupfererz',eisenerz:'eisenerz',silbererz:'silbererz',golderz:'golderz',kupferbarren:'kupferbarren',eisenbarren:'eisenbarren',silberbarren:'silberbarren',goldbarren:'goldbarren',spitzhacke:'spitzhacke',stahlspitzhacke:'spitzhacke',stahlaxt:'axt',
  potion:'heiltrank',potion_s:'heiltrank',potion2:'trank_gross',mpotion:'manatrank',mpotion_s:'manatrank',mpotion2:'manatrank',bread:'brot',arrow:'pfeile',bolt:'bolzen',c_tee:'tee',c_salbe:'salbe',feuersalbe:'salbe',c_glueck:'phiole_gift',c_flink:'phiole_licht',c_wolf:'phiole_frost',c_baer:'phiole_blut',c_geist:'phiole_geist',gegengift:'phiole_gift',potion_moor:'phiole_gift',nebelsicht:'phiole_geist',schattentrank:'trank_gross',
  beer:'bier',met:'met',carrot:'karotte',wheat:'weizen',herb:'heilkraut',beere:'beeren',kohl:'kohl',lauch:'lauch',spinat:'spinat',rbete:'rbete',radies:'radies',ruebe:'ruebe',fl_kornblume:'kornblume',fl_lavendel:'lavendel',fl_ringelbl:'ringelbl',fl_lilie:'lilie',d_quiche:'quiche',
  fackel:'fackel',wasser:'wasserschlauch',schlauch:'wasserschlauch',carp:'karpfen',salmon:'lachs',pike:'hecht',kelp:'seetang',seed:'saatbeutel',hseed:'saatbeutel',
@@ -2171,7 +2171,8 @@ function oreAt(tx,ty){if(tx<0||ty<0||tx>=WW||ty>=H)return null;const q=QORE.get(
 // Steinkreise und Steinmännchen bleiben stehen
 function oldStone(tx,ty){return POI.some(p=>(p.kind==='stones'||p.kind==='cairn'||p.kind==='rune')&&Math.abs(p.tx-tx)<5&&Math.abs(p.ty-ty)<5);}
 const ORECOL={kohle:'#26262b',kupfererz:'#c8703a',eisenerz:'#8a4a34',silbererz:'#d4dce6',golderz:'#f0b83a',glutstein:'#ff7a2a'};
-G.oreAt=oreAt;G.ORECOL=ORECOL;
+G.oreAt=oreAt;G.floorAt=(x,y)=>{const t=map[y*W+x];return t===T.ROCK&&QORE.has(fk(x,y))?QFLOOR:t;};// Boden unter den Felsen im Steinbruch
+G.ORECOL=ORECOL;
 const rockGround=(x,y)=>{if(QORE.has(fk(x,y)))return QFLOOR;const b=biome(x,y);return b==='winter'?T.SNOW:b==='swamp'?T.SWAMP:b==='dark'||b==='mist'||b==='heath'?T.DGRASS:b==='desert'||b==='dune'?T.SAND:b==='waste'||b==='peaks'?T.DIRT:b==='ash'?T.ASH:T.GRASS;};
 function mineRock(tx,ty){if(oldStone(tx,ty)){G.toast('Diese Steine sind uralt. Die lässt du lieber stehen.','#ffcc80');return true;}
  const k=fk(tx,ty),ore=oreAt(tx,ty),wx=(tx+.5)*TILE,wy=(ty+.5)*TILE;P.mineHits=P.mineHits&&P.mineHits.k===k?P.mineHits:{k,n:0};P.mineHits.n++;sfx('hit');P.sta=Math.max(0,P.sta-4);
@@ -2707,7 +2708,7 @@ const QORE=new Map(),QFLOOR=/^(dune|desert)$/.test(biome(VCX,VCY+RV+12))?T.SAND:
   const Q='kupfererz,,eisenerz,kohle,,kupfererz,eisenerz,,kohle,kupfererz,,eisenerz,,kohle,kupfererz,,eisenerz,kupfererz,kohle,'.split(',');let i=0;
   for(let k=0;k<20;k++){const an=Math.PI*(.96+k/19*1.08),x=cx+Math.round(Math.cos(an)*6.2),y=cy+Math.round(Math.sin(an)*5.2);if(!QORE.has(fk(x,y)))put(x,y,Q[i++%Q.length]||null);}
   for(const [dx,dy,o] of [[-3,-3,'eisenerz'],[3,-2,'kohle'],[0,-3,null],[4,1,'kupfererz'],[-4,0,null],[-2,2,'eisenerz']])put(cx+dx,cy+dy,o);
-  POI.push({id:'bruch',name:'Alter Steinbruch',text:'Schon die Großväter haben hier Steine gebrochen. In der Felskante glänzen Kupfer, Eisen und Kohle. Mit einer Spitzhacke holst du sie heraus.',kind:'bruch',tx:cx,ty:cy});
+  POI.push({id:'bruch',name:'Alter Steinbruch',text:'In der Felskante glänzen Kupfer, Eisen und Kohle. Mit einer Spitzhacke holst du sie heraus.',kind:'bruch',tx:cx,ty:cy});
   const w=['Osten','Südosten','Süden','Südwesten','Westen','Nordwesten','Norden','Nordosten'][(Math.round(Math.atan2(cy-VCY,cx-VCX)/(Math.PI/4))+8)%8];QUARRY.dir=w;
   STACK.spitzhacke.desc+=` Ein Steinbruch liegt im ${w} vor den Stadtmauern.`;}
  else console.warn('kein Platz für den Steinbruch');G.QUARRY=QUARRY;}
