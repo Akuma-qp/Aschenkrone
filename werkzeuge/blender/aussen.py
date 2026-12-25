@@ -392,7 +392,7 @@ def riesenpilz(H, R, hut, rand, seed, warzen):
     return t
 
 
-T['riesenpilz0'] = lambda: riesenpilz(.80, .52, .42, .16, 11, 26); T['riesenpilz1'] = lambda: riesenpilz(.92, .60, .20, .10, 23, 0)
+T['riesenpilz0'] = lambda: riesenpilz(.80, .52, .42, .16, 11, 26).farben_ab_eins(); T['riesenpilz1'] = lambda: riesenpilz(.92, .60, .20, .10, 23, 0).farben_ab_eins()
 
 
 # ---------------------------------------------------------------- Feld und Garten

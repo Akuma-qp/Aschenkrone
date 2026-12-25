@@ -47,6 +47,11 @@ class Teil:
         s.n += o.n
         return s
 
+    def farben_ab_eins(s):
+        """Platz 0, 1, 2 beim Bauen wird zu den drei wählbaren Farben (1, 2, 3); sonst ist Platz 0 die feste Farbe der Textur"""
+        s.G = [g + 1 for g in s.G]
+        return s
+
     # ---- Flächen
     def fl(s, f, nu, nv, feld, ur=(0, 1), vr=(0, 1), stoff=None, platz=0, glatt=True):
         """Netz f(u,v) (u rechts, v nach UNTEN 0..1), Textur ur x vr im Feld"""
@@ -1175,7 +1180,7 @@ def truhendeckel():
     return t
 
 
-T['truhe'], T['truhendeckel'] = truhe, truhendeckel
+T['truhe'], T['truhendeckel'] = lambda: truhe().farben_ab_eins(), lambda: truhendeckel().farben_ab_eins()
 
 
 def briefkasten():
@@ -1205,7 +1210,7 @@ def briefkasten():
     return t
 
 
-T['briefkasten'] = briefkasten
+T['briefkasten'] = lambda: briefkasten().farben_ab_eins()
 
 
 def holzstoss():
