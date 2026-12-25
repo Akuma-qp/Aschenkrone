@@ -492,10 +492,32 @@ for n in BA:
     if NUR and n not in NUR:continue
     rng=np.random.default_rng(zlib.crc32(n.encode()));start(n);BA[n]()
 yup=lambda v:np.stack([v[:,0],v[:,2],-v[:,1]],-1)
-R_={};vb=[[] for _ in range(7)];K=[];g=v=0
+def strom(x):
+    """ganze Zahlen zu Bytes: Vorzeichen in Bit 0, dann 7-Bit-Stücke; Byte 0 und eine Anzahl steht für eine Folge von Nullen"""
+    x=np.asarray(x,int).ravel();o=bytearray();n=len(x);i=0
+    def zahl(u):
+        while u>127:o.append(u&127|128);u>>=7
+        o.append(u)
+    while i<n:
+        if x[i]==0:
+            j=i
+            while j<n and x[j]==0:j+=1
+            o.append(0);zahl(j-i);i=j
+        else:zahl(int(abs(x[i]))*2+int(x[i]<0));i+=1
+    return bytes(o)
+def packe(X,r):
+    """Unterschied zur Reihe davor (in der ersten Reihe zum Nachbarn, am Gitteranfang zum Gitter davor), je Kanal ein Strom"""
+    X=np.asarray(X,int);X=X.reshape(len(X),-1);D=np.zeros_like(X);v=0;vor=np.zeros(X.shape[1],int)
+    for a,c,m in r:
+        G=X[v:v+a*c*m].reshape(m,a,c,-1);d=np.zeros_like(G);d[:,1:]=G[:,1:]-G[:,:-1];d[:,0,1:]=G[:,0,1:]-G[:,0,:-1];d[1:,0,0]=G[1:,0,0]-G[:-1,0,0];d[0,0,0]=G[0,0,0]-vor;vor=G[-1,0,0]
+        # Reihen: rechte Spalten gegen die linke, die linke gegen ihren letzten Schritt
+        e=d.copy();e[:,1:,1:]=d[:,1:,1:]-d[:,1:,:-1];e[:,2:,0]=d[:,2:,0]-d[:,1:-1,0];D[v:v+a*c*m]=e.reshape(-1,X.shape[1]);v+=a*c*m
+    return b''.join(strom(D[:,k]) for k in range(X.shape[1]))
+QP,QN=4,6 # Rundung: Lage auf 0,24 mm, Richtung auf etwa 3 Grad
+R_={};BL=[];g=v=0
 for n,c in OUTP.items():
     if not c['G']:continue
-    V,N,UV,A,F=(np.concatenate(c[k]) for k in 'PNUAF');b=n.startswith('b_');r=[]
+    V,N,UV,A,F=(np.concatenate(c[k]) for k in 'PNUAF');b=n.startswith('b_');r=[];K=[]
     # gleiche Gitter hintereinander zusammenfassen: [Reihen, Spalten, Anzahl]
     for G in c['G']:
         if r and r[-1][:2]==[G[0],G[1]]:r[-1][2]+=1
@@ -506,8 +528,8 @@ for n,c in OUTP.items():
     W=W*(1-k)[:,None]+H*k[:,None]
     if not b:W[:,2]+=W[:,5:].sum(1);W[:,5:]=0
     W/=W.sum(1,keepdims=True)+1e-9;j=np.argsort(-W,1)[:,:2];w=np.take_along_axis(W,j,1);w/=w.sum(1,keepdims=True)
-    for l,a in zip(vb,(np.round(np.clip(yup(V)/2,-1,1)*32767).astype('<i2'),np.round(U(yup(N))*127).astype('i1'),np.round(np.clip(UV,0,1)*255).astype('u1'),j.astype('u1'),np.round(w[:,:1]*255).astype('u1'),np.round(np.clip(A,0,1)*127).astype('u1'),np.round(np.clip(F,0,1)*255).astype('u1'))):l.append(a)
-    R_[n]=[g,v,r];g+=len(c['G']);v+=len(V);print(n,len(c['G']),sum((a-1)*(b_-1)*2*x for a,b_,x in r),end=' | ')
-h=json.dumps(dict(v=v,g=g,s=2.0,r=R_),separators=(',',':')).encode();h+=b' '*((4-len(h)%4)%4)
-K=np.round(np.clip(np.array(K,float),0,1)*255).astype('u1')
-open(OUT_,'wb').write(b'AKH2'+struct.pack('<I',len(h))+h+b''.join(np.concatenate(l).tobytes() for l in vb)+K.tobytes());print('\n',OUT_,v,'Punkte',os.path.getsize(OUT_)//1024,'KB')
+    k=lambda x,m:np.round(np.clip(x,-1,1)*m).astype(int)
+    B_=b''.join(packe(x,r) for x in(k(yup(V)/2,32767/QP),k(U(yup(N)),127/QN),k(UV,255),j,np.minimum(k(w[:,:1],64)*4,255),np.minimum(k(A,32)*4,127),np.minimum(k(F,64)*4,255)))+packe(k(np.array(K,float),255),[[1,1,len(K)]])
+    R_[n]=[sum(map(len,BL)),len(V),r];BL.append(B_);g+=len(c['G']);v+=len(V);print(n,len(c['G']),sum((a-1)*(b_-1)*2*x for a,b_,x in r),end=' | ')
+h=json.dumps(dict(v=v,g=g,s=2.0,qp=QP,qn=QN,r=R_),separators=(',',':')).encode();h+=b' '*((4-len(h)%4)%4)
+open(OUT_,'wb').write(b'AKH3'+struct.pack('<I',len(h))+h+b''.join(BL));print('\n',OUT_,v,'Punkte',os.path.getsize(OUT_)//1024,'KB')
