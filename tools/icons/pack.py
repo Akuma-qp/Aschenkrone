@@ -1,6 +1,7 @@
 # Schneidet die gerenderten Bilder zu, schärft sie für kleine Größen und schreibt icons-art.js.
 # Liegt in RENDER_ORDNER/masken ein gleichnamiges Bild, kommt es als Farbmaske dazu (Möbel).
-# Aufruf: python3 tools/icons/pack.py RENDER_ORDNER
+# Aufruf: python3 tools/icons/pack.py RENDER_ORDNER [dazu]
+# dazu: nur die Bilder im Ordner ergänzen oder ersetzen, alle übrigen in icons-art.js bleiben, wie sie sind
 import base64, io, os, sys
 from PIL import Image, ImageFilter
 
@@ -44,6 +45,14 @@ for f in sorted(os.listdir(src)):
         masks.append(f" '{f[:-4]}':'{u}'")
         n += l
     print(f, n)
+if 'dazu' in sys.argv[2:]:
+    alt, teil = ([], []), 0
+    for z in open(dst, encoding='utf8'):
+        teil |= z.startswith('window.ICON_MASK')
+        if z.startswith(" '"):
+            alt[teil].append(z.rstrip().rstrip(','))
+    name = lambda z: z.split("'")[1]
+    out, masks = (sorted({**{name(z): z for z in a}, **{name(z): z for z in n}}.values(), key=name) for a, n in zip(alt, (out, masks)))
 with open(dst, 'w', encoding='utf8') as h:
     h.write("'use strict';\n// Automatisch erzeugt von tools/icons/pack.py – nicht von Hand ändern.\n"
             "// In Blender gerenderte Icons (Modelle: tools/icons/render.py), eingebettet, damit das Spiel offline läuft.\n"

@@ -1,6 +1,6 @@
 # Baut aus den Möbelmodellen der Icons (tools/icons/moebel.py) sparsame Modelle fürs Spiel.
 # Aufruf:  python3 werkzeuge/blender/moebel3d.py bau ORDNER name …     (je Möbel eine .npz mit Netz und 256er Bild)
-#          python3 werkzeuge/blender/moebel3d.py pack ORDNER [hausrat] (schreibt modelle/moebel.bin und moebel_f.webp, sonst hausrat)
+#          python3 werkzeuge/blender/moebel3d.py pack ORDNER [hausrat] (schreibt modelle/moebel.bin und moebel_f.webp, sonst hausrat oder bergbau)
 # ICONS = Pfad zu tools/icons, falls der Ordner nicht in diesem Zweig liegt.
 import glob, json, math, os, struct, sys
 import numpy as np
@@ -87,6 +87,9 @@ def lowpoly():
     M.MOEBEL['m_hedge_2'] = bluehecke
     import hausrat                                # feste Einrichtung der Häuser
     M.MOEBEL.update({'m_' + k: v for k, v in hausrat.H.items()})
+    import bergbau                                # Erzbrocken und Schmelzofen
+    M.MOEBEL.update(bergbau.WELT)
+    M.MOEBEL.update(bergbau.ERZ3D)
     return R, N, M
 
 
@@ -103,7 +106,7 @@ def _egg(N, p, s, m, rot):
 
 
 # Obergrenze der Dreiecke; Stücke mit vielen kleinen Teilen brauchen mehr, flache weniger
-LIM = dict(h_heuwagen=3000, h_regal_buch=2200, bath=3600, stove=3400, armor=3000, hearth=3600, rug=900, rugs=800, tapestry=900, banner=700)
+LIM = dict(erz_0=2200, erz_1=2200, erz_2=2200, smelter=3400, h_heuwagen=3000, h_regal_buch=2200, bath=3600, stove=3400, armor=3000, hearth=3600, rug=900, rugs=800, tapestry=900, banner=700)
 
 
 def leinwand(o, me):
@@ -155,6 +158,8 @@ def bau(out, names):
     os.makedirs(out, exist_ok=True)
     M.show = lambda ob, *a, **k: R.group(ob, (0, 0, 0), (0, 0, 0), 1)      # Ausgangslage behalten
     M.bpy_light = lambda *a: None
+    import bergbau
+    bergbau.show, bergbau.bpy_light = M.show, M.bpy_light                 # dort sind die Namen schon übernommen
     PX = int(os.environ.get('MOEBEL_PX', 256))
     for name in names:
         R.reset()
@@ -205,6 +210,8 @@ def bau(out, names):
             d = o.modifiers.new('d', 'DECIMATE')
             d.ratio = lim / n
             bpy.ops.object.modifier_apply(modifier='d')
+        if name.startswith('erz_'):                   # Bruchkanten bleiben scharf
+            o.data.set_sharp_from_angle(angle=math.radians(24))
         o.data.uv_layers.active = o.data.uv_layers.new(name='uv')
         o.modifiers.new('w', 'WEIGHTED_NORMAL').keep_sharp = True
         bpy.ops.object.mode_set(mode='EDIT')
@@ -280,6 +287,8 @@ MASS = dict(
     obench=(1.85, .95, .64), lantern=(.62, 2.5, .62), fountain=(1.9, 1.75, 1.9), fbed=(1.9, .80, .92), ostatue=(.92, 2.3, .92), hedge=(1.0, 1.0, .94), arch=(1.0, 2.25, .62), sign=(.92, 1.75, .40), birdbath=(.78, .95, .72),
     owell=(.96, 1.5, .90), pavilion=(1.96, 2.35, 1.96), flag=(1.9, 3.1, .60, 'o'), sundial=(.72, .95, .72), campfire=(.80, .95, .80), stonepath=(.98, .10, .96), cart=(1.9, 1.15, .92), hay=(.96, .66, .74), obelisk=(.86, 2.75, .86),
     picnic=(1.9, 1.05, .98), swing=(1.9, 1.75, .92), planter=(.80, 1.25, .80), planter_1=(.62, 1.6, .62), planter_2=(.92, 1.35, .92), scarecrow=(.98, 1.5, .46), fence=(1.0, .85, .16), pond=(1.96, .72, 1.80),
+    # Bergbau (eigene Datei: pack ORDNER bergbau)
+    erz_0=(1.16, .74, 1.04), erz_1=(1.22, .58, 1.06), erz_2=(1.06, .92, 1.0), smelter=(.98, 1.55, .98),
     # Betten im Hausrat (gleiche Modelle wie oben, niedriger)
     h_bett=(.92, .80, 1.94), h_himmel=(.97, 2.10, 1.98), h_dbett=(1.92, .84, 1.94))
 
@@ -313,8 +322,9 @@ def pack(d, datei='moebel'):
     fs = [f for f in sorted(glob.glob(os.path.join(d, '*.npz'))) if os.path.basename(f).startswith('h_') == (datei == 'hausrat')]
     D = [(os.path.basename(f)[:-4], np.load(f)) for f in fs]
     sp = math.ceil(math.sqrt(len(D)))
-    P = 2048 // sp                                     # alle Bilder in einem Blatt mit 2048 Bildpunkten
-    A = np.zeros((2048, 2048, 3), np.uint8)
+    B = 2048 if len(D) > 16 else 1024                  # alle Bilder in einem Blatt
+    P = B // sp
+    A = np.zeros((B, B, 3), np.uint8)
     vb, ib, rg, base = [], [], {}, 0
     for k, (n, z) in enumerate(D):
         x, y = k % sp * P, k // sp * P

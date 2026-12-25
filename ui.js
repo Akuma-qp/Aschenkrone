@@ -122,7 +122,7 @@ function renderInfo(){if(!invOpen)return;const P=G.P,info=$('itemInfo');const k=
  if(it.type==='food')btn('Benutzen',()=>{G.useItem(idx);if(!P.inv[idx])invSel=null;renderInv();});
  if(!shopId){btn(moveArm?'↔ Ziel antippen …':'↔ Verschieben',()=>{moveArm=!moveArm;renderInv();});if(!inEq&&idx>=9&&!it.stack||(!inEq&&idx>=9&&it.type!=='furn')){btn('⬇ In die Hotbar',()=>{let t=-1;for(let i=0;i<9;i++)if(!P.inv[i]){t=i;break;}if(t<0)t=P.sel;moveSlot(k,'i'+t);renderInv();});}}
  
- if(it.id==='werkbank'&&!shopId)btn('🪚 Aufstellen',()=>{if(G.placeBench()){invSel=null;closeInv();}});
+ if(G.STATION[it.id]&&!shopId)btn(G.STATION[it.id].ic+' Aufstellen',()=>{if(G.placeBench(null,null,it.id)){invSel=null;closeInv();}});
  if(it.id==='hammer')btn('📦 Möbellager öffnen',()=>{closeInv();ui.openFurnBox();});
  if(it.id==='hammer'&&idx>=9)btn('In die Hand nehmen',()=>{const o=P.inv[P.sel];P.inv[P.sel]=it;P.inv[idx]=o;invSel=null;G.invDirty=true;renderInv();});
  if(!inEq&&!shopId&&(it.type==='furn'||it.type==='tool'))btn('🗑 Wegwerfen',()=>{if(!confirmDrop){confirmDrop=k;toast('Nochmal tippen zum Wegwerfen','#ffcc80');return;}confirmDrop=null;setS(k,null);invSel=null;G.sfx('click');renderInv();},'warn');
@@ -213,21 +213,21 @@ function renderQBook(){const QL=G.questLog(),m=QL.main;let h=`<div class="qbh">�
 // --- v70: Handwerk
 let crCat='all';
 function renderCraft(){const _sv=saveScroll();try{return renderCraft_();}finally{restoreScroll(_sv);}}
-function renderCraft_(){const el=$('crBook'),cats=[['all','Alle'],['ok','✔ Machbar'],['a','🏹 Munition'],['v','🧪 Tränke & Salben'],['g','⚔ Ausrüstung'],['m','🪑 Möbel & Werkbank']],nb=G.nearBench();
+function renderCraft_(){const el=$('crBook'),cats=[['all','Alle'],['ok','✔ Machbar'],['e','🔥 Schmelzen'],['w','⛏ Werkzeug'],['a','🏹 Munition'],['v','🧪 Tränke & Salben'],['g','⚔ Ausrüstung'],['m','🪑 Möbel & Werkbank']],ST=G.STATION,nah={1:G.nearBench('werkbank'),2:G.nearBench('schmelzofen')},rang=r=>r.wb?nah[r.wb]?0:2:1;
  const list=G.CRAFT.filter(r=>crCat==='all'||(crCat==='ok'?!G.craftWhy(r):r.cat===crCat));
  let h=`<div class="gtoc">${cats.map(([k,l])=>`<button data-c="${k}" class="${crCat===k?'on':''}">${l}</button>`).join('')}</div>`;
  if(!list.length)h+='<div class="qbc qbe">Dafür fehlen dir noch Materialien. Unter „Alle“ siehst du, was du brauchst.</div>';
- let sec=null;list.sort((a,b)=>((a.wb||0)-(b.wb||0))*(nb?-1:1));
- for(const r of list){if(sec!==(r.wb||0)){sec=r.wb||0;h+=`<div class="qbh">${sec?'🪚 An der Werkbank'+(nb?'':' <small>(keine in der Nähe)</small>'):'✋ Überall'}</div>`;}
+ let sec=null;list.sort((a,b)=>rang(a)-rang(b)||(a.wb||0)-(b.wb||0));
+ for(const r of list){if(sec!==(r.wb||0)){sec=r.wb||0;h+=`<div class="qbh">${sec?(sec===2?'🔥 Am Schmelzofen':'🪚 An der Werkbank')+(nah[sec]?'':sec===2?' <small>(keiner in der Nähe, einer steht in der Schmiede)</small>':' <small>(keine in der Nähe)</small>'):'✋ Überall'}</div>`;}
   const it=G.craftItem(r),S=it.stack&&G.STACK[it.id],why=G.craftWhy(r),R=G.RAR[it.rarity||0],low=r.lv&&G.P.level<r.lv[0];
   const eff=r.furn?S.desc+' · kommt ins Möbellager, aufstellen mit dem Schreinerhammer':S?S.desc:`${R.n} · Stufe ${it.ilvl}${it.dmg?' · '+it.dmg+' Schaden':''}${it.def?' · '+it.def+' Rüstung':''}${r.f?' · '+G.AFX[r.f](it.af[r.f]):''}${r.rar?' · dazu zufällige Boni':''}${r.set?' · '+G.SETS[r.set].b2:''}`;
-  const ing=Object.keys(r.in).map(k=>{const c=G.countItem(k),n=r.in[k];return `<span class="cri ${c>=n?'ok':''}">${G.STACK[k].ic||'🌿'} ${G.STACK[k].name} ${c}/${n}</span>`;}).join('');
-  h+=`<div class="shopI crr"><span class="slot sm" style="background-image:url(${G.icon(it).url});border-color:${R.c}"></span><span class="sn">${it.name}${it.stack&&it.count>1?' ×'+it.count:''}<small>${eff}</small><span class="cris">${ing}</span></span><span class="crb"><button class="btn ${why?'dis':''}" data-r="${r.id}" data-n="1">${low?'Ab Stufe '+r.lv[0]:'Herstellen'}</button>${r.out&&r.id!=='werkbank'&&!G.craftWhy(r,5)?`<button class="btn" data-r="${r.id}" data-n="5">5-mal</button>`:''}</span></div>`;}
- h+=`<div class="hint" style="margin-top:6px">Holz, Stöcke und Harz bekommst du, wenn du mit einer Axt Bäume fällst. Trophäen lassen Monster selten fallen.</div>`;
- if(nb&&!nb.fix)h+='<div style="margin-top:8px"><button class="btn" id="crTake">📦 Werkbank einpacken</button></div>';
- el.innerHTML=h;if($('crTake'))$('crTake').onclick=()=>{if(G.takeBench()){renderInv();renderCraft();}};el.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{crCat=b.dataset.c;renderCraft();});
+  const ing=Object.keys(r.in).map(k=>{const c=G.countItem(k),n=r.in[k];return `<span class="cri ${c>=n?'ok':''}"><img src="${G.icon(G.mkStack(k,1)).url}" alt="" style="width:18px;height:18px;vertical-align:-4px"> ${G.STACK[k].name} ${c}/${n}</span>`;}).join('');
+  h+=`<div class="shopI crr"><span class="slot sm" style="background-image:url(${G.icon(it).url});border-color:${R.c}"></span><span class="sn">${it.name}${it.stack&&it.count>1?' ×'+it.count:''}<small>${eff}</small><span class="cris">${ing}</span></span><span class="crb"><button class="btn ${why?'dis':''}" data-r="${r.id}" data-n="1">${low?'Ab Stufe '+r.lv[0]:'Herstellen'}</button>${r.out&&!ST[r.out]&&r.cat!=='w'&&!G.craftWhy(r,5)?`<button class="btn" data-r="${r.id}" data-n="5">5-mal</button>`:''}</span></div>`;}
+ h+=`<div class="hint" style="margin-top:6px">Holz, Stöcke und Harz bekommst du, wenn du mit einer Axt Bäume fällst. Steine, Kohle und Erze schlägst du mit einer Spitzhacke aus Felsen${G.QUARRY?`, zum Beispiel im Steinbruch im ${G.QUARRY.dir} vor den Mauern`:''}. Trophäen lassen Monster selten fallen.</div>`;
+ for(const i of [1,2])if(nah[i]&&!nah[i].fix)h+=`<div style="margin-top:8px"><button class="btn" data-take="${nah[i].id}">📦 ${ST[nah[i].id].n} einpacken</button></div>`;
+ el.innerHTML=h;el.querySelectorAll('[data-take]').forEach(b=>b.onclick=()=>{if(G.takeBench(b.dataset.take)){renderInv();renderCraft();}});el.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{crCat=b.dataset.c;renderCraft();});
  el.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{if(G.craft(b.dataset.r,+b.dataset.n)){renderInv();renderCraft();}});}
-ui.openCraft=()=>{if(!invOpen)openInv();setInvTab('craft');};
+ui.openCraft=c=>{if(c)crCat=c;else if(crCat==='e')crCat='all';if(!invOpen)openInv();setInvTab('craft');};
 ui.openQuests=()=>{if(!invOpen)openInv();setInvTab('quest');};
 function openInv(mode){if(G.P.dead)return;ui._ovT=performance.now();closeDialog();if(mode!=='shop')shopId=null;invMode=mode||'normal';invOpen=true;$('invTabs').style.display=mode==='shop'?'none':'flex';setInvTab('inv');skBadge();invSel=null;hoverK=null;marked.clear();markMode=false;G.attackHeld=false;$('inv').classList.add('show');renderInv();}
 function closeInv(){invOpen=false;invSel=null;shopId=null;marked.clear();markMode=false;$('inv').classList.remove('show');G.invDirty=true;}
@@ -236,7 +236,7 @@ $('invClose').addEventListener('click',closeInv);document.querySelectorAll('#inv
 // ===================== Dialog =====================
 function openDialog(n){G.nameBeginn(n);ui.dlgNpc=n;G.attackHeld=false;renderDialog();const t=NPCTIP[n.id];if(t)showTip(t[0],t[1]);}
 // ===== Dezente Tipps (einmalig, links unter der Quest-Anzeige) =====
-const NPCTIP={hilda:['smith','💡 Bei Hilda kannst du Waffen & Rüstungen kaufen, Beute verkaufen und unter „Schmiede“ Ausrüstung umschmieden.'],holger:['carp','💡 Holger verkauft im Handwerkshof (Mo–Sa 9–18 Uhr) Möbel einzeln und den Schreinerhammer. Mit dem Hammer in der Hand richtest du dein Haus frei ein – und im Dorf stellst du Deko auf.'],wirt:['beer','💡 Bier hebt die Stimmung – ab 3 Krügen torkelst du, ab 10 kippst du um.'],greta:['sell','💡 Jeder Händler kauft dir Beute ab: Tippe im Shop auf einen Gegenstand in deiner Tasche und dann auf „Verkaufen“.']};
+const NPCTIP={hilda:['smith','💡 Bei Hilda kannst du Waffen & Rüstungen kaufen, Beute verkaufen und unter „Schmiede“ Ausrüstung umschmieden. Hier gibt es auch Axt, Spitzhacke, Harke und Gießkanne.'],holger:['carp','💡 Holger verkauft im Handwerkshof (Mo–Sa 9–18 Uhr) Möbel einzeln und den Schreinerhammer. Mit dem Hammer in der Hand richtest du dein Haus frei ein – und im Dorf stellst du Deko auf.'],wirt:['beer','💡 Bier hebt die Stimmung – ab 3 Krügen torkelst du, ab 10 kippst du um.'],greta:['sell','💡 Jeder Händler kauft dir Beute ab: Tippe im Shop auf einen Gegenstand in deiner Tasche und dann auf „Verkaufen“.']};
 const TIPS=[
  {k:'skill',c:P=>G.skillPts&&G.skillPts()>0,t:()=>`💡 Du hast ${G.skillPts()} freie Fähigkeitspunkte – Inventar → ⭐ Fähigkeiten.`},
  {k:'carp',c:P=>P.main>=2,t:()=>NPCTIP.holger[1].replace('Bei Holger','Beim Schreiner Holger in Eichenhain')},
@@ -654,7 +654,7 @@ function fogRebuild(P){const R=(x,y,r)=>fogReveal(x,y,r);
  if(P.met)for(const t of G.TOWNS)if(G.NPCS.some(n=>P.met[n.id]&&n.town===t.id))R(t.x,t.y,t.r+6);
  const bs=P.bossSeen||{};for(const b of G.BUILD){if(!b.wild||!b.room)continue;const id=b.id;if(bs['d_'+id])R(b.door.tx,b.door.ty,10);}
 try{const rooms={hut:'hut',wolf:'wolfden',ash:'cellar',nest:'banditcave',turm:'wtower',grotte:'grotto',zwerg:'dwarf',n3:'mistgate'};for(const k in rooms)if(G.pastStep&&G.pastStep(k)){const b=G.BUILD.find(q=>q.id===rooms[k]);if(b)R(b.door.tx,b.door.ty,12);}}catch(e){}
- if(P.ptrees)for(const k in P.ptrees)R(Math.floor(k/2048),k%2048,4);if(P.chopped)for(const k in P.chopped)R(Math.floor(k/2048),k%2048,4);
+ if(P.ptrees)for(const k in P.ptrees)R(Math.floor(k/2048),k%2048,4);if(P.chopped)for(const k in P.chopped)R(Math.floor(k/2048),k%2048,4);if(P.mined)for(const k in P.mined)R(Math.floor(k/2048),k%2048,4);
  if(G.farm)for(const f of G.farm.values())R(f.tx,f.ty,4);}
 function fogStore(){const by=new Uint8Array(Math.ceil(fog.length/8));for(let i=0;i<fog.length;i++)if(fog[i])by[i>>3]|=1<<(i&7);let s='';for(let i=0;i<by.length;i++)s+=String.fromCharCode(by[i]);G.P.fog=btoa(s);}
 function fogReveal(tx,ty,r){const c0=Math.floor((tx-r)/FG),c1=Math.floor((tx+r)/FG),r0=Math.floor((ty-r)/FG),r1=Math.floor((ty+r)/FG);for(let cy=Math.max(0,r0);cy<=Math.min(FH-1,r1);cy++)for(let cx=Math.max(0,c0);cx<=Math.min(FW-1,c1);cx++){const dx=(cx+.5)*FG-tx,dy=(cy+.5)*FG-ty;if(dx*dx+dy*dy<=r*r&&!fog[cy*FW+cx]){fog[cy*FW+cx]=1;fogDirty=true;}}}
