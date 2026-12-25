@@ -281,7 +281,7 @@ def _():
     haar(P,.17,lambda q,P:U(U(q-C)+np.stack([-q[:,0]*7,np.full(len(q),.45),np.zeros(len(q))],-1)),[(None,lambda P,x=x:np.interp(P[:,2],[.78,.91],[.030,.056])*x) for x in(.7,1.35,2.2)],.024,5,lift=.8,vol=.0,body=0,grav=0,frei=True,karte=dict(taper=.6),seitlich=True)
 @st('fade')
 def _():
-    kappe(seiten(.10,1.,z0=.795,z1=.878));f=wirbel(seit=.25,vor=.2);haar(RT(330,TC[:,2]>.866),.1,f,LIN(.016,.030,.052),.017,4,vol=.012,lift=.35,body=0,grav=.05,karte=dict(sp=(3,1,4),tilt=.3))
+    kappe(seiten(.10,1.,z0=.795,z1=.866));f=wirbel(seit=.25,vor=.2);haar(RT(420,TC[:,2]>.858),.1,f,LIN(.018,.032,.054),.017,4,vol=.012,lift=.35,body=0,grav=.05,karte=dict(sp=(3,1,4),tilt=.3))
 @st('crop')
 def _():
     kappe(seiten(.30,.95,z0=.79,z1=.872));f=wirbel((0,.035,.92),vor=.9);z=lambda h:azv([0,40,60,75,180],[h,h,h+.004,.86,.5])

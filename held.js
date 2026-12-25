@@ -99,8 +99,8 @@ function farben(k,liste,leer){const d=mk('div','row');let hit=false;
 let sid=0;
 function regler(k,name,lo,hi){const d=mk('div','sld'),id='hs'+(++sid),v=Math.round((L[k]||0)*100);d.innerHTML=`<div><label for="${id}">${name}</label><span>${lo} bis ${hi}</span></div><input id="${id}" type="range" min="0" max="100" value="${v}" style="--v:${v}%">`;
  const i=d.querySelector('input');let first=true;i.addEventListener('input',()=>{if(first){undo.push(L);first=false;knoepfe();}L=Object.assign({},L,{[k]:i.value/100});i.style.setProperty('--v',i.value+'%');});i.addEventListener('change',()=>{first=true;});return d;}
-function kachel(name,look,on,v,fn){const b=mk('button','ht'+(on?' on':'')),c=mk('canvas');c.width=c.height=168;b.append(c,document.createTextNode(name));b.setAttribute('aria-pressed',!!on);b.addEventListener('click',fn);jobs.push([c,look,v]);return b;}
-const kacheln=(k,opts)=>{const d=mk('div','tiles');for(const [v,n] of opts)d.append(kachel(n,Object.assign({},L,{[k]:v,cape:'none'}),L[k]===v,'kachel',()=>set({[k]:v})));return d;};
+function kachel(name,look,on,v,fn,dreh){const b=mk('button','ht'+(on?' on':'')),c=mk('canvas');c.width=c.height=168;b.append(c,document.createTextNode(name));b.setAttribute('aria-pressed',!!on);b.addEventListener('click',fn);jobs.push([c,look,v,dreh]);return b;}
+const kacheln=(k,opts)=>{const d=mk('div','tiles');for(const [v,n] of opts)d.append(kachel(n,Object.assign({},L,{[k]:v,cape:'none'}),L[k]===v,'kachel',()=>set({[k]:v}),k==='style'?.95:.35));return d;};
 
 const geschlecht=()=>{const d=mk('div','row');for(const [v,n] of [['m','Mann'],['f','Frau']])d.append(btn(n,L.gender===v,()=>koerper(v)));return d;};
 // Einzelne Körperteile zeigt nur die neue 3D-Figur
@@ -165,6 +165,6 @@ function tick(dt){if(!L)return;t+=dt;anordnung();
  if(skip-->0&&drag==null){return;}skip=1;
  const a=performance.now();zeichne(cv,L,view,rot,t);const d=performance.now()-a;ema=ema?ema*.9+d*.1:d;if(ema>16&&qual>.55){qual=Math.max(.55,qual*.85);ema=0;}
  // Kacheln nach und nach zeichnen, damit das Umschalten nicht ruckelt
- const e=performance.now()+8;while(jobs.length&&performance.now()<e){const j=jobs.shift();zeichne(j[0],j[1],j[2],.35,1);}}
+ const e=performance.now()+8;while(jobs.length&&performance.now()<e){const j=jobs.shift();zeichne(j[0],j[1],j[2],j[3]||.35,1);}}
 return{open(look,ed){edit=!!ed;L=norm(look);undo=[];rot=.3;gear=false;view='ganz';mode='';sub={};ber=edit?'koe':'vor';qual=1;ema=0;if(!root)dom();anordnung();build();$('#charOpts').scrollTop=0;},tick,setLook:l=>set(l),get look(){return L;},norm};
 };
