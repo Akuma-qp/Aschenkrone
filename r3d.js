@@ -970,7 +970,12 @@ function hair3(o,hy,hz,px,backOnly){const _cm=CM;CM=13.5;try{if(o.hair&&G.haarFo
   if(hs==='bun'){part(U.sph,0,hy+.2,-.14,0,0,0,.17,.16,.17,hc);part(U.ring,0,hy+.17,-.12,.5,0,0,.13,1,.13,mulc(hc,.8));}
   else for(let i=0;i<6;i++){const sw=Math.sin(G.time*2+px*.01+i*.6)*.01*i;part(U.sph,sw,hy-.08-i*.075,-.2-i*.012,.3,0,0,.085-i*.006,.09,.08-i*.005,i%2?hc:mulc(hc,.85));}return;}
  hair3b(o,hy,hz,px,backOnly);}finally{CM=_cm;}}
-function hair3b(o,hy,hz,px,backOnly){const hc=C(o.hair),hd=mulc(hc,.78),hl=mulc(hc,1.18),t=G.time+px*.01,fem=!!(o.fem||o.dress);let hs=o.hairStyle||(o.dress?'long':'short');if(hs==='wild')hs='messy';const sw=Math.sin(t*2.6)*(o.moving?.06:.025);
+// Gefärbte Strähnen an der einfachen Figur: Haarteile je nach Lage in der zweiten Farbe zeichnen
+function haarTeil(o,hy){const m=o.hairP;if(!m||!o.hair2)return part;const a=C(o.hair),b=C(o.hair2),sa=a[0]+a[1]+a[2]||.01;
+ return(g,x,y,z,rx,ry,rz,sx,sy,sz,c)=>{const k=(c[0]+c[1]+c[2])/sa;if(Math.abs(c[0]-a[0]*k)+Math.abs(c[1]-a[1]*k)+Math.abs(c[2]-a[2]*k)<.03){const tl=hy+.12-y,kern=sx>.3;
+  const f=m==='halb'?(kern?0:x>.01?1:0):m==='vorn'?(!kern&&z>.03?1:0):m==='verlauf'?Math.max(0,Math.min(1,tl/.45)):m==='spitzen'?(tl>.3||!kern&&/^(short|side|messy|curly|pixie|undercut|bob|mohawk)$/.test(o.hairStyle)?1:0):m==='unter'?(z<0&&tl>.2?1:0):kern?0:h2(Math.round(x*90),Math.round(z*90),5)<(m==='fein'?.3:.4)?.85:0;
+  c=c.map((v,i)=>v*(1-f)+b[i]*k*f);}part(g,x,y,z,rx,ry,rz,sx,sy,sz,c);};}
+function hair3b(o,hy,hz,px,backOnly){const part=haarTeil(o,hy),hc=C(o.hair),hd=mulc(hc,.78),hl=mulc(hc,1.18),t=G.time+px*.01,fem=!!(o.fem||o.dress);let hs=o.hairStyle||(o.dress?'long':'short');if(hs==='wild')hs='messy';const sw=Math.sin(t*2.6)*(o.moving?.06:.025);
  const seg=(m,ax,ay,az,bx,by,bz,w,d,col)=>{const dx=bx-ax,dy=by-ay,dz=bz-az,L=Math.hypot(dx,dy,dz)||1e-4;part(m,(ax+bx)/2,(ay+by)/2,(az+bz)/2,Math.acos(Math.max(-1,Math.min(1,dy/L))),Math.atan2(dx,dz),0,w,L,d,col);};
  const chain=(pts,w0,w1,col)=>{for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],k=i/(pts.length-1),w=w0+(w1-w0)*k;seg(U.sph,a[0],a[1],a[2],b[0],b[1],b[2],w,w*.8,i%2?mulc(col,.92):col);}};
  const braid=(x0,y0,z0,n,dx,dy,dz,w,col)=>{for(let i=0;i<n;i++){const k=i/n,x=x0+dx*i+(i%2?1:-1)*w*.28,y=y0+dy*i,z=z0+dz*i;part(U.sph,x,y,z,0,0,(i%2?.55:-.55),w*(1-k*.35),w*1.25*(1-k*.25),w*.85*(1-k*.3),i%2?hd:col);}const ex=x0+dx*n,ey=y0+dy*n,ez=z0+dz*n;part(U.sph,ex,ey+.01,ez,0,0,0,w*.55,w*.35,w*.55,[.55,.15,.1]);seg(U.cone,ex,ey,ez,ex+dx*.6,ey+dy*1.3,ez+dz*.6,w*.6,w*.5,hl);};
