@@ -51,7 +51,7 @@ M.char=function(o,W,s,px){const L=teile(o);if(!L)return char0(o,W,s,px);const ws
  for(const t of L){for(const k of WEG[t[0]]||[])weg[k]=1;if(HUT[t[0]]&&e.hr){const i=t[2]==='helm'?e.rg.indexOf(r.haar):-1,z=e.hr[1].slice();if(i>0){e.rg.splice(i,1);z.push(o.fem?'shoulder':'side');}e.hr=[hutHaar(e.hr[0],t[0]),z];}if(OHNE_HAAR[t[0]]){e.hr=null;e.rg=e.rg.slice(0,1);}}
  if(weg.tunika===undefined&&L.some(t=>t[0]==='waldlaeufer_chest'))e.T.set([.78,.70,.56],3);if(L.some(t=>t[0]==='sah_kragen'))e.T.set([.96,.93,.86],3);if(L.some(t=>t[0]==='ritter_legs'))e.T.set([.42,.33,.27],6);
  const rg=[];for(const k of KOERPER)if(!weg[k]){const a=r[k],l=rg[rg.length-1];if(!a)continue;if(l&&l[0]+l[1]===a[0])l[1]+=a[1];else rg.push(a.slice());}
- e.rg=rg.concat(e.rg.slice(1));
+ if(!o.gest)e.rg=rg.concat(e.rg.slice(1));
  // Leder nimmt Farbe matter an als das Tuch des Umhangs
  for(const [mn,c,s2,n] of L){const f=c?api.C(c):W1,T=new Float32Array(30).fill(1);const g=(f[0]+f[1]+f[2])/3;T.set(mn==='sah_sandalen'?[e.T[0]/1.08,e.T[1]/1.27,e.T[2]/1.42]:f.map(v=>s2==='cape'?.05+v*1.05:.05+(v*.55+g*.45)*.86),3);T.set(mn==='waldlaeufer_helm'?[.80,.72,.50]:[.70,.54,.43],6);T.set(f.map(v=>.06+v*.64),9);const h=M.data[n].h.r,q=[h[mn.split('_')[1]]];if(mn==='waldlaeufer_chest'&&!o.cape)q.push(h.koecher);Q.push({n,M:e.M,B:e.B,T,fl:e.fl,rg:q,hr:null,T2:null});}
  return ws;};
