@@ -106,7 +106,7 @@ def _egg(N, p, s, m, rot):
 
 
 # Obergrenze der Dreiecke; Stücke mit vielen kleinen Teilen brauchen mehr, flache weniger
-LIM = dict(erz_0=1300, erz_1=1300, erz_2=1300, smelter=3400, h_heuwagen=3000, h_regal_buch=2200, bath=3600, stove=3400, armor=3000, hearth=3600, rug=900, rugs=800, tapestry=900, banner=700)
+LIM = dict(erz_0=2200, erz_1=2200, erz_2=2200, smelter=3400, h_heuwagen=3000, h_regal_buch=2200, bath=3600, stove=3400, armor=3000, hearth=3600, rug=900, rugs=800, tapestry=900, banner=700)
 
 
 def leinwand(o, me):
@@ -208,6 +208,8 @@ def bau(out, names):
             d = o.modifiers.new('d', 'DECIMATE')
             d.ratio = lim / n
             bpy.ops.object.modifier_apply(modifier='d')
+        if name.startswith('erz_'):                   # Bruchkanten bleiben scharf
+            o.data.set_sharp_from_angle(angle=math.radians(24))
         o.data.uv_layers.active = o.data.uv_layers.new(name='uv')
         o.modifiers.new('w', 'WEIGHTED_NORMAL').keep_sharp = True
         bpy.ops.object.mode_set(mode='EDIT')
@@ -284,7 +286,7 @@ MASS = dict(
     owell=(.96, 1.5, .90), pavilion=(1.96, 2.35, 1.96), flag=(1.9, 3.1, .60, 'o'), sundial=(.72, .95, .72), campfire=(.80, .95, .80), stonepath=(.98, .10, .96), cart=(1.9, 1.15, .92), hay=(.96, .66, .74), obelisk=(.86, 2.75, .86),
     picnic=(1.9, 1.05, .98), swing=(1.9, 1.75, .92), planter=(.80, 1.25, .80), planter_1=(.62, 1.6, .62), planter_2=(.92, 1.35, .92), scarecrow=(.98, 1.5, .46), fence=(1.0, .85, .16), pond=(1.96, .72, 1.80),
     # Bergbau (eigene Datei: pack ORDNER bergbau)
-    erz_0=(1.02, .86, .94), erz_1=(1.06, .74, .96), erz_2=(.94, 1.06, .90), smelter=(.98, 1.55, .98),
+    erz_0=(1.16, .74, 1.04), erz_1=(1.22, .58, 1.06), erz_2=(1.06, .92, 1.0), smelter=(.98, 1.55, .98),
     # Betten im Hausrat (gleiche Modelle wie oben, niedriger)
     h_bett=(.92, .80, 1.94), h_himmel=(.97, 2.10, 1.98), h_dbett=(1.92, .84, 1.94))
 

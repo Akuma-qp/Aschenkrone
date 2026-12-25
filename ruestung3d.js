@@ -78,7 +78,7 @@ M.hand=function(o,W,E,seite){if(!HAND_NEU||!M.on||G.settings.quality==='low')ret
 const W1M=new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);
 // Waffe in der Hand: starr, W = Lage der Hand (Griff im Ursprung, Klinge nach unten). false = alte Form
 const STARR=new Float32Array(228);for(let i=0;i<19;i++)for(let k=0;k<3;k++)STARR[i*12+k*5]=1;
-const WAFFE={sword:'waffe',bow:'waffe',longbow:'waffe',dagger:'waffe',greatsword:'gross',crossbow:'gross',spear:'stange',halberd:'stange',scythe:'stange',axe:'stange',mace:'wucht',warhammer:'wucht',flail:'wucht',tome_fire:'buch',tome_frost:'buch',tome_storm:'buch',tome_light:'buch'};
+const WAFFE={sword:'waffe',bow:'waffe',longbow:'waffe',dagger:'waffe',greatsword:'gross',crossbow:'gross',spear:'stange',halberd:'stange',scythe:'stange',axe:'stange',axt:'werkzeug',spitzhacke:'werkzeug',mace:'wucht',warhammer:'wucht',flail:'wucht',tome_fire:'buch',tome_frost:'buch',tome_storm:'buch',tome_light:'buch'};
 M.waffe=(kind,W,c)=>{const n='rs_'+WAFFE[kind]+'_m';if(!WAFFE[kind]||!M.on||G.settings.quality==='low'||!M.want(n))return false;const f=c&&!/bow$|^tome/.test(kind)||kind==='crossbow'&&c?api.C(c):W1,T=new Float32Array(30).fill(1);T.set([.72,.66,.60],6);T.set(f.map(v=>.06+v*.64),9);
  const r=M.data[n].h.r,Z=(M,k)=>r[k]&&Q.push({n,M:Float32Array.from(M),B:STARR,T,fl:0,rg:[r[k]],hr:null,T2:null}),Q=M.queue();if(!Z(W,kind.replace('_','')))return false;
  // Kugel des Morgensterns pendelt am Ende des Stiels

@@ -128,20 +128,83 @@ def spitzhacke_icon():
 
 
 # ---------------------------------------------------------------- Modelle für die Welt
+def bruchstein(seed, groesse, n=20):
+    """Gebrochener Felsen aus ebenen Flächen (wie die Felsen der Landschaft): Form als Funktion der Richtung"""
+    q = rnd(seed)
+    E_ = [(Vector(q.normal(0, 1, 3)).normalized(), q.uniform(.56, .90)) for _ in range(n)]
+
+    def f(d):
+        k = min([1.0] + [h / d.dot(e) for e, h in E_ if d.dot(e) > .05])
+        p = d * k
+        k *= 1 + .035 * noise.noise(p * 2.6 + Vector((seed, 0, 0))) - .030 * abs(math.sin(p.y * 7 + p.x * 1.6 + math.sin(p.z * 3) * .8)) ** 12
+        return Vector((d.x * k * groesse[0], d.y * k * groesse[1], d.z * k * groesse[2]))
+    return f
+
+
+def koerper(name, f, m, nu, nv):
+    """Geschlossene Form aus einer Richtungsfunktion, unten flach auf dem Boden; volle Auflösung, erst danach wird ausgedünnt"""
+    vs, fs = [], []
+    for j in range(nv + 1):
+        for i in range(nu):
+            a, b = -i / nu * TAU, (j / nv - .5) * PI
+            p = f(Vector((math.cos(a) * math.cos(b), math.sin(b), math.sin(a) * math.cos(b))))
+            vs.append((p.x, max(p.y, -.08), p.z))
+    for j in range(nv):
+        for i in range(nu):
+            k = (i + 1) % nu
+            fs.append((j * nu + i, j * nu + k, (j + 1) * nu + k, (j + 1) * nu + i))
+    return obj(name, vs, fs, m)
+
+
+def kristall(p, n, r, m, seed):
+    """Kantiges Erzstück: kurzes, schief gebrochenes Prisma, das aus dem Stein ragt"""
+    q = rnd(seed)
+    n = Vector(n).normalized()
+    a = n.orthogonal().normalized()
+    b = n.cross(a)
+    k = int(q.integers(5, 7))
+    ring = [i * TAU / k + q.uniform(-.25, .25) for i in range(k)]
+    kipp = q.uniform(-.35, .35, 2)
+    vs = []
+    for h, w in ((-.8, 1.0), (.18, .92), (.52, .50)):
+        for t in ring:
+            x, y = math.cos(t) * r * w, math.sin(t) * r * w * .82
+            vs.append(tuple(Vector(p) + a * x + b * y + n * (h * r + (x * kipp[0] + y * kipp[1]) * (h > 0))))
+    fs = [(j * k + i, j * k + (i + 1) % k, (j + 1) * k + (i + 1) % k, (j + 1) * k + i) for j in range(2) for i in range(k)] + [tuple(range(2 * k, 3 * k))]
+    return obj('kristall', vs, fs, m)
+
+
 def erzbrocken(k):
-    """Großer Brocken am Boden: Stein in Haupt-, Erz in Akzentfarbe"""
-    G = [((1.30, 1.05, 1.18), 41), ((1.55, .80, 1.25), 44), ((1.08, 1.42, 1.02), 47)][k]
-    f = fels(G[1], G[0], 15, .07)
-    e = mat('c2_erz', [(.28, (.34, .33, .32)), (.52, (.74, .73, .72)), (.78, (1, 1, 1))], scale=5, rough=.3, metal=.85, bump=.4, bscale=9)
-    s = st1(1)
-    ob = [ball('fels', lambda a, d: tuple(f(d) + Vector((0, .45, 0))), s, 60, 40)]
-    for o in adern(f, e, G[1] + 2, 6, 4, .25, (0, .9, .35), 11, .26):
-        o.location.y += .45
-        ob.append(o)
-    q = rnd(G[1])
-    for i in range(3):
-        a = i * 2.2 + q.uniform(0, 1)
-        ob.append(klumpen((1.42 * math.cos(a), .10, 1.30 * math.sin(a)), q.uniform(.20, .32), s, 60 + i, 12))
+    """Erzfelsen am Boden: gebrochener Stein (Hauptfarbe), Erz sitzt kantig entlang schräger Adern (Akzentfarbe)"""
+    gr, sd = [((1.25, 1.02, 1.05), 4), ((1.42, .86, 1.12), 19), ((1.05, 1.25, .98), 33)][k]
+    e = mat('c2_erz', [(.28, (.40, .39, .38)), (.52, (.78, .77, .76)), (.78, (1, 1, 1))], scale=5, rough=.3, metal=.85, bump=.3, bscale=9)
+    s = mat('c1_fels', [(.24, (.20, .19, .18)), (.44, (.46, .445, .42)), (.60, (.62, .60, .57)), (.8, (.86, .84, .80))], scale=2.6, stretch=(1, 3.2, 1), rough=.95, bump=.5, bscale=8)
+    f, q, ob = bruchstein(sd, gr), rnd(sd + 7), []
+    hoch = gr[1] * .16                           # tief im Boden, damit unten nichts übersteht
+    ob.append(koerper('fels', lambda d: f(d) + Vector((0, hoch, 0)), s, 110, 70))
+    for i, (a, w, g) in enumerate(((2.5 + k, 1.02, .46), (5.3 + k, 1.10, .34), (.8 + k, 1.16, .24))):     # Bruchstücke am Fuß
+        h = bruchstein(sd + 50 + i, (g, g * .8, g * .9), 14)
+        c = Vector((math.cos(a) * gr[0] * w * .92, g * .05, math.sin(a) * gr[2] * w * .92))
+        ob.append(koerper('brocken', lambda d, h=h, c=c: h(d) + c, s, 26, 16))
+    j = 0
+    for v in range(3):                           # drei Adern: Erzstücke entlang schräger Ebenen durch den Stein
+        n = Vector((q.uniform(-.5, .5), 1, q.uniform(-.5, .5))).normalized()
+        u = n.orthogonal().normalized()
+        w = n.cross(u)
+        of, a0 = (.16, .46, .74)[v], q.uniform(0, TAU)
+        for i in range(10 - 2 * v):
+            a = a0 + i * TAU / (10 - 2 * v) + q.uniform(-.22, .22)
+            d = (u * math.cos(a) + w * math.sin(a) + n * (of + q.uniform(-.10, .10))).normalized()
+            if d.y < .04 or q.random() < .10:
+                continue
+            p = f(d)
+            nr = (Vector((d.x / gr[0], d.y / gr[1], d.z / gr[2])).normalized() + Vector(q.normal(0, .22, 3))).normalized()
+            g = q.uniform(.13, .25)
+            ob.append(kristall(p + Vector((0, hoch, 0)), nr, g, e, sd * 100 + j))
+            if q.random() < .6:
+                p2 = f((d + Vector(q.normal(0, .13, 3))).normalized())
+                ob.append(kristall(p2 + Vector((0, hoch, 0)), nr, g * .55, e, sd * 100 + j + 500))
+            j += 1
     show(ob)
 
 
