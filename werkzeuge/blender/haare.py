@@ -116,12 +116,17 @@ def schwung(R,m,aus,ab,innen=.25,hoch=.55,quer=.0):
     n=len(R);b=np.arctan2(R[:,-1,0],-R[:,-1,1]);bu=.5+.5*np.sin(b*13+R[:,-1,2]*40);t=np.linspace(0,1,R.shape[1])[None,:];a=np.clip((t-ab)/(1-ab),0,1)**1.7;e=R[:,-1]-np.array([0,-.02,0]);o=U(e*[1,1,0]);v=np.where(rng.random(n)<innen,-.55,1.)*(.45+.75*bu)*rng.uniform(.85,1.15,n)*aus*np.minimum(1,m/.09)
     sd=np.stack([-o[:,1],o[:,0],np.zeros(n)],-1)*(.45*np.cos(b*13)+rng.normal(0,.10,n))[:,None]+np.array([0,-1.,0])*quer
     return R+((o+sd)*v[:,None])[:,None]*a[...,None]+(np.array([0,0,1.])*np.abs(v)[:,None]*hoch)[:,None]*(a**2)[...,None]
-def haar(P,L,flow,cut,wd,seg=7,layr=(0,1),mn=.012,welle=0,wl=.06,karte={},seitlich=False,weg=0,spitze=None,zj=.0022,enge=None,**kw):
+def buendeln(R,wieviele,stark=.6,ab=.25):
+    """Spitzen benachbarter Strähnen laufen zu Locken zusammen, damit die Enden nicht wie ausgefranst aussehen"""
+    n=len(R);m=max(2,min(n,int(wieviele)));z=np.zeros(n,int);ende=R[:,-1]*[1,1,.6];c=streu(ende,m,.03);_,z=cKDTree(ende[c]).query(ende);t=np.clip((np.linspace(0,1,R.shape[1])-ab)/(1-ab),0,1)**1.4
+    return R+(R[np.array(c)[z]]-R)*(t[None,:]*stark*rng.uniform(.65,1.15,n)[:,None]).clip(0,.92)[...,None]
+def haar(P,L,flow,cut,wd,seg=7,layr=(0,1),mn=.012,welle=0,wl=.06,karte={},seitlich=False,weg=0,spitze=None,zj=.0022,enge=None,buend=None,**kw):
     """cut: (kurz, mittel, lang)"""
     lay=np.linspace(*layr,len(P))[rng.permutation(len(P))];Q=wachse(P,L,flow,lay,**kw);g=ruhig(Q);P,lay,Q=P[g],lay[g],Q[g];l=np.maximum(schnitt(Q,cut,P,zj=zj),mn);l=np.where(l<weg,0,l);g=l.max(1)>0;P,lay,Q,l=P[g],lay[g],Q[g],l[g];m=l.max(1);enge=enge or (1.05 if welle>.005 else 1.3);R=kuerze(Q,m,seg,enge)
     if welle:
         tg=U(np.gradient(R,axis=1));o=U(R-C);sd=U(np.cross(tg,o));s=np.linspace(0,1,seg+1)[None]**enge*m[:,None];ph=np.round(np.arctan2(P[:,0],-P[:,1])*2.2)*1.7+rng.normal(0,.5,len(P));k=np.minimum(1,s/.05)[...,None]*welle
         R=R+sd*k*np.sin(s/wl*6.283+ph[:,None])[...,None]+o*k*.55*(1+np.cos(s/wl*6.283+ph[:,None]))[...,None]
+    if buend:R=buendeln(R,*buend)
     if spitze:R=schwung(R,m,**spitze)
     if seitlich:karte=dict(karte,nach=R-(np.where(P[:,0]>=0,1.,-1.)[:,None]*[1.,0,0]+U(P-C)*.25)[:,None]*.05)
     karten(R,wd,lay,(l/m[:,None])**(1/enge),enge=enge,**karte)
@@ -323,17 +328,17 @@ def mullet(LO,K,locke=0.):
     kappe(dicht,glanz=.6 if locke else .97);ph=rng.random(4)*6
     def oben(q,P):x=P*62;return U(wirbel((0,.040,.92),vor=.95)(q,P)+np.stack([np.sin(x[:,1]+ph[0])*.55,np.zeros(len(q)),.10+.28*np.sin(x[:,0]+x[:,1]*.7+ph[1])],-1))
     vorn=lambda q,P:tang(np.stack([q[:,0]*2.+.30*np.sin(P[:,0]*90+ph[2]),np.full(len(q),-1.),np.full(len(q),-.25)],-1),q)
-    def nack(q,P):return tang(np.stack([-q[:,0]*(.2+1.2*SS(.78,.72,q[:,2])),np.full(len(q),.30),np.full(len(q),-1.)],-1),q)
+    def nack(q,P):return tang(np.stack([-q[:,0]*(.2+1.2*SS(.78,.72,q[:,2])),.30-.85*SS(.80,.73,q[:,2]),np.full(len(q),-1.)],-1),q)
     W=dict(welle=locke,wl=.040) if locke else {}
     def f(v):
         x,zn,ln,aus=v;w=lambda P:np.interp(P[:,2],[.84,.87,.92],[.028,.048,.062])*x*rng.uniform(.80,1.15,len(P))
-        haar(RT(290,(TC[:,2]>.872)&(TC[:,1]<.055)),.13,oben,[(None,w)]*3,.0185,5,(.2,1),vol=.026,lift=.42,body=0,grav=.14,eng=.8,karte=dict(K,taper=.55,tilt=.34),spitze=dict(aus=.004,ab=.5,innen=.3),**W)
-        haar(samp(ON&(np.abs(TC[:,0])<.066)&(TC[:,1]<-.050)&(TC[:,2]>.862),125),.12,vorn,[(None,lambda P:.060*x*rng.uniform(.78,1.12,len(P)))]*3,.0165,6,(.4,1),vol=.020,lift=.40,body=0,grav=.40,gesicht=False,eng=.7,karte=dict(K,taper=.5,tilt=.26),spitze=dict(aus=.006,ab=.5,innen=.2),**W)
-        az=np.abs(ang(TC)[0]);h=(TC[:,1]>.006)&(az>92);g=dict(body=.010,grav=.45,teil=False,karte=dict(K,taper=.62,tilt=.24),**W)
+        haar(RT(290,(TC[:,2]>.872)&(TC[:,1]<.055)),.13,oben,[(None,w)]*3,.0185,5,(.2,1),vol=.024,lift=.34,body=0,grav=.18,eng=.8,karte=dict(K,taper=.40,tilt=.34),buend=(70,.75,.15),spitze=dict(aus=.008,ab=.4,innen=.3),**W)
+        haar(samp(ON&(np.abs(TC[:,0])<.066)&(TC[:,1]<-.050)&(TC[:,2]>.862),125),.12,vorn,[(None,lambda P:.060*x*rng.uniform(.78,1.12,len(P)))]*3,.0165,6,(.4,1),vol=.020,lift=.40,body=0,grav=.40,gesicht=False,eng=.7,karte=dict(K,taper=.36,tilt=.28),buend=(26,.75,.15),spitze=dict(aus=.011,ab=.4,innen=.2),**W)
+        az=np.abs(ang(TC)[0]);h=(TC[:,1]>.006)&(az>92);g=dict(body=.006,grav=.55,teil=False,karte=dict(K,taper=.42,tilt=.24),**W)
         # Hinterkopf: Stufen von oben nach unten, jede deckt den Ansatz der nächsten
-        haar(RT(140,h&(TC[:,2]>.845)),.34,nack,[(zn+.075,lambda P:.085*ln*rng.uniform(.85,1.12,len(P)))]*3,.0195,7,(.55,1),vol=.026,lift=.34,eng=.7,zj=.008,spitze=dict(aus=aus,ab=.5,innen=.1,hoch=.3),**g)
-        haar(RT(150,h&(TC[:,2]>.80)&(TC[:,2]<.885)),.38,nack,[(zn+.034,lambda P:.120*ln*rng.uniform(.88,1.1,len(P)))]*3,.0195,8,(.25,.75),vol=.022,lift=.26,eng=.6,zj=.008,spitze=dict(aus=aus,ab=.55,innen=.1,hoch=.3),**g)
-        haar(RT(190,h&(TC[:,2]<.845)),.40,nack,[(zn,None)]*3,.0195,8,(0,.55),vol=.016,lift=.20,zj=.010,spitze=dict(aus=aus*1.1,ab=.6,innen=.15,hoch=.25),**g)
+        haar(RT(140,h&(TC[:,2]>.845)),.34,nack,[(zn+.075,lambda P:.085*ln*rng.uniform(.85,1.12,len(P)))]*3,.0195,7,(.55,1),vol=.026,lift=.34,eng=.7,zj=.012,buend=(30,.65),spitze=dict(aus=aus,ab=.5,innen=.1,hoch=.3),**g)
+        haar(RT(150,h&(TC[:,2]>.80)&(TC[:,2]<.885)),.38,nack,[(zn+.034,lambda P:.120*ln*rng.uniform(.88,1.1,len(P)))]*3,.0195,8,(.25,.75),vol=.022,lift=.26,eng=.6,zj=.012,buend=(32,.65),spitze=dict(aus=aus,ab=.55,innen=.1,hoch=.3),**g)
+        haar(RT(190,h&(TC[:,2]<.845)),.40,nack,[(zn,None)]*3,.0195,8,(0,.55),vol=.016,lift=.20,zj=.014,buend=(34,.6),spitze=dict(aus=aus*1.1,ab=.6,innen=.15,hoch=.25),**g)
         haar(rand_(56,96,180,2.),.36,nack,[(zn+.004,None)]*3,.0165,8,(.1,.6),vol=.016,lift=.2,zj=.010,spitze=dict(aus=aus*1.1,ab=.6,innen=.15,hoch=.25),**g)
     je(cur_name(),f,*LO)
 @st('mullet')
@@ -343,9 +348,9 @@ def _():mullet([(.98,.722,.85,.006),(1.16,.682,1.15,.010),(1.34,.618,1.7,.012)],
 def vorhang(z,aus,n=150,px=0.,b=.058,schief=0.):
     """Vorhang-Pony: vom Scheitel über die Stirn zur Schläfe. z = Höhe der Spitzen innen und außen"""
     def f(q,P):
-        s=np.where(P[:,0]>px,1.,-1.);k=SS(.900,.80,q[:,2]);return tang(np.stack([s*(.34+.75*k)+schief,np.full(len(q),-.72),np.full(len(q),-1.05)],-1),q)
+        s=np.where(P[:,0]>px,1.,-1.);k=SS(.900,.80,q[:,2]);return tang(np.stack([s*(.50+.85*k)+schief,np.full(len(q),-.72),np.full(len(q),-1.05)],-1),q)
     P=samp(ON&(np.abs(TC[:,0]-px)<b)&(TC[:,1]<-.040)&(TC[:,2]>.862),n);u=np.clip(np.abs(P[:,0]-px)/b,0,1);c=lambda P:(lambda u:.096*(1-u)+.150*u)(np.clip(np.abs(P[:,0]-px)/b,0,1))*z*rng.uniform(.93,1.07,len(P))
-    haar(P,.27,f,[(None,c)]*3,.0170,7,(.35,1),vol=.020,lift=.30,body=0,grav=.36,gesicht=False,eng=.45,karte=dict(sp=(0,1,2,3),taper=.55,tilt=.14),spitze=dict(aus=aus,ab=.50,innen=.0,hoch=.30))
+    haar(P,.27,f,[(None,c)]*3,.0170,7,(.35,1),vol=.020,lift=.30,body=0,grav=.36,gesicht=False,eng=.45,karte=dict(sp=(0,1,2,3),taper=.36,tilt=.16),buend=(26,.6),spitze=dict(aus=aus,ab=.50,innen=.0,hoch=.30))
     haar(rand_(34,0,34,1.5),.27,f,[(None,c)]*3,.0135,7,(.3,.8),vol=.018,lift=.30,body=0,grav=.36,gesicht=False,eng=.45,karte=dict(sp=(0,1,2,3),taper=.5,tilt=.12),spitze=dict(aus=aus,ab=.50,innen=.0,hoch=.30))
     linie(px,.27,f,[(None,lambda P:.15*z*rng.uniform(.9,1.05,len(P)))]*3,.0135,7,46,vol=.018,body=0,grav=.36,gesicht=False,eng=.45,karte=dict(taper=.5,tilt=.12),spitze=dict(aus=aus,ab=.5,innen=0.,hoch=.3))
 @st('wolf')
@@ -353,18 +358,24 @@ def _():
     # Wolf Cut nach Akumas Bildern: glatter Oberkopf, Vorhang-Pony, Stufen an Wange und Kiefer schwingen nach außen, unten lang und nach innen gebogen
     kappe()
     def f(v):
-        zu_,zk,zw,pl,sw=v;fl=scheitel(0,vor=.16,hint=.42);K=dict(sp=(0,1,2,3),taper=.66,tilt=.18);t=zu_<.66
-        g=dict(grav=.45,teil=t,eng=.5)
-        haar(RT(270),1.05*(.98-zu_)+.12,fl,[(zu_,None)]*3,.0225,9,(0,.45),vol=.018,lift=.22,body=.012,zj=.014,karte=K,spitze=dict(aus=-.022,ab=.62,innen=0.,hoch=0.),**g)
-        haar(rand_(70,24,150),1.05*(.98-zu_)+.12,fl,[(zu_+.006,None)]*3,.0175,9,(.2,.6),vol=.018,lift=.24,body=.012,zj=.012,karte=dict(K,taper=.55),spitze=dict(aus=-.018,ab=.62,innen=0.,hoch=0.),**g)
-        haar(RT(175,TC[:,2]>.826),.42,fl,[(zk,None)]*3,.0205,8,(.35,.75),vol=.024,lift=.28,body=.012,zj=.013,karte=dict(K,taper=.58),spitze=dict(aus=sw*1.15,ab=.56,innen=.0,hoch=.30),**dict(g,teil=False))
-        az=np.abs(ang(TC)[0]);haar(RT(80,(az>66)&(az<122)&(TC[:,2]<.89)),.34,lambda q,P:tang(np.stack([q[:,0]*2.,np.full(len(q),.06),np.full(len(q),-1.)],-1),q),[(max(zu_,zk-.012),None)]*3,.0205,8,(.05,.5),vol=.018,lift=.22,body=.012,zj=.012,karte=dict(K,taper=.6),spitze=dict(aus=sw*.8,ab=.6,innen=.1,hoch=.25),**dict(g,teil=False))
-        haar(RT(165,TC[:,2]>.866),.36,fl,[(zw,None)]*3,.0200,7,(.6,1),vol=.028,lift=.34,body=0,zj=.012,karte=dict(K,taper=.55),spitze=dict(aus=sw,ab=.52,innen=.0,hoch=.38),**g)
-        krone((0,.012,.925),.36,fl,[(zw+.01,None)]*3,.016,36,.030,7,vol=.026,lift=.28,body=0,zj=.010,karte=dict(K,taper=.5),spitze=dict(aus=sw*.9,ab=.52,innen=.0,hoch=.38),**g)
-        linie(0,.36,fl,[(zw,None)]*3,.0150,7,50,vol=.026,body=0,zj=.010,karte=dict(K,taper=.5),spitze=dict(aus=sw,ab=.52,innen=.0,hoch=.38),**g)
-        vorhang(pl,sw*.85)
+        zu_,zk,zw,pl,sw=v;fl=scheitel(0,vor=.16,hint=.42);K=dict(sp=(0,1,2,3),taper=.42,tilt=.20);t=zu_<.66;az=np.abs(ang(TC)[0])
+        g=dict(grav=.45,teil=t,eng=.5);unten=dict(aus=-.026,ab=.55,innen=0.,hoch=0.)
+        haar(RT(235),1.05*(.98-zu_)+.12,fl,[(zu_,None)]*3,.0250,10,(0,.45),vol=.018,lift=.22,body=.012,zj=.016,karte=K,buend=(46,.55),spitze=unten,**g)
+        haar(rand_(60,24,150),1.05*(.98-zu_)+.12,fl,[(zu_+.006,None)]*3,.0185,10,(.2,.6),vol=.018,lift=.24,body=.012,zj=.014,karte=K,buend=(18,.5),spitze=unten,**g)
+        # Halsseite: legt sich auf die Schulter, damit zwischen vorn und hinten keine Lücke bleibt
+        seite=lambda q,P:tang(np.stack([-q[:,0]*3.*SS(.78,.72,q[:,2]),.05-1.3*(P[:,1]+.02),np.full(len(q),-1.)],-1),q)
+        haar(RT(110,(az>58)&(az<138)&(TC[:,2]<.89)),.36,seite,[(max(zu_,.640),None)]*3,.0235,8,(.0,.5),vol=.018,lift=.22,body=.010,zj=.012,karte=dict(K,taper=.6),buend=(26,.35),spitze=dict(aus=sw*.35,ab=.6,innen=.1,hoch=.1),**dict(g,teil=False))
+        # vorn über die Schlüsselbeine: breite Partien, Enden nach innen
+        if t:
+            for vor,x0,n_ in((.55,0.,64),(.20,.35,52)):haar(RT(n_,(az>34+x0*40)&(az<84+x0*40)&(TC[:,2]>.79)),1.05*(.98-zu_)+.12,scheitel(0,vor=vor,hint=.02),[(zu_+.012,None)]*3,.0265,10,(.15,.7),vol=.022,lift=.26,body=.014,zj=.018,karte=dict(K,taper=.5),buend=(12,.35),spitze=dict(aus=-.030,ab=.55,innen=0.,hoch=0.),**g)
+        # Kiefer, Wange: Stufen mit langen, nach außen geschwungenen Spitzen
+        haar(RT(160,TC[:,2]>.826),.42,fl,[(zk,None)]*3,.0230,9,(.35,.75),vol=.024,lift=.28,body=.012,zj=.016,karte=K,buend=(34,.62),spitze=dict(aus=sw*1.25,ab=.50,innen=.0,hoch=.42),**dict(g,teil=False))
+        haar(RT(150,TC[:,2]>.866),.36,fl,[(zw,None)]*3,.0215,8,(.6,1),vol=.028,lift=.34,body=0,zj=.015,karte=K,buend=(30,.62),spitze=dict(aus=sw*1.1,ab=.46,innen=.0,hoch=.50),**g)
+        krone((0,.012,.925),.36,fl,[(zw+.01,None)]*3,.017,34,.030,8,vol=.026,lift=.28,body=0,zj=.012,karte=K,buend=(12,.5),spitze=dict(aus=sw,ab=.48,innen=.0,hoch=.45),**g)
+        linie(0,.36,fl,[(zw,None)]*3,.0155,8,50,vol=.026,body=0,zj=.012,karte=K,buend=(16,.5),spitze=dict(aus=sw*1.1,ab=.46,innen=.0,hoch=.5),**g)
+        vorhang(pl,sw*.95)
     # unten, Kiefer, Wange, Pony, Schwung
-    je('wolf',f,(.690,.742,.792,.84,.024),(.610,.702,.775,.93,.032),(.520,.672,.765,1.02,.036))
+    je('wolf',f,(.690,.742,.792,.84,.030),(.590,.702,.777,.86,.040),(.490,.672,.767,.92,.044))
 @st('wolfwild')
 def _():
     # Wolf Cut, strubbelig: Pony fällt schräg über die Stirn, Ohr halb frei, Nacken gestuft
