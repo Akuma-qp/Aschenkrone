@@ -905,6 +905,8 @@ def modelle(R, N, M, K):
         k = grid('kragen', lambda u, v: (.098 * math.cos(-PI / 2 + (u - .5) * 4.6) * (1 + .16 * math.sin(v * PI)), .612 + .066 * v, .006 + .095 * math.sin(-PI / 2 + (u - .5) * 4.6) * (1 + .22 * math.sin(v * PI))), 20, 5, m, raw=True)
         kn(solid(k, .008, 1), {'chest': .6, 'neck': .4})
     T['umhang/cape'] = umhang
+    import dorf3d
+    dorf3d.teile(T, dict(R=R, RU=RU, K=K, kn=kn, V=V, fell=fell, grid=grid, tube=tube, solid=solid, rivet=rivet, ip=ip, box=box, huelle=huelle, schale=schale, arm=arm))
     return T
 
 
