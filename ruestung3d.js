@@ -16,7 +16,7 @@ const LEDER={legs:'waldlaeufer_legs',boots:'waldlaeufer_boots'},SATZ={
 
 // Welche alten Merkmale ein Teil ersetzt und welche Körperteile darunter verschwinden
 const ERSATZ={helm:['helm','hood','hat','witch','turban','beak','beakHat','diadem'],chest:['plate','coat','feath','robe','dress','skirt'],legs:[],boots:[],cape:['cape']};
-const WEG={ritter_helm:['head','eyes'],ritter_chest:['hands','tunika','borte','guertel','schnalle','beutel'],ritter_boots:['stiefel'],waldlaeufer_chest:['borte','guertel','schnalle','beutel'],waldlaeufer_boots:['stiefel'],waldlaeufer_legs:['hose'],robe_chest:['tunika','borte','guertel','schnalle','beutel'],pelz_chest:['tunika','borte','guertel','schnalle','beutel'],pelz_boots:['stiefel']};
+const WEG={ritter_helm:['head','eyes'],ritter_chest:['hands','tunika','borte','guertel','schnalle','beutel'],ritter_boots:['stiefel'],waldlaeufer_chest:['borte','guertel','schnalle','beutel'],waldlaeufer_boots:['stiefel'],waldlaeufer_legs:['hose'],robe_chest:['tunika','hose','borte','guertel','schnalle','beutel'],pelz_chest:['tunika','borte','guertel','schnalle','beutel'],pelz_boots:['stiefel']};
 const KOERPER=['head','hands','eyes','tunika','borte','hose','stiefel','guertel','schnalle','beutel'],OHNE_HAAR={ritter_helm:1};
 // Kopfbedeckungen: Haare darüber oder außerhalb fallen weg, sonst stechen sie durch. Antwort true = weg (Meter im Ruhezustand)
 const HUT={waldlaeufer_helm:(x,y)=>y>.850-.145*x,hut_spitz:(x,y)=>y>.850,hut_turban:(x,y)=>y>.866,pelz_helm:(x,y,z)=>y>.850||y>.76&&Math.abs(x)>.088,
@@ -28,9 +28,10 @@ function hutHaar(n,k){const z=n+'|'+k;if(M.data[z])return z;const d=M.data[n],we
  for(const s in d.h.r){const [i0,m,v0]=d.h.r[s],neu=new Map(),st=ib.length,sv=vs.length;for(let i=i0;i<i0+m;i+=3){const t=[I[i]+v0,I[i+1]+v0,I[i+2]+v0];if(t.some(drin))continue;for(const v of t){let q=neu.get(v);if(q===undefined){q=neu.size;neu.set(v,q);vs.push(v);}ib.push(q);}}r[s]=[st,ib.length-st,sv];}
  const vb=new Uint8Array(vs.length*28);vs.forEach((v,i)=>vb.set(d.vb.subarray(v*28,v*28+28),i*28));M.data[z]={h:{v:vs.length,i:ib.length,s:d.h.s,r},vb,ib:new Uint8Array(Uint16Array.from(ib).buffer)};return z;}
 let wo=null,wk=null;
+// Unter Kleid und langer Robe sieht man die Hose nicht, sie würde beim Laufen nur durchstechen.
 // Teile dieser Figur: [[Modellname, Farbe, Platz, Datei], …] oder null, wenn etwas fehlt
-function teile(o){if(wo===o)return wk;wo=o;wk=null;const rs=o.rs;if(!rs&&!o.cape||!M.on)return null;const L=[],kleid=!(rs&&rs.chest)&&(o.dress||o.skirt);if(o.robe&&!(rs&&rs.chest))return null;
- for(const s of ['helm','chest','legs','boots']){const t=rs&&rs[s];if(!t||s==='legs'&&kleid)continue;const q=SATZ[t[0]];if(!q)return null;for(const m of q[s].split(' '))L.push([m,t[1],s,DATEI(m.split('_')[0],o)]);}
+function teile(o){if(wo===o)return wk;wo=o;wk=null;const rs=o.rs;if(!rs&&!o.cape||!M.on)return null;const L=[],kleid=!(rs&&rs.chest)&&(o.dress||o.skirt),lang=rs&&rs.chest&&(SATZ[rs.chest[0]]||{}).chest==='robe_chest';if(o.robe&&!(rs&&rs.chest))return null;
+ for(const s of ['helm','chest','legs','boots']){const t=rs&&rs[s];if(!t||s==='legs'&&(kleid||lang))continue;const q=SATZ[t[0]];if(!q)return null;for(const m of q[s].split(' '))L.push([m,t[1],s,DATEI(m.split('_')[0],o)]);}
  if(o.cape)L.push(['umhang_cape',o.cape,'cape',DATEI('umhang',o)]);let da=1;for(const t of L)if(!M.want(t[3]))da=0;return wk=da&&L.length?L:null;}
 const ohne=(o,L)=>{const q=Object.assign({},o);for(const t of L)for(const k of ERSATZ[t[2]])q[k]=null;return q;};
 M.can=o=>{const L=teile(o);return L?can0(ohne(o,L)):can0(o);};
