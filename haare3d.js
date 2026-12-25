@@ -8,7 +8,7 @@ const D=M.data,Q={},MAX=64,merk=new Map(),LEN={kurz:0,mittel:1,lang:2},KM=['.k',
 const img=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error(u));i.src=u;});
 async function lade(g){const r=await fetch('./modelle/haare_'+g+'.bin'+(api.ver||''));if(!r.ok)throw new Error('haare_'+g);const b=await r.arrayBuffer(),hl=new DataView(b).getUint32(4,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,8,hl))),v=h.v;let o=8+hl;
  const T=(A,n)=>{const a=new A(b,o,n);o+=a.byteLength;return a;};Q[g]={h,P:T(Int16Array,v*3),N:T(Int8Array,v*3),U:T(Uint8Array,v*2),J:T(Uint8Array,v*2),W:T(Uint8Array,v),A:T(Uint8Array,v),F:T(Uint8Array,v),K:T(Uint8Array,h.g*3)};}
-M.haarLaden=()=>{const v=api.ver||'';return[Promise.all([img('./modelle/haar_f.webp'+v),img('./modelle/haar_n.webp'+v)]).then(([f,r])=>{bild=1;D.haar={h:{s:2,v:0,i:0,r:{}},vb:new Uint8Array(0),ib:new Uint8Array(0),f,r};})].concat(['m','f'].map(lade)).map(p=>p.catch(e=>console.warn('Haare fehlen:',e&&e.message)));};
+M.haarLaden=()=>{const v=api.ver||'';return[Promise.all([img('./modelle/haar_f.webp'+v),img('./modelle/haar_n.webp'+v)]).then(([f,r])=>{bild=1;D.haar={h:{s:2,v:0,i:0,r:{}},vb:new Uint8Array(0),ib:new Uint8Array(0),f,r};return M.vorab&&M.vorab('haar');})].concat(['m','f'].map(lade)).map(p=>p.catch(e=>console.warn('Haare fehlen:',e&&e.message)));};
 // Übergang (F) steckt in der Länge der Normalen: Umkehrung von smoothstep(.02,.14) im Shader
 const FW=new Uint8Array(256);for(let i=0;i<256;i++){let a=0,b=1;for(let k=0;k<12;k++){const t=(a+b)/2;if(t*t*(3-2*t)<i/255)a=t;else b=t;}FW[i]=i?Math.round((.02+.12*a)*127):0;}
 // Gefärbte Strähnen: je Muster eine Funktion, die für einen Punkt den Anteil der zweiten Farbe liefert (0 bis 1).
