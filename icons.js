@@ -293,5 +293,7 @@ const mo=new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData
 const start=()=>{walk(document.body);attrs(document.body);mo.observe(document.body,{childList:true,subtree:true,characterData:true});};
 if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
 // CSS-Inhalte (z. B. „SPRINT 🔒“) werden einmalig ersetzt
-document.addEventListener('DOMContentLoaded',()=>{for(const sh2 of document.styleSheets){let rules;try{rules=sh2.cssRules;}catch(e){continue;}for(const r of rules||[]){if(r.style&&r.style.content&&RT.test(r.style.content))r.style.content=r.style.content.replace(RE,m=>isIc(m)?'':m);}}});
+// Die Skripte laufen seit laden.js oft erst nach DOMContentLoaded, dann sofort
+const stile=()=>{for(const sh2 of document.styleSheets){let rules;try{rules=sh2.cssRules;}catch(e){continue;}for(const r of rules||[]){if(r.style&&r.style.content&&RT.test(r.style.content))r.style.content=r.style.content.replace(RE,m=>isIc(m)?'':m);}}};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',stile);else stile();
 })();
