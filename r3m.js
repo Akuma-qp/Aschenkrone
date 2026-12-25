@@ -88,7 +88,7 @@ function gestalt(o,W,O,T,r,ge,n){const f=(c,g,d)=>{c=api.C(c);const l=c[0]*.3+c[
  queue.push({n,M:W,B:O,T,fl:o.flash?1:0,rg:['leib0','horn0','auge0'].map(k=>r[k]).filter(Boolean),hr:null,T2:null,gl:o.eye?1.35:.12});}
 // Angriffshaltungen der Menschenartigen: [ausholen, zuschlagen]. a = Waffenarm, c = anderer Arm (0 hängt, -1.5 waagrecht vor, -3 hoch), s/z = die Arme nach außen,
 // b = vorbeugen, k = in die Knie, h = Kopf, w = Oberkörper drehen, g = Ausfallschritt, l = Bein heben, e/f = Ellbogen. Fehlt a, bleibt der Waffenarm bei seinem Hieb
-const HALT={cast:[{a:-2.5,c:-2.5,s:.45,z:.45,b:-.14,k:.06,h:-.22,e:.35,f:.35},{a:-1.75,c:-1.75,s:.1,z:.1,b:.20,k:.14,g:.25}],
+const SCHLAG={cast:[{a:-2.5,c:-2.5,s:.45,z:.45,b:-.14,k:.06,h:-.22,e:.35,f:.35},{a:-1.75,c:-1.75,s:.1,z:.1,b:.20,k:.14,g:.25}],
  howl:[{a:-.35,c:-.35,s:.5,z:.5,b:.28,k:.30,h:.25,e:.9,f:.9},{a:-1.1,c:-1.1,s:1.2,z:1.2,b:-.20,k:.08,h:-.45,e:.3,f:.3}],
  wings:[{a:-2.5,c:-2.5,s:1,z:1,b:-.18,h:-.2},{a:-.9,c:-.9,s:1,z:1,b:.30,k:.2,g:.2}],
  breath:[{a:-.5,c:-.5,s:.7,z:.7,b:-.28,h:-.30,e:.8,f:.8},{a:.25,c:.25,s:.5,z:.5,b:.34,k:.20,h:-.35,g:.25}],
@@ -105,7 +105,7 @@ const HALT={cast:[{a:-2.5,c:-2.5,s:.45,z:.45,b:-.14,k:.06,h:-.22,e:.35,f:.35},{a
  slashL:[{c:-.6,z:.2,k:.12,g:-.12,b:-.04,f:.7},{c:.35,z:.4,b:.20,k:.12,g:.42,f:.4}],slashR:[{c:-1.0,z:-.3,k:.12,g:.05,b:-.02,f:.8},{c:-.3,z:.8,b:.20,k:.12,g:.36,f:.3}]};
 const HK=['a','c','s','z','b','k','h','w','g','l','e','f'];
 // Weiche Werte je Gegner in m._hz: jeder Kanal läuft auf sein Ziel zu, aw = wie stark die Haltung den Waffenarm übernimmt, cw = den anderen
-function halten(m,wk,schuetze){const t=G.time,Z=m._hz||(m._hz={t,aw:0,cw:0,ow:0}),dt=cl(t-Z.t,0,.1);Z.t=t;const A=m.act,ak=A?A.k:m.wind>0||m.swing>0?m._bk:'',f=A?A.t>A.w:m.swing>0,P=HALT[ak],w=m.arm?m.arm.w:0,q=P&&(f?P[1]:P[0]),hieb=/^(axe|mace|warhammer)$/.test(wk||'');
+function halten(m,wk,schuetze){const t=G.time,Z=m._hz||(m._hz={t,aw:0,cw:0,ow:0}),dt=cl(t-Z.t,0,.1);Z.t=t;const A=m.act,ak=A?A.k:m.wind>0||m.swing>0?m._bk:'',f=A?A.t>A.w:m.swing>0,P=SCHLAG[ak],w=m.arm?m.arm.w:0,q=P&&(f?P[1]:P[0]),hieb=/^(axe|mace|warhammer)$/.test(wk||'');
  const r=1-Math.exp(-dt*(f?26:12)),z=1-Math.exp(-dt*(q?f?30:14:7)),an=q?f?1:Math.max(.0,w):0;
  for(const k of HK){const v=q&&q[k]!=null?q[k]:0;Z[k]=(Z[k]||0)+((k==='a'||k==='c'||k==='s'||k==='z'||k==='e'||k==='f'?q?v:Z[k]||0:v*an)-(Z[k]||0))*r;}
  const arm=q&&q.a!=null&&!schuetze&&!(ak==='smash'&&hieb);const pp=m.ps&&m.ps.p>0?m.ps.p*.6:0;Z.pp=pp;Z.aw+=((arm?1:0)-Z.aw)*z;Z.cw+=((q&&q.c!=null&&!schuetze?1:0)-Z.cw)*z;return Z;}
