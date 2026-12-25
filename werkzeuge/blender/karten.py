@@ -48,18 +48,22 @@ if K=='eiche':
                 for k in range(3):an=rng.uniform(-1.5,1.5);e=np.array([d[0]*math.cos(an)-d[2]*math.sin(an),rng.normal(-.1,.35),d[0]*math.sin(an)+d[2]*math.cos(an)-.1]);leaf(q,e,np.array([rng.normal(0,.5),-1,rng.normal(.2,.5)]),rng.uniform(.10,.15),rng.uniform(.055,.075),G(.16),'eiche',rng.uniform(0,.4))
             p=q
     zweig([0,0,-.48],[.03,0,1],.80,0);zweig([0,0,-.40],[-.55,.1,.7],.52,0);zweig([0,0,-.40],[.55,.1,.7],.52,0)
-elif K=='fichte':
+elif K=='fichte':   # lockerer Fichtenast: einzelne Zweige mit Lücken dazwischen, helle Triebspitzen
     br=np.array([.33,.25,.19])
     def trieb(a,d,L,lv):
-        n=max(4,int(L*26));p=np.array(a,float);d=np.array(d,float);d/=np.linalg.norm(d)
+        n=max(4,int(L*30));p=np.array(a,float);d=np.array(d,float);d/=np.linalg.norm(d);nl=(.034,.042,.036)[lv]
         for i in range(n):
-            q=p+d*L/n;stick(p,q,.010*(1-i/n*.7)/(lv*.8+1),.010*(1-(i+1)/n*.7)/(lv*.8+1),br,5);t=i/n
-            for k in range(14 if lv else 10):
-                an=rng.uniform(.5,1.05)*rng.choice([-1,1]);e=np.array([d[0]*math.cos(an)-d[2]*math.sin(an),rng.uniform(-.7,.5),d[0]*math.sin(an)+d[2]*math.cos(an)]);z=p+(q-p)*rng.random();l=rng.uniform(.045,.066)*(1-.3*t);c=G(.12)*(np.array([1.08,1.06,.9]) if t>.75 else 1);b=z+e/np.linalg.norm(e)*l;s=np.array([-e[2],0,e[0]]);s=s/np.linalg.norm(s)*.0031;add([z-s,z+s,b+s*.4,b-s*.4],[(0,1,2,3)],c)
-            if lv<2 and i>0 and i<n-1 and(lv==0 or i%2):
-                for sd in(-1,1):an=sd*rng.uniform(.75,.95);e=np.array([d[0]*math.cos(an)-d[2]*math.sin(an),rng.normal(0,.12),d[0]*math.sin(an)+d[2]*math.cos(an)]);trieb(q,e,L*(1-t*.8)*(.42 if lv==0 else .30)*rng.uniform(.85,1.1),lv+1)
+            if lv:d=d+np.array([0,0,-.035 if lv==1 else 0])+rng.normal(0,.03,3);d/=np.linalg.norm(d)
+            q=p+d*L/n;r=lambda t:(.0095,.0048,.0030)[lv]*(1-t*.7);stick(p,q,r(i/n),r((i+1)/n),br,5);t=i/n
+            for k in range((14,24,22)[lv]):
+                an=rng.uniform(.45,1.0)*rng.choice([-1,1])*(1-.35*(t>.85));e=np.array([d[0]*math.cos(an)-d[2]*math.sin(an),rng.uniform(-.7,.5),d[0]*math.sin(an)+d[2]*math.cos(an)]);z=p+(q-p)*rng.random();l=nl*rng.uniform(.8,1.2);c=G(.13)*(np.array([1.28,1.30,.95]) if t>.70 and lv else np.array([.80,.86,.86]));b=z+e/np.linalg.norm(e)*l;s=np.array([-e[2],0,e[0]]);s=s/np.linalg.norm(s)*.0034;add([z-s,z+s,b+s*.4,b-s*.4],[(0,1,2,3)],c)
+            st=(3,3)[lv] if lv<2 else 0
+            if st and 0<i<n-1:
+                for sd in(-1,1):
+                    if (i+(sd>0)+(lv and rng.integers(0,2)))%st:continue
+                    an=sd*rng.uniform(.80,1.05);e=np.array([d[0]*math.cos(an)-d[2]*math.sin(an),rng.normal(0,.15),d[0]*math.sin(an)+d[2]*math.cos(an)]);trieb(q,e,L*((1-t*.82)*.46 if lv==0 else (1-t*.6)*.34)*rng.uniform(.72,1.18),lv+1)
             p=q
-    trieb([0,0,-.49],[0,0,1],.93,0)
+    trieb([0,0,-.49],[0,0,1],.95,0)
 elif K=='gras':
     for i in range(190):
         x=rng.normal(0,.15);L=rng.uniform(.35,.92)*(1-min(1,abs(x)/.5)*.5);a=rng.choice([0,math.pi])+rng.normal(0,.7);dry=rng.random()<.16;c=np.array([.74,.66,.42]) if dry else G(.10);blade([x,rng.normal(0,.05),-.5],[math.cos(a)*np.sign(x+1e-6)*np.sign(math.cos(a)),math.sin(a)*.4,0],L,rng.uniform(.010,.019),rng.uniform(.05,.55),c*.42,c*1.1)

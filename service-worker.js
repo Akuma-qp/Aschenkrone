@@ -2,7 +2,7 @@
 // Mit Internet: holt immer die neueste Version (Updates kommen sofort an).
 // Ohne Internet: startet das Spiel aus dem Speicher.
 // Bei jedem Spiel-Update die Versionsnummer hier um 1 erhöhen.
-const CACHE = 'aschenkrone-v85';
+const CACHE = 'aschenkrone-v86';
 
 const FILES = [
   './',
@@ -208,6 +208,28 @@ const FILES = [
   './modelle/guerteltier.bin','./modelle/guerteltier_f.webp','./modelle/guerteltier_n.webp',
   './modelle/pinguin.bin','./modelle/pinguin_f.webp','./modelle/pinguin_n.webp',
   './modelle/sandwurm.bin','./modelle/sandwurm_f.webp','./modelle/sandwurm_n.webp',
+  './modelle/schleim.bin',
+  './modelle/schleim_f.webp',
+  './modelle/schleim_n.webp',
+  './modelle/geist.bin',
+  './modelle/geist_f.webp',
+  './modelle/geist_n.webp',
+  './modelle/banshee.bin',
+  './modelle/banshee_f.webp',
+  './modelle/banshee_n.webp',
+  './modelle/pilz.bin',
+  './modelle/pilz_f.webp',
+  './modelle/pilz_n.webp',
+  './modelle/baumhirte.bin',
+  './modelle/baumhirte_f.webp',
+  './modelle/baumhirte_n.webp',
+  './modelle/ranke.bin',
+  './modelle/ranke_f.webp',
+  './modelle/ranke_n.webp',
+  './modelle/daemon.bin',
+  './modelle/daemon_f.webp',
+  './modelle/daemon_n.webp',
+  './modelle/goblin.bin','./modelle/goblin_f.webp','./modelle/goblin_n.webp','./modelle/kobold.bin','./modelle/kobold_f.webp','./modelle/kobold_n.webp','./modelle/grauzwerg.bin','./modelle/grauzwerg_f.webp','./modelle/grauzwerg_n.webp','./modelle/ork.bin','./modelle/ork_f.webp','./modelle/ork_n.webp','./modelle/skelett.bin','./modelle/skelett_f.webp','./modelle/skelett_n.webp','./modelle/zombie.bin','./modelle/zombie_f.webp','./modelle/zombie_n.webp','./modelle/mumie.bin','./modelle/mumie_f.webp','./modelle/mumie_n.webp',
   './modelle/keiler.bin',
   './modelle/keiler_f.webp',
   './modelle/keiler_n.webp',

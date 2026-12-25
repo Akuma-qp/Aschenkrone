@@ -69,8 +69,8 @@ def bau(NAME,groups0,sdf0,box,st,tris,malen,relief,bones,joints,maul=None,extra=
     class X:pass
     X=X();X.sdf=sdf;X.groups=groups;X.rng=rng
     def gegen(b):return b[:-1]+'r' if b[-1]=='l' and b[:-1]+'r' in bones else b
-    def rohr(c,rr,bone,cell=1,sides=7,rg=7,mir=True,flat=1,ur=(6,115),vr=(902,112)):   # Rohr entlang der Punkte c
-        c=np.asarray(c,float);n_=len(c);d=np.gradient(c,axis=0);d/=np.linalg.norm(d,axis=1,keepdims=True);ref=A3(0,.2,1) if abs(d[0][2])<.9 else A3(0,1,.1);q=np.cross(d,ref);q/=np.linalg.norm(q,axis=1,keepdims=True);b=np.cross(d,q);vs=[];ns=[];us=[];ts=[]
+    def rohr(c,rr,bone,cell=1,sides=7,rg=7,mir=True,flat=1,ur=(6,115),vr=(902,112),nor=None):   # Rohr entlang der Punkte c
+        c=np.asarray(c,float);n_=len(c);d=np.gradient(c,axis=0);d/=np.linalg.norm(d,axis=1,keepdims=True);ref=A3(0,.2,1) if abs(d[0][2])<.9 else A3(0,1,.1);q=np.cross(d,ref);q=q if nor is None else np.asarray(nor,float);q/=np.linalg.norm(q,axis=1,keepdims=True);b=np.cross(d,q);vs=[];ns=[];us=[];ts=[]
         for i in range(n_):
             for k in range(sides+1):a=k/sides*2*np.pi;vs.append(c[i]+(q[i]*np.cos(a)*flat+b[i]*np.sin(a))*rr[i]);e=q[i]*np.cos(a)+b[i]*np.sin(a)*flat;ns.append(e/np.linalg.norm(e));us.append([(cell*128+ur[0]+k/sides*ur[1])/1024,(vr[0]+i/(n_-1)*vr[1])/1024])
         for i in range(n_-1):
