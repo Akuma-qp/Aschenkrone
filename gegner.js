@@ -145,7 +145,17 @@ const NV={
  dornhirsch:['Geweihstoß','Wirft das Geweih hoch und schleudert dich weg.',0,85,S(1.5,[0,m=>{cone(m,'gore',.7,.75,48,.85,{knock:.16});}])],
  buffalo:['Hufstampfer','Bäumt sich auf und stampft. Weg von den Vorderhufen.',0,100,S(1.7,[0,m=>{const a=toP(m),p=at(m.x,m.y,a,m.r+22);face(m,a);act(m,'rear',.8,.4);A(m,{k:'dot',x:p[0],y:p[1],r:50,t:.8,mul:1.05,knock:.1,fx:h=>{thud(h.x,h.y,.2);dust(h.x,h.y,10,140);}});}])],
  schrecke:['Stampfsprung','Springt sehr hoch und landet auf deiner Stelle.',50,220,S(1.8,...jump(0,1,38,.9,{far:230,j:.8}))],
- guerteltier:['Panzerprall','Rollt sich ein und prallt zweimal ab.',50,200,S(2.3,...rush(0,.6,190,.6,{pose:'spin',over:70}),...rush(1,.5,190,.6,{pose:'spin',over:70}))]};
+ guerteltier:['Panzerprall','Rollt sich ein und prallt zweimal ab.',50,200,S(2.3,...rush(0,.6,190,.6,{pose:'roll',over:70}),...rush(1,.5,190,.6,{pose:'roll',over:70}))],
+ // Tierarten der anderen Reiche, die sich nur Werte mit einer Art aus Aldmark teilen (Art_Gestalt)
+ rat_beetle:['Hornstoß','Senkt den Kopf und hebelt dich mit dem Horn weg. Seitlich stehen.',0,75,S(1.4,[0,m=>{cone(m,'gore',.65,.5,38,.85,{knock:.13});}])],
+ rat_leech:['Festsaugen','Richtet sich auf, schnellt vor und hält dich kurz fest.',20,130,S(1.5,...rush(0,.65,120,.65,{pose:'bite',over:4,d:.13,root:.4}))],
+ boar_turtle:['Schnapphals','Zieht den Kopf ein und schnappt dann überraschend weit nach vorn.',0,95,S(1.6,[0,m=>{line(m,'bite',.8,m.r+74,28,1.05);}])],
+ rabbit_toad:['Zungenschuss','Bläst die Kehle auf und zieht dich mit der Zunge heran. Seitlich ausweichen.',30,190,S(1.5,[0,m=>{const a=toP(m);line(m,'shot',.75,178,20,.55,{knock:.17,ka:a+PI,vis:'tongue',af:.4,c:'235,130,140'});}])],
+ boar_lizard:['Schwanzhieb','Dreht sich um und fegt dich mit dem Schwanz weg.',0,95,S(1.6,[0,m=>{cone(m,'spin',.7,1.4,58,.8,{knock:.1});}])],
+ wolf_croc:['Todesschnapper','Liegt still, dann schießt der Kiefer vor. Nicht vor dem Maul stehen.',0,130,S(1.7,[0,m=>{line(m,'bite',.8,m.r+92,34,1.05,{fx:()=>lunge(m,toP(m),Math.max(0,Math.min(44,G.ATK.distP(m)-m.r-8)))});}])],
+ wasp_vulture:['Flügelschlag','Bläst dich mit den Flügeln weg.',0,110,S(1.5,[0,m=>{cone(m,'wings',.6,.7,82,.35,{knock:.18,vis:'cloud',col:[.8,.75,.65],af:.4,c:'225,215,190'});}])]};
+// Zunge der Kröte: schnellt aus dem Maul und wieder zurück
+VIS.tongue=(h,add)=>{if(h.live!==2)return;const e=Math.sin(Math.min(1,h.lt/h.af)*PI),q=mund(h.m),x=q?q[0]:h.x,y=q?q[1]:h.y,z=q?q[2]:12,L=Math.max(6,(h.len-14)*e),c=at(x,y,h.a,L/2),s=at(x,y,h.a,L);add('d',c[0],c[1],z,h.a,L,2.4,[.88,.36,.42],0);add('o',s[0],s[1],z,3.6,[.95,.45,.5],0);};
 
 // ===================== 4) Fernkampf: abwechselnde Schüsse =====================
 // Ein Schuss mit Ablenkwinkel; ex setzt Aussehen und Flugverhalten
@@ -189,8 +199,8 @@ const busy=()=>{let n=0;for(const q of G.mons)if(q.sg&&!q.boss&&!q.dead)n++;retu
 G.shotDo=(m,dx,dy)=>{if(m.boss)return false;const R=RG[m.type],L=R&&R[2];m._rn=(m._rn==null?Math.floor(Math.random()*4):m._rn)+1;const f=L&&L[m._rn%L.length];if(!f){fire1(m,0,m.t.shot);return true;}
  const r=f(m);if(r===0){fire1(m,0,m.t.shot);return true;}if(r&&r.sig){if(busy()>=GLEICHZEITIG){fire1(m,0,m.t.shot);return true;}m._ns=r.sig;G.sigDo(m,'n_shot');}return true;};
 const pre0=G.v58Pre,frame0=G.v58Frame;
-G.v58Pre=(m,dt)=>{if(pre0&&pre0(m,dt))return true;if(m.boss||m.sg||!m.aggro||m.evade||m.flee||m.st||m.wind>0||m.swing>0||G.P.dead)return false;const N=G.SIG['n_'+m.type];if(!N)return false;
+G.v58Pre=(m,dt)=>{if(pre0&&pre0(m,dt))return true;if(m.boss||m.sg||!m.aggro||m.evade||m.flee||m.st||m.wind>0||m.swing>0||G.P.dead)return false;const ar=G.SIG['n_'+m.type+'_'+m.shape]?m.type+'_'+m.shape:m.type,N=G.SIG['n_'+ar];if(!N)return false;
  if(m._nv==null)m._nv=rnd(.5,3);m._nv-=dt;if(m._nv>0)return false;const d=distP(m);if(d>N.max)return false;if(busy()>=GLEICHZEITIG){m._nv=rnd(.4,1.1);return false;}
- m._nv=rnd(PAUSE[0],PAUSE[1]);if(m.skCd!=null)m.skCd=Math.max(m.skCd,1.5);return!!G.sigDo(m,'n_'+m.type);};
+ m._nv=rnd(PAUSE[0],PAUSE[1]);if(m.skCd!=null)m.skCd=Math.max(m.skCd,1.5);return!!G.sigDo(m,'n_'+ar);};
 G.v58Frame=dt=>{for(const m of G.mons)if(m.sg&&!m.boss&&(m.stunT>0||m.dead)){for(const h of G.haz)if(h.m===m&&h.live===0)h.gone=1;G.sigStop(m);m.act=null;}if(frame0)frame0(dt);fly(dt);};
 })();
