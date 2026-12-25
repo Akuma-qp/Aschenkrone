@@ -120,13 +120,15 @@ def buendeln(R,wieviele,stark=.6,ab=.25):
     """Spitzen benachbarter Strähnen laufen zu Locken zusammen, damit die Enden nicht wie ausgefranst aussehen"""
     n=len(R);m=max(2,min(n,int(wieviele)));z=np.zeros(n,int);ende=R[:,-1]*[1,1,.6];c=streu(ende,m,.03);_,z=cKDTree(ende[c]).query(ende);t=np.clip((np.linspace(0,1,R.shape[1])-ab)/(1-ab),0,1)**1.4
     return R+(R[np.array(c)[z]]-R)*(t[None,:]*stark*rng.uniform(.65,1.15,n)[:,None]).clip(0,.92)[...,None]
-def haar(P,L,flow,cut,wd,seg=7,layr=(0,1),mn=.012,welle=0,wl=.06,karte={},seitlich=False,weg=0,spitze=None,zj=.0022,enge=None,buend=None,**kw):
+def haar(P,L,flow,cut,wd,seg=7,layr=(0,1),mn=.012,welle=0,wl=.06,karte={},seitlich=False,weg=0,spitze=None,zj=.0022,enge=None,buend=None,faecher=None,**kw):
     """cut: (kurz, mittel, lang)"""
     lay=np.linspace(*layr,len(P))[rng.permutation(len(P))];Q=wachse(P,L,flow,lay,**kw);g=ruhig(Q);P,lay,Q=P[g],lay[g],Q[g];l=np.maximum(schnitt(Q,cut,P,zj=zj),mn);l=np.where(l<weg,0,l);g=l.max(1)>0;P,lay,Q,l=P[g],lay[g],Q[g],l[g];m=l.max(1);enge=enge or (1.05 if welle>.005 else 1.3);R=kuerze(Q,m,seg,enge)
     if welle:
         tg=U(np.gradient(R,axis=1));o=U(R-C);sd=U(np.cross(tg,o));s=np.linspace(0,1,seg+1)[None]**enge*m[:,None];ph=np.round(np.arctan2(P[:,0],-P[:,1])*2.2)*1.7+rng.normal(0,.5,len(P));k=np.minimum(1,s/.05)[...,None]*welle
         R=R+sd*k*np.sin(s/wl*6.283+ph[:,None])[...,None]+o*k*.55*(1+np.cos(s/wl*6.283+ph[:,None]))[...,None]
     if buend:R=buendeln(R,*buend)
+    if faecher:   # vorn über den Schlüsselbeinen auffächern: erst nach außen, die Enden wieder nach innen
+        t=np.linspace(0,1,seg+1);R[...,0]+=np.sign(P[:,0])[:,None]*rng.uniform(*faecher,len(R))[:,None]*SS(.45,.80,t)*(1-.45*SS(.80,1.,t))
     if spitze:R=schwung(R,m,**spitze)
     if seitlich:karte=dict(karte,nach=R-(np.where(P[:,0]>=0,1.,-1.)[:,None]*[1.,0,0]+U(P-C)*.25)[:,None]*.05)
     karten(R,wd,lay,(l/m[:,None])**(1/enge),enge=enge,**karte)
@@ -367,7 +369,7 @@ def _():
         haar(RT(110,(az>58)&(az<138)&(TC[:,2]<.89)),.36,seite,[(max(zu_,.640),None)]*3,.0235,8,(.0,.5),vol=.018,lift=.22,body=.010,zj=.012,karte=dict(K,taper=.6),buend=(26,.35),spitze=dict(aus=sw*.35,ab=.6,innen=.1,hoch=.1),**dict(g,teil=False))
         # vorn über die Schlüsselbeine: breite Partien, Enden nach innen
         if t:
-            for vor,x0,n_ in((.55,0.,64),(.20,.35,52)):haar(RT(n_,(az>34+x0*40)&(az<84+x0*40)&(TC[:,2]>.79)),1.05*(.98-zu_)+.12,scheitel(0,vor=vor,hint=.02),[(zu_+.012,None)]*3,.0265,10,(.15,.7),vol=.022,lift=.26,body=.014,zj=.018,karte=dict(K,taper=.5),buend=(12,.35),spitze=dict(aus=-.030,ab=.55,innen=0.,hoch=0.),**g)
+            for vor,x0,n_,fa in((.55,0.,72,(-.012,.034)),(.20,.35,84,(.012,.062))):haar(RT(n_,(az>34+x0*40)&(az<84+x0*40)&(TC[:,2]>.79)),1.05*(.98-zu_)+.12,scheitel(0,vor=vor,hint=.02),[(zu_+.012,None)]*3,.0265,10,(.15,.7),vol=.022,lift=.26,body=.014,zj=.018,karte=dict(K,taper=.5),buend=(12,.30),faecher=tuple(x*(1. if zu_<.55 else .7) for x in fa),spitze=dict(aus=-.012,ab=.6,innen=0.,hoch=0.),**g)
         # Kiefer, Wange: Stufen mit langen, nach außen geschwungenen Spitzen
         haar(RT(160,TC[:,2]>.826),.42,fl,[(zk,None)]*3,.0230,9,(.35,.75),vol=.024,lift=.28,body=.012,zj=.016,karte=K,buend=(34,.62),spitze=dict(aus=sw*1.25,ab=.50,innen=.0,hoch=.42),**dict(g,teil=False))
         haar(RT(150,TC[:,2]>.866),.36,fl,[(zw,None)]*3,.0215,8,(.6,1),vol=.028,lift=.34,body=0,zj=.015,karte=K,buend=(30,.62),spitze=dict(aus=sw*1.1,ab=.46,innen=.0,hoch=.50),**g)
