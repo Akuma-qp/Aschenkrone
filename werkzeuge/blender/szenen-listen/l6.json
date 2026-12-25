@@ -1,0 +1,1 @@
+[{"id":"edda","art":"npc","npc":"mara","o":{"wkind":"torch","rs":{"helm":["pestarzt","#4a4038"],"chest":["pestarzt","#2c2830"],"boots":["waldlaeufer","#2a2220"]},"dress":0,"fem":true}},{"id":"kraehe","art":"mon","typ":"aaskraehe","m":{"aggro":1,"moving":true},"schritte":33},{"id":"kraehe2","art":"mon","typ":"aaskraehe","m":{"aggro":1,"moving":true},"schritte":38}]

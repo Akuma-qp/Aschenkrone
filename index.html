@@ -168,7 +168,7 @@ table.dr td,table.dr th{border-bottom:1px solid #c9a86a;padding:3px 4px;text-ali
 /* Zwischensequenz */
 #cs{position:fixed;inset:0;z-index:12;display:none}
 #cs.show{display:block}
-#csText{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(60px + env(safe-area-inset-bottom));width:min(560px,92vw);color:#f4e6c4;font-size:clamp(15px,4.3vw,19px);line-height:1.5;text-align:center;text-shadow:0 2px 6px #000,0 0 12px #000;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.55) 20%,rgba(0,0,0,.55) 80%,rgba(0,0,0,0));padding:14px 10px;font-style:italic}
+#csText{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(60px + env(safe-area-inset-bottom));width:min(720px,96vw);color:#f4e6c4;font-size:clamp(15px,4.3vw,19px);line-height:1.5;text-align:center;text-shadow:0 2px 6px #000,0 0 12px #000;background:radial-gradient(closest-side,rgba(0,0,0,.62),rgba(0,0,0,.50) 55%,rgba(0,0,0,0));padding:22px 34px;box-sizing:border-box;font-style:italic}
 #csSkip{position:absolute;right:calc(12px + env(safe-area-inset-right));top:calc(12px + env(safe-area-inset-top));font-family:inherit;font-size:13px;padding:7px 12px;border-radius:6px;border:2px solid rgba(244,230,196,.6);background:rgba(0,0,0,.45);color:#f4e6c4}
 .ctab{flex:1;min-width:60px;font:bold 12px Georgia;cursor:pointer}.krow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:3px 0;font-size:13px}.kbtn{min-width:110px;padding:4px 8px;border:2px solid #5a3d1e;border-radius:6px;background:#f4e6c4;font:bold 13px Georgia;color:#3b2612;cursor:pointer}.kbtn.cap{background:#ffd54a;animation:kb 1s infinite}@keyframes kb{50%{background:#fff3b0}}body:not(.pc) .pcOnly{display:none}
 #stBook{max-height:calc(100vh - 150px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;color:#3b2410;font-size:13.5px}.stT{width:100%;border-collapse:collapse}.stT td{padding:5px 6px;border-bottom:1px solid rgba(90,60,30,.25)}.stT td:last-child{text-align:right}.stH{font-weight:bold;margin:10px 0 2px;color:#5a3d1e}
@@ -558,6 +558,7 @@ body:not(.pc) #bRotL,body:not(.pc) #bRotR,body:not(.pc) #bTiltU,body:not(.pc) #b
 <script src="r3d.js?v=86"></script>
 <script>window.__boot&&__boot(92,"Öffne die Tore …")</script>
 <script src="held.js?v=86"></script>
+<script src="filmbild.js?v=86"></script>
 <script src="ui.js?v=86"></script>
 <script>(function(){window.__boot&&__boot(100,"Bereit!");setTimeout(function(){var b=document.getElementById("boot");if(b){b.style.opacity=0;b.style.pointerEvents="none";setTimeout(function(){b.remove();},650);}},450);})();</script>
 <!-- PWA: Service Worker starten (für Offline-Betrieb) -->
