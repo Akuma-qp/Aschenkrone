@@ -1,6 +1,6 @@
 # Gegner in Menschengestalt: menschen.py <goblin|ork|skelett|zombie|mumie|kobold|grauzwerg>
 # Gleiche 19 Knochen und gleiche Reihenfolge wie die Figur "mensch", damit M.char sie bewegt und Waffen in der Hand sitzen
-
+exec(open('/tmp/work/bl/werk.py').read())
 BN=['pelvis','spine','chest','neck','head']+[a+s for a in('clav','uarm','larm','hand','thigh','calf','foot') for s in'lr']
 wi=lambda P:np.arctan2(P[...,0],P[...,2])
 def gelenke(pel,spi,che,nec,hea,cl,ua,la,ha,pa,th,ca,fo,bo):

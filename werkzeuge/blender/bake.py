@@ -78,7 +78,7 @@ for n in names:
     lo.hide_render=False
     if A=='ao':
         for o in bpy.data.objects:
-            if o.type=='MESH' and not o.name.endswith('_low'):o.hide_render=(o.name=='haar')
+            if o.type=='MESH' and not o.name.endswith('_low'):o.hide_render=(o.name=='haar' or n=='tunika' and bool(os.environ.get('KL')) and o.name in('hose','stiefel'))   # langes Kleid: kein Schattenfleck vom Schaft darunter
     bpy.ops.object.select_all(action='DESELECT');hi.select_set(True);lo.select_set(True);bpy.context.view_layer.objects.active=lo
     ce=.004 if n not in('tunika','hose','stiefel') else .009
     bpy.ops.object.bake(type={'farbe':'DIFFUSE','normal':'NORMAL','ao':'AO'}[A],cage_extrusion=ce,max_ray_distance=ce*2.5,use_clear=clear,margin=6,use_selected_to_active=True);clear=False;lo.hide_render=True

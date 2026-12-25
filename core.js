@@ -736,15 +736,17 @@ const seedArt=id=>id==='seed'?'weizen':id==='hseed'?'heilkraut':/^s_/.test(id)?a
 const ARTW={sword:'schwert',dagger:'dolch',greatsword:'zweihaender',spear:'speer',halberd:'hellebarde',scythe:'sense',mace:'streitkolben',warhammer:'kriegshammer',flail:'morgenstern',axe:'streitaxt',bow:'kurzbogen',longbow:'langbogen',crossbow:'armbrust',tome_fire:'buch_feuer',tome_frost:'buch_frost',tome_storm:'buch_sturm',tome_light:'buch_licht'};
 // Rüstungsteile je Set: [Helm, Brust, Beine, Schuhe]; ohne Eintrag gilt die Metallrüstung
 const ARTS={waldlaeufer:['helm_leder','weste','hose','schuhe_leder'],heiler:['helm_stoff','robe','hose','schuhe_leder'],magier:['magierhut','robe','hose','schuhe_leder'],pelz:['helm_pelz','pelzmantel','hose','schuhe_fell'],hitze:['turban','robe','hose','schuhe_leder'],
- pharao:['nemes','brustkragen','rock','sandalen'],nomade:['turban','mantel','hose','schuhe_leder'],wasserpr:['helm_stoff','robe','rock','sandalen'],rabenjaeger:['schnabelmaske','mantel','hose','schuhe_leder'],pestarzt:['schnabelmaske','mantel','hose','schuhe_leder'],
- nekromant:['knochenkrone','robe','rock','schuhe_leder'],kleopatra:['diadem','robe','rock','sandalen']};
+ pharao:['nemes','brustkragen','rock','sandalen'],nomade:['turban','langmantel','hose','schuhe_leder'],wasserpr:['helm_stoff','robe','rock','sandalen'],rabenjaeger:['schnabelmaske','rabenmantel','hose','schuhe_leder'],pestarzt:['schnabelmaske','langmantel','hose','schuhe_leder'],
+ nekromant:['knochenkrone','robe','rock','schuhe_leder'],kleopatra:['diadem','robe','rock','sandalen'],
+ unsterblich:['schuppenhelm','schuppenpanzer','beine_metall','schuhe_metall'],dornritter:['dornenhelm','dornenharnisch','beine_metall','schuhe_metall']};
 const artGear=it=>{const nm=it.name||'';if(it.type==='ring')return'ring_'+(it.rarity||0);if(it.type==='amulet')return /Zahn|Zähne|Fang|Hauer|Kralle|Klaue|Knochen|Schädel|Grab/i.test(nm)?'amulett_zahn':/Feder|Schwinge/i.test(nm)?'amulett_feder':'amulett_'+(it.rarity||0);
- const i=['helm','chest','legs','boots'].indexOf(it.type);if(i<0)return null;if(i===0&&it.kind==='crown')return'krone';if(i===1){if(/Pelz|Fell/i.test(nm))return'pelzmantel';if(/Mantel|Umhang|Schleier/i.test(nm))return'mantel';if(/Robe|Gewand|Binden/i.test(nm))return'robe';}
+ const i=['helm','chest','legs','boots'].indexOf(it.type);if(i<0)return null;if(i===0&&it.kind==='crown')return'krone';if(i===1){if(/Pelz|Fell/i.test(nm))return'pelzmantel';if(/Mantel|Umhang|Schleier/i.test(nm)&&it.set!=='rabenjaeger')return'langmantel';if(/Robe|Gewand|Binden/i.test(nm))return'robe';}
  return(ARTS[it.set]||['helm_metall','harnisch','beine_metall','schuhe_metall'])[i];};
 // Einfärbung [Farbe, Stärke]: Stoff und Leder in Set-Farbe, edles Metall nach Seltenheit
 const ARTM=[,,,'#9adcff','#ffcf5a','#ff6450'],ARTC={unsterblich:'#d09a52',rabenjaeger:'#6c6c7c',pestarzt:'#7c6a4c',nekromant:'#6e5290',dornritter:'#8a5c68'};
 const artTint=(it,a)=>{if(it.stack)return ARTIT[it.id]||[];const R0=it.rarity||0;if(it.type==='weapon')return R0>2&&!/^tome/.test(it.kind)?[ARTM[R0],.7]:[];if(!it.set||!SLM[it.type]||/^(krone|nemes|brustkragen|knochenkrone|diadem|sandalen)$/.test(a))return[];
  if(it.set==='ritter')return R0>2?[ARTM[R0],.7]:[];return[ARTC[it.set]||SETS[it.set].c,SETS[it.set].mat==='metal'?.6:.8];};
+G.artTint=it=>artTint(it,artGear(it));G.artGear=artGear;
 const artOf=it=>it.type==='gold'?'muenze':it.type==='weapon'?(it.name==='Rostiges Schwert'?'schwert_rost':ARTW[it.kind]):it.stack?(/^s_|^f_/.test(it.id)&&(STACK[it.id]||{}).type==='seed'?'saatbeutel':ARTID[it.id]||ICONS.artName((STACK[it.id]||{}).ic)):artGear(it);
 // Möbel: eigenes Bild je Stück (bei manchen je Ausführung, z. B. Farn oder Kaktus), eingefärbt nach Material
 G.furnArt=id=>{const d=(G.FDECO||{})[id];if(!d)return null;const i=(/_(\d+)$/.exec(id)||[])[1];return ICONS.duo('m_'+d.sh+'_'+i,d.c1,d.c2)||ICONS.duo('m_'+d.sh,d.c1,d.c2);};
