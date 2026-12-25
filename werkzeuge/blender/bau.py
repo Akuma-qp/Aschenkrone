@@ -2172,6 +2172,188 @@ def deckenbalken():
 T['deckenbalken'] = deckenbalken
 
 
+# ---------- Beute, Beet und Fallen ----------
+EIS = dict(ur=(.06, .44), vr=(.06, .44), stoff=METALL)
+
+
+def beutel():
+    """zugebundener Lederbeutel. 1 Leder, 2 Band und Siegel"""
+    t = Teil(); prof = [(.075, .335), (.055, .30), (.040, .265), (.060, .235), (.125, .19), (.165, .12), (.150, .045), (.10, 0), (0, 0)]
+    def f(u, v):
+        x = v * (len(prof) - 1); i = min(int(x), len(prof) - 2); k = x - i
+        r, y = [prof[i][j] * (1 - k) + prof[i + 1][j] * k for j in (0, 1)]
+        a = u * TAU; r *= 1 + (.16 if y > .2 else .045) * math.sin(a * 7 + y * 5) * min(1, y * 8)
+        return (math.sin(a) * r, y, math.cos(a) * r * .92)
+    t.fl(f, 28, 16, 'lehm', (0, 1), (0, .8), MATT, 1)
+    t.rohr([(math.sin(i * TAU / 10) * .048, .265, math.cos(i * TAU / 10) * .046) for i in range(11)], .012, n=5, platz=2, stoff=MATT)
+    t.rohr([(.02, .265, .045), (.045, .20, .115), (.05, .13, .165)], .008, n=4, platz=2, stoff=MATT)
+    t.rohr([(.05, .125, .160), (.052, .125, .178)], [.030, .028], n=9, platz=2, stoff=MATT)
+    return t
+
+
+def muenzen():
+    """kleiner Haufen Münzen"""
+    t = Teil(); r = np.random.default_rng(4)
+    for i in range(17):
+        a, d = r.uniform(0, TAU), .17 * math.sqrt(i / 17); y = .012 + max(0, .055 - d * .35) * r.uniform(.3, 1.2); k = r.uniform(-.35, .35, 2) * (d > .05)
+        n = Vector((k[0], 1, k[1])).normalized() * .007; p = Vector((math.cos(a) * d, y, math.sin(a) * d))
+        t.rohr([tuple(p - n), tuple(p + n)], .040, quad4=(1, 0), n=10, platz=1)
+    return t
+
+
+def beet():
+    """frisch gehacktes Beet mit drei Furchen, eine Kachel. 1 Erde"""
+    t = Teil(); r = np.random.default_rng(6); W = r.uniform(-1, 1, (15, 19))
+    def f(u, v):
+        i, j = min(14, int(round(v * 14))), min(18, int(round(u * 18))); rand = min(1, min(u, 1 - u, v, 1 - v) * 9)
+        return (-.49 + u * .98, -.03 + rand * (.055 + .035 * math.cos(v * 3 * TAU + PI) + .014 * W[i][j]), -.49 + v * .98)
+    t.fl(f, 18, 14, 'lehm', (0, 1), (0, 1), MATT, 1)
+    return t
+
+
+def moehre():
+    """Möhre im Boden: Laub und orangefarbener Kopf. 1 Laub, 2 Möhre"""
+    t = Teil(); r = np.random.default_rng(3)
+    t.dreh([(0, .055), (.022, .052), (.036, .030), (.034, -.03)], 'lehm', 9, stoff=MATT, platz=2)
+    for i in range(9 if FEIN else 5):
+        a = i * 2.4; h, w = r.uniform(.17, .27), r.uniform(.06, .13); P = [(0, .045, 0), (math.cos(a) * w * .4, .045 + h * .6, math.sin(a) * w * .4), (math.cos(a) * w, .045 + h, math.sin(a) * w)]
+        t.rohr(P, [.006, .005, .002], n=3, platz=1, stoff=MATT)
+        for k in range(5 if FEIN else 2):
+            q = .45 + .14 * k; c = np.array(P[1]) * (1 - q) + np.array(P[2]) * q; s = .030 * (1.2 - q * .5)
+            for m in (-1, 1):
+                b = a + m * 1.3; e = c + np.array([math.cos(b) * s, .012, math.sin(b) * s]); z = np.array([-math.sin(b), .4, math.cos(b)]) * .011
+                t.quad([tuple(c - z), tuple(e - z), tuple(e + z), tuple(c + z)], 'lehm', (.2, .3), (.2, .3), MATT, 1)
+    return t
+
+
+def lochplatte(n, r0, w):
+    """Steinplatte mit n x n Löchern, aus denen etwas kommt. 1 Stein"""
+    def bau():
+        t = Teil(); t.block((0, .012, 0), (w, .05, w), 'quader', 1, STEIN, k=1.6, fase=.02, sicht='xXYzZ')
+        for i in range(n):
+            for j in range(n):
+                q = w * .32; x, z = ((i / (n - 1) - .5) * 2 * q, (j / (n - 1) - .5) * 2 * q)
+                t.rohr([(x, .037, z), (x, .041, z)], [r0, r0 * .9], n=8, platz=0)
+        return t
+    return bau
+
+
+def stacheln():
+    """neun geschmiedete Spitzen, Höhe 1, zum Strecken. 1 Eisen"""
+    t = Teil(); r = np.random.default_rng(8)
+    for i in range(3):
+        for j in range(3):
+            x, z = (i - 1) * .27, (j - 1) * .27
+            t.rohr([(x, 0, z), (x, .62, z), (x + r.uniform(-.01, .01), r.uniform(.88, 1.), z)], [.036, .030, .002], n=6, platz=1)
+    return t
+
+
+def rost():
+    """rundes Eisengitter über einem Schacht. 1 Eisen"""
+    t = Teil()
+    t.rohr([(0, .006, 0), (0, .010, 0)], [.30, .29], n=16, platz=2)
+    t.rohr([(math.sin(i * TAU / 16) * .31, .022, math.cos(i * TAU / 16) * .31) for i in range(17)], .028, n=5, platz=1)
+    for i in range(-2, 3):
+        L = math.sqrt(.31 ** 2 - (i * .11) ** 2)
+        t.rohr([(i * .11, .028, -L), (i * .11, .028, L)], .014, n=5, platz=1); t.rohr([(-L, .020, i * .11), (L, .020, i * .11)], .010, n=4, platz=1)
+    return t
+
+
+def druckplatte():
+    """lose Steinplatte in einem Rahmen. 1 Platte, 2 Fuge"""
+    t = Teil(); t.quad([(-.36, .006, -.36), (-.36, .006, .36), (.36, .006, .36), (.36, .006, -.36)], 'lehm', (0, .5), (0, .5), MATT, 2)
+    t.block((0, .03, 0), (.62, .06, .62), 'quader', 1, STEIN, k=2., fase=.03, sicht='xXYzZ')
+    return t
+
+
+def bruchplatte():
+    """rissige Platte über einer Grube. 1 Platte, 2 Risse"""
+    t = Teil(); t.quad([(-.46, .004, -.46), (-.46, .004, .46), (.46, .004, .46), (.46, .004, -.46)], 'lehm', (0, .5), (0, .5), MATT, 2)
+    r = np.random.default_rng(12); K = [(-.45, -.45), (-.05, -.45), (.45, -.45), (.45, .02), (.45, .45), (.08, .45), (-.45, .45), (-.45, -.06)]; m = np.array([.04, -.05])
+    for i in range(8):
+        D = np.array([m, K[(i + 1) % 8], K[i]]); c = D.mean(0); D = c + (D - c) * .90; y = .018 + r.uniform(0, .014)
+        P = [(x, y, z) for x, z in D]; N = [(x, -.01, z) for x, z in c + (D - c) * 1.03]
+        t.add(P + N, uvc('quader', [p[0] * .5 + .5 for p in P + N], [p[2] * .5 + .5 for p in P + N]), [(0, 1, 2), (0, 3, 4), (0, 4, 1), (1, 4, 5), (1, 5, 2), (2, 5, 3), (2, 3, 0)], STEIN, 1)
+    return t
+
+
+def pendelklinge():
+    """Axtklinge am Balken, Aufhängung im Ursprung, hängt 2.3 nach unten, schwingt in x. 1 Stange, 2 Klinge"""
+    t = Teil(); t.balken((0, 0, 0), (0, -1.75, 0), .07, .07, 1, up=(1, 0, 0), krumm=0)
+    for y in (-1.70, -1.45):
+        t.block((0, y, 0), (.11, .05, .11), 'misc', 2, METALL, k=.3, fase=.01)
+    def f(q):
+        def g(u, v):
+            a = (u - .5) * 2.1; r = .16 + v * .42 * (1 - .25 * abs(u - .5) * 2); d = .030 * (1 - v) ** .8
+            return (math.sin(a) * r * (1 if q > 0 else 1), -1.62 - math.cos(a) * r, q * d)
+        return g
+    t.fl(f(1), 16, 5, 'misc', platz=2, **EIS)
+    h = f(-1); t.fl(lambda u, v: h(1 - u, v), 16, 5, 'misc', platz=2, **EIS)
+    return t
+
+
+def fangeisen(zu):
+    """Bärenfalle offen oder zugeschnappt. 1 Eisen"""
+    def bau():
+        t = Teil(); R = .34
+        t.rohr([(-R - .16, .02, 0), (R + .16, .02, 0)], .022, n=5, platz=1); t.rohr([(0, .025, 0), (0, .035, 0)], [.11, .10], n=10, platz=1)
+        for q in (-1, 1):
+            w = 1.25 if zu else .10; B_ = lambda a: (math.cos(a) * R, .03 + math.sin(a) * R * math.sin(w), q * (.02 + math.sin(a) * R * math.cos(w)))
+            t.rohr([B_(PI * i / 12) for i in range(13)], .017, n=5, platz=1)
+            for i in range(1, 10):
+                p = np.array(B_(PI * i / 10)); d = np.array([0, .01, -q * .085]) if zu else np.array([0, .095, -q * .02])
+                t.rohr([tuple(p), tuple(p + d)], [.017, .002], n=4, platz=1)
+        for q in (-1, 1):
+            t.rohr([(q * .50 + .035 * math.sin(i * TAU / 8), .025, .06 * math.cos(i * TAU / 8)) for i in range(9)], .012, n=4, platz=1)
+        return t
+    return bau
+
+
+def pfeil():
+    """Pfeil, Mitte im Ursprung, Spitze nach +z, 0.62 lang. 1 Schaft, 2 Spitze, 3 Federn"""
+    t = Teil(); t.balken((0, 0, -.30), (0, 0, .24), .016, .016, 1, krumm=0)
+    t.rohr([(0, 0, .235), (0, 0, .25), (0, 0, .33)], [.010, .026, .001], n=4, platz=2)
+    for i in range(3):
+        a = i * TAU / 3; c, s = math.cos(a), math.sin(a)
+        for P in ([(c * .006, s * .006, -.28), (c * .045, s * .045, -.30), (c * .040, s * .040, -.19), (c * .006, s * .006, -.14)],):
+            t.quad(P, 'lehm', (.1, .3), (.1, .3), MATT, 3); t.quad(P[::-1], 'lehm', (.1, .3), (.1, .3), MATT, 3)
+    return t
+
+
+def dornen():
+    """Dornengestrüpp über zwei mal zwei Kacheln. 1 Ranke, 2 Dorn"""
+    t = Teil(); r = np.random.default_rng(21)
+    for i in range(15 if FEIN else 8):
+        a, d = r.uniform(0, TAU), .85 * math.sqrt(r.random()); x, z = math.cos(a) * d, math.sin(a) * d; b, L, h = r.uniform(0, TAU), r.uniform(.45, .85), r.uniform(.14, .42)
+        P = [(x + math.cos(b + .5 * q) * L * (q - .5), h * math.sin(PI * q) + .01, z + math.sin(b + .5 * q) * L * (q - .5)) for q in np.linspace(0, 1, 8)]
+        t.rohr(P, .022, n=5, platz=1, stoff=HOLZ)
+        for p in P[1:-1]:
+            for _ in range(2 if FEIN else 1):
+                e = r.uniform(-1, 1, 3) * .085; e[1] = abs(e[1]) + .02
+                t.rohr([p, tuple(np.array(p) + e)], [.013, .001], n=3, platz=2, stoff=HOLZ)
+    return t
+
+
+def steinbrocken():
+    """einzelner Felsbrocken, Halbmesser etwa 0.3, Mitte im Ursprung. 1 Stein"""
+    t = Teil(); r = np.random.default_rng(5); E = [Vector(v).normalized() for v in r.normal(size=(16, 3))]; D = r.uniform(.21, .30, 16)
+    def f(u, v):
+        n = Vector((math.sin(PI * v) * math.sin(u * TAU), math.cos(PI * v), math.sin(PI * v) * math.cos(u * TAU)))
+        return tuple(n * min([d / max(.05, n.dot(e)) for e, d in zip(E, D) if n.dot(e) > .05] + [.34]))
+    t.fl(f, 24, 14, 'bruch', (.1, .5), (.1, .4), STEIN, 1)
+    return t
+
+
+def schwimmer():
+    """Angelschwimmer. 1 rot, 2 hell"""
+    t = Teil(); t.dreh([(0, .13), (.012, .13), (.012, .07), (.045, .045), (.055, .01)], 'lehm', 10, stoff=GLASUR, platz=1); t.dreh([(.055, .01), (.040, -.03), (0, -.06)], 'lehm', 10, stoff=GLASUR, platz=2)
+    return t
+
+
+T.update(dornen=dornen, steinbrocken=steinbrocken, schwimmer=schwimmer)
+T.update(beutel=beutel, muenzen=muenzen, beet=beet, moehre=moehre, stachelplatte=lochplatte(3, .05, .88), stacheln=stacheln, rost=rost, druckplatte=druckplatte, bruchplatte=bruchplatte, pendelklinge=pendelklinge, falle_auf=fangeisen(0), falle_zu=fangeisen(1), pfeil=pfeil)
+
+
 def tuerrahmen():
     """offener Türrahmen, 1 breit, Mitte im Ursprung, Durchgang in z. 1 Holz, 2 Schwelle"""
     t = Teil()
