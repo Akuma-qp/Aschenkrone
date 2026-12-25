@@ -2163,6 +2163,15 @@ def eckholz():
     return t
 
 
+def deckenbalken():
+    """Balken unter der Zimmerdecke, eine Kachel lang in z, Mitte im Ursprung"""
+    t = Teil(); t.balken((0, 0, -.5), (0, 0, .5), .17, .21, 1, enden=False, krumm=0)
+    return t
+
+
+T['deckenbalken'] = deckenbalken
+
+
 def tuerrahmen():
     """offener Türrahmen, 1 breit, Mitte im Ursprung, Durchgang in z. 1 Holz, 2 Schwelle"""
     t = Teil()
