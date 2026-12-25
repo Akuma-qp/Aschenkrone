@@ -10,11 +10,11 @@ const VSM=PRE+'uniform mat4 uVP;uniform vec3 uTi[10];uniform vec4 uShl;varying v
  'void main(){float rg=floor(aP.w*32767.0+0.5);vec3 p=bp(vec4(aP.xyz*uSc,1.0)),n=normalize(bp(vec4(aN.xyz,0.0)));vec3 t=bp(vec4(aT.xyz,0.0));'+
  // Fell: Schalen wachsen entlang der Kämmrichtung (aT), Länge je Punkt in aN.w
  ' vF=smoothstep(0.02,0.14,aN.w);if(uShl.y>0.0){float s=uShl.x;p+=(n*(1.0-0.35*s)+t*(0.25+0.9*s))*s*aN.w*uShl.y;}'+
- ' vec4 w=uM*vec4(p,1.0);vW=w.xyz;vN=mat3(uM[0].xyz,uM[1].xyz,uM[2].xyz)*n;vLN=mat3(uM[0].xyz,uM[1].xyz,uM[2].xyz)*t;vL=vec3(aU,aT.w);vM=rg<5.5?rg:rg<7.5?3.0:rg<8.5||rg>15.5?4.0:5.0;vC=rg>15.5?mix(uTi[4],uTi[8],(rg-16.0)*0.01):uTi[int(rg)];vS=uSVP*w;gl_Position=uVP*w;}';
+ ' vec4 w=uM*vec4(p,1.0);vW=w.xyz;vN=mat3(uM[0].xyz,uM[1].xyz,uM[2].xyz)*n;vLN=mat3(uM[0].xyz,uM[1].xyz,uM[2].xyz)*t;vL=vec3(aU,aT.w);vM=rg<5.5?rg:rg<7.5?3.0:rg<8.5||rg>15.5?4.0:5.0;vC=rg>15.5?mix(uTi[4],uTi[8],(rg-16.0)*0.01):uTi[int(rg)];if((vM==4.0)&&aU.x>0.875&&aU.y<0.25)vC=mix(vC,uTi[0]*1.17,min(1.0,vF*1.08));vS=uSVP*w;gl_Position=uVP*w;}';
 const VSS=PRE+'void main(){gl_Position=uSVP*(uM*vec4(bp(vec4(aP.xyz*uSc,1.0)),1.0));}';
 const MAIN='varying float vF;uniform sampler2D uMF;uniform sampler2D uMN;uniform vec4 uShl;uniform vec4 uGh;uniform sampler2D uGe;uniform vec4 uGa;uniform vec4 uGl;uniform vec4 uGm;uniform vec3 uGp;uniform vec4 uGb;uniform vec4 uGs;void main(){vec3 V=normalize(uCam-vW),gem=vec3(0.0);float m=7.0,a=1.0,wrap=0.1,gs=0.03,gx=14.0,rg=floor(vM+0.5);vec3 col,alb=vC;float d=distance(vW,uCam);float sh=uSOn>0.5?shadow():1.0;'+
  'vec3 tx=texture2D(uMF,vL.xy).rgb,nt=texture2D(uMN,vL.xy).rgb;vec3 n=normalize(vN);if(!gl_FrontFacing&&rg>3.5&&rg<4.5)n=-n;{'+
- 'bool hair=rg>3.5&&rg<4.5;if(hair&&nt.b<mix(0.42,0.26,clamp(d*0.08,0.0,1.0))+0.10*hs(gl_FragCoord.xy)+vF*0.8)discard;'+
+ 'bool hair=rg>3.5&&rg<4.5;if(hair&&((vL.x>0.875&&vL.y<0.25&&vF>0.90)||nt.b<mix(0.42,0.26,clamp(d*0.08,0.0,1.0))+0.10*hs(gl_FragCoord.xy)+vF*(vL.x>0.875&&vL.y<0.25?0.38:0.8)))discard;'+
  'vec3 l=tx*tx*vC*vC;float occ=1.0;'+
  'if(rg>4.5){float q=distance(vL.xy,vec2(0.8125,0.0625)),g=dot(tx,vec3(0.34));if(q<0.0235)l=g<0.85?g*g*vC*vC*3.4:tx*tx;else if(q<0.09)l=tx*tx;}'+
  'if(uShl.y>0.0){'+   // Fell-Schalen: feine Haare als Muster, unten dunkler
