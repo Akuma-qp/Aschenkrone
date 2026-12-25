@@ -218,7 +218,7 @@ function getChunk(cx,cy){const k=cx+','+cy;let c=chunks.get(k);if(c){chunks.dele
 
 // ---------- Figuren ----------
 // Neue Schnitte und Längen auf die Formen abbilden, die 2D und die einfache 3D-Figur zeichnen können
-G.haarForm=(s,l,d2)=>{const k=l==='kurz',g=l==='lang';if(s==='wild')s='messy';if(s==='long')return k?'shoulder':s;if(s==='shoulder')return g?'long':k?'bob':s;if(s==='bob')return g?'shoulder':s;if(s==='curtain')return d2?'curtain':g?'bob':'side';if(d2&&(s==='edgar'||s==='mullet'||s==='afro'||s==='bangs'||s==='hime'))return s;
+G.haarForm=(s,l,d2)=>{const k=l==='kurz',g=l==='lang';if(s==='wild')s='messy';if(s==='wolfwild')s='wolf';if(s==='lockmullet')s='mullet';if(s==='long')return k?'shoulder':s;if(s==='shoulder')return g?'long':k?'bob':s;if(s==='bob')return g?'shoulder':s;if(s==='curtain')return d2?'curtain':g?'bob':'side';if(d2&&(s==='edgar'||s==='mullet'||s==='afro'||s==='bangs'||s==='hime'))return s;
  return{edgar:'pixie',crop:'pixie',fade:'short',quiff:'undercut',slick:g?'shoulder':'side',mullet:'shoulder',wolf:d2?'messy':'shoulder',afro:'curly',dreads:k?'shoulder':'wavy',rasta:k?'shoulder':'long',bangs:k?'shoulder':'long',hime:'long',halfup:k?'shoulder':'long'}[s]||s;};
 // Haarfarbe für 2D: mit gefärbten Strähnen (o.hairP, o.hair2) ein Farbverlauf in Figurkoordinaten. d hellt auf oder dunkelt ab
 function haarFarbe2(o,hy,d){const a=d?shade(o.hair,d):o.hair,m=o.hairP;if(!m||!o.hair2)return a;const b=d?shade(o.hair2,d):o.hair2,back=o.fy<-.5,quer=(L)=>{const g=ctx.createLinearGradient(-8,0,8,0);let v=0;for(const [x,z] of L){const e=(x+8)/16;g.addColorStop(v,z?b:a);g.addColorStop(e,z?b:a);v=e;}return g;},
