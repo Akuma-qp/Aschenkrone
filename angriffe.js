@@ -108,6 +108,7 @@ G.hazFx=h=>{FX.length=0;const t=G.time,al=h.live===2?Math.max(0,1-h.lt/h.af):1,c
  else if(h.vis==='flames'&&h.live>0){const n=Math.min(34,Math.max(3,Math.round(h.len/15)));for(let i=0;i<n;i++){const u=(i+.5)/n*h.len,v=(H(i,7)-.5)*h.w*.8,f=.65+.35*Math.sin(t*9+i*2.1),q=(t*1.5+H(i,9))%1;const x=h.x+ca*u-sa*v,y=h.y+sa*u+ca*v;fp('b',x,y,9,17*f*al+3,FIRE(.5),.85*al);fp('b',x+Math.sin(t*5+i)*3,y,14+q*34,14*(1-q*.7)*al+1,FIRE(.25+q*.6),.8*(1-q)*al);}}
  else if(h.vis==='roots'&&h.live>0){const up=h.live===2?(h.lt<.07?h.lt/.07:1-Math.max(0,(h.lt-.3)/(h.af-.3))):1;for(let i=0;i<6;i++){const a=i*1.05+h.seed,d=i?h.r*(.3+H(i,3)*.35):0;fp('s',h.x+Math.cos(a)*d,h.y+Math.sin(a)*d,(i?34:52)*(.75+H(i,4)*.5)*up,i?6:9,i?Math.cos(a)*.35:0,i?Math.sin(a)*.35:0,i%2?[.2,.15,.09]:[.27,.2,.11]);}}
  else if(h.vis==='sand'&&h.live===1){const n=Math.max(4,Math.round(h.len/15)),e=Math.min(1,h.lt*5)*Math.min(1,(h.life-h.lt)*4),dx=Math.cos(h.dir),dy=Math.sin(h.dir);for(let i=0;i<n;i++){const u=(i+.5)/n*h.len,b=Math.sin(t*7+i*1.7)*4,x=h.x+ca*u,y=h.y+sa*u;fp('b',x-dx*20,y-dy*20,10,26*e,[.62,.47,.27],.6);fp('b',x,y,14+b,30*e,[.78,.6,.35],.95);fp('b',x+dx*12,y+dy*12,34+b,21*e,[.97,.83,.56],.9);}}
+ else if(h.vis==='lava'){if(h.live===0){const q=1-h.t/h.max;for(let i=0;i<5;i++){const a=i*1.26+t*3,d=h.r*.5*(1-q*.6);fp('b',h.x+Math.cos(a)*d,h.y+Math.sin(a)*d,3+((t*2+i*.3)%1)*16,5+q*7,FIRE(.6),.25+.5*q);}}else{const q=h.lt/h.af,hoch=Math.sin(Math.min(1,q*1.15)*Math.PI);for(let i=0;i<16;i++){const u=i/15,a=i*2.4+h.seed,d=h.r*(.12+.38*u*H(i,3));fp('b',h.x+Math.cos(a)*d,h.y+Math.sin(a)*d,6+u*135*hoch,(26-15*u)*(1-q*.35),FIRE(u*.75),.95*al);}}}
  else if(h.vis==='sun'){const e=h.live===0?.25+.3*eIn(1-h.t/h.max):al;fp('c',h.x,h.y,420,h.r*(h.live===0?.35:.8),[1.7,1.25,.5],.28*e);fp('c',h.x,h.y,420,h.r*(h.live===0?.12:.34),[2,1.8,1.2],.75*e);}
  else if(h.vis==='scythe'&&h.live===1)fp('w',h.x,h.y,24,h.lt*17,1.25);
  else if(h.vis==='blade'&&h.live>0){fp('k',h.x,h.y,h.a,h.len,7,6,[.55,1.6,1.7],.5*al);fp('k',h.x,h.y,h.a,h.len,15,2,[1.2,2,2],.75*al);}
@@ -118,7 +119,7 @@ G.hazFx=h=>{FX.length=0;const t=G.time,al=h.live===2?Math.max(0,1-h.lt/h.af):1,c
 
 // ===================== 3) Eigene Fähigkeiten =====================
 const face=(m,a)=>{m.fx=Math.cos(a);m.fy=Math.sin(a);},toP=m=>Math.atan2(G.P.y-m.y,G.P.x-m.x),distP=m=>Math.hypot(G.P.x-m.x,G.P.y-m.y);
-const free=(m,x,y)=>G.canMove(x,y,m.cr)&&(m.room||m.sahWave||!BX.monBlocked(x,y))&&(m.boss!=='dragon'||Math.hypot(x-m.home.x,y-m.home.y)<TILE*7.4);
+const free=(m,x,y)=>G.canMove(x,y,m.cr)&&(m.room||m.sahWave||!BX.monBlocked(x,y))&&(m.boss!=='dragon'||m.room||Math.hypot(x-m.home.x,y-m.home.y)<TILE*7.4);
 // weitester freier Punkt auf einer Strecke
 function reach(m,a,L,fly){let bx=m.x,by=m.y;for(let d=12;d<=L;d+=12){const x=m.x+Math.cos(a)*d,y=m.y+Math.sin(a)*d;if(free(m,x,y)){bx=x;by=y;}else if(!fly)break;}return[bx,by];}
 function move(m,x,y,dur,jump){m.sg.mv={x0:m.x,y0:m.y,x,y,t:0,d:dur,j:jump||0};}

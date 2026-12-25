@@ -285,14 +285,14 @@ M.tier=function(tn,m,W,col,k){if(!M.on||!api.q()||!M.want(tn))return false;const
 // Körper und Flügel haben eigene Knochenlisten (je Aufruf passen 19), beide aus drache.bin. k = Größe. Haltungen aus angriffe.js (m.act, m.arm) werden mitbenutzt.
 M.dragon=function(m,W,col,k){if(!M.on||!api.q()||!M.want('drache'))return false;const h=DATA.drache.h,J=h.j,Q=h.w,t=G.time,mv_=m.mvg!=null?cl(m.mvg,0,1):m.moving?1:0,ph=(m.anim||0)*(m.boss?4.2:7),sd=(m.x0||(m.x0=Math.random()*9)),air=ss(.02,.35,m.jump||0);
  const dt=cl(t-(m._dt||t),0,.1);m._dt=t;const ak=m.act?m.act.k:m.wind>0||m.swing>0?m._bk||'bite':'',wu0=m.arm?m.arm.w:m.wind>0?1-m.wind/(m.windMax||.4):0,st0=m.arm?(m.arm.s>0?1:0):m.swing>0?1:0;
- const Z=m._dz||(m._dz={wu:0,hit:0,jaw:0,sp:0,cl:0,ag:0,fr:0,tq:0});const go=(n,v,r)=>{Z[n]+=(v-Z[n])*(1-Math.exp(-dt*r));return Z[n];};
+ const Z=m._dz||(m._dz={wu:0,hit:0,jaw:0,sp:0,cl:0,ag:0,fr:0,tq:0,sl:m.schlaf?1:0});const go=(n,v,r)=>{Z[n]+=(v-Z[n])*(1-Math.exp(-dt*r));return Z[n];};
  const fire=ak==='breath'||ak==='cast'||ak==='shot',claw=ak==='clawL'?1:ak==='clawR'?-1:0,wu=go('wu',wu0,12),hit=go('hit',st0,24),fr=fire&&(st0||m.act&&m.act.t>m.act.w)?1:0;
- const jaw=go('jaw',fr?.46:ak==='howl'||ak==='wings'?.5:wu0>.2?.42:st0?.12:.05+.03*Math.sin(t*1.3+sd),14),sp=go('sp',Math.max(air,ak==='wings'||ak==='howl'?1:ak==='stomp'||ak==='rear'?.7:wu0*.35),7),cw=go('cl',claw*(wu0+st0),16),ag=go('ag',m.aggro?1:0,3);
+ const jaw=go('jaw',fr?.46:ak==='howl'||ak==='wings'?.5:wu0>.2?.42:st0?.12:.05+.03*Math.sin(t*1.3+sd),14),sp=go('sp',Math.max(air,ak==='wings'||ak==='howl'?1:ak==='stomp'||ak==='rear'?.7:wu0*.35),7),cw=go('cl',claw*(wu0+st0),16),ag=go('ag',m.aggro?1:0,3),sl=go('sl',m.schlaf?1:0,1.5);/* sl: schläft, Leib und Kopf liegen flach */
  const br=Math.sin(t*1.35+sd),O=new Float32Array(228),s=Math.sin(ph),bob=mv_*Math.sin(ph*2)*.018;
- const bd=bone(null,mm(Ry(mv_*s*.04),mm(Rx(-air*.18-wu*.05+hit*.05),Rz(mv_*s*.025))),J.body);bd.t[1]+=bob+br*.006-wu*.05;
+ const bd=bone(null,mm(Ry(mv_*s*.04),mm(Rx(-air*.18-wu*.05+hit*.05),Rz(mv_*s*.025))),J.body);bd.t[1]+=bob+br*(.006+.02*sl)-wu*.05-sl*.62;
  const hp=bone(bd,mm(bd.R,mm(Ry(-mv_*s*.09),Rz(-mv_*s*.03))),J.hips),lk=(1-mv_)*Math.sin(t*.42+sd)*.30*(1-ag*.7),bk=wu*(1-Math.abs(cw)*.6);
  // Hals: beim Ausholen zurück in ein enges S, beim Zubeißen und Feuerspeien nach vorn und unten; im Kampf etwas gesenkt
- const lo=ag*.16+.42*go('fr',fr,9)+hit*.42*(fire?0:1)+air*.15,n1=bone(bd,mm(bd.R,mm(Ry(lk*.4+mv_*s*.03),Rx(lo*.9-bk*.38+br*.010))),J.n1),n2=bone(n1,mm(n1.R,mm(Ry(lk*.5),Rx(lo*.9-bk*.10+br*.012))),J.n2),n3=bone(n2,mm(n2.R,mm(Ry(lk*.5),Rx(lo*.25+bk*.30))),J.n3),hd=bone(n3,mm(n3.R,mm(Ry(lk*.4),Rx(-lo*1.35+bk*.22-jaw*.16+br*.012))),J.head),jw=bone(hd,mm(hd.R,Rx(jaw)),J.jaw);
+ const lo=ag*.16+.42*go('fr',fr,9)+hit*.42*(fire?0:1)+air*.15+sl*.62,n1=bone(bd,mm(bd.R,mm(Ry(lk*.4+mv_*s*.03),Rx(lo*.9-bk*.38+br*.010))),J.n1),n2=bone(n1,mm(n1.R,mm(Ry(lk*.5),Rx(lo*.9-bk*.10+br*.012))),J.n2),n3=bone(n2,mm(n2.R,mm(Ry(lk*.5),Rx(lo*.25+bk*.30))),J.n3),hd=bone(n3,mm(n3.R,mm(Ry(lk*.4),Rx(-lo*1.35+bk*.22-jaw*.16+br*.012))),J.head),jw=bone(hd,mm(hd.R,Rx(jaw)),J.jaw);
  // Schwanzhieb (Haltung spin): beim Ausholen zur einen Seite eingerollt, beim Schlag peitscht er nach
  const spn=ak==='spin',tq=go('tq',spn?(m.act&&m.act.t>m.act.w?-.62:.42*wu0):0,spn&&m.act&&m.act.t>m.act.w?26:9),ts=t*(mv_>.3?2.6:.9)+sd,tw=i=>Math.sin(ts-i*.75)*(.10+.05*i)*(1+ag*.35),tu=air*.12;let p=hp;const tl=['t1','t2','t3','t4'].map((n,i)=>p=bone(p,mm(p.R,mm(Ry(tw(i)*(1-Math.min(1,Math.abs(tq)*1.4))+tq*(1+i*.18)),Rx((i?.035:-.02)*Math.sin(ts*.6-i)+(i>1?-1:1)*.04*ag+tu*(i<2?1:-.6)))),J[n]));
  [bd,hp,n1,n2,n3,hd,jw,...tl].forEach((b,i)=>put(O,i,b));const mx=(a,q)=>[a[0]*q,a[1],a[2]];
@@ -303,7 +303,7 @@ M.dragon=function(m,W,col,k){if(!M.on||!api.q()||!M.want('drache'))return false;
  const F=new Float32Array(228),fl=air>.05||ak==='wings'?Math.sin(t*(m.boss?7:12)+sd)*(.30+.25*sp)*sp:Math.sin(t*1.35+sd)*.02+mv_*s*.03,FD=[[.48,.40,-.78],[.04,.26,.96],[.10,-.10,-.99],[.12,-.30,-.95],[.10,-.55,-.84],[.03,-.80,-.60]];put(F,0,bd);
  for(const q of [1,-1]){const o=q>0?1:7,f=sp,mr=v=>[v[0]*q,v[1],v[2]],dr=(a,b,i,e,c)=>{const r=nrm(sub(b,a)),v=nrm(lp3(FD[i],r,ss(0,1,f*1.15-c)));return mm(mm(bd.R,Rz(q*e*fl)),align(nrm(mr(r)),nrm(mr(v))));};
   const ua=bone(bd,dr(Q.s,Q.e,0,1,0),mr(Q.s)),fa=bone(ua,dr(Q.e,Q.h,1,1.25,.05),mr(Q.e));put(F,o,ua);put(F,o+1,fa);for(let i=0;i<4;i++)put(F,o+2+i,bone(fa,dr(Q.h,Q.f[i],2+i,.8-i*.1,.1),mr(Q.h)));}
- const T=new Float32Array(30).fill(1),b0=[.76,.155,.135],tn=col.map((v,i)=>cl(.12+.88*v/b0[i],.35,2.6));T.set(tn,9);T.set(tn.map(v=>.35+v*.65),6);T.set([1.25,1.15,1],15);const r=h.r,W2=W.slice?W.slice():W;for(let i=0;i<12;i++)W2[i]=W[i]*k;
+ const T=new Float32Array(30).fill(1),b0=[.76,.155,.135],tn=col.map((v,i)=>cl(.12+.88*v/b0[i],.35,2.6));T.set(tn,9);T.set(tn.map(v=>.35+v*.65),6);T.set([1.25,1.15,1].map(v=>v*(1-sl*.93)),15);const r=h.r,W2=W.slice?W.slice():W;for(let i=0;i<12;i++)W2[i]=W[i]*k;
  if(J.maul){const q=lp3(at(hd,J.maul),at(jw,J.maul),.32),w=i=>W2[i]*q[0]+W2[4+i]*q[1]+W2[8+i]*q[2]+W2[12+i],T_=api.TILE||32,g=w(1)-(W[13]||0);m.maul=[w(0)*T_,w(2)*T_,Math.max(6,g*T_),t];}
  const e={n:'drache',M:W2,T,fl:m.hitT>0?1:0};queue.push(Object.assign({B:O,gl:1.4,rg:[[0,r.auger[0]+r.auger[1]]]},e),Object.assign({B:F,gl:2,rg:[[r.fluegelarm[0],r.haut[0]+r.haut[1]-r.fluegelarm[0]]]},e));return true;};
 // ---------- Spinne, Skorpion, Echsen, Schlange ----------
