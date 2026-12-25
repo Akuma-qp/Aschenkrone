@@ -338,25 +338,60 @@ def _():
     def rund(h):return azv([0,50,72,95,130,180],[h,h+.001,h+.004,h+.010,h+.016,h+.018])
     kappe(seiten(.12,1.,z0=.785,z1=.872));f=lambda q,P:tang(U(q-np.array([0,.030,.925]))+np.array([0,0,-.7]),q)
     haar(RT(520,TC[:,2]>.862),.22,f,[(rund(.878),None),(rund(.862),None),(rund(.846),None)],.021,7,vol=.008,lift=.05,eng=.0,body=0,grav=.55,gesicht=False,karte=dict(tilt=.08,taper=.92,sp=(0,1,2)))
+# ---- Locken von Hand: Verlauf von einem Foto abgezeichnet, je Locke mehrere Karten, die zur Spitze zusammenlaufen
+HZ=[.50,.54,.58,.62,.66,.69,.72,.75,.78,.81,.84,.87,.90,.93,.96]
+HF=[-.183,-.160,-.142,-.118,-.085,-.085,-.105,-.150,-.158,-.160,-.163,-.160,-.146,-.115,-.075] # vorderste Stelle je Höhe
+HB=[.30,.29,.26,.23,.17,.075,.062,.066,.076,.081,.078,.072,.061,.040,.010]                      # halbe Breite je Höhe
+def vorn3(x,z,off):
+    """Ort auf Kopf oder Brust zu einem Punkt der Ansicht von vorn"""
+    f,b=np.interp(z,HZ,HF),np.interp(z,HZ,HB)+off;yc=np.interp(z,[.66,.74],[0.,-.055]);y=yc-(yc-f+off)*np.sqrt(max(0,1-min(1,abs(x)/b)**2));return[x,min(y,-.072-off*.4) if z<.72 else y,z]
+def seite3(y,z,off,s):
+    """dasselbe für die Ansicht von der Seite"""
+    b=(np.interp(z,HZ,HB) if z>.735 else np.interp(z,[.62,.70,.735],[.085,.055,.060]))+off;f=np.interp(z,HZ,HF) if z>.735 else -.10;h=np.interp(z,[.66,.72,.78,.84,.90,.95],[.045,.02,.022,.045,.030,-.01]);m=(f+h)/2;t=(y-m)/((h-f)/2+off);return[s*b*np.sqrt(max(.02,1-min(1,abs(t))**2)),y,z]
+def locke(pts,n=12,wd=.0165,hb=.012,dick=.007,seg=9,spitz=.16,welle=0.,wl=.07,lay=(.45,1.),sp=(0,1,2,3),kurz=.84,nd=.006,frei=False,ab=.45):
+    c,l=pfad(pts,seg*3+1);t0=np.linspace(0,1,len(c))
+    for _ in range(3):
+        _,i=bt.query(c,k=4);nb=U(SN[i].mean(1));h=((c-SP[i].mean(1))*nb).sum(1);c=c+nb*(np.clip(nd-h,0,.04)*(c[:,2]<.735))[:,None]
+        if not frei:v=c-C;r=np.linalg.norm(v,axis=1);mn=rad(c)+nd*.8*np.minimum(1,.1+t0*5);m=(r<mn)&(c[:,2]>.735);c=np.where(m[:,None],C+v/r[:,None]*mn[:,None],c)
+        c[1:-1]=c[1:-1]*.5+(c[:-2]+c[2:])*.25
+    tg=U(np.gradient(c,axis=0));k=SS(.76,.68,c[:,2])[:,None];o=U(c-C)*(1-k)+U((c-[0,.0,0])*[1,1,0])*k;o=U(o-tg*(o*tg).sum(1)[:,None]);sd=np.cross(tg,o);prof=np.interp(t0,[0,.2,ab,1],[.45,1.05,1.05,spitz]);ph=rng.random()*6.28
+    if welle:w=np.sin(t0*l/wl*6.283+ph)*np.minimum(1,t0*3);c=c+sd*(w*welle)[:,None]+o*((1+np.cos(t0*l/wl*6.283+ph))*welle*.5*np.minimum(1,t0*3))[:,None]
+    u=np.linspace(-1,1,n)[rng.permutation(n)]+rng.normal(0,.12,n);v=rng.random(n);Q=c[None]+sd[None]*(u[:,None]*prof[None]*hb)[...,None]+o[None]*(v[:,None]*(prof*np.minimum(1,t0*5))[None]*dick)[...,None]
+    e=rng.uniform(kurz,1.,n)*(1-.10*np.abs(u));e[0]=1;a=rng.random(n)*.05;t=a[:,None]+(e-a)[:,None]*np.linspace(0,1,seg+1)[None];Q=np.stack([np.stack([np.interp(t[i],t0,Q[i,:,j]) for j in range(3)],-1) for i in range(n)])
+    karten(Q,wd,lay[0]+(lay[1]-lay[0])*v,nach=Q-np.stack([np.stack([np.interp(t[i],t0,o[:,j]) for j in range(3)],-1) for i in range(n)])*.05,sp=sp,taper=.40,tilt=.22,ton=.30,ao=(.46,1.),ans=.6)
+def vonvorn(L,wackel=.0035,beide=True,**kw):
+    for g in L:
+        off,n,hb,pts=g[:4];kk=dict(kw,**(g[4] if len(g)>4 else {}))
+        for x_ in((-1,1) if beide else (1,)):locke([vorn3(x_*(x+rng.normal(0,wackel*min(1,i*.6))),z+rng.normal(0,wackel*min(1,i*.6)),off*min(1,.12+i*.6)) for i,(x,z) in enumerate(pts)],n,hb=hb,**kk)
+def vonseite(L,wackel=.0035,**kw):
+    for g in L:
+        off,n,hb,pts=g[:4];kk=dict(kw,**(g[4] if len(g)>4 else {}))
+        for x_ in(-1,1):locke([seite3(y+rng.normal(0,wackel*min(1,i*.6)),z+rng.normal(0,wackel*min(1,i*.6)),off*min(1,.12+i*.6),x_) for i,(y,z) in enumerate(pts)],n,hb=hb,**kk)
 def nackenspitz(P,b=.05):return np.abs(P[:,0])<b
-def mullet(LO,K,locke=0.):
+def mullet(LO,K,locke_=0.):
     # Mullet: Schläfen ausrasiert, oben strubbelig und nach vorn, dichter Nacken bis zum Kragen
     def dicht(a,e):p=C+dirs(a,e)*.105;v=.92*np.clip((p[...,2]-.805)/.085,0,1)**.8;h=SS(84,122,a);return np.clip(.05+.95*np.maximum(v,h),0,1)
-    kappe(dicht,glanz=.6 if locke else .97);ph=rng.random(4)*6
+    kappe(dicht,glanz=.6 if locke_ else .97);ph=rng.random(4)*6
     def oben(q,P):x=P*62;return U(wirbel((0,.040,.92),vor=.95)(q,P)+np.stack([np.sin(x[:,1]+ph[0])*.55,np.zeros(len(q)),.10+.28*np.sin(x[:,0]+x[:,1]*.7+ph[1])],-1))
     vorn=lambda q,P:U(np.stack([q[:,0]*2.5+.34*np.sin(P[:,0]*90+ph[2]),np.full(len(q),-1.),.10+.22*np.sin(P[:,0]*140+P[:,1]*90)-24.*np.maximum(0,-.118-q[:,1])],-1))
     def nack(q,P):return tang(np.stack([-q[:,0]*(.2+1.2*SS(.78,.72,q[:,2])),.30-.85*SS(.80,.73,q[:,2]),np.full(len(q),-1.)],-1),q)
-    W=dict(welle=locke,wl=.040) if locke else dict(welle=.0030,wl=.036);WN=W if locke else dict(welle=.0035,wl=.060);K=dict(K,ton=.28)
+    W=dict(welle=locke_,wl=.040) if locke_ else dict(welle=.0030,wl=.036);WN=W if locke_ else dict(welle=.0035,wl=.060);K=dict(K,ton=.28)
     def f(v):
         x,zn,ln,aus=v;w=lambda P:np.interp(P[:,2],[.84,.87,.92],[.028,.048,.062])*x*rng.uniform(.80,1.15,len(P))
         haar(RT(290,(TC[:,2]>.872)&(TC[:,1]<.055)),.13,oben,[(None,w)]*3,.0185,8,(.2,1),vol=.021,lift=.27,body=0,grav=.18,eng=.8,karte=dict(K,taper=.40,tilt=.34),buend=(70,.75,.15),spitze=dict(aus=.008,ab=.4,innen=.3),**W)
         haar(samp(ON&(np.abs(TC[:,0])<.066)&(TC[:,1]<-.050)&(TC[:,2]>.862),125),.12,vorn,[(None,lambda P:.060*x*rng.uniform(.72,1.15,len(P)))]*3,.0165,8,(.4,1),vol=.020,lift=.26,body=0,grav=.44,gesicht=False,frei=True,karte=dict(K,taper=.36,tilt=.28),buend=(26,.75,.15),spitze=dict(aus=.011,ab=.4,innen=.2),**W)
+        if not locke_:
+            for p in RT(62,(TC[:,2]>.874)&(TC[:,1]<.050)):
+                nn=U(p-C);v=U(np.array([rng.normal(0,.55)+p[0]*4,-1.+.9*SS(-.01,.05,p[1])+rng.normal(0,.35),0.]));w=rng.uniform(.8,1.15)*x;b=rng.normal(0,.012);dr=rng.uniform(-.016,.006);locke([p,p+nn*.014*w+v*.008*w,p+nn*.024*w+v*.024*w+[b*.4,0,0],p+nn*.024*w+v*.040*w+[b,0,dr]],6,.0125,.0075,.006,7,.25,welle=.0028,wl=.030,lay=(.4,1.),frei=True)
+            for a in np.linspace(-46,46,15):
+                a+=rng.normal(0,1.5);d=dirs(a,hairline(a)+rng.uniform(1.,5.));p=C+d*rad((C+d)[None])[0];v=U(np.array([np.sin(np.radians(a))*.75+rng.normal(0,.16),-1,0]));w=rng.uniform(.8,1.15)*x;dr=rng.uniform(-.034,-.012)
+                locke([p,p+v*.012*w+[0,0,.013],p+v*.028*w+[0,0,.013],p+v*.042*w+[0,0,.002+dr*.3],p+v*.047*w+[rng.normal(0,.007),0,dr]],8,.0135,.0085,.007,8,.22,welle=.0026,wl=.032,lay=(.45,1.),frei=True)
         az=np.abs(ang(TC)[0]);h=(TC[:,1]>.006)&(az>92);g=dict(body=.006,grav=.55,teil=False,karte=dict(K,taper=.42,tilt=.24),**WN)
         # Hinterkopf: Stufen von oben nach unten, jede deckt den Ansatz der nächsten
         haar(RT(140,h&(TC[:,2]>.845)),.34,nack,[(zn+.075,lambda P:.085*ln*rng.uniform(.85,1.12,len(P)))]*3,.0195,7,(.55,1),vol=.026,lift=.34,eng=.7,zj=.012,buend=(30,.65),spitze=dict(aus=aus,ab=.5,innen=.1,hoch=.3),**g)
         haar(RT(150,h&(TC[:,2]>.80)&(TC[:,2]<.885)),.38,nack,[(zn+.034,lambda P:.120*ln*rng.uniform(.88,1.1,len(P)))]*3,.0195,8,(.25,.75),vol=.022,lift=.26,eng=.6,zj=.012,buend=(32,.65),spitze=dict(aus=aus,ab=.55,innen=.1,hoch=.3),**g)
         haar(RT(190,h&(TC[:,2]<.845)),.40,nack,[(zn,None)]*3,.0195,8,(0,.55),vol=.016,lift=.20,zj=.014,buend=(34,.6),spitze=dict(aus=aus*1.1,ab=.6,innen=.15,hoch=.25),**g)
-        haar(rand_(56,96,180,2.),.36,nack,[(zn+.004,None)]*3,.0165,8,(.1,.6),vol=.016,lift=.2,zj=.010,spitze=dict(aus=aus*1.1,ab=.6,innen=.15,hoch=.25),**g)
+        haar(rand_(56,106,180,2.),.36,nack,[(zn+.004,None)]*3,.0165,8,(.1,.6),vol=.016,lift=.2,zj=.010,spitze=dict(aus=aus*1.1,ab=.6,innen=.15,hoch=.25),**g)
     je(cur_name(),f,*LO)
 @st('mullet')
 def _():mullet([(.86,.725,.85,.007),(1.04,.676,1.15,.011),(1.2,.625,1.6,.014)],dict(sp=(3,1,0,2)))
@@ -373,6 +408,36 @@ def vorhang(z,n=150,px=0.,b=.058,schief=0.,welle=.0030,bogen=46,eng=.40):
     haar(rand_(34,0,34,1.5),.27,f,[(None,c)]*3,.0135,9,(.3,.8),vol=.018,lift=.30,karte=K,buend=(10,.5),**g)
     linie(px,.27,f,[(None,lambda P:.155*z*rng.uniform(.9,1.05,len(P)))]*3,.0135,9,46,vol=.019,karte=K,**g)
     haar(P[:26],.27,f,[(None,lambda P:c(P)*.9)]*3,.0100,9,(.8,1),vol=.024,lift=.36,karte=dict(sp=(4,),taper=.5,tilt=.4),**g)
+# Verläufe (x, Höhe) von Akumas Bildern, je Eintrag: Abstand vom Kopf, Karten, halbe Breite, Punkte
+FOTO={.470:([ # Bild 1: Vorhang-Pony schwingt vom Scheitel über die Wange nach außen, Stufen, unten ein großer Bogen zur Mitte
+ (.012,13,.010,[(.005,.930),(.018,.888),(.035,.846),(.054,.812),(.082,.788),(.120,.778)]),
+ (.016,13,.012,[(.010,.936),(.032,.890),(.050,.846),(.069,.812),(.098,.790),(.144,.782)]),
+ (.020,13,.013,[(.018,.938),(.050,.896),(.069,.850),(.088,.814),(.116,.794),(.160,.790)]),
+ (.007,6,.007,[(.004,.930),(.012,.890),(.026,.850),(.043,.818),(.064,.798)],dict(wd=.010,sp=(4,0))),
+ (.024,13,.014,[(.030,.938),(.074,.892),(.094,.845),(.108,.806),(.130,.782),(.170,.776)]),
+ (.018,13,.014,[(.040,.940),(.082,.870),(.096,.810),(.104,.765),(.120,.736),(.160,.722)]),
+ (.016,13,.014,[(.045,.930),(.088,.850),(.100,.780),(.106,.720),(.122,.682),(.164,.664)]),
+ (.012,12,.012,[(.040,.915),(.078,.850),(.084,.790),(.078,.745),(.060,.712),(.034,.694)]),
+ (.014,13,.013,[(.045,.915),(.084,.840),(.092,.760),(.084,.700),(.064,.655),(.034,.628)]),
+ (.016,14,.014,[(.050,.915),(.090,.830),(.100,.740),(.096,.665),(.074,.610),(.036,.578)]),
+ (.018,14,.021,[(.055,.915),(.094,.820),(.106,.730),(.112,.650),(.096,.585),(.056,.545),(.020,.530)]),
+ (.020,15,.023,[(.060,.915),(.097,.810),(.110,.720),(.125,.640),(.122,.575),(.090,.528),(.040,.500)]),
+ (.022,15,.023,[(.066,.910),(.100,.800),(.114,.710),(.136,.635),(.140,.575),(.116,.525),(.066,.490),(.026,.480)]),
+ (.012,12,.015,[(.055,.900),(.092,.800),(.100,.710),(.104,.640),(.100,.580),(.074,.535)])],dict(seg=11,wd=.0200,welle=.0030,wl=.12)),
+ .590:([ # Bild 2: fransiger Pony bis zu den Augen, wellige Stufen, unten kinn- bis schulterlang und durcheinander
+ (.009,12,.014,[(.008,.930),(.020,.893),(.030,.858),(.040,.832)]),
+ (.010,11,.010,[(.003,.930),(.010,.888),(.028,.852),(.048,.826)]),
+ (.014,12,.011,[(.012,.934),(.028,.890),(.044,.846),(.058,.812)]),
+ (.018,12,.012,[(.024,.936),(.056,.893),(.078,.845),(.098,.820),(.128,.812)]),
+ (.020,12,.012,[(.034,.936),(.068,.885),(.088,.830),(.104,.800),(.140,.788)]),
+ (.007,4,.006,[(.002,.928),(.005,.885),(.012,.852),(.018,.832)],dict(wd=.009,sp=(4,))),
+ (.026,12,.013,[(.045,.936),(.092,.885),(.108,.835),(.124,.808),(.160,.800)]),
+ (.020,12,.013,[(.050,.940),(.096,.860),(.106,.800),(.102,.765),(.118,.744),(.152,.738)]),
+ (.013,12,.012,[(.045,.915),(.083,.840),(.090,.778),(.078,.735),(.066,.700),(.044,.680)]),
+ (.018,12,.013,[(.055,.920),(.095,.830),(.104,.765),(.098,.715),(.112,.682),(.144,.670)]),
+ (.015,13,.013,[(.050,.910),(.088,.820),(.095,.750),(.082,.700),(.084,.665),(.060,.640)]),
+ (.018,13,.014,[(.060,.910),(.095,.810),(.106,.735),(.100,.690),(.106,.655),(.090,.630)]),
+ (.012,11,.012,[(.055,.900),(.090,.800),(.092,.730),(.076,.680),(.050,.652)])],dict(seg=11,wd=.0170,welle=.0068,wl=.075,kurz=.74))}
 @st('wolf')
 def _():
     # Wolf Cut nach Akumas Bildern: glatter Oberkopf, Vorhang-Pony, Stufen an Wange und Kiefer schwingen nach außen, unten lang und nach innen gebogen
@@ -386,12 +451,13 @@ def _():
         seite=lambda q,P:tang(np.stack([-q[:,0]*3.*SS(.78,.72,q[:,2]),.05-1.3*(P[:,1]+.02),np.full(len(q),-1.)],-1),q)
         haar(RT(105,(az>58)&(az<138)&(TC[:,2]<.89)),.36,seite,[(max(zu_,.640),None)]*3,.0235,9,(.0,.5),vol=.018,lift=.22,body=.010,zj=.014,karte=dict(K,taper=.55),buend=(24,.40),bogen=(.66,24,RAUS),**g2)
         # vorn über die Schlüsselbeine: weiter Bogen nach außen, die Spitzen laufen zur Mitte zusammen
-        if t:
+        if FOTO.get(zu_):vonvorn(FOTO[zu_][0],**FOTO[zu_][1])
+        if t and zu_<.55 or not FOTO.get(zu_) and t:
             for vor,x0,n_,fa,h,gr in((.55,0.,60,(-.004,.034),.030,70),(.20,.35,70,(.016,.064),.0,88),(.40,.15,34,(.010,.050),.055,52)):
                 haar(RT(n_,(az>34+x0*40)&(az<84+x0*40)&(TC[:,2]>.79)),Lu,scheitel(0,vor=vor,hint=.02),[(zu_-.004+h,None)]*3,.0255,13,(.15,.75),vol=.022,lift=.26,body=.014,zj=.020,karte=K,buend=(9,.55),faecher=tuple(x*(1. if zu_<.55 else .62) for x in fa),bogen=(.78 if zu_<.55 else .66,gr,MITTE),**g)
         # Stufe am Kiefer: vorn zum Hals gebogen, seitlich und hinten nach außen
         haar(RT(135,(TC[:,2]>.826)&(az>52)),.42,fl,[(zk,None)]*3,.0220,11,(.35,.75),vol=.025,lift=.28,body=.012,zj=.018,karte=K,buend=(28,.66),bogen=(.66,40,RAUS),**g2)
-        haar(RT(64,(TC[:,2]>.80)&(az>50)&(az<92)),.42,scheitel(0,vor=.22,hint=.05),[(zk-.004,None)]*3,.0205,11,(.35,.85),vol=.024,lift=.28,body=.012,zj=.018,karte=K,buend=(12,.62),bogen=(.66,46,MITTE),**g2)
+        if not FOTO.get(zu_):haar(RT(64,(TC[:,2]>.80)&(az>50)&(az<92)),.42,scheitel(0,vor=.22,hint=.05),[(zk-.004,None)]*3,.0205,11,(.35,.85),vol=.024,lift=.28,body=.012,zj=.018,karte=K,buend=(12,.62),bogen=(.66,46,MITTE),**g2)
         # Stufe an der Wange, Oberkopf, Scheitel
         haar(RT(140,TC[:,2]>.866),.36,fl,[(zw,None)]*3,.0210,10,(.6,1),vol=.024,lift=.28,body=0,zj=.018,karte=K,buend=(26,.60),bogen=(.62,38,RAUS),**g)
         krone((0,.012,.925),.36,fl,[(zw+.01,None)]*3,.017,34,.030,10,vol=.027,lift=.28,body=0,zj=.014,karte=K,buend=(12,.5),bogen=(.62,36,RAUS),**g)
@@ -399,7 +465,7 @@ def _():
         # einzelne lose Haare
         haar(RT(26,TC[:,2]>.85),.38,fl,[(zw-.02,None)]*3,.0110,10,(.9,1),vol=.026,lift=.30,body=.012,zj=.030,karte=D,bogen=(.6,34,RAUS),**g2)
         haar(RT(24,TC[:,2]>.82),.44,fl,[(zk-.02,None)]*3,.0110,11,(.7,1),vol=.024,lift=.28,body=.014,zj=.030,karte=D,bogen=(.65,36,RAUS),**g2)
-        vorhang(pl,welle=we*.75)
+        if not FOTO.get(zu_):vorhang(pl,welle=we*.75)
     # unten, Kiefer, Wange, Pony, Welle und ihre Länge
     je('wolf',f,(.690,.742,.792,.84,.0065,.075),(.590,.702,.777,.90,.0085,.100),(.470,.668,.765,.98,.0085,.125))
 @st('wolfwild')
@@ -418,7 +484,11 @@ def _():
         haar(RT(85,(az>58)&(az<100)&(TC[:,2]<.875)),.14,zurueck(.1),[(None,lambda P:np.interp(P[:,2],[.76,.86],[.022,.060])*rng.uniform(.88,1.12,len(P)))]*3,.0155,5,(.1,.6),vol=.014,lift=.22,body=0,karte=K)
         krone((.014,.012,.925),.3,fl,[(zw+.02,None)]*3,.016,36,.030,7,vol=.028,lift=.34,body=0,zj=.010,karte=K,**bo(1.,.46,12),**g)
         haar(RT(26,TC[:,2]>.85),.34,fl,[(zw-.01,None)]*3,.0105,10,(.9,1),vol=.027,lift=.32,body=.01,zj=.03,karte=dict(K,sp=(4,),taper=.5,tilt=.5),bogen=(.6,36,RAUS),**g)
-        vorhang(pl,175,.020,.066,-.14,.0065,34,.30)
+        q=(zu_-.655)*.8
+        vonvorn([(.013,13,.014,[(.008,.930),(.020,.893),(.028,.858),(.030,.826)]),(.016,11,.011,[(.002,.930),(.006,.893),(.014,.852),(.022,.822)]),(.020,12,.012,[(.012,.930),(.030,.900),(.042,.852),(.040,.812)]),(.018,12,.012,[(.016,.930),(.040,.900),(.055,.855),(.060,.818),(.070,.798)]),(.022,12,.012,[(.022,.930),(.055,.898),(.074,.850),(.080,.815),(.092,.792)]),
+            (.024,12,.013,[(.034,.930),(.075,.888),(.090,.838),(.092,.818),(.100,.806)]),(.010,5,.007,[(.004,.93),(.012,.885),(.030,.845),(.034,.808)],dict(wd=.010,sp=(4,0)))],seg=9,welle=.0045,wl=.08,kurz=.70,wackel=.005)
+        vonseite([(.024,12,.013,[(-.045,.930),(-.050,.900),(-.062,.845),(-.055,.805),(-.036,.788)]),(.026,12,.014,[(-.030,.930),(-.010,.905),(.012,.862),(.040,.835),(.082,.824)]),(.022,12,.014,[(-.020,.930),(.005,.890),(.030,.835),(.046,.795),(.074,.775)]),
+            (.018,12,.013,[(-.010,.930),(.010,.870),(.028,.810),(.034,.765),(.058,.740)]),(.012,12,.013,[(0.,.90),(.012,.82),(.014,.755),(.034,.712+q),(.062,.692+q)]),(.010,12,.012,[(-.004,.88),(.004,.80),(.004,.735),(.010,.69+q),(.030,.665+q)]),(.010,9,.010,[(-.008,.86),(-.008,.785),(-.010,.73),(-.004,.69+q),(-.012,.672+q)])],seg=10,welle=.0045,wl=.085,kurz=.72,wackel=.005)
     je('wolfwild',f,(.715,.768,.820,.80,34),(.655,.742,.806,.89,40),(.600,.712,.795,1.0,44))
 @st('curtain')
 def _():
