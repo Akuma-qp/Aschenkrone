@@ -46,26 +46,40 @@ const ACTS={slam:['smash',1.05,.45],combo:['slashL',.75,.1],sweep:['spin',1.25,.
  cone:['breath',.95,.5],rain:['cast',.9,.6],spiral:['spin',.25,2],cage:['cast',1.7,.4],pools:['cast',.4,.4],snipe:['shot',.45,.9],web:['cast',.8,.4],pull:['howl',.3,1.1],blink:['slashL',.8,.35]};
 function act(m,k,wind,rec){m.act={k,t:0,w:Math.max(.01,wind),rec:rec||.35};if(DIR[k]!=null)m.sdir=DIR[k];}
 G.atkAct=(m,a)=>{const A=ACTS[a];if(A){act(m,A[0],A[1],A[2]);if(a==='combo')m.act.next=[['slashR',.28,.1],['smash',.28,.45]];}};
+// ---------- Ansage: Jeder Angriff kündigt sich mit einem Laut an, der zum Gegner passt, und blitzt immer gleich lang vor dem Treffer auf ----------
+// BLITZ = Sekunden vor dem Treffer. So lernt man, wann man rollen muss (Schutz der Rolle: .34 s). m.glz läuft dabei von 0 bis 1
+const BLITZ=.26,LAUT={wolf:'tier',bear:'tier',boar:'tier',rat:'tier',buffalo:'tier',lizard:'tier',croc:'tier',armadillo:'tier',turtle:'tier',deer:'tier',horse:'tier',rabbit:'tier',werewolf:'tier',dragon:'riese',golem:'riese',treant:'riese',spider:'kaefer',tarantula:'kaefer',scorpion:'kaefer',beetle:'kaefer',crawler:'kaefer',hopper:'kaefer',wasp:'kaefer',mosquito:'kaefer',ghost:'geist',imp:'geist',blob:'schleim',leech:'schleim',toad:'schleim',snake:'schleim',worm:'riese',bird:'vogel',vulture:'vogel',bat:'vogel',penguin:'vogel',vine:'holz',sapling:'holz',flower:'holz',mushroom:'holz'};
+function lautArt(m,k){if(k==='shot'&&/^(bow|longbow|crossbow)$/.test(m.t.wpn||''))return'sehne';if(m.shape==='hum'){if(k==='cast'||m.ai==='ranged'&&m.t.shot&&!m.t.wpn)return'zauber';if(/^(troll|minotaur|frostgiant)$/.test(m.type))return'riese';return/^(axe|mace|warhammer|greatsword|halberd|flail)$/.test(m.t.wpn||'')?'wucht':m.t.wpn&&m.t.wpn!=='none'?'klinge':'wucht';}return LAUT[m.shape]||'tier';}
+function ansage(m,k,d){if(Math.abs(m.x-G.P.x)+Math.abs(m.y-G.P.y)<TILE*14)sfx('ausholen',{art:lautArt(m,k),d,gross:!!m.boss||m.r>22,x:m.x,y:m.y});}
+const glz=(m,rest)=>{m.glz=rest>0&&rest<BLITZ?1-rest/BLITZ:0;};
+// Das Aufblitzen als Formen für beide Ansichten: bei Menschen neben dem Kopf, wo die Waffe erhoben ist, sonst am Maul oder Stachel
+const GF=[];G.glanzFx=m=>{GF.length=0;const u=m.glz;if(!(u>0)||m.dead)return GF;const l=Math.hypot(m.fx,m.fy)||1,fx=m.fx/l,fy=m.fy/l,q=m.stachel||m.maul,hum=m.shape==='hum',sc=m.scale||1;let x,y,z;
+ const kl=m.klinge,zwei=G.settings.mode==='2d';if(!zwei&&kl&&G.time-kl[3]<.12){x=kl[0];y=kl[1];z=kl[2];}else if(!zwei&&!hum&&q&&G.time-q[3]<.2){x=q[0]+fx*5;y=q[1]+fy*5;z=q[2]+m.r*.95;}else if(hum){x=m.x+fx*7*sc;y=m.y+fy*4*sc;z=(zwei?34:46)*sc;}else{x=m.x+fx*m.r*.6;y=m.y+fy*m.r*.6;z=m.r*1.1;}
+ // Ich-Ansicht: Steht der Gegner dicht vor einem, sind Waffe und Maul außerhalb des Bildes. Dann blitzt es zwischen Auge und Gegner
+ let na=1,qx=1,qy=0;if(!zwei&&G.settings.cam==='fp'){const P=G.P,dx=m.x-P.x,dy=m.y-P.y,d=Math.hypot(dx,dy)||1;if(d<TILE*2.6){const e=Math.min(d*.5,TILE);x=P.x+dx/d*e;y=P.y+dy/d*e;z=TILE*1.33+(P.z||0)*.9+e*Math.tan(G.camPitch||0)*.8;na=.05+.3*e/TILE;qx=-dy/d;qy=dx/d;}}
+ const k=Math.sin(Math.min(1,u*1.15)*Math.PI),g=na*(m.boss?1.5:1)*(G.settings.flash==='0'?.6:1),R=TILE*.4*g*k;GF.push(['b',x,y,z,R*.8,[1.4,1,.45],.28*k],['b',x,y,z,R*.3,[2,1.9,1.5],.95*k]);
+ for(let i=1;i<4;i++)for(const s of [-1,1]){const e=s*i*R*.34,r=R*(.19-i*.045);GF.push(['b',x+e*qx,y+e*qy,z,r,[2,1.7,1.1],.8*k],['b',x,y,z+e,r,[2,1.7,1.1],.8*k]);}return GF;};
 const T={z:0,y:0,p:0,r:0,w:0,s:0},KEYS=['z','y','p','r','w','s'];
 const zero=()=>{T.z=T.y=T.p=T.r=T.w=T.s=0;},set=(o,k)=>{T.z=(o.z||0)*k;T.y=(o.y||0)*k;T.p=(o.p||0)*k;T.r=(o.r||0)*k;T.w=(o.w||0)*k;T.s=(o.s||0)*k;};
-function poseTick(m,dt){let rate=9,arm=0,sw=0,spin=0;zero();const A=m.act;
+function poseTick(m,dt){let rate=9,arm=0,sw=0,spin=0;zero();const A=m.act;m.glz=0;
  // zi: Schütze zielt gleich (kurz vor dem Schuss). m.zielt dreht ihn unten in G.update zum Spieler
  const sh=!m.boss&&m.t&&m.t.shot&&m.aggro&&!(m.stun>0),zi=sh&&!A&&m.shotCd>0&&m.shotCd<.4&&!(m.swing>0)&&Math.hypot(G.P.x-m.x,G.P.y-m.y)<340;
  m.zielt=!!(sh&&(zi||m.swing>0||A&&(A.k==='shot'||A.k==='cast')));
  if(A){A.t+=dt;const M=MOVES[A.k];
-  if(A.t<A.w){const u=A.t/A.w;set(M[0],eOut(Math.min(1,u*1.25)));if(u>.75){T.p+=Math.sin(G.time*44)*.012;}arm=eOut(Math.min(1,u*1.2));rate=10;}
+  if(A.t<A.w){const u=A.t/A.w;if(A.w>=.3&&A.k!=='hop'){if(!A.an){A.an=1;ansage(m,A.k,A.w);}if(A.k!=='howl')glz(m,A.w-A.t);}set(M[0],eOut(Math.min(1,u*1.25)));if(u>.75){T.p+=Math.sin(G.time*44)*.012;}arm=eOut(Math.min(1,u*1.2));rate=10;}
   else{const v=(A.t-A.w)/A.rec;if(A.k==='spin')spin=eIO(Math.min(1,v))*TAU*(A.rec>2.2?Math.round(A.rec*1.6):A.rec>1?2:1);if(v<.55||A.hold){set(M[1],1);rate=v<.35?30:12;sw=A.hold?0:.22*(1-v/.55);if(A.hold)arm=1;}else rate=8;
    if(v>=1&&!A.hold){const nx=A.next;m.act=null;if(nx&&nx.length){const n=nx[0];act(m,n[0],n[1],n[2]);m.act.next=nx.slice(1);}}}}
- else if(m.wind>0){if(!m._bw){m._bw=1;const L=basicMoves(m);m._bn=(m._bn||0)+1;m._bk=L[(m._bn+(m._bs||(m._bs=1+Math.floor(Math.random()*9))))%L.length];m.sdir=DIR[m._bk]!=null?DIR[m._bk]:1;}
-  const u=1-m.wind/(m.windMax||.42);set(MOVES[m._bk][0],eOut(Math.min(1,u*1.3)));arm=eOut(Math.min(1,u*1.25));rate=14;}
- else if(zi){const u=1-m.shotCd/.4;set(MOVES.shot[0],eOut(u));arm=eOut(u);rate=14;}
- else if(m.st==='wind'){set(MOVES.dash[0],1);rate=12;arm=.7;}
+ else if(m.wind>0){if(!m._bw){m._bw=1;const L=basicMoves(m);m._bn=(m._bn||0)+1;m._bk=L[(m._bn+(m._bs||(m._bs=1+Math.floor(Math.random()*9))))%L.length];m.sdir=DIR[m._bk]!=null?DIR[m._bk]:1;ansage(m,m._bk,m.wind);}glz(m,m.wind);
+  const u=1-m.wind/(m.windMax||.42);set(MOVES[m._bk][0],eOut(Math.min(1,u*1.3))*1.35);arm=eOut(Math.min(1,u*1.25));rate=14;}
+ else if(zi){const u=1-m.shotCd/.4;if(!m._zan){m._zan=1;ansage(m,m.t.wpn?'shot':'cast',.4);}glz(m,m.shotCd);set(MOVES.shot[0],eOut(u));arm=eOut(u);rate=14;}
+ else if(m.st==='wind'){if(!m._san){m._san=1;ansage(m,'dash',.6);}glz(m,m.stT);set(MOVES.dash[0],1);rate=12;arm=.7;}
  else if(m.st==='dash'){set(MOVES.dash[1],1);rate=26;}
  else if(m.st==='charge'){set(MOVES.dash[m.stT>.28?0:1],1);rate=m.stT>.28?12:30;}
  else if(m.st==='leap'){const p=1-m.stT/1.1;T.p=p<.12?.1:-.42*Math.cos(p*Math.PI);T.s=p<.12?.25:-.12;rate=16;arm=1;}
  else if(m.st==='blink'){T.s=.35;T.w=1.2;rate=12;}
  else if(m.swing>0){set(MOVES[m._bw&&m._bk||(m.ai==='ranged'?'shot':'cast')][1],1);sw=m.swing*.88;rate=32;}
  else{m._bw=0;if(m.ai==='ranged'&&m.aggro&&m.shotCd<.35&&m.shotCd>0){set(MOVES.shot[0],1);arm=.5;}else rate=8;}
+ if(!zi)m._zan=0;if(m.st!=='wind')m._san=0;
  let q=m.ps;const big=Math.abs(T.z)+Math.abs(T.y)+Math.abs(T.p)+Math.abs(T.r)+Math.abs(T.w)+Math.abs(T.s);
  if(!q){if(big<.001&&!spin&&!arm&&!sw){return;}q=m.ps={z:0,y:0,p:0,r:0,w:0,s:0,sp:0};}
  const k=1-Math.exp(-dt*rate);let sum=0;for(const n of KEYS){q[n]+=(T[n]-q[n])*k;sum+=Math.abs(q[n]);}q.sp=spin;
