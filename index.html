@@ -118,10 +118,12 @@ body:not(.pc) #quests.qc{padding-bottom:4px;min-height:30px}
 .ilabel{font-size:11px;margin:6px 0 3px;font-weight:bold;color:#5a3d1e;text-align:center}
 #itemInfo{margin-top:6px;height:218px;overflow-y:auto;padding:6px 8px;background:rgba(255,255,255,.42);border:1px solid #a88a5a;border-radius:6px;font-size:12.5px;line-height:1.45}
 .slot.mark{outline:3px solid #ff5252;outline-offset:-1px}.slot.mark::before{content:'✓';position:absolute;right:1px;top:-2px;color:#ff5252;font-weight:bold;font-size:13px;text-shadow:0 0 2px #000}
+.slot.hoch::after{content:attr(data-h);position:absolute;left:0;right:0;bottom:0;font:bold 10px/13px sans-serif;text-align:center;color:#ffd9a0;background:rgba(60,25,0,.78);border-radius:0 0 2px 2px}
 .slot.low{filter:saturate(.35) brightness(.8)}.slot.low::before{content:'🔒';position:absolute;left:1px;top:0;font-size:10px}
 .ih{font-weight:bold;font-size:13.5px;line-height:1.2}.isub{font-size:11px;color:#5a4a30;line-height:1.35;margin-top:2px}.hint{font-size:12px;color:#6b5233}
 .cmp{display:flex;gap:6px}.ccol{flex:1;min-width:0;background:rgba(255,255,255,.3);border-radius:5px;padding:3px 5px}.ccol.cur{background:rgba(90,61,30,.1)}.ctag{font-size:9.5px;text-transform:uppercase;letter-spacing:1px;color:#8a7350}
 .ist{width:100%;border-collapse:collapse;font-size:11.5px;margin-top:3px}.ist td{padding:0 2px;border-bottom:1px dotted #c9b07a}.ist td+td{text-align:right;font-weight:bold;white-space:nowrap}.ist tr.miss td{color:#a0906a;font-weight:normal}.ist i{font-style:normal;font-size:10.5px}
+.zuHoch{margin-top:4px;padding:3px 6px;border-left:3px solid #c06a10;background:#c06a1018}
 .iset{font-size:11px;margin-top:3px;padding:2px 5px;border-left:3px solid;background:#0000000d}
 #markBar{display:flex;gap:5px;align-items:center;margin-top:6px;flex-wrap:wrap}.btn.sm{font-size:11.5px;padding:4px 8px}.btn.on{background:linear-gradient(#ffe08a,#e0a020);box-shadow:0 0 6px #ffd54a}.mkn{font-size:12px;font-weight:bold;color:#c62828}.btn.dis{opacity:.45}
 #shopBar{display:none;margin-bottom:6px}.tabs{display:flex;gap:4px;margin-bottom:5px}.tabs button{flex:1;font-family:inherit;font-weight:bold;font-size:12.5px;padding:6px 4px;border:2px solid #5a3d1e;border-radius:6px 6px 0 0;background:#c9a86a;color:#3b2612}.tabs button.on{background:#f4e6c4;border-bottom-color:#f4e6c4}
@@ -199,9 +201,9 @@ body:not(.pc) #bRotL,body:not(.pc) #bRotR,body:not(.pc) #bTiltU,body:not(.pc) #b
 .slot.uqs{border-color:#ff2a2a!important;animation:uqp 1.6s ease-in-out infinite}@keyframes uqp{0%,100%{box-shadow:0 0 4px 1px rgba(255,40,40,.7),inset 0 0 8px rgba(255,40,40,.6)}50%{box-shadow:0 0 12px 3px rgba(255,40,40,1),inset 0 0 14px rgba(255,60,60,.9)}}.uqTag{margin:6px 0 2px;text-align:center;font-weight:bold;letter-spacing:2px;color:#ff2a2a;text-shadow:0 0 6px rgba(255,40,40,.9),0 0 12px rgba(255,0,0,.6);animation:uqt 1.6s ease-in-out infinite}@keyframes uqt{50%{text-shadow:0 0 10px rgba(255,60,60,1),0 0 20px rgba(255,0,0,.9)}}.uqTxt{color:#b0101a!important;font-weight:bold}
 .docP{background:linear-gradient(#f6ead0,#ead8ac);border:1px solid #a8844a;border-radius:6px;padding:10px;color:#2b1a0a;font-family:Georgia,serif}.docP canvas{display:block;margin:4px auto 8px}.docPg{margin:6px 0;padding:6px 8px;border-left:3px solid #a8844a;background:rgba(255,250,235,.5);line-height:1.5;font-style:italic}.docPg ul{margin:4px 0 0 18px;padding:0;font-style:normal}.docL{position:relative;white-space:normal;line-height:1.55;padding:8px 10px 26px;font-style:italic}.docSeal{position:absolute;right:12px;bottom:4px;width:30px;height:30px;border-radius:50%;box-shadow:inset 0 0 6px rgba(0,0,0,.6),0 1px 2px rgba(0,0,0,.5)}.docN{margin-top:8px;font-size:13px;color:#5a3d1e}.docT{margin:8px 0;padding:8px;border:1px dashed #7a5a20;background:rgba(255,240,190,.6);line-height:1.5}
 </style>
-<link rel="stylesheet" href="held.css?v=125">
-<link rel="stylesheet" href="name.css?v=125">
-<link rel="stylesheet" href="handy.css?v=125">
+<link rel="stylesheet" href="held.css?v=127">
+<link rel="stylesheet" href="name.css?v=127">
+<link rel="stylesheet" href="handy.css?v=127">
 <!-- PWA: App-Infos & Icons -->
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#3b2410">
@@ -597,44 +599,44 @@ body:not(.pc) #bRotL,body:not(.pc) #bRotR,body:not(.pc) #bTiltU,body:not(.pc) #b
 
 <!-- Alle Spielskripte in der richtigen Reihenfolge. laden.js holt sie mit Fortschritt und startet sie. Neue Skripte hier eintragen. -->
 <template id="spiel">
-<script src="icons-art.js?v=125"></script>
-<script src="icons.js?v=125"></script>
-<script src="core.js?v=125"></script>
-<script src="dialoge.js?v=125"></script>
-<script src="dungeon-themen.js?v=125"></script>
-<script src="drachenhoehle.js?v=125"></script>
-<script src="dungeon.js?v=125"></script>
-<script src="angriffe.js?v=125"></script>
-<script src="angriffe2.js?v=125"></script>
-<script src="angriffe3.js?v=125"></script>
-<script src="angriffe4.js?v=125"></script>
-<script src="gegner.js?v=125"></script>
-<script src="angriffe5.js?v=125"></script>
-<script src="angriffe6.js?v=125"></script>
-<script src="kampf.js?v=125"></script>
-<script src="ignarok.js?v=125"></script>
-<script src="physik.js?v=125"></script>
-<script src="puppe.js?v=125"></script>
-<script src="sound.js?v=125"></script>
-<script src="r2d.js?v=125"></script>
-<script src="r3m.js?v=125"></script>
-<script src="haare3d.js?v=125"></script>
-<script src="ruestung3d.js?v=125"></script>
-<script src="bau3d.js?v=125"></script>
-<script src="aussen3d.js?v=125"></script>
-<script src="land3d.js?v=125"></script>
-<script src="innen3d.js?v=125"></script>
-<script src="haut.js?v=125"></script>
-<script src="aussehen3d.js?v=125"></script>
-<script src="moebel3d.js?v=125"></script>
-<script src="r3d.js?v=125"></script>
-<script src="held.js?v=125"></script>
-<script src="name.js?v=125"></script>
-<script src="filmbild.js?v=125"></script>
-<script src="ui.js?v=125"></script>
-<script src="handy.js?v=125"></script>
+<script src="icons-art.js?v=127"></script>
+<script src="icons.js?v=127"></script>
+<script src="core.js?v=127"></script>
+<script src="dialoge.js?v=127"></script>
+<script src="dungeon-themen.js?v=127"></script>
+<script src="drachenhoehle.js?v=127"></script>
+<script src="dungeon.js?v=127"></script>
+<script src="angriffe.js?v=127"></script>
+<script src="angriffe2.js?v=127"></script>
+<script src="angriffe3.js?v=127"></script>
+<script src="angriffe4.js?v=127"></script>
+<script src="gegner.js?v=127"></script>
+<script src="angriffe5.js?v=127"></script>
+<script src="angriffe6.js?v=127"></script>
+<script src="kampf.js?v=127"></script>
+<script src="ignarok.js?v=127"></script>
+<script src="physik.js?v=127"></script>
+<script src="puppe.js?v=127"></script>
+<script src="sound.js?v=127"></script>
+<script src="r2d.js?v=127"></script>
+<script src="r3m.js?v=127"></script>
+<script src="haare3d.js?v=127"></script>
+<script src="ruestung3d.js?v=127"></script>
+<script src="bau3d.js?v=127"></script>
+<script src="aussen3d.js?v=127"></script>
+<script src="land3d.js?v=127"></script>
+<script src="innen3d.js?v=127"></script>
+<script src="haut.js?v=127"></script>
+<script src="aussehen3d.js?v=127"></script>
+<script src="moebel3d.js?v=127"></script>
+<script src="r3d.js?v=127"></script>
+<script src="held.js?v=127"></script>
+<script src="name.js?v=127"></script>
+<script src="filmbild.js?v=127"></script>
+<script src="ui.js?v=127"></script>
+<script src="handy.js?v=127"></script>
 </template>
-<script src="laden.js?v=125"></script>
+<script src="laden.js?v=127"></script>
 <script>AKLaden.start();</script>
 <!-- PWA: Service Worker starten (für Offline-Betrieb) -->
 <script>
