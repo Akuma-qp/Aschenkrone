@@ -654,7 +654,7 @@ ui.fogRevealAt=(x,y,r)=>{fogReveal(x,y,r);fogDirty=true;};ui.revealTown=t=>{fogR
 function fogLoad(){fog=new Uint8Array(FW*FH);fogAlt=fogUngesichert=true;const P=G.P;let ok=false;if(P&&P.fog){try{const b=atob(P.fog);if(b.length===Math.ceil(fog.length/8)){for(let i=0;i<fog.length;i++)fog[i]=(b.charCodeAt(i>>3)>>(i&7))&1;ok=true;}}catch(e){}}if(!ok)fogReveal(G.VCX,G.VCY,26);if(P){try{fogRebuild(P);}catch(e){}fogReveal(P.x/TILE,P.y/TILE,9);if(P.ways)for(const w of G.WAYS)if(P.ways[w.id])fogReveal(w.tx,w.ty,10);if(P.mapMarks)for(const t of G.TOWNS)fogReveal(t.x,t.y,t.r+6);if(P.mapTown)for(const t of G.TOWNS)if(P.mapTown[t.id])fogReveal(t.x,t.y,t.r+6);}fogTick._x=null;fogDirty=true;}
 // v44: Karte aus dem Spielfortschritt rekonstruieren (für ältere Spielstände / andere Geräte) – wird immer mit dem gespeicherten Nebel vereint
 function fogRebuild(P){const R=(x,y,r)=>fogReveal(x,y,r);
- if((P.main||0)>=1)R(G.VCX,G.VCY,G.RV+10);
+ if((P.main||0)>=1)R(G.VCX,G.VCY,G.CR+10);
  if(P.disc&&G.POI)for(const p of G.POI)if(P.disc[p.id])R(p.tx,p.ty,7);
  if(P.och&&G.OCH)for(const c of G.OCH)if(P.och[c.id])R(c.tx,c.ty,8);
  if(P.met)for(const n of G.NPCS)if(P.met[n.id]&&n.hx!=null&&n.hx<G.WW*G.TILE)R(n.hx/G.TILE,n.hy/G.TILE,9);
@@ -1096,7 +1096,7 @@ ui.openShowcase=function(){const W=ov22('🪟 Schaufenster · nur heute',460),P=
 // --- Einrichten: Rasterplan von oben, zoombar – Haus oder das Dorf, in dem du stehst
 ui.openBuild=function(mode){const P=G.P,home=mode!=='town'&&G.room&&G.room.player;if(!home&&mode!=='town'){ui.openFurnBox();return;}
  const FY=home&&G.homeFloor()?17:0;let tid=null,X0,Y0,WW2,HH2;if(home){const HR=G.HR;X0=HR.x0;Y0=HR.y0+FY;WW2=HR.w;HH2=FY?9:13;}else{const tx=Math.floor(P.x/32),ty=Math.floor(P.y/32);tid=G.townIdAt(tx,ty);if(!tid||G.room){toast('🏡 Deko kannst du nur in einem befreundeten Dorf aufstellen – geh hinein und versuch es dort.','#ffcc80',true);return;}
-  const t=tid==='city'?{x:G.VCX,y:G.VCY,r:G.RV}:G.TOWNS.find(q=>q.id===tid);X0=t.x-t.r;Y0=t.y-t.r;WW2=HH2=t.r*2+1;}
+  const t=tid==='city'?{x:G.VCX,y:G.VCY,r:G.CR}:G.TOWNS.find(q=>q.id===tid);X0=t.x-t.r;Y0=t.y-t.r;WW2=HH2=t.r*2+1;}
  const W=ov22(home?'🔨 Haus einrichten':'🏡 Dorf dekorieren · '+(tid==='city'?G.CAPN:G.TOWNS.find(q=>q.id===tid).name),720);const body=W.body;
  body.innerHTML=`<div class="bhint hint" style="min-height:34px"></div><div style="display:flex;gap:6px;align-items:center;margin:4px 0"><button class="btn zm">－</button><button class="btn zp">＋</button><span class="hint">Wischen = verschieben · zwei Finger / Mausrad = zoomen</span><span style="flex:1"></span><button class="btn me">📍 Zu mir</button></div><div class="bwrap" style="overflow:hidden;height:52vh;border:2px solid #8a6a3a;border-radius:6px;background:#1a120a;touch-action:none"><canvas class="bcv" style="display:block"></canvas></div><div class="bbtns btns" style="margin-top:6px"></div><div class="bsub" style="margin-top:6px"><b>📦 Möbellager</b></div><div class="blist" style="display:flex;flex-wrap:wrap;gap:6px;max-height:22vh;overflow:auto"></div>`;
  const cv=body.querySelector('.bcv'),cx=cv.getContext('2d'),wrap=body.querySelector('.bwrap'),hint=body.querySelector('.bhint'),bb=body.querySelector('.bbtns'),bl=body.querySelector('.blist');
