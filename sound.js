@@ -47,6 +47,18 @@ const S={
  swing(o,t,v){const h=o.heavy;noise(h?.26:.17,(h?.26:.2)*v,t,'bandpass',h?320:520,1.4,null,h?1600:2800);noise(h?.2:.12,.08*v,t+.03,'highpass',3500);},
  hit(o,t,v){const h=o.heavy?1.25:1;tone('sine',150*h,42,.18,.5*v,t);noise(.05,.32*v,t,'lowpass',2200);noise(.12,.16*v,t+.01,'bandpass',800,1.2,null,300);if(o.hard){tone('triangle',2200+Math.random()*400,1900,.22,.08*v,t);tone('triangle',3300,3000,.16,.05*v,t);noise(.04,.18*v,t,'highpass',5000);}else{noise(.07,.12*v,t+.015,'bandpass',420,3);}},
  crit(o,t,v){S.hit(o,t,v*1.15);tone('sine',90,35,.35,.4*v,t+.01);tone('triangle',1500,1250,.3,.12*v,t);tone('triangle',2250,1900,.26,.07*v,t);noise(.25,.12*v,t+.02,'lowpass',900,1,null,200);},
+ // Ausholen vor einem Angriff: steigt an und endet kurz vor dem Treffer. d = Dauer, art = Körperbau oder Waffe
+ ausholen(o,t,v){const d=Math.max(.25,Math.min(1.1,o.d||.5)),g=o.gross?.62:1,z=v*v*(o.gross?1.25:1);
+  if(o.art==='klinge'){noise(d*.7,.10*z,t,'bandpass',700*g,2,null,2600*g);tone('triangle',1500*g,2500*g,d*.75,.035*z,t+d*.15,null,{a:d*.35});tone('triangle',2270*g,3700*g,d*.6,.02*z,t+d*.2,null,{a:d*.3});}
+  else if(o.art==='wucht'){noise(d*.8,.16*z,t,'bandpass',220*g,1.6,null,760*g);tone('sawtooth',95*g,150*g,d*.6,.10*z,t,null,{a:.05,lp:520,vib:16,vibA:6});}
+  else if(o.art==='riese'){tone('sawtooth',58*g,96*g,d*.85,.2*z,t,null,{a:d*.25,lp:380,vib:13,vibA:6});noise(d*.85,.2*z,t,'lowpass',200,1,null,560);}
+  else if(o.art==='tier'){tone('sawtooth',105*g,170*g,d*.75,.15*z,t,null,{a:.05,lp:760,vib:27,vibA:20});noise(d*.7,.10*z,t,'bandpass',500*g,2,null,1150*g);}
+  else if(o.art==='kaefer'){const n=Math.round(d*26);for(let i=0;i<n;i++)noise(.018,(.06+.09*i/n)*z,t+d*.85*Math.sqrt(i/n),'bandpass',(2300+1700*i/n)*g,7);}
+  else if(o.art==='geist'||o.art==='zauber'){tone('sine',250*g,o.art==='geist'?430:760,d*.85,.10*z,t,null,{a:d*.4,vib:8,vibA:14});tone('sine',377*g,o.art==='geist'?640:1140,d*.8,.05*z,t,null,{a:d*.4,vib:6,vibA:18});noise(d*.8,.05*z,t,'bandpass',900,3,null,2600);}
+  else if(o.art==='schleim'){tone('sine',85*g,240*g,d*.7,.2*z,t,null,{a:.05,vib:19,vibA:26});noise(d*.6,.08*z,t,'lowpass',420,3,null,900);}
+  else if(o.art==='vogel'){tone('sawtooth',920*g,1500*g,d*.45,.05*z,t+d*.2,null,{a:.04,lp:3000,vib:32,vibA:70});for(let i=0;i<3;i++)noise(.08,.11*z,t+i*d*.24,'bandpass',520,1.4,null,260);}
+  else if(o.art==='sehne'){for(let i=0;i<7;i++)noise(.03,.09*z,t+i*d*.11,'bandpass',620+i*110,9);tone('triangle',150,235,d*.8,.05*z,t,null,{a:.06,vib:36,vibA:9});}
+  else{for(let i=0;i<6;i++)noise(.05,.12*z,t+i*d*.13,'bandpass',300+i*70,8);tone('sawtooth',70,120,d*.7,.06*z,t,null,{a:.08,lp:400,vib:21,vibA:12});}},
  finisher(o,t,v){tone('sine',74,26,.6,.62*v,t);tone('sine',130,40,.22,.4*v,t);noise(.42,.34*v,t,'lowpass',520,1,null,70);noise(.05,.26*v,t,'bandpass',1500,1);if(o.hard)tone('triangle',1150,900,.4,.06*v,t+.01);},
  immune(o,t,v){tone('triangle',900,900,.12,.06*v,t);},
  hurt(o,t,v){tone('sine',120,50,.2,.4*v,t);tone('sawtooth',230,110,.22,.13*v,t,null,{lp:900});noise(.1,.16*v,t,'lowpass',1200);noise(.18,.08*v,t+.04,'bandpass',600,2,null,250);},

@@ -1130,6 +1130,8 @@ function part(mesh,lx,ly,lz,rx,ry,rz,sx,sy,sz,col,em,alpha){teilNr++;if(CORF&&me
 function partP(mesh,piv,lx,ly,lz,sx,sy,sz,col,em){teilNr++;if(CORF&&mesh===U.sph&&sx<.1&&sy<.1&&sz<.1&&col&&col[0]+col[1]+col[2]<.5){col=[1,.18,.05];em=1;}if(lodSkip(sx,sy,sz,piv[12]+lx,piv[13]+ly,piv[14]+lz))return;DMO=pmat(col,em,null,sx,sy,sz);draw(mesh,mMulTo(TMB,mMulTo(TMC,B,piv),mTRSTo(TMA,lx,ly,lz,0,0,0,sx,sy,sz)),col,null,em);}
 // Was am neuen Modell leuchtet: Flamme der Fackel, Kugel im Zauberstab. Flammen sind durchscheinend und kommen nach allem Festen (flammen)
 let FLQ=[];
+// Meldet, wo die Waffe eines ausholenden Gegners gerade ist (für das Aufblitzen): m.klinge = [x, y, Höhe, Zeit] wie m.maul
+function klingeAn(m,M,l){if(m&&m.glz>0){const x=M[4]*l+M[12],y=M[5]*l+M[13],z=M[6]*l+M[14];m.klinge=[x*TILE,z*TILE,Math.max(6,(y-groundH(x,z))*TILE),G.time];}}
 function leuchten(piv,kind,wc){if(SP)return;if(kind==='torch')FLQ.push(mMul(B,piv));else if(kind==='staff')partP(U.sph,piv,0,.612,0,.145,.145,.145,C(wc||'#9aa0a6'),1);}
 function flammen(vp,cam,ziel){if(!FLQ.length)return;const PF=[],t=G.time,alt=[VP,camE,camT];
  for(const M of FLQ){const k=Math.hypot(M[4],M[5],M[6]),y0=-.42,x=M[4]*y0+M[12],y=M[5]*y0+M[13],z=M[6]*y0+M[14];   // Flammen steigen immer nach oben, egal wie die Fackel gehalten wird
@@ -1224,11 +1226,12 @@ function tracht(n,o){if(!MD||!(o.hat||o.helm||o.hood||o.glasses||o.ears||o.tail|
   else if(o.wings){ganz('unsterblich',w);r.helm=['walkuere',w];}else if(/^Jarl/.test(nm)){r.helm=['walkuere',w];r.chest=['pelz','#8a6a4a'];r.boots=['pelz','#8a6a4a'];}
   else if(/wache|^Wache/i.test(nm)){r.helm=['wache',w];r.chest=['wache',o.body];r.legs=['ritter',w];r.boots=['ritter',w];}else{r.helm=['eisenhut',w];r.chest=['waldlaeufer','#7a5a3a'];}}
  if(!Object.keys(r).length)q.rs=null;return MD.can(q)?q:o;}
+const KLL={bow:-.1,longbow:-.1,staff:.6,crossbow:-.2,dagger:-.3};
 function drawChar(px,py,o){const lnG=o.mon?0:o.swing>0?Math.sin((1-o.swing/.22)*Math.PI)*.17:o.windup?-.06:0,x=px/TILE+(o.fx||0)*lnG,z=py/TILE+(o.fy||0)*lnG,y=groundH(x,z)+(o.lift||0);const s=(o.scale||1)*.95*(o.ht||1),ry=Math.atan2(o.fx,o.fy);const fem=!!(o.fem||o.dress&&o.fem!==false),btp=o.build==='musc'||o.musc?'musc':o.build==='fat'||o.fat?'fat':o.build==='slim'||o.thin?'slim':'norm',bw=(o.build==='broad'?1.08:1)*(o.fem?.95:1)*(btp==='fat'?1.08:btp==='slim'?.95:1),lk=btp==='fat'?1.2:btp==='musc'?1.12:btp==='slim'?.88:1,shK=btp==='musc'?1.16:btp==='fat'?1.04:btp==='slim'?.94:1,TM=U.torsoS?U.torsoS[(fem?'f_':'m_')+btp]:(fem?U.torsoF:U.torso),TW=(U.torsoW&&U.torsoW[(fem?'f_':'m_')+btp])||[.5,.45],tsX=.36*(o.build==='broad'?1.08:1)*(o.fem?.95:1)*(btp==='fat'?1.08:btp==='slim'?.95:1),mir=o.lefty?-1:1;
  const seg=(m,ax,ay,az,bx,by,bz,w,d,col,em)=>{const dx=bx-ax,dy=by-ay,dz=bz-az,L=Math.hypot(dx,dy,dz)||1e-4;part(m,(ax+bx)/2,(ay+by)/2,(az+bz)/2,Math.acos(Math.max(-1,Math.min(1,dy/L))),Math.atan2(dx,dz),0,w,L,d,col,em);};
  const segM=(M,ax,ay,az,bx,by,bz,r,col)=>{const dx=bx-ax,dy=by-ay,dz=bz-az,L=Math.hypot(dx,dy,dz)||1e-4;part(M||U.limb||U.frus,ax,ay,az,Math.acos(Math.max(-1,Math.min(1,dy/L))),Math.atan2(dx,dz),0,r*2,L,r*2,col);};const segF=(ax,ay,az,bx,by,bz,r,col,em)=>{const dx=bx-ax,dy=by-ay,dz=bz-az,L=Math.hypot(dx,dy,dz)||1e-4;part(U.limb||U.frus,ax,ay,az,Math.acos(Math.max(-1,Math.min(1,dy/L))),Math.atan2(dx,dz),0,r*2,L,r*2,col,em);};
  B=o.poseM?mMul(mMul(mTRS(x,y,z,ry,0,0,1,1,1),o.poseM),mTRS(0,0,0,0,0,0,s*mir,s,s)):mTRS(x,y,z,ry,0,0,s*mir,s,s);if(o.pose==='lie'){B=mTRS(x,y+.3,z+.32,0,-1.5708,0,s*mir,s,s);o.moving=false;}else if(o.pose==='sit'){B=mMul(B,mTRS(0,-.46,-.12,0,0,0,1,1,1));o.moving=false;o.sitLegs=1;}curFl=o.flash?1:0;
- if(MD&&MD.can(o)){const ws=MD.char(o,Float32Array.from(B),s,px);if(ws&&o.wkind&&o.wkind!=='none'){const wm=mMul(ws.m,mTRS(0,.01,0,0,ws.wrx,0,1,1,1));if(MD.waffe&&MD.waffe(o.wkind,mMul(B,wm),o.wc))leuchten(wm,o.wkind,o.wc);else weapon(wm,o.wkind,o.wc||'#9aa0a6',o.guard);}curFl=0;return;}
+ if(MD&&MD.can(o)){const ws=MD.char(o,Float32Array.from(B),s,px);if(ws&&!(o.wkind&&o.wkind!=='none'))klingeAn(o.wer,mMul(B,ws.m),0);if(ws&&o.wkind&&o.wkind!=='none'){const wm=mMul(ws.m,mTRS(0,.01,0,0,ws.wrx,0,1,1,1));klingeAn(o.wer,mMul(B,wm),KLL[o.wkind]||-.5);if(MD.waffe&&MD.waffe(o.wkind,mMul(B,wm),o.wc))leuchten(wm,o.wkind,o.wc);else weapon(wm,o.wkind,o.wc||'#9aa0a6',o.guard);}curFl=0;return;}
  if(o.rolle)B=mMul(B,mTRS(0,.41*o.rolle,0,0,0,0,1+.12*o.rolle,1-.44*o.rolle,1+.12*o.rolle));// einfache Figur (Niedrig) staucht sich beim Rollen
  if(o.km&&o.km.grob&&G.grobeStatur(o)!==o.build){drawChar(px,py,Object.assign({},o,{build:G.grobeStatur(o),km:null}));return;}
  const body=C(o.body),skin=C(o.skin||'#f1c27d');const _cma=CMA;CMA={skin,hair:o.hair?C(o.hair):null};
@@ -1318,7 +1321,7 @@ function drawChar(px,py,o){const lnG=o.mon?0:o.swing>0?Math.sin((1-o.swing/.22)*
  const drawArm=(piv,eb,sd)=>{const Bs=B;B=mMul(Bs,piv);if(o.skel)segF(0,.02,0,0,-.25,0,aw,arm);else segM(U.uarm,0,.03,0,0,-.25,0,aw*1.08,arm);part(U.sph,0,-.25,0,0,0,0,aw*1.55,aw*1.6,aw*1.6,arm);const W=[0,-.25-.235*Math.cos(eb),.235*Math.sin(eb)];if(o.skel)segF(0,-.25,0,W[0],W[1],W[2],aw*.86,arm);else segM(U.farm,0,-.25,0,W[0],W[1],W[2],aw*.98,arm);
   const hd=[0,-Math.cos(eb),Math.sin(eb)];if(o.skel)seg(U.sph,W[0],W[1],W[2],W[0]+hd[0]*.1,W[1]+hd[1]*.1,W[2]+hd[2]*.1,.07,.055,skin);else{const gl=o.glove?C(o.glove):skin;seg(U.sph,W[0],W[1]+hd[1]*.005,W[2],W[0],W[1]+hd[1]*.075,W[2]+hd[2]*.075,.045,.07,gl);seg(U.rbox,W[0],W[1]+hd[1]*.06,W[2]+hd[2]*.06,W[0],W[1]+hd[1]*.13,W[2]+hd[2]*.13+.008,.034,.062,gl);seg(U.sph,W[0]-sd*.012,W[1]+hd[1]*.03,W[2]+hd[2]*.03+.035,W[0]-sd*.016,W[1]+hd[1]*.085,W[2]+hd[2]*.085+.045,.026,.026,gl);}B=Bs;return W;};
  const ebL=bo>.5?.06:o.climb?.2:zf||o.robe?.35:o.sitLegs?.6:mv?.25+Math.max(0,sw)*.35:.18;const WL=drawArm(la,ebL,-1);
- if(lh)weapon(mMul(la,mTRS(0,WL[1],WL[2]+.05,0,-1.2-ebL+(2.7+ebL)*bo,0,1,1,1)),o.wkind,o.wc);
+ if(lh){const wm=mMul(la,mTRS(0,WL[1],WL[2]+.05,0,-1.2-ebL+(2.7+ebL)*bo,0,1,1,1));klingeAn(o.wer,mMul(B,wm),-.1);weapon(wm,o.wkind,o.wc);}
  let rx=.15+sw*.5,sweep=0,wrx=-1.2;const thr=o.wkind==='spear'||o.wkind==='halberd'||(o.wkind&&o.wkind.indexOf('tome')===0)||o.wkind==='crossbow';if(thr&&!o.swing)rx=-.6;if(zf&&!o.swing)rx=-1.45;if(o.windup&&!o.mon){rx=-2.6;sweep=.3;}if(o.swing>0){const p=1-o.swing/.22,wk=o.wkind;rx=-1.45;sweep=thr?0:1.2-p*2.6;wrx=0;if(wk==='axe'||wk==='axt'||wk==='spitzhacke'||wk==='mace'||wk==='warhammer'){sweep=.15;rx=p<.35?-1.45-p/.35*1.5:-2.95+(p-.35)/.65*2.3;wrx=-.3;}else if(wk==='dagger'){sweep=.5-p;rx=-1.5+Math.sin(p*Math.PI)*-.2;}else if(wk==='greatsword'||wk==='scythe'||wk==='flail'){sweep=1.7-p*3.4;rx=-1.3;}
   if(o.sdir===-1&&!thr)sweep=-sweep;else if(o.sdir===0&&!thr){sweep=.1;rx=p<.3?-1.45-p/.3*1.6:-3.05+(p-.3)/.7*2.6;wrx=-.3;}}
  // Gegner: Ausholen und Ausklang gehen fließend ineinander über (o.windup und o.settle laufen von 0 bis 1)
@@ -1326,7 +1329,7 @@ function drawChar(px,py,o){const lnG=o.mon?0:o.swing>0?Math.sin((1-o.swing/.22)*
  else if(o.mon&&!thr){const top=o.sdir===0||o.wkind==='axe'||o.wkind==='mace'||o.wkind==='warhammer',sd=o.sdir===-1?-1:1;if(o.swing>0){if(top){const p=1-o.swing/.22;rx=-3+p*2.5;sweep=.12;wrx=-.3;}}else if(o.windup>.01){const k=o.windup;rx+=((top?-3:-1.45)-rx)*k;sweep=(top?.12:1.35*sd)*k;wrx=-1.2+(top?.9:1.2)*k;}else if(o.settle>0){const k=o.settle*o.settle;rx+=((top?-.5:-1.45)-rx)*k;sweep=(top?.12:-1.3*sd)*k;wrx=-1.2+(top?.9:1.2)*k;}}
  if(o.climb){rx=-2.7-Math.sin(G.time*6)*.4;sweep=0;}if(o.sitLegs&&!(o.swing>0)){rx=-.9;}const tz=thr&&o.swing>0?Math.sin((1-o.swing/.22)*Math.PI)*.42:0;const ra=mMul(mTRS(shX,shY-.05,tz+hunch*.05,sweep,0,0,1,1,1),mTRS(0,0,0,0,rx,o.robe||zf||o.swing>0?0:-abd,1,1,1));
  const ebR=bo?.3+1.6*bo:o.swing>0||o.windup?.08:o.wkind&&o.wkind!=='none'?.3:(zf||o.robe?.35:mv?.25+Math.max(0,-sw)*.35:.18);const WR=drawArm(ra,ebR,1);
- if(o.wkind&&!lh&&o.wkind!=='none'){const pole=o.wkind==='spear'||o.wkind==='halberd',tm=o.wkind.indexOf('tome')===0||o.wkind==='crossbow';weapon(mMul(ra,mTRS(0,WR[1]+.02,WR[2],0,(o.wkind==='staff'?1.25:(pole||tm)?-1.5:wrx)-ebR,0,1,1,1)),o.wkind,o.wc||'#9aa0a6',o.guard);}
+ if(o.wkind&&!lh&&o.wkind!=='none'){const pole=o.wkind==='spear'||o.wkind==='halberd',tm=o.wkind.indexOf('tome')===0||o.wkind==='crossbow';const wm=mMul(ra,mTRS(0,WR[1]+.02,WR[2],0,(o.wkind==='staff'?1.25:(pole||tm)?-1.5:wrx)-ebR,0,1,1,1));klingeAn(o.wer,mMul(B,wm),KLL[o.wkind]||-.5);weapon(wm,o.wkind,o.wc||'#9aa0a6',o.guard);}
  curFl=0;CMA=_cma;}
 
 function sgE(m,a,b,w,d,col,em){const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],L=Math.hypot(dx,dy,dz)||1e-4;part(m,(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,Math.acos(Math.max(-1,Math.min(1,dy/L))),Math.atan2(dx,dz),0,w,L,d,col,em);}
@@ -1978,6 +1981,7 @@ function drawHaz(vis){const now=G.haz||[],PF=SCHZ.splice(0);for(const [h,e] of h
   if(al>0.01){curFl=0;DMO=0;draw(e.f,I4,c,al,1);DMO=0;draw(e.r,I4,c,h.live===2?al:wait||h.faint?.3:.55+.4*p,1);}
   for(const f of G.hazFx(h))fxPrim(f,PF);}
  for(const p of prQ)for(const f of G.prFx(p)||[])fxPrim(f,PF);prQ.length=0;
+ for(const m of G.mons)if(m.glz>0&&vis(m.x/TILE,m.y/TILE,2))for(const f of G.glanzFx(m))fxPrim(f,PF);
  for(const p of G.puffs||[])if(vis(p.x/TILE,p.y/TILE,3))for(const f of G.puffFx(p))fxPrim(f,PF);
  drawPuffs(PF,G.room?.75:Math.max(.25,G.dayInfo().light));}
 function drawSky(di,LT){const nk=clamp01(1-(LT-.22)/.78),nt=clamp01((nk-.25)/.6);gl.useProgram(progSky);const t=Math.tan(R._fov/2),asp=VW/VH;const F=FPF,rl=Math.hypot(F[2],F[0])||1,Rv=[-F[2]/rl,0,F[0]/rl],Uv=[Rv[1]*F[2]-Rv[2]*F[1],Rv[2]*F[0]-Rv[0]*F[2],Rv[0]*F[1]-Rv[1]*F[0]];
