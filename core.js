@@ -1124,7 +1124,7 @@ function npcTick(n,dt,dn){const J=JOBS[n.id];if(!J&&!n.wander&&!n.wacht){if(n.pa
  if(dn<70||(G.ui&&G.ui.dlgNpc===n)){n.moving=false;n.act=null;return;}
  if(!J){n.wt-=dt;if(n.wt<=0){n.wt=rnd(2,5);const s=npcSpot(n,'patrol');n.path=npcPath(n,s[0],s[1])||[];}}
  else if(!n.job||(n.job.done&&n.jobT<=0)){n.ji=((n.ji==null?Math.floor(Math.random()*J.length):n.ji)+1)%J.length;const j=J[n.ji];const s=npcSpot(n,j[0]);n.job={act:j[1],dur:j[2],done:false};n.path=npcPath(n,s[0],s[1])||[];n.act=null;n.jobT=0;}
- if(n.path&&n.path.length){geh(n,n.child?62:40,dt);n.act=null;return;}
+ if(n.path&&n.path.length){geh(n,n.child?62:40,dt,1);n.act=null;return;}
  n.moving=false;if(n.job&&!n.job.done){n.job.done=true;n.jobT=rnd(n.job.dur[0],n.job.dur[1]);n.act=n.job.act==='idle'?null:n.job.act;if(n.act==='hammer'){n.fx=0;n.fy=-1;}if(n.act==='heal'&&n.healT){const o=n.healT,l=Math.hypot(o.x-n.x,o.y-n.y)||1;n.fx=(o.x-n.x)/l;n.fy=(o.y-n.y)/l;}}
  if(n.job)n.jobT-=dt;
  if(n.act){n.actT=(n.actT||0)+dt;const cyc=n.act==='hammer'?.9:n.act==='hoe'?1.1:1.4;if(n.actT>cyc){n.actT=0;
@@ -2601,10 +2601,10 @@ function schau(n,hx,hy){let ax=0,ay=0,br=1,nd=1e9;const seit=(m,weit)=>{const rx
  for(const o of G.nah('NPCS'))if(o!==n&&!o.dead&&!o.lie&&(o.loc||null)===(n.loc||null)&&Math.abs(o.x-n.x)<74&&Math.abs(o.y-n.y)<74&&G.npcVisible(o))pruef(o,o.x,o.y,false);
  if((G.room||null)===(n.loc||null)&&Math.abs(P.x-n.x)<74)pruef(null,P.x,P.y,true);
  n._ax=ax;n._ay=ay;n._br=br;if(ax||ay)n._halt=.5;}
-function geh(n,v,dt){const [px,py]=n.path[0],mx=(px+.5)*TILE,my=(py+.5)*TILE;if(n._saatW==null)n._saatW=h2(n.id.length,n.id.charCodeAt(0)*31+n.id.charCodeAt(n.id.length-1),n.id.charCodeAt(1)||7);
+function geh(n,v,dt,frei){const [px,py]=n.path[0],mx=(px+.5)*TILE,my=(py+.5)*TILE;if(n._saatW==null)n._saatW=h2(n.id.length,n.id.charCodeAt(0)*31+n.id.charCodeAt(n.id.length-1),n.id.charCodeAt(1)||7);
  if(Math.hypot(P.x-n.x,P.y-n.y)<TILE*30||n.loc&&n.loc===G.room){n._sT=(n._sT||0)-dt;if(n._sT<=0){n._sT=WEICH*(.8+n._saatW*.4);const l=Math.hypot(mx-n.x,my-n.y)||1;const alt=[n._ax||0,n._ay||0];let hx=n.fx,hy=n.fy;if(!n.moving||hx*(mx-n.x)+hy*(my-n.y)<0){hx=(mx-n.x)/l;hy=(my-n.y)/l;}if(Math.abs(hx)>Math.abs(hy)*1.8){hx=Math.sign(hx);hy=0;}else if(Math.abs(hy)>Math.abs(hx)*1.8){hy=Math.sign(hy);hx=0;}schau(n,hx,hy);if(!n._ax&&!n._ay&&n._halt>0){n._ax=alt[0];n._ay=alt[1];}}
   n._halt=(n._halt||0)-dt;n._wart=n._br<.3?(n._wart||0)+dt:Math.max(0,(n._wart||0)-dt*.5);}else{n._ax=n._ay=0;n._br=1;n._wart=0;}
- const ende=n.path.length<2,gx=mx+(ende?0:n._ax||0),gy=my+(ende?0:n._ay||0),dx=gx-n.x,dy=gy-n.y,d=Math.hypot(dx,dy),sp=v*(n._wart>1.4?1:n._br||1)*dt;
+ const ende=n.path.length<2&&!frei, /* wer frei umhergeht, bleibt am Ziel neben anderen stehen, an Türen und Möbeln zählt die Feldmitte */gx=mx+(ende?0:n._ax||0),gy=my+(ende?0:n._ay||0),dx=gx-n.x,dy=gy-n.y,d=Math.hypot(dx,dy),sp=v*(n._wart>1.4?1:n._br||1)*dt;
  if(d<=sp){n.x=gx;n.y=gy;n.path.shift();}else{n.x+=dx/d*sp;n.y+=dy/d*sp;n.fx=dx/d;n.fy=dy/d;}n.moving=true;}
 function stepPath(n,dt){if(!n.path||!n.path.length)return false;geh(n,n.child?62:44,dt);n.anim+=dt;return true;}
 function clearPose(n){n.lie=0;n.sit=0;n.spot=null;n.ract=null;n.act=null;}
@@ -2612,7 +2612,7 @@ function enterB(n,b){const r=b.room;n.loc=r;n.x=(r.door.tx+.5)*TILE;n.y=(r.door.
 function leaveB(n){const r=n.loc;n.loc=null;const b=r.b;n.x=(b.door.tx+.5)*TILE;n.y=(b.y+b.h+.6)*TILE;n.path=[];clearPose(n);n.posed=0;n.job=null;}
 G.routine=(n,dt,dn)=>{if(n.abs&&n.id==='elara')return false;const di=G.dayInfo(),w=want(n,di.t);n.wacht=!!w&&w.act==='guard';const near=dn<TILE*40;
  if(!near){n._ft=(n._ft||0)-dt;if(n._ft>0)return !!(w||n.loc);n._ft=2.5;if(w&&w.b&&w.b.room){if(n.loc!==w.b.room){n.loc=w.b.room;}if(n.spot&&n.ract===w.act&&n.posed&&n.loc===w.b.room){n.path=[];return true;}const s=spotIn(n.loc,w.spot,n)||spotIn(n.loc,'any',n);clearPose(n);n.path=[];n.moving=false;if(s){n.spot=s;n.x=(s.sx+.5)*TILE;n.y=(s.sy+.5)*TILE;n.ract=w.act;applyPose(n,s);}return true;}if(n.loc){leaveB(n);n.path=[];if(n.hx!=null&&n.hx<WW*TILE){n.x=n.hx;n.y=n.hy;}}if(n.lord||n.id==='aldric'){n.x=n.hx;n.y=n.hy;}return false;}
- if(dn<70&&!n.lie&&(!n.path||!n.path.length)){n.moving=false;return !!(w||n.loc);}
+ if(dn>=70)n._hoe=0;else if(!n.lie&&(!n.path||!n.path.length)){n.moving=false;const da=w&&w.b&&w.b.room?n.loc===w.b.room:!n.loc;if(da||(n._hoe=(n._hoe||0)+dt)<3.5)return !!(w||n.loc);} // bleibt höflich stehen, geht nach kurzer Zeit aber weiter, auch wenn der Held in der Tür steht
  if(G.ui&&G.ui.dlgNpc===n){n.moving=false;return true;}
  if(!w||!w.b||!w.b.room){if(n.loc){const r=n.loc;if(n.lie||n.sit)clearPose(n);const tx=r.door.tx,ty=r.door.ty-1;if(Math.floor(n.x/TILE)===tx&&Math.floor(n.y/TILE)===ty){leaveB(n);return true;}if(!n.path||!n.path.length)goTo(n,tx,ty);if(!stepPath(n,dt)){n.x=(tx+.5)*TILE;n.y=(ty+.5)*TILE;}return true;}
   if((n.lord||n.id==='aldric')&&!JOBS[n.id]){const d=Math.hypot(n.x-n.hx,n.y-n.hy);if(d>8){if(!n.path||!n.path.length)goTo(n,Math.floor(n.hx/TILE),Math.floor(n.hy/TILE));if(!stepPath(n,dt)){n.x=n.hx;n.y=n.hy;}return true;}}return false;}
