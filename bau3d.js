@@ -9,7 +9,7 @@ const img=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.oner
 async function laden(){const v=VER;const [b,f,n]=await Promise.all([fetch('./modelle/'+DN+'.bin'+v).then(r=>{if(!r.ok)throw new Error('bau');return r.arrayBuffer();}),img('./modelle/'+DN+'_f.webp'+v),img('./modelle/'+DN+'_n.webp'+v)]);
  const hl=new DataView(b).getUint32(4,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,8,hl))),o=8+hl;const D0={h,i16:new Int16Array(b.slice(o,o+h.v*20)),im:[f,n]};D0.i8=new Int8Array(D0.i16.buffer);D0.u8=new Uint8Array(D0.i16.buffer);D0.u16=new Uint16Array(D0.i16.buffer);D0.ib=new Uint16Array(b.slice(o+h.v*20,o+h.v*20+h.i*2));if(gl&&api.R.hochladen){const v=[],g0=gl;if(await api.R.hochladen([f,n],(x,k)=>v.push(textur(x,k)))&&gl===g0)gt=v;}D=D0;M.ok.bau=true;if(api.R.erneuern)api.R.erneuern();}
 const ini=M.initGL,ldn=M.load,fls=M.flush;
-M.initGL=g=>{gl=g;gt=null;PR={};ini(g);};
+M.initGL=g=>{gl=g;gt=null;PR=api.R.geteilt('bau');for(const k in fest)delete fest[k];ini(g);};
 M.load=()=>{lad=lad||laden().catch(e=>console.warn('Modell fehlt: '+DN,e&&e.message));return Promise.all([ldn(),lad]);};
 // nah = 1: feine Teile, sonst die sparsamen (Teilname + '_1')
 M.bauNew=nah=>{if(!an())return null;const o=[];o.nah=nah&&api.q()>1;return o;};
@@ -28,7 +28,7 @@ const netz=o=>{const out=[];let a=0;while(a<o.length){let n=0,m=0,b=a;while(b<o.
     i8[w8+12]=c*nx+s*nz;i8[w8+13]=ny;i8[w8+14]=c*nz-s*nx;i8[w8+15]=sn&&st!==2&&st!==4?st+sn:mo&&(st===5||st===7)?st===5?8:9:st;const tx=D.i8[p8+12],tz=D.i8[p8+14];i8[w8+16]=c*tx+s*tz;i8[w8+17]=D.i8[p8+13];i8[w8+18]=c*tz-s*tx;i8[w8+19]=D.i8[p8+15];
     u16[w8/2+10]=D.u16[p+8];u16[w8/2+11]=D.u16[p+9];const cl=pl?F[pl-1]||W1:st===1||st===2?HZ:W1,hk=pl?HELL[st]:1;for(let k=0;k<3;k++)u8[w8+24+k]=Math.min(255,cl[k]*hk*127.5);u8[w8+27]=D.u8[p8+11];}}
   const e={v:gl.createBuffer(),i:gl.createBuffer(),n:m};gl.bindBuffer(gl.ARRAY_BUFFER,e.v);gl.bufferData(gl.ARRAY_BUFFER,buf,gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,e.i);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,ix,gl.STATIC_DRAW);out.push(e);a=b;}return out;};
-M.bauFree=l=>{if(l&&gl)for(const e of l.grob?l.concat(l.grob):l){gl.deleteBuffer(e.v);gl.deleteBuffer(e.i);}};
+M.bauFree=l=>{if(l&&gl)for(const e of l.grob?l.concat(l.grob):l){api.R.feldWeg(e);gl.deleteBuffer(e.v);gl.deleteBuffer(e.i);}};
 // fern = 1: sparsames Netz
 M.bauDraw=(l,mat,fern)=>{if(l)for(const e of fern&&l.grob||l)Q.push([e,mat||null]);};
 // einzelnes bewegtes Teil (Mühlenflügel); mat = 4x4 Lage
@@ -46,19 +46,19 @@ const FSB='varying float vA;uniform float uNa;uniform sampler2D uMF;uniform samp
  'l*=mix(0.26,1.0,vA*vA*(3.0-2.0*vA));'+
  'if(rg>0.5&&rg<1.5){gs=0.07;gx=18.0;}else if(rg>1.5&&rg<2.5){float gl=1.0-smoothstep(0.30,0.46,max(tx.r,max(tx.g,tx.b)));vec3 R=reflect(-V,n);float fr=0.16+0.70*pow(1.0-max(0.0,dot(n,V)),4.0);gem+=gl*(mix(uAmbG,uFog,smoothstep(-0.2,0.5,R.y))*fr*(1.0-0.7*uNa)+uNa*vec3(1.0,0.56,0.20)*(0.55+0.75*vn(vW.xy*3.1+vW.z))*(0.5+0.5*tx.g/0.2));gs=mix(0.05,0.9,gl);gx=mix(16.0,120.0,gl);}'+
  'else if(rg>2.5&&rg<3.5){gs=0.55;gx=36.0;}else if(rg>3.5&&rg<4.5){gem+=vec3(1.0,0.60,0.22)*(0.22+2.0*uNa)*(0.92+0.08*sin(uTime*9.0+vW.x*3.0));}else if(rg>4.5&&rg<5.5||rg>7.5&&rg<8.5){gs=0.07;gx=14.0;}else if(rg>5.5&&rg<6.5){gs=0.55;gx=60.0;}{';
-function prog(q,sh){const k=(sh?'s':'m')+q;if(PR[k]!==undefined)return PR[k];try{let fs;if(sh)fs=api.sfs;else{const F=api.fs(q),i=F.indexOf('void main()'),j=F.indexOf('  float ndl=max(');if(i<0||j<0)throw new Error('Shader');fs=F.slice(0,i)+FSB+F.slice(j);}
+function prog(q,sh){const k=(sh?'s':'m')+q;if(PR[k]===null&&D){D=null;setTimeout(()=>api.R.dispose&&api.R.dispose(),0);}if(PR[k]!==undefined)return PR[k];try{let fs;if(sh)fs=api.sfs;else{const F=api.fs(q),i=F.indexOf('void main()'),j=F.indexOf('  float ndl=max(');if(i<0||j<0)throw new Error('Shader');fs=F.slice(0,i)+FSB+F.slice(j);}
  const mk=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o;},p=gl.createProgram();gl.attachShader(p,mk(gl.VERTEX_SHADER,sh?VSH:VS));gl.attachShader(p,mk(gl.FRAGMENT_SHADER,fs));['aP','aN','aT','aU','aC'].forEach((a,i)=>gl.bindAttribLocation(p,i,a));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));
  const n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS),l={};for(let i=0;i<n;i++){const a=gl.getActiveUniform(p,i).name;l[a]=gl.getUniformLocation(p,a);}gl.useProgram(p);for(const [u,t] of [['uSh',1],['uD0',5],['uD1',6],['uMF',7],['uMN',8]])if(l[u])gl.uniform1i(l[u],t);return PR[k]={p,l};}catch(e){console.error('Bau-Shader',e);D=null;PR[k]=null;setTimeout(()=>api.R.dispose&&api.R.dispose(),0);return null;}}
 function textur(i,k){const ex=gl.getExtension('EXT_texture_filter_anisotropic');const t=gl.createTexture();gl.activeTexture(gl.TEXTURE7+k);gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,i);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);if(ex)gl.texParameterf(gl.TEXTURE_2D,ex.TEXTURE_MAX_ANISOTROPY_EXT,api.q()>1?6:3);gl.activeTexture(gl.TEXTURE0);return t;}
 function tex(){return gt||(gt=D.im.map(textur));}
 const EINH=new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]),FMT=[[3,5126,false,0],[4,5120,true,12],[4,5120,true,16],[2,5123,true,20],[4,5121,true,24]];
-function setU(l,sh){const uv=api.uv;if(sh){gl.uniformMatrix4fv(l.uSVP,false,uv.uSVPs);return;}for(const k in uv){const x=uv[k],u=l[k];if(!u)continue;if(x.length===16)gl.uniformMatrix4fv(u,false,x);else if(x.length===1)gl.uniform1f(u,x[0]);else if(x.length===2)gl.uniform2fv(u,x);else if(x.length===3)gl.uniform3fv(u,x);else gl.uniform4fv(u,x);}}
-function zeichne(sh,cut){const L=Q;Q=[];if(!L.length||!D)return;const P=prog(sh?0:api.q(),sh);if(!P)return;const l=P.l;gl.useProgram(P.p);setU(l,sh);if(!sh){const t=tex();for(let k=0;k<2;k++){gl.activeTexture(gl.TEXTURE7+k);gl.bindTexture(gl.TEXTURE_2D,t[k]);}gl.activeTexture(gl.TEXTURE0);
+function zeichne(sh,cut){const L=Q;Q=[];if(!L.length||!D)return;const P=prog(sh?0:api.q(),sh);if(!P)return;const l=P.l;gl.useProgram(P.p);api.R.setU(l,sh);if(!sh){const t=tex();for(let k=0;k<2;k++){gl.activeTexture(gl.TEXTURE7+k);gl.bindTexture(gl.TEXTURE_2D,t[k]);}gl.activeTexture(gl.TEXTURE0);
   gl.uniform1f(l.uStat,0);gl.uniform1f(l.uE,0);gl.uniform1f(l.uFl,0);gl.uniform4fv(l.uCut,cut?cut.c:[0,0,0,0]);if(cut)gl.uniform1f(l.uCutY,cut.y);const di=G.dayInfo();gl.uniform1f(l.uNa,Math.max(0,Math.min(1,(.72-di.light)/.3)));}
- gl.disable(gl.CULL_FACE);const na=sh?1:5;for(let i=0;i<5;i++)i<na?gl.enableVertexAttribArray(i):gl.disableVertexAttribArray(i);
- for(const [e,m] of L){gl.uniformMatrix4fv(l.uM,false,m||EINH);gl.bindBuffer(gl.ARRAY_BUFFER,e.v);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,e.i);for(let i=0;i<na;i++){const [n,t,z,o]=FMT[i];gl.vertexAttribPointer(i,n,t,z,SZ,o);}gl.drawElements(gl.TRIANGLES,e.n,gl.UNSIGNED_SHORT,0);M.tri+=e.n/3;M.calls++;}
- for(let i=0;i<4;i++)gl.enableVertexAttribArray(i);gl.disableVertexAttribArray(4);gl.useProgram(sh?api.progS():api.progM());}
+ gl.disable(gl.CULL_FACE);const na=sh?1:5,R=api.R,va=R.feldAn();if(!va)for(let i=0;i<5;i++)i<na?gl.enableVertexAttribArray(i):gl.disableVertexAttribArray(i);
+ for(const [e,m] of L){gl.uniformMatrix4fv(l.uM,false,m||EINH);R.feld(e,'n',(F,neu)=>{gl.bindBuffer(gl.ARRAY_BUFFER,e.v);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,e.i);for(let i=0;i<(neu?5:na);i++){const [n,t,z,o]=FMT[i];F(i,n,t,z,SZ,o);}});gl.drawElements(gl.TRIANGLES,e.n,gl.UNSIGNED_SHORT,0);M.tri+=e.n/3;M.calls++;}
+ R.feldAus();if(!va){for(let i=0;i<4;i++)gl.enableVertexAttribArray(i);gl.disableVertexAttribArray(4);}gl.useProgram(sh?api.progS():api.progM());}
 M.flush=(sh,cut)=>{zeichne(sh,cut);fls(sh,cut);};
+{const w0=M.waermen;M.waermen=()=>{if(w0)w0();prog(0,true);prog(api.q(),false);};}
 
 // ======================================================================== Gebäude
 const PI=Math.PI,h2=(a,b,c)=>{const s=Math.sin(a*127.1+b*311.7+c*74.7)*43758.5453;return s-Math.floor(s);},mul=(c,k)=>c.map(v=>v*k),rhD=d=>.8+d*.2;
