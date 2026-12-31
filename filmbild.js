@@ -64,6 +64,14 @@ const VER=((document.querySelector('script[src*="filmbild.js"]')||{}).src||'').r
 const B={};let cv=null,gl=null,P=null,U={},buf=null,aus=false;
 const lade1=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error(u));i.src=u;});
 function lade(n){if(!S[n]||B[n]&&!B[n].fehl)return;const b=B[n]={ok:false,fehl:false,t:null};Promise.all([lade1('./bilder/intro_'+n+'.webp'+VER),lade1('./bilder/intro_'+n+'_t.webp'+VER)]).then(q=>{b.i=q;b.ok=true;}).catch(()=>{b.fehl=true;});}
+// Echte Filme (bilder/film_NAME.mp4, gebaut mit werkzeuge/blender/filmszene.py). Bis der Film geladen ist und wo er nicht läuft, gilt das Bild darüber.
+// ab = Sekunde, ab der er nach dem Ende weich wieder einsetzt, solange noch gelesen wird
+const V={battle:{ab:2.3}},MF={};
+function filmLade(n){if(!V[n]||MF[n]||window.AKFILM.keinFilm)return;const m=MF[n]={v:null,url:null,ok:false,an:false,blend:0,alt:null};
+ fetch('./bilder/film_'+n+'.mp4'+VER).then(r=>{if(!r.ok||!/video/.test(r.headers.get('content-type')||''))throw 0;return r.blob();}).then(b=>{if(MF[n]!==m)return;const v=m.v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';v.onloadeddata=()=>{m.ok=true;};v.onerror=()=>{m.ok=false;m.fehl=true;};
+  v.onended=()=>{const a=m.alt=m.alt||document.createElement('canvas');a.width=v.videoWidth;a.height=v.videoHeight;a.getContext('2d').drawImage(v,0,0);m.blend=.7;v.currentTime=V[n].ab;v.play().catch(()=>{});};v.src=m.url=URL.createObjectURL(b);v.load();}).catch(()=>{m.fehl=true;});}
+// der Film, wenn er in dieser Szene läuft; fängt mit der Szene an
+function filmVon(n,t){const m=MF[n];if(!m||!m.ok||m.fehl)return null;if(t<m.t||!m.t){m.an=t<.6;if(m.an){m.blend=0;m.v.currentTime=0;m.v.play().catch(()=>{m.fehl=true;});}}m.dt=Math.max(0,Math.min(.1,t-(m.t||0)));m.t=t;return m.an&&m.v.readyState>1?m:null;}
 const VS='attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}';
 const FS='precision highp float;varying vec2 v;uniform sampler2D B,T;uniform vec4 A;uniform vec3 K;uniform float M,Z,L;uniform vec4 D;uniform vec4 E[14];uniform vec4 V[14];uniform vec4 X[14];uniform float N;'+
  'float h(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}'+
@@ -104,13 +112,14 @@ function teilchen(g,w,h,t,art,n){if(!n)return;const m=Math.min(w,h);n=Math.round
  g.restore();}
 const F={
  hat:n=>!!S[n],bereit:n=>!!(B[n]&&B[n].ok),fehlt:n=>!S[n]||!!(B[n]&&B[n].fehl),
- lade:L=>L.forEach(lade),
+ lade:L=>L.forEach(n=>{lade(n);filmLade(n);}),
  // g = Zeichenfläche, w/h = Größe in CSS-Pixeln, dpr = Pixeldichte, t = Zeit in der Szene, dauer = geschätzte Lesezeit
- zeichne(g,w,h,dpr,n,t,dauer){const b=B[n],s=S[n];if(!b||!b.ok)return false;init();const u=Math.min(1,t/Math.max(6,dauer)),e=u*(2-u)*.92+.08*Math.min(1,t/60),[bi]=b.i,IW=bi.naturalWidth,IH=bi.naturalHeight,hoch=w/h<.95,voll=!hoch||s.ganz;
+ zeichne(g,w,h,dpr,n,t,dauer){const b=B[n],s=S[n];if(!b||!b.ok)return false;for(const q in MF)if(q!==n&&MF[q].v&&!MF[q].v.paused)MF[q].v.pause();const mf=filmVon(n,t);if(!mf)init();const u=Math.min(1,t/Math.max(6,dauer)),e=u*(2-u)*.92+.08*Math.min(1,t/60),[bi]=b.i,IW=bi.naturalWidth,IH=bi.naturalHeight,hoch=w/h<.95,voll=!hoch||s.ganz;
   // Hochformat: Bild füllt den oberen Teil, die Kamera schwenkt darüber, unten bleibt Platz für den Text
   const H=voll?h:Math.round(h*.74),asp=w/H,ia=IW/IH,vh=asp>ia?ia/asp:1,vw=asp>ia?1:asp/ia,ru=1.035,cx=hoch?s.h[0]+(s.h[1]-s.h[0])*e:.5,ax=Math.max(vw/2/ru,Math.min(1-vw/2/ru,cx)),ay=asp>ia?.46:.5;g.fillStyle='#000';g.fillRect(0,0,w,h);
   const f=[s.f[0]*(e*2-1)+Math.sin(t*.31)*.0022,s.f[1]*(e*2-1)+Math.cos(t*.24)*.0018,s.f[2]*e];
-  if(gl){const T=tex(b),k=Math.min(1,1600/(w*dpr)),W=Math.max(2,Math.round(w*dpr*k)),HH=Math.max(2,Math.round(H*dpr*k));if(cv.width!==W||cv.height!==HH){cv.width=W;cv.height=HH;}gl.viewport(0,0,W,HH);gl.useProgram(P);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,T[0]);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,T[1]);
+  if(mf){const vw_=mf.v.videoWidth,vh_=mf.v.videoHeight,z=(q,a)=>{g.globalAlpha=a;g.drawImage(q,Math.max(0,Math.min(1-vw,ax-vw/2))*vw_,Math.max(0,Math.min(1-vh,ay-vh/2))*vh_,vw*vw_,vh*vh_,0,0,w,H);};const a0=g.globalAlpha;z(mf.v,a0);if(mf.blend>0){z(mf.alt,a0*mf.blend/.7);mf.blend-=mf.dt;}g.globalAlpha=a0;}
+  else if(gl){const T=tex(b),k=Math.min(1,1600/(w*dpr)),W=Math.max(2,Math.round(w*dpr*k)),HH=Math.max(2,Math.round(H*dpr*k));if(cv.width!==W||cv.height!==HH){cv.width=W;cv.height=HH;}gl.viewport(0,0,W,HH);gl.useProgram(P);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,T[0]);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,T[1]);
    gl.uniform4f(U.A,ax,ay,vw/ru,vh/ru);gl.uniform3f(U.K,f[0],f[1],f[2]);gl.uniform1f(U.M,s.m);gl.uniform1f(U.Z,t);gl.uniform1f(U.L,s.l);gl.uniform4fv(U.D,s.d);gl.uniform1f(U.N,tempo()?stellen(n,t):0);gl.uniform4fv(U.E,zE);gl.uniform4fv(U.V,zV);gl.uniform4fv(U.X,zX);gl.drawArrays(gl.TRIANGLES,0,3);g.drawImage(cv,0,0,w,H);}
   else{const z=1/(ru*(1+f[2]*.7)),sw=vw*z*IW,sh=vh*z*IH;g.drawImage(bi,Math.max(0,Math.min(IW-sw,ax*IW-sw/2-f[0]*IW*.4)),Math.max(0,Math.min(IH-sh,ay*IH-sh/2)),sw,sh,0,0,w,H);}
   teilchen(g,w,H,t,s.p[0],s.p[1]);
@@ -118,5 +127,5 @@ const F={
   if(!voll){const v=g.createLinearGradient(0,H*.80,0,H);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'#000');g.fillStyle=v;g.fillRect(0,H*.80,w,H*.2+1);}
   return true;},
  // nach dem Film: Speicher der Grafikkarte freigeben
- ende(){if(gl){for(const k in B)if(B[k].t){B[k].t.forEach(t=>gl.deleteTexture(t));B[k].t=null;}const x=gl.getExtension('WEBGL_lose_context');cv=null;const g0=gl;gl=null;P=null;if(x)try{x.loseContext();}catch(e){}}for(const k in B)if(B[k].ok)delete B[k];}};
+ ende(){for(const n in MF){const m=MF[n];if(m.v){m.v.onended=null;m.v.pause();m.v.removeAttribute('src');m.v.load();}if(m.url)URL.revokeObjectURL(m.url);delete MF[n];}if(gl){for(const k in B)if(B[k].t){B[k].t.forEach(t=>gl.deleteTexture(t));B[k].t=null;}const x=gl.getExtension('WEBGL_lose_context');cv=null;const g0=gl;gl=null;P=null;if(x)try{x.loseContext();}catch(e){}}for(const k in B)if(B[k].ok)delete B[k];}};
 return F;};
