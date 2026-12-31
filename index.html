@@ -118,10 +118,12 @@ body:not(.pc) #quests.qc{padding-bottom:4px;min-height:30px}
 .ilabel{font-size:11px;margin:6px 0 3px;font-weight:bold;color:#5a3d1e;text-align:center}
 #itemInfo{margin-top:6px;height:218px;overflow-y:auto;padding:6px 8px;background:rgba(255,255,255,.42);border:1px solid #a88a5a;border-radius:6px;font-size:12.5px;line-height:1.45}
 .slot.mark{outline:3px solid #ff5252;outline-offset:-1px}.slot.mark::before{content:'✓';position:absolute;right:1px;top:-2px;color:#ff5252;font-weight:bold;font-size:13px;text-shadow:0 0 2px #000}
+.slot.hoch::after{content:attr(data-h);position:absolute;left:0;right:0;bottom:0;font:bold 10px/13px sans-serif;text-align:center;color:#ffd9a0;background:rgba(60,25,0,.78);border-radius:0 0 2px 2px}
 .slot.low{filter:saturate(.35) brightness(.8)}.slot.low::before{content:'🔒';position:absolute;left:1px;top:0;font-size:10px}
 .ih{font-weight:bold;font-size:13.5px;line-height:1.2}.isub{font-size:11px;color:#5a4a30;line-height:1.35;margin-top:2px}.hint{font-size:12px;color:#6b5233}
 .cmp{display:flex;gap:6px}.ccol{flex:1;min-width:0;background:rgba(255,255,255,.3);border-radius:5px;padding:3px 5px}.ccol.cur{background:rgba(90,61,30,.1)}.ctag{font-size:9.5px;text-transform:uppercase;letter-spacing:1px;color:#8a7350}
 .ist{width:100%;border-collapse:collapse;font-size:11.5px;margin-top:3px}.ist td{padding:0 2px;border-bottom:1px dotted #c9b07a}.ist td+td{text-align:right;font-weight:bold;white-space:nowrap}.ist tr.miss td{color:#a0906a;font-weight:normal}.ist i{font-style:normal;font-size:10.5px}
+.zuHoch{margin-top:4px;padding:3px 6px;border-left:3px solid #c06a10;background:#c06a1018}
 .iset{font-size:11px;margin-top:3px;padding:2px 5px;border-left:3px solid;background:#0000000d}
 #markBar{display:flex;gap:5px;align-items:center;margin-top:6px;flex-wrap:wrap}.btn.sm{font-size:11.5px;padding:4px 8px}.btn.on{background:linear-gradient(#ffe08a,#e0a020);box-shadow:0 0 6px #ffd54a}.mkn{font-size:12px;font-weight:bold;color:#c62828}.btn.dis{opacity:.45}
 #shopBar{display:none;margin-bottom:6px}.tabs{display:flex;gap:4px;margin-bottom:5px}.tabs button{flex:1;font-family:inherit;font-weight:bold;font-size:12.5px;padding:6px 4px;border:2px solid #5a3d1e;border-radius:6px 6px 0 0;background:#c9a86a;color:#3b2612}.tabs button.on{background:#f4e6c4;border-bottom-color:#f4e6c4}

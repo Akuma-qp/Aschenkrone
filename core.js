@@ -739,6 +739,12 @@ const PRE={
 const preCls=it=>it.type==='weapon'?'w':'a';
 function rollPre(it){const ks=Object.keys(PRE).filter(k=>PRE[k].c===preCls(it));return pick(ks);}
 const reqLvl=it=>!it||it.stack?0:Math.max(1,it.ilvl-2);
+// Waffen über der eigenen Stufe: benutzbar, aber mit Abzügen, die mit jeder fehlenden Stufe wachsen. Volle Kraft ab reqLvl (zwei Stufen unter der Waffenstufe).
+// Der Schaden wird auf das Maß der eigenen Stufe gestutzt und dann weiter gesenkt, eine zu hohe Waffe ist also nie stärker als eine gleich gute passende.
+// Bonuswerte und besondere Fähigkeiten wirken erst mit voller Kraft. Ergebnis: {f: fehlende Stufen, ab, dmg, spd, kost} als Faktoren, sonst null
+const ABZUG={dmg:.03,dmgMin:.5,spd:.03,spdMin:.7,kost:.05,kostMax:1.5};
+function abzug(it,L){if(!it||it.stack||it.type!=='weapon')return null;L=L||(P&&P.level)||1;const ab=reqLvl(it),f=ab-L;if(f<=0)return null;
+ return{f,ab,dmg:pw(L+2)/pw(Math.max(it.ilvl,L+2))*Math.max(ABZUG.dmgMin,1-ABZUG.dmg*f),spd:Math.max(ABZUG.spdMin,1-ABZUG.spd*f),kost:Math.min(ABZUG.kostMax,1+ABZUG.kost*f)};}G.abzug=abzug;
 const iname=it=>it.pre&&PRE[it.pre]?`${it.name} «${PRE[it.pre].n}»`:it.name;
 const reforgeCost=it=>Math.round(12+(4+pw(it.ilvl)*1.5)*(1+it.rarity*.6)*.9);
 // wirksame Werte eines Gegenstands inkl. Präfix
@@ -1166,12 +1172,12 @@ G.skillReset=()=>{const c=G.skillResetCost();if(!G.skillSpent())return false;if(
 function calc(){const L=P.level,s={base:3+L*1.2,def:0,maxhp:100+L*12,melee:0,ranged:0,spell:0,defp:0,res:0,crit:5,regen:.4,regenPct:0,hpPct:0,luck:0,spd:0,cd:.5,cls:'melee',kind:null,reach:52,arc:1.3,wdmg:0};
  const add=af=>{for(const k in af){if(k==='hp')s.maxhp+=af[k];else s[k]=(s[k]||0)+af[k];}};
  s.maxSta=100+Math.min(60,L*2);s.maxMp=40+L*4;s.mpRegen=2.5+L*.15;
- s.ufx={};const w=held();if(w&&reqLvl(w)>L)s.tooHigh=w;else if(w){const K=WKIND[w.kind],e=itemEff(w);if(w.ufx){s.ufx=w.ufx;if(w.ufx.crit)s.crit+=w.ufx.crit;}s.wdmg=e.dmg;s.cd=e.cd;s.crit+=e.crit;s.cls=K.cls;s.kind=w.kind;s.reach=K.reach||52;s.arc=K.arc||1.3;s.range=K.range;s.thrust=K.thrust;add(w.af);}
+ s.ufx={};const w=held();const zh=abzug(w,L);if(w){const K=WKIND[w.kind],e=itemEff(w);if(zh){s.tooHigh=w;s.abzug=zh;}else if(w.ufx){s.ufx=w.ufx;if(w.ufx.crit)s.crit+=w.ufx.crit;}s.wdmg=e.dmg*(zh?zh.dmg:1);s.cd=e.cd/(zh?zh.spd:1);if(!zh)s.crit+=e.crit;s.cls=K.cls;s.kind=w.kind;s.reach=K.reach||52;s.arc=K.arc||1.3;s.range=K.range;s.thrust=K.thrust;if(!zh)add(w.af);}
  for(const k in P.eq){const it=P.eq[k];if(!it)continue;if(reqLvl(it)>L){s.eqHigh=1;continue;}const e=itemEff(it);if(e.def)s.def+=e.def;if(e.hpPct)s.hpPct+=e.hpPct;if(e.crit)s.crit+=e.crit;if(e.luck)s.luck+=e.luck;if(e.spd)s.spd+=e.spd;if(it.ufx){const u=it.ufx;if(u.crit)s.crit+=u.crit;if(u.mspd)s.spd+=u.mspd;if(u.regen)s.regen+=u.regen;if(u.ward)s.res+=u.ward;if(u.luck)s.luck+=u.luck;if(u.ls)s.eqLs=(s.eqLs||0)+u.ls;if(u.light)s.light=(s.light||0)+u.light;}add(it.af);}
  if(s.eqLs){s.ufx=Object.assign({},s.ufx);s.ufx.ls=Math.round(((s.ufx.ls||0)+s.eqLs)*1000)/1000;}
  const sc=setCounts();s.sets=sc;for(const k in sc)SETS[k].fx(s,sc[k]);
  if(s.castFast&&s.cls==='magic')s.cd*=.8;if(sc.magier>=2){s.maxMp=Math.round(s.maxMp*1.3);s.mpRegen*=1.4;}if(s.spell>0)s.mpRegen*=1+s.spell/200;
- if(s.cls==='melee'){const K=WKIND[s.kind||'sword'];s.staCost=Math.round(5+K.cd*9);}else if(s.cls==='magic')s.mpCost=WKIND[s.kind].mana;
+ if(s.cls==='melee'){const K=WKIND[s.kind||'sword'];s.staCost=Math.round(5+K.cd*9);}else if(s.cls==='magic')s.mpCost=WKIND[s.kind].mana;if(zh){if(s.staCost)s.staCost*=zh.kost;if(s.mpCost)s.mpCost=Math.round(s.mpCost*zh.kost);}
  {const R=skR;s.hpPct+=R('vit')*6;s.maxSta=Math.round(s.maxSta*(1+R('sta')*.06));s.maxMp=Math.round(s.maxMp*(1+R('mana')*.06));const rg=1+R('reg')*.12;s.regen*=rg;s.mpRegen*=rg;s.staReg=rg;s.melee+=R('str')*3.5;s.ranged+=R('aim')*3.5;s.spell+=R('arc')*3.5;s.dr=R('tough')*.022;s.spd+=R('swift')*3;s.staMul=1-R('swift')*.07;if(s.staCost)s.staCost=Math.max(3,Math.round(s.staCost*s.staMul));}
  s.def=Math.round(s.def*(1+s.defp/100));s.maxhp=Math.round(s.maxhp*(1+s.hpPct/100));s.regen+=s.maxhp*s.regenPct/100;
  s.crit=Math.min(s.crit,75);s.spd=Math.min(s.spd,50);s.res=Math.min(s.res,80);
@@ -1227,7 +1233,7 @@ function hitMonster(m,dmg,cr,o){if(m.under||m.hid)return;if(G.v57HM)dmg=G.v57HM(
  if(o.stun&&Math.random()<o.stun&&!m.boss){m.stunT=1;G.floats.push({x:m.x,y:m.y-m.r-18,t:'Betäubt!',c:'#fff59d',life:.7});}
  if(!m.st&&o.kb!==0){const dx=m.x-P.x,dy=m.y-P.y,d=Math.hypot(dx,dy)||1,kb=(m.boss?40:o.melee?220:150)*(o.kb||1)*(m.stunT>0&&!m.boss?.55:1);m.kx=dx/d*kb;m.ky=dy/d*kb;}
  // v49: Trefferwucht als Animation – Rückstoß-Zucken, Funken/Blut, Staub, Bildschirmwackeln, Krit-Zoom
- if(o.proj&&!o.fin&&comboInfo(held()).n>0&&comboInfo(held()).fx){const CI=comboInfo(held());if(P._rcT!=null&&G.time-P._rcT<1.8)P.rcombo=(P.rcombo||0)+1;else P.rcombo=1;P._rcT=G.time;if(P.rcombo>=CI.n){P.rcombo=0;setTimeout(()=>comboFin([m],CI.fx,CI.n,G.S.total),0);}else if(P.rcombo>1)G.floats.push({x:P.x,y:P.y-48,t:`Kombo ${P.rcombo}/${CI.n}`,c:'#ffe082',life:.5});}
+ if(o.proj&&!o.fin&&komboHand().n>0&&komboHand().fx){const CI=komboHand();if(P._rcT!=null&&G.time-P._rcT<1.8)P.rcombo=(P.rcombo||0)+1;else P.rcombo=1;P._rcT=G.time;if(P.rcombo>=CI.n){P.rcombo=0;setTimeout(()=>comboFin([m],CI.fx,CI.n,G.S.total),0);}else if(P.rcombo>1)G.floats.push({x:P.x,y:P.y-48,t:`Kombo ${P.rcombo}/${CI.n}`,c:'#ffe082',life:.5});}
  if(o.pl){G.addShake(o.melee?(cr?.22:.13):(cr?.12:.05));m.squash=.18;m.rcx=m.x-P.x;m.rcy=m.y-P.y;
   const dx=m.x-P.x,dy=m.y-P.y,d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d,hard=m.undead||m.armor>.1||/skeleton|golem|knight|legion|blackknight|draugr|nebelgarde|frostgiant|treant/.test(m.type),ba=Math.atan2(uy,ux);
   for(let i=0;i<(cr?12:7);i++){const sp=rnd(180,380),a=ba+rnd(-.65,.65);G.parts.push({x:m.x-ux*m.r*.4,y:m.y-uy*m.r*.4,z:16,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,vz:rnd(30,110),g:1,life:rnd(.18,.34),k:hard?'spark':'blood',c:hard?(Math.random()<.5?'#fff3b0':'#ffc23a'):(Math.random()<.6?'#a01818':'#d83a2a')});}
@@ -1250,6 +1256,8 @@ function comboInfo(w){if(!w||!w.uniq){const ml=!w||!WKIND[w.kind]||WKIND[w.kind]
  // Nahkampf: immer drei Schläge. Was früher eine längere Kombo war, steckt jetzt in der Wucht des dritten Schlags
  if(!WKIND[k]||WKIND[k].cls==='melee'){const fin=1.5+.12*(n-3);return{n:3,fx,fin,name:`${FXN[fx]}, ${Math.round(fin*100-100)} % mehr Schaden`};}return{n,fx,name:FXN[fx]};}
 G.comboInfo=comboInfo;
+// Kombo der Waffe in der Hand. Ist sie noch zu hoch, bleibt es beim einfachen Wuchtschlag
+const komboHand=()=>comboInfo(G.S.tooHigh?{kind:G.S.kind}:held());
 function comboFin(targets,fx,N,dmg){if(!fx){G.floats.push({x:P.x,y:P.y-56,t:'Kombo-Finisher!',c:'#ffb74d',life:.8,big:1});return;}const cnt=targets.length;let txt=FXN[fx];const near=r=>G.mons.filter(m=>!m.dead&&!m.passive&&Math.hypot(m.x-P.x,m.y-P.y)<r);
  const ice=m=>{const d=m.boss?Math.min(2.5,N*.4):N;m.stunT=Math.max(m.stunT||0,d);m.frozenT=d;for(let i=0;i<8;i++)G.parts.push({x:m.x+rnd(-12,12),y:m.y+rnd(-8,8),z:rnd(4,30),vx:rnd(-30,30),vy:rnd(-30,30),vz:rnd(10,60),life:.6,k:'spark',c:'#bfefff'});};
  for(const m of targets){if(m.dead)continue;
@@ -1289,13 +1297,13 @@ function finWucht(ux,uy,L){sfx('finisher',{hard:!!G._lastHard});G.addShake(.22);
  for(let i=0;i<14;i++){const a=ba+rnd(-1.1,1.1),v=rnd(170,430);G.parts.push({x,y,z:rnd(10,20),vx:Math.cos(a)*v,vy:Math.sin(a)*v,vz:rnd(50,190),g:1,life:rnd(.25,.5),k:'spark',d:.013,c:i%3?'#ffc23a':'#fff6cf'});}
  for(let i=0;i<12;i++){const a=i/12*6.283;G.parts.push({x,y:y+6,z:2,vx:Math.cos(a)*rnd(90,140),vy:Math.sin(a)*rnd(50,80),life:rnd(.45,.7),k:'dust',c:'#c8bca4'});}}
 G.attack=()=>attack();function attack(){if(P.atkCd>0||P.dead||P.dodgeT>0||P.erhT>0)return;{const hs=P.inv[P.sel];if(hs&&hs.id==='rod'){if(!G._rodLatch){G._rodLatch=1;G.fishAct();}return;}if(hs&&STACK[hs.id]&&STACK[hs.id].tool&&!G.room){P.atkCd=.35;G.toolSwing();return;}}const S=G.S;if(S.cls==='melee'&&!G.room)cutGrass();
- if(S.tooHigh){warn(`Benötigt Stufe ${reqLvl(S.tooHigh)}!`);}
+ if(S.tooHigh&&P._zhW!==S.tooHigh.uid){P._zhW=S.tooHigh.uid;warn(`Diese Waffe ist noch zu stark für dich (volle Kraft ab Stufe ${S.abzug.ab})`);}
  let weak=1;if(S.cls==='melee'){if(P.sta<S.staCost){weak=.45;P.sta=Math.max(0,P.sta-S.staCost*.3);warn('Erschöpft – schwacher Schlag!');}else P.sta-=S.staCost;P.staT=.7;}
  else if(S.cls==='magic'){if(P.mp<S.mpCost){warn('Kein Mana!');P.atkCd=.3;return;}P.mp-=S.mpCost;}
  else{const am=WKIND[S.kind].proj==='bolt'?'bolt':'arrow';if(countItem(am)<1){warn(am==='bolt'?'Keine Bolzen!':'Keine Pfeile!');P.atkCd=.4;return;}removeItem(am,1);}
  if(finW)finLand();P.atkCd=S.cd*(weak<1?1.35:1);P.swing=.22;finS=null;
  // v49: Angriffs-Kombo – 3 Schläge im Rhythmus: rechts, links, Finisher von oben
- const CI=comboInfo(held());if(P._cmbW!==held()){P.combo=0;P.rcombo=0;}P._cmbW=held();if(S.cls==='melee'){if(P._cmbT!=null&&G.time-P._cmbT<S.cd+.75&&P._cmbHit&&P.combo<CI.n)P.combo++;else P.combo=1;P._cmbT=G.time;}
+ const CI=komboHand();if(P._cmbW!==held()){P.combo=0;P.rcombo=0;}P._cmbW=held();if(S.cls==='melee'){if(P._cmbT!=null&&G.time-P._cmbT<S.cd+.75&&P._cmbHit&&P.combo<CI.n)P.combo++;else P.combo=1;P._cmbT=G.time;}
  const CS=P.combo||1,FIN=S.cls==='melee'&&CS===CI.n;P.sdir=FIN?0:CS%2===0?-1:1;if(FIN)P.atkCd*=1.25;
  if(G.aim){P.fx=G.aim.x;P.fy=G.aim.y;}const FPB=G.settings.cam==='fp'?12:0,RCH=S.reach+FPB;const rng=S.cls==='melee'?RCH+6:S.range;const precise=S.cls!=='melee'&&!!G.aim;const t=pickTarget(rng,S.cls==='melee'?(S.thrust?.9:.55):precise?.972:.86);
  if(t){const d=Math.hypot(t.x-P.x,t.y-P.y)||1;const k=S.cls==='melee'?1:precise?.5:.72;let fx=P.fx*(1-k)+(t.x-P.x)/d*k,fy=P.fy*(1-k)+(t.y-P.y)/d*k;const l=Math.hypot(fx,fy)||1;P.fx=fx/l;P.fy=fy/l;}P.atkFx=P.fx;P.atkFy=P.fy;
@@ -1321,7 +1329,7 @@ function hitPlayer(dmg,src){if(P.dead||G.god)return;if(G.v57HP)dmg=G.v57HP(dmg,s
  if(P.hp<=0){P.hp=0;die();}}
 function die(){sfx('death');P.dead=true;P.poison=null;P.burn=null;const loss=G.deathLoss?G.deathLoss():Math.floor(P.gold*G.D().goldLoss);P.gold-=loss;{const st=P.stats||(P.stats={});st.deaths=(st.deaths||0)+1;st.deathGold=(st.deathGold||0)+loss;}G.lastLoss=loss;G.ui&&G.ui.onDeath&&G.ui.onDeath(loss);}
 G.respawn=()=>{if(G.room){G.mons=G.mons.filter(m=>m.room!==G.room.id);G.room=null;placeElara();}P.dead=false;P.x=SPAWN.x;P.y=SPAWN.y;G.S=calc();P.hp=G.S.maxhp;P.slow=0;G.teles=[];G.proj=[];G.mons.forEach(m=>m.aggro=false);};
-function gainXP(x){P.xp+=x;let up=false;while(P.xp>=xpNeed(P.level)){P.xp-=xpNeed(P.level);P.level++;up=true;}if(up){sfx('levelup');G.S=calc();P.hp=G.S.maxhp;G.toast(`⭐ Stufe ${P.level} erreicht! Volle Heilung. +1 Skillpunkt (Taste K / ⭐ im Inventar)`,'#ffd54a',true);for(let i=0;i<24;i++)G.parts.push({x:P.x,y:P.y,z:20,vx:rnd(-120,120),vy:rnd(-120,120),life:.8,c:'#ffd54a'});}}
+function gainXP(x){P.xp+=x;let up=false;while(P.xp>=xpNeed(P.level)){P.xp-=xpNeed(P.level);P.level++;up=true;}if(up){sfx('levelup');const zv=G.S&&G.S.tooHigh;G.S=calc();G.invDirty=true;if(zv&&!G.S.tooHigh&&held()===zv)G.toast(`⚔ ${iname(zv)} hat jetzt volle Kraft`,'#ffd54a');P.hp=G.S.maxhp;G.toast(`⭐ Stufe ${P.level} erreicht! Volle Heilung. +1 Skillpunkt (Taste K / ⭐ im Inventar)`,'#ffd54a',true);for(let i=0;i<24;i++)G.parts.push({x:P.x,y:P.y,z:20,vx:rnd(-120,120),vy:rnd(-120,120),life:.8,c:'#ffd54a'});}}
 G.gainXP=gainXP;
 const UNIQ={
  skeleton:[{k:'bow',name:'Knochenbogen',ufx:{crit:10},d:'+10 % Krit'}],skarcher:[{k:'longbow',name:'Bogen des Grabwächters',ufx:{pierce:1},d:'Pfeile durchschlagen 2 weitere Gegner'}],
