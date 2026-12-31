@@ -460,5 +460,5 @@ def teile(T, g):
         return
     T['sattel/pferd'] = lambda: sattelzeug('pferd', .13, -.02, .42, 1.18, False)
     T['sattel/panzerpferd'] = lambda: sattelzeug('pferd', 0, -.02, 0, 1.18, True)
-    T['sattel/kamel'] = lambda: sattelzeug('kamel', .13, -.02, .46, 1.24, False)
+    T['sattel/kamel'] = lambda: sattelzeug('kamel', .13, -.02, .25, 1.24, False)
     T['sattel/panzerkamel'] = lambda: sattelzeug('kamel', 0, -.02, 0, 1.24, True)

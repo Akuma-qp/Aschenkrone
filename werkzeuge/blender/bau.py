@@ -785,11 +785,29 @@ def gaube():
     t.balken((-b, .02, -.01), (b, .02, -.01), .10, .09, 2, enden=False)
     t.balken((-b, h, -.01), (b, h, -.01), .09, .08, 2, enden=False)
     t.balken((0, h + g + .075, .13), (0, h + g + .075, -1.1), .11, .06, 3, krumm=0, stoff=DACH)
-    t.merge(fenster(False), np.eye(3) * .72, (0, h * .5, .0))
+    t.merge(fenster(False), np.eye(3) * .72, (0, h * .5, .022))
     return t
 
 
 T['gaube'] = gaube
+
+
+def gaubenschnee():
+    """Schneehaube auf der Gaube: eine dicke Decke über beide Seiten, vorn und an den Traufen rund"""
+    t = Teil()
+    b, g, y0 = .56, .36 * 1.24, .99
+    def f(u, v):
+        w = 1 - 2 * v                                            # quer: 1 rechts, -1 links
+        w = math.copysign(1 - (1 - abs(w)) ** 1.5, w)
+        z = .19 - 1.30 * u ** 1.4
+        rand = max(0, 1 - abs(w) ** 7) ** .5 * max(0, 1 - max(0, 1 - u / .16) ** 2.5) ** .5
+        dick = (.105 + .018 * math.sin(z * 7 + 2 * w) + .012 * math.sin(w * 9 + z * 4)) * rand
+        return np.array([w * b * (1.04 + .02 * math.sin(z * 11)), y0 + .035 - g * math.sqrt(w * w * .985 + .015 * (1 - abs(w))) + dick * 1.15 - .03 * (1 - rand) + .07 * math.exp(-(w / .24) ** 2) * rand, z])
+    t.fl(f, 7, 12, 'putz', (0, 1), (0, 1), MATT, 1)
+    return t
+
+
+T['gaubenschnee'] = gaubenschnee
 
 
 def erker():
