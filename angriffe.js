@@ -83,7 +83,7 @@ function inside(h,px,py){const dx=px-h.x,dy=py-h.y;if(h.k==='dot')return Math.hy
  if(h.k==='line')return u>-4&&u<h.len+4&&Math.abs(v)<h.w/2+4;
  const i=Math.floor(dx/h.sz+h.n/2),j=Math.floor(dy/h.sz+h.n/2);return i>=0&&j>=0&&i<h.n&&j<h.n&&((i+j)&1)===h.par;}
 G.hazIn=inside;
-function strike(h){const P=G.P;if(P.dead||!h.mul&&!h.knock||!inside(h,P.x,P.y))return false;const roll=P.dodgeT>0;
+function strike(h){const P=G.P;if(P.dead||!h.mul&&!h.knock||!inside(h,P.x,P.y))return false;const roll=P.schutzT>0;
  if(h.mul)BX.hitPlayer(h.m.dmg*h.mul,{lvl:h.m.lvl,boss:h.m.boss,type:h.type,burn:h.burn,poison:h.poison,chill:h.chill,slow:h.slow,root:h.root});
  if(h.knock&&!roll){const a=h.ka!=null?h.ka:Math.atan2(P.y-h.m.y,P.x-h.m.x);kn={x:Math.cos(a),y:Math.sin(a),t:h.knock};}return true;}
 let kn=null;

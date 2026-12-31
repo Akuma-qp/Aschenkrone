@@ -50,6 +50,7 @@ const S={
  immune(o,t,v){tone('triangle',900,900,.12,.06*v,t);},
  hurt(o,t,v){tone('sine',120,50,.2,.4*v,t);tone('sawtooth',230,110,.22,.13*v,t,null,{lp:900});noise(.1,.16*v,t,'lowpass',1200);noise(.18,.08*v,t+.04,'bandpass',600,2,null,250);},
  dodge(o,t,v){noise(.22,.18*v,t,'bandpass',380,2,null,1700);},
+ rolle(o,t,v){noise(.2,.17*v,t,'bandpass',420,1.6,null,1500);noise(.16,.16*v,t+.13,'lowpass',620,1,null,180);tone('sine',95,48,.12,.2*v,t+.15);noise(.09,.07*v,t+.2,'bandpass',1500,1.2);},
  puff(o,t,v){const g=o.gross;noise(g?.7:.3,(g?.3:.16)*v,t,'lowpass',g?900:1500,.8,null,g?140:320);tone('sine',g?120:210,g?45:90,g?.4:.16,(g?.22:.1)*v,t);},
  kill(o,t,v){tone('sine',110,38,.4,.4*v,t);noise(.3,.18*v,t,'lowpass',700,1,null,120);tone('square',420,90,.25,.04*v,t,null,{lp:1500});},
  bosskill(o,t,v){[523,659,784,1047].forEach((f,i)=>tone('triangle',f,null,.5,.15*v,t+i*.12));noise(.6,.18*v,t,'lowpass',400);},
