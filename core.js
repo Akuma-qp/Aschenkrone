@@ -2594,7 +2594,7 @@ let sepT=0;function npcSep(dt){sepT-=dt;if(sepT>0)return;sepT=.35;const L=G.nah(
 // kreuzt jemand, wartet eine der beiden kurz. Wo nur ein Feld frei ist, reicht der Platz im Feld, zur Not schlüpfen sie aneinander vorbei
 const WEICH=.18;
 function schau(n,hx,hy){let ax=0,ay=0,br=1,nd=1e9;const seit=(m,weit)=>{const rx=-hy,ry=hx,tx=Math.floor((n.x+hx*20)/TILE+rx*m),ty=Math.floor((n.y+hy*20)/TILE+ry*m),frei=weit&&walkTile(tx,ty)&&walkTile(Math.floor(n.x/TILE+rx*m),Math.floor(n.y/TILE+ry*m));const w=(frei?weit:12)*m;ax=rx*w;ay=ry*w;return frei;};
- const pruef=(o,ox,oy,held)=>{const dx=ox-n.x,dy=oy-n.y,vor=dx*hx+dy*hy,quer=-dx*hy+dy*hx,d=Math.hypot(dx,dy);if(d>74||vor<-8||Math.abs(quer)>27||d>=nd)return;const geht=!held&&o.moving&&o.path&&o.path.length,gl=geht?o.fx*hx+o.fy*hy:0;
+ const pruef=(o,ox,oy,held)=>{const dx=ox-n.x,dy=oy-n.y,vor=dx*hx+dy*hy,quer=-dx*hy+dy*hx,d=Math.hypot(dx,dy);if(d>74||vor<-8||Math.abs(quer)>27||d>=nd)return;const geht=!held&&o.moving&&o.path&&o.path.length,gl=geht?(o._rx||0)*hx+(o._ry||0)*hy:0;
   if(geht&&gl>.5){if(vor>2&&d<30){br=Math.min(br,.45);}return;} // jemand geht voraus: nicht auflaufen
   if(geht&&gl>-.5){if(d<46&&vor>0&&!((o._wart||0)>0)&&n._saatW>o._saatW&&(n._wart||0)<1.4)br=Math.min(br,.12);return;} // Wege kreuzen sich
   nd=d;if(geht)seit(1,0);else{const m=quer>1?-1:quer<-1?1:1;if(!seit(m,23))seit(-m,23);}};
@@ -2602,10 +2602,11 @@ function schau(n,hx,hy){let ax=0,ay=0,br=1,nd=1e9;const seit=(m,weit)=>{const rx
  if((G.room||null)===(n.loc||null)&&Math.abs(P.x-n.x)<74)pruef(null,P.x,P.y,true);
  n._ax=ax;n._ay=ay;n._br=br;if(ax||ay)n._halt=.5;}
 function geh(n,v,dt,frei){const [px,py]=n.path[0],mx=(px+.5)*TILE,my=(py+.5)*TILE;if(n._saatW==null)n._saatW=h2(n.id.length,n.id.charCodeAt(0)*31+n.id.charCodeAt(n.id.length-1),n.id.charCodeAt(1)||7);
- if(Math.hypot(P.x-n.x,P.y-n.y)<TILE*30||n.loc&&n.loc===G.room){n._sT=(n._sT||0)-dt;if(n._sT<=0){n._sT=WEICH*(.8+n._saatW*.4);const l=Math.hypot(mx-n.x,my-n.y)||1;const alt=[n._ax||0,n._ay||0];let hx=n.fx,hy=n.fy;if(!n.moving||hx*(mx-n.x)+hy*(my-n.y)<0){hx=(mx-n.x)/l;hy=(my-n.y)/l;}if(Math.abs(hx)>Math.abs(hy)*1.8){hx=Math.sign(hx);hy=0;}else if(Math.abs(hy)>Math.abs(hx)*1.8){hy=Math.sign(hy);hx=0;}schau(n,hx,hy);if(!n._ax&&!n._ay&&n._halt>0){n._ax=alt[0];n._ay=alt[1];}}
+ if(Math.hypot(P.x-n.x,P.y-n.y)<TILE*30||n.loc&&n.loc===G.room){n._sT=(n._sT||0)-dt;if(n._sT<=0){n._sT=WEICH*(.8+n._saatW*.4);const l=Math.hypot(mx-n.x,my-n.y)||1;const alt=[n._ax||0,n._ay||0];let hx=n._rx||0,hy=n._ry||0; /* eigene Laufrichtung, fx zeigt nahe am Helden zu ihm */if(!n.moving||hx*(mx-n.x)+hy*(my-n.y)<=0){hx=(mx-n.x)/l;hy=(my-n.y)/l;}if(Math.abs(hx)>Math.abs(hy)*1.8){hx=Math.sign(hx);hy=0;}else if(Math.abs(hy)>Math.abs(hx)*1.8){hy=Math.sign(hy);hx=0;}schau(n,hx,hy);if(!n._ax&&!n._ay&&n._halt>0){n._ax=alt[0];n._ay=alt[1];}}
   n._halt=(n._halt||0)-dt;n._wart=n._br<.3?(n._wart||0)+dt:Math.max(0,(n._wart||0)-dt*.5);}else{n._ax=n._ay=0;n._br=1;n._wart=0;}
+ if((n._ax||n._ay)&&n.path.length>1){const q=n.path[1],ux=q[0]-px,uy=q[1]-py;if(Math.abs(ux)+Math.abs(uy)===1&&(mx-n.x)*ux+(my-n.y)*uy<14&&Math.abs((mx-n.x)*uy-(my-n.y)*ux)<15&&walkTile(q[0],q[1])){n.path.shift();return geh(n,v,dt,frei);}} // schräg vorbei statt seitwärts treten
  const ende=n.path.length<2&&!frei, /* wer frei umhergeht, bleibt am Ziel neben anderen stehen, an Türen und Möbeln zählt die Feldmitte */gx=mx+(ende?0:n._ax||0),gy=my+(ende?0:n._ay||0),dx=gx-n.x,dy=gy-n.y,d=Math.hypot(dx,dy),sp=v*(n._wart>1.4?1:n._br||1)*dt;
- if(d<=sp){n.x=gx;n.y=gy;n.path.shift();}else{n.x+=dx/d*sp;n.y+=dy/d*sp;n.fx=dx/d;n.fy=dy/d;}n.moving=true;}
+ if(d<=sp){n.x=gx;n.y=gy;n.path.shift();}else{n.x+=dx/d*sp;n.y+=dy/d*sp;n.fx=n._rx=dx/d;n.fy=n._ry=dy/d;}n.moving=true;}
 function stepPath(n,dt){if(!n.path||!n.path.length)return false;geh(n,n.child?62:44,dt);n.anim+=dt;return true;}
 function clearPose(n){n.lie=0;n.sit=0;n.spot=null;n.ract=null;n.act=null;}
 function enterB(n,b){const r=b.room;n.loc=r;n.x=(r.door.tx+.5)*TILE;n.y=(r.door.ty-.5)*TILE;n.path=[];}
