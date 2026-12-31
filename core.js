@@ -3275,6 +3275,8 @@ G.townItems=townItems;
 const VIDX=new Map();G.VIDX=VIDX;// Chunk-Schlüssel → Liste für Renderer
 const vchunk=(x,y)=>Math.floor(x/CH)+','+Math.floor(y/CH);
 function rebuildVillage(){VIDX.clear();VDS.fill(0);if(G.markRunes)G.markRunes();markItems(homeItems(),HR.x0,HR.y0,1);if(G.showMark)G.showMark();
+ if(!SAH&&!MOR){// Eichenhain wächst: Deko und Beete aus alten Spielständen, auf denen jetzt ein Haus steht. Die Deko kommt zurück ins Gepäck.
+  const L=(P.vdeco||{}).city;if(L)for(let i=L.length-1;i>=0;i--)if(FDECO[L[i].i]&&decoFoot(L[i].i,L[i].x,L[i].y).some(([a,b])=>tileAt(a,b)===T.HOUSE)){furnAdd(L[i].i);L.splice(i,1);}for(const [k,f] of G.farm)if(tileAt(f.tx,f.ty)===T.HOUSE)G.farm.delete(k);}
  for(const tid in (P.vdeco||{}))for(const it of P.vdeco[tid]){const k=vchunk(it.x,it.y);if(!VIDX.has(k))VIDX.set(k,[]);VIDX.get(k).push(it);markItems([it],0,0,1);}G.vdecoV=(G.vdecoV||0)+1;}
 G.rebuildVillage=rebuildVillage;
 const dirtyFoot=(id,x,y)=>{for(const [a,b] of decoFoot(id,x,y))G.dirtyTile&&G.dirtyTile(a,b);};
@@ -3316,6 +3318,7 @@ const inRoom=(id,rx,ry)=>{const r=ROOMS.find(q=>q.id===id);return r?{r,x:r.x0+rx
 const homeDoor=id=>{const b=BUILD.find(q=>q.id===id);return b?{x:b.door.tx,y:b.y+b.h+1,b}:null;};
 function mkWorker(o,home,job,bed){const hd=homeDoor(home);if(!hd)return null;const n=mkN(Object.assign({abs:1,tx:hd.x,ty:hd.y},o));n._house=hd.b;if(job){const J=inRoom(job[0],job[1],job[2]);if(J)n.job22={b:J.r.b,x:J.x,y:J.y};}if(bed){const B=inRoom(bed[0],bed[1],bed[2]);if(B)n.bed22={x:B.x,y:B.y};}return n;}
 // Holger zieht in den Handwerkshof (wohnt weiter im alten Haus)
+if(!SAH&&!MOR){const n=npcById('berta');if(n){n.hx=n.x=(VCX-16.5)*TILE;n.hy=n.y=(VCY+21.5)*TILE;}}// steht in der Gasse, an der alten Stelle ist jetzt ein Haus
 {const ho=npcById('holger');if(ho){ho._house=BUILD.find(b=>b.id==='h7');const J=inRoom('werk',3,3);ho.job22={b:J.r.b,x:J.x,y:J.y};const hd=homeDoor('h7');ho.hx=ho.x=(hd.x+.5)*TILE;ho.hy=ho.y=(hd.y+.5)*TILE;}
  const cb=BUILD.find(b=>b.id==='h7');cb.name='Holgers Haus';cb.sign=null;cb.room.name='Holgers Haus';}
 mkWorker({id:'flora',name:'Gartenkünstlerin Flora',short:'Flora',look:{body:'#4a7a3a',skin:'#f0d0b0',hair:'#c8602a',dress:1,hat:'#d8c070'},persona:'Fröhliche Gartenkünstlerin im Handwerkshof von Eichenhain. Verkauft Bänke, Laternen, Brunnen, Beete und Statuen, mit denen man das Dorf schmücken kann. Schwärmt von Rosen.',greet:['Ein Dorf ist nur so schön wie seine Beete!','Eine Laterne hier, ein Brunnen da …','Riechst du die Rosen?']},'h11',['werk',12,3]);

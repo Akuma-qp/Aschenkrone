@@ -12,6 +12,8 @@ const ini=M.initGL,ldn=M.load,fls=M.flush;
 M.initGL=g=>{gl=g;gt=null;PR=api.R.geteilt('bau');for(const k in fest)delete fest[k];ini(g);};
 M.load=()=>{lad=lad||laden().catch(e=>console.warn('Modell fehlt: '+DN,e&&e.message));return Promise.all([ldn(),lad]);};
 // nah = 1: feine Teile, sonst die sparsamen (Teilname + '_1')
+// Obere Stockwerke der hohen Häuser: eigenes Netz je Häuserreihe (z), damit sie ganz wegbleiben können, wenn sie die Sicht verdecken
+M.bauOben=(o,z)=>{const m=o.oben||(o.oben=new Map());let l=m.get(z);if(!l){m.set(z,l=[]);l.nah=o.nah;}return l;};
 M.bauNew=nah=>{if(!an())return null;const o=[];o.nah=nah&&api.q()>1;return o;};
 const W1=[1,1,1],HZ=[.80,.66,.52];
 M.bau=(o,k,x,y,z,e)=>{const g=D.h.r[k+'_1'],r=!o.nah&&g||D.h.r[k];if(!r){console.warn('Bauteil fehlt:',k);return;}o.push([r,x,y,z,e||{},g||r,!o.eins&&M.schneeig&&M.schneeig(x,z)?10:0]);};
@@ -97,10 +99,10 @@ M.haus=(o,b,base,fm,fr,e)=>{const x=b.x,z=b.y,w=b.w,d=b.h,cx=x+w/2,cz=z+d/2,r0=k
 const quer=(cx,cz,fn)=>{const b0=M.bau;M.bau=(o,k,x,y,z,e)=>b0(o,k,cx+(z-cz),y,cz-(x-cx),Object.assign({},e,{r:((e&&e.r)||0)+PI/2}));try{fn();}finally{M.bau=b0;}};
 // Hohes Fachwerkhaus für die Stadt, Wand an Wand. e wie bei M.haus, dazu n = Stockwerke, giebel = Giebel zur Straße, li/re = Höhe des Nachbarn (Stockwerke, 0 = frei).
 // Obere Stockwerke ragen zur Straße vor. Wände, die am Nachbarn anliegen, werden weggelassen.
-M.hochhaus=(o,b,base,fm,fr,e)=>{const x=b.x,z=b.y,w=b.w,d=b.h,cx=x+w/2,r0=k=>h2(b.x,b.y,k),f=[e.putz,e.holz,e.laden],EG=2.3,OG=2.0,V=.24,stein=r0(3)<.45,fs=[[.80,.76,.69],e.holz];
- M.sockel(o,x,z,w,d,base,fm,fr,0,e);
+M.hochhaus=(o0,b,base,fm,fr,e)=>{let o=o0;const x=b.x,z=b.y,w=b.w,d=b.h,cx=x+w/2,r0=k=>h2(b.x,b.y,k),f=[e.putz,e.holz,e.laden],EG=2.3,OG=2.0,V=.24,stein=r0(3)<.45,fs=[[.80,.76,.69],e.holz];
+ M.sockel(o,x,z,w,d,base,fm,fr,0,e);for(let i=0;i<w;i++)for(let k=0;k<d;k++)M.bau(o,'bretterboden',x+i+.5,base+EG+.06,z+k+.5,{f:[mul(e.holz,1.5)]});
  const fe=(p,m,r,l,y,k)=>{const [a,c]=p(m,.03);M.bau(o,l?'fenster':'fensterklein',a,y,c,{r,s:k||1,f:[e.laden,e.holz]});};
- for(let g=0;g<e.n;g++){const y=g?base+EG+(g-1)*OG:base,hh=g?OG:EG,sy=hh/2.25,D=d+g*V,st=!g&&stein;
+ for(let g=0;g<e.n;g++){o=g?e.oben:o0;const y=g?base+EG+(g-1)*OG:base,hh=g?OG:EG,sy=hh/2.25,D=d+g*V,st=!g&&stein;
   seiten(x,z,w,D,(s,L,p,r)=>{if(s===1&&g<e.re||s===3&&g<e.li)return;const n=Math.max(1,Math.round(L)),q=L/n;
    for(let i=0;i<n;i++){const [a,c]=p((i+.5)*q,-.04),nah=!g&&!s&&Math.abs((i+.5)*q-L/2)<1,v=Math.floor(r0(20+s*7+i+g*13)*5);M.bau(o,st?'steinwand':'fach'+(nah?0:g?1+v%4:v),a,y,c,{r,s:[q,sy,1],f:st?fs:f});
     if(!st&&!s&&i&&(g||Math.abs(i*q-L/2)>.6)){const [a2,c2]=p(i*q,-.04);M.bau(o,'pfosten',a2,y,c2,{r,s:[1,sy,1],f});}}
@@ -108,15 +110,14 @@ M.hochhaus=(o,b,base,fm,fr,e)=>{const x=b.x,z=b.y,w=b.w,d=b.h,cx=x+w/2,r0=k=>h2(
    if(g){if(!s)for(let i=0;i<w;i++)fe(p,i+.5,r,e.gross&&i%2===0,y+hh*.55,.92);else if(s===2)for(const m of w>3?[.3,.7]:[.5])fe(p,L*m,r,0,y+hh*.55,.92);else fe(p,L/2,r,0,y+hh*.55,.92);}
    else if(s===2)fe(p,L*.3,r,0,y+1.5);else if(s)fe(p,L/2,r,0,y+1.5);});
   for(const [k,X] of [[e.li,x],[e.re,x+w]]){const q=X===x?1:-1;M.bau(o,st?'eckstein':'eckpfosten',X===x?x+(st?0:.17):X,y,z+D-.02,{s:[1,sy,1],f:st?[mul(fs[0],1.1)]:f});if(!(g<k))M.bau(o,'eckpfosten',X===x?x+.17:X,y,z+.17,{s:[1,sy,1],f});}}
- for(let i=0;i<w;i++)for(let k=0;k<d;k++)M.bau(o,'bretterboden',x+i+.5,base+EG+.06,z+k+.5,{f:[mul(e.holz,1.5)]});
- const tx=cx,vz=z+d;
+ o=o0;const tx=cx,vz=z+d;
  M.bau(o,stein?'tuerbogen':'tuer',tx,base,vz+(stein?.02:.045),{f});M.bau(o,'wandlaterne',tx+.74,base+1.6,vz+.02,{f});
  for(const m of w>3?[.75,w-.75]:[.5]){M.bau(o,stein?'fensterklstein':'fenster',x+m,base+1.42,vz+.03,{f:[e.laden,e.holz],s:.95});if(e.blumen&&w>3){M.bau(o,'blumenkasten',x+m,base+1.0,vz+.07,{f});if(e.nt)for(let i=0;i<4;i++)e.nt(x+m-.2+i*.13,base+1.03,vz+.15,i);}}
- const T=d+(e.n-1)*V,top=base+EG+(e.n-1)*OG,cz=z+T/2;let first;
+ const T=d+(e.n-1)*V,top=base+EG+(e.n-1)*OG,cz=z+T/2;let first;o=e.oben;
  if(e.giebel){const S=1.75-.07*w;first=top+rhD(w)*S;quer(cx,cz,()=>M.dach(o,cx-T/2,cz-w/2,T,w,top,e.art,Object.assign({},e,{steil:S,ov:.2,giebel:'fach'})));const gy=top+rhD(w)*S*.36;M.bau(o,'fensterklein',cx,gy,z+T+.02,{f:[e.laden,e.holz],s:.9});M.bau(o,'deckenbalken',cx,first-.5,z+T+.1,{r:PI/2,s:[.5,1,1],f:[e.holz]});}
  else{const S=1.45;first=top+rhD(T)*S;M.dach(o,x,z,w,T,top,e.art,Object.assign({},e,{steil:S,ov:.02,giebel:'fach'}));const n=w>4?2:1,m=rhD(T)*S/(T/2),q=.62;for(let i=0;i<n;i++)M.bau(o,'gaube',x+w*(i+1)/(n+1),first-m*(T/2-q)+.05,z+T-q,{f:[e.putz,e.holz,e.dach],s:1});}
  if(r0(8)<.7){const X=x+(r0(9)<.5?.6:w-.6);M.bau(o,'schornstein',X,e.giebel?top+rhD(w)*.7:first-.55,z+T*.32,{f:[W1,[.80,.42,.30]],s:[1,1.3,1]});}
- if(b.sign)M.bau(o,'schild',x+w-.3,base+1.9,z+d+.1,{r:PI/2,f:[[.62,.42,.22],e.holz]});
+ if(b.sign)M.bau(o0,'schild',x+w-.3,base+1.9,z+d+.1,{r:PI/2,f:[[.62,.42,.22],e.holz]});
  return first;};
 M.kapelle=(o,b,base,fm,fr,e)=>{const x=b.x,z=b.y,w=b.w,d=b.h,cx=x+w/2,H=2.5,TW=1.56,tz=z+d-.25,zf=tz+TW/2,f=[e.putz,e.holz];M.sockel(o,x,z,w,d,base,fm,base,0,e);const st=Math.max(0,Math.min(8,Math.round((base-fr)/.22)));for(let i=0;i<st;i++)M.bau(o,'stufe',cx,base-i*.22,z+d+.55+i*.26,{f:[[.68,.655,.61]],moos:e.moos});
  const fe=(p,m,r)=>{const [a,c]=p(m,.02);M.bau(o,'schallluke',a,base+.95,c,{r,s:[.9,.95,1],f:[W1,[.25,.33,.5]]});};
