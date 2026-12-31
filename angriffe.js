@@ -65,7 +65,8 @@ function poseTick(m,dt){let rate=9,arm=0,sw=0,spin=0;zero();const A=m.act;m.glz=
  // zi: Schütze zielt gleich (kurz vor dem Schuss). m.zielt dreht ihn unten in G.update zum Spieler
  const sh=!m.boss&&m.t&&m.t.shot&&m.aggro&&!(m.stun>0),zi=sh&&!A&&m.shotCd>0&&m.shotCd<.4&&!(m.swing>0)&&Math.hypot(G.P.x-m.x,G.P.y-m.y)<340;
  m.zielt=!!(sh&&(zi||m.swing>0||A&&(A.k==='shot'||A.k==='cast')));
- if(A){A.t+=dt;const M=MOVES[A.k];
+ if(m.taumT>0){m.taumT-=dt;const t=G.time*6.5+(m._bs||0);T.p=-.2+Math.sin(t*.7)*.1;T.r=Math.sin(t)*.24;T.w=Math.sin(t*.8+1)*.3;T.z=-.12+Math.sin(t*.5)*.06;T.s=.09;arm=.12;rate=13;if(!(m.stunT>0))m.taumT=0;}
+ else if(A){A.t+=dt;const M=MOVES[A.k];
   if(A.t<A.w){const u=A.t/A.w;if(A.w>=.3&&A.k!=='hop'){if(!A.an){A.an=1;ansage(m,A.k,A.w);}if(A.k!=='howl')glz(m,A.w-A.t);}set(M[0],eOut(Math.min(1,u*1.25)));if(u>.75){T.p+=Math.sin(G.time*44)*.012;}arm=eOut(Math.min(1,u*1.2));rate=10;}
   else{const v=(A.t-A.w)/A.rec;if(A.k==='spin')spin=eIO(Math.min(1,v))*TAU*(A.rec>2.2?Math.round(A.rec*1.6):A.rec>1?2:1);if(v<.55||A.hold){set(M[1],1);rate=v<.35?30:12;sw=A.hold?0:.22*(1-v/.55);if(A.hold)arm=1;}else rate=8;
    if(v>=1&&!A.hold){const nx=A.next;m.act=null;if(nx&&nx.length){const n=nx[0];act(m,n[0],n[1],n[2]);m.act.next=nx.slice(1);}}}}
