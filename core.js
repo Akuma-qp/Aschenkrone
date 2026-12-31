@@ -1764,7 +1764,7 @@ function mainMark(n){const st=curStep();if(!st)return '';const gv=stepGiver(st),
 G.mainMark=mainMark;
 // Schlafende Figuren lassen sich wecken, wenn die Hauptquest gerade auf sie wartet
 const wartetHaupt=n=>{switch(P.main){case 0:return n.id==='mara';case 1:case 8:return n.id==='aldric';case 2:return n.id==='aldric'&&P.mN>=qd('prove');case 5:return n.id==='gunnar'&&(!P.macc||Object.keys(P.shards||{}).length>=3);case 7:return n.id==='elara';}return !!mainMark(n);};
-G.weckbar=n=>!!n.lie&&!n.dead&&!(n.ko>0)&&wartetHaupt(n);
+G.wartetHaupt=n=>wartetHaupt(n);G.weckbar=n=>!!n.lie&&!n.dead&&!(n.ko>0)&&wartetHaupt(n);
 // v21: Kapitel werden fortlaufend durchnummeriert (neue Dorf-Kapitel eingeschoben)
 for(const m of [3,4,9])for(const st of MSQ[m])st.ch=`Kapitel ${st.cn}: ${st.arc} · ${st.stn}`;
 // Spielstände: Schritt über seine ID wiederfinden (neue Schritte verschieben keine Fortschritte)
@@ -2096,7 +2096,7 @@ const npcDialog0=function(n){const q=P.q,L=P.level,B=(l,f,c)=>({l,f,c});
  case'greta':return{t:`Willkommen an meinem Stand! Du hast ${P.gold} Gold. Was darf es sein?`,b:[]};
  }
  return{t:pick(n.greet||['Sei gegrüßt.']),b:[]};};
-G.npcDialog=function(n){(P.met||(P.met={}))[n.id]=1;G._talkN=n;const st0=curStep();const d=(st0&&n.id!=='aldric'&&(n.id===stepGiver(st0)||n.id===stepTurn(st0))&&!(isGuard(n)&&P.bounty>0)&&mainDialog(n))||(G.extraDialog&&G.extraDialog(n))||mainDialog(n)||npcDialog0(n);d.b=d.b||[];if(G.weckbar(n)&&typeof d.t==='string')d.t='*reibt sich verschlafen die Augen* '+d.t;sqDialog(n,d);if(G.services)G.services(n,d);const sh=SHOPS[n.id];if(sh&&G.shopOpen&&!G.shopOpen(n.id)&&!(isGuard(n)&&P.bounty>0)){d.b.push({l:`🔒 Laden geschlossen – geöffnet ${G.shopHoursTxt(n.id)}`,f:()=>G.toast(`🕰 Es ist ${WDAY[wday()]}, ${clockStr(G.dayInfo().t)} Uhr. ${n.short||n.name} verkauft ${G.shopHoursTxt(n.id)}.`,'#ffcc80',true),c:0});return d;}if(sh){d.b=d.b||[];if(sh.smith){d.b.unshift({l:'⚒ Schmiede: Umschmieden',f:()=>G.ui&&G.ui.openShop(n.id,'forge'),c:1});d.b.unshift({l:'⚔ Ausrüstung kaufen',f:()=>G.ui&&G.ui.openShop(n.id,'gear'),c:1});}d.b.unshift({l:'🛒 Handeln (Kaufen & Verkaufen)',f:()=>G.ui&&G.ui.openShop(n.id,'buy'),c:1});}return d;};
+G.npcDialog=function(n){(P.met||(P.met={}))[n.id]=1;G._talkN=n;const st0=curStep();const d=(st0&&n.id!=='aldric'&&(n.id===stepGiver(st0)||n.id===stepTurn(st0))&&!(isGuard(n)&&P.bounty>0)&&mainDialog(n))||(G.extraDialog&&G.extraDialog(n))||mainDialog(n)||npcDialog0(n);d.b=d.b||[];if(G.weckbar(n)&&typeof d.t==='string')d.t='*reibt sich verschlafen die Augen* '+d.t;sqDialog(n,d);if(G.services)G.services(n,d);const sh=SHOPS[n.id];if(sh&&G.shopOpen&&!G.shopOpen(n.id)&&!(isGuard(n)&&P.bounty>0)){d.b.push({l:`🔒 Laden geschlossen – geöffnet ${G.shopHoursTxt(n.id)}`,f:()=>G.toast(`🕰 Es ist ${WDAY[wday()]}, ${clockStr(G.dayInfo().t)} Uhr. ${n.short||n.name} verkauft ${G.shopHoursTxt(n.id)}. Danach kannst du an der Haustür klopfen, dann kostet es etwas mehr.`,'#ffcc80',true),c:0});return d;}if(sh){d.b=d.b||[];if(sh.smith){d.b.unshift({l:'⚒ Schmiede: Umschmieden',f:()=>G.ui&&G.ui.openShop(n.id,'forge'),c:1});d.b.unshift({l:'⚔ Ausrüstung kaufen',f:()=>G.ui&&G.ui.openShop(n.id,'gear'),c:1});}d.b.unshift({l:'🛒 Handeln (Kaufen & Verkaufen)',f:()=>G.ui&&G.ui.openShop(n.id,'buy'),c:1});}return d;};
 
 
 // ===================== Update =====================
@@ -2338,7 +2338,7 @@ function act(){const t=target();if(!t)return;if(G.extraAct&&G.extraAct(t))return
 // ===== Umgebung: Nur was in der Nähe ist, wird jedes Bild angefasst =====
 // G.nah('NPCS') = Einträge der Liste G.NPCS (BUILD, OCH, HORSES, CATS ...) rings um den Spieler, in derselben Reihenfolge. Neu gesucht wird alle 0,4 s, nach 6 Feldern Weg oder wenn die Liste sich ändert.
 // Der Umkreis ist immer größer als die Sichtweite. Nur für Dinge benutzen, die fern ohnehin nichts bewirken
-const NAH={};let nahUhr=0;
+const NAH={};let nahUhr=0;G.nahNeu=name=>{NAH[name]=null;}; // nach einem Sprung (Haustür) sofort neu suchen
 G.nahR=()=>{const rd=G.settings.rd;return Math.max(64,(rd==='0'?160:+rd||0)+18);};
 G.nah=name=>{const L=G[name];if(!L||!P)return[];const x=P.x/TILE,y=P.y/TILE,R=G.nahR();let c=NAH[name];
  if(c&&c.L===L&&c.n===L.length&&c.R===R&&nahUhr-c.t<.4&&Math.abs(x-c.x)<6&&Math.abs(y-c.y)<6)return c.l;
@@ -2576,7 +2576,7 @@ function want(n,t,dayO){const ph=phase(t),h=houseOf(n);if(n.id==='elara')return 
  if(!h)return null;const fest=n.lord||n.id==='aldric';
  if(!fest&&G.abendWant){const a=G.abendWant(n,t,day,h,daheim);if(a)return a;}
  if(G.weekWant){const ww=G.weekWant(n,t,h,r,wd);if(ww)return ww;}
- if(!fest||ph==='work')return null;if(ph==='sleep')return{b:h,spot:'bed',act:'sleep'};if(ph==='social'&&r<.72)return null;
+ if(!fest||ph==='work'||ph==='morning'&&SHOPS[n.id]&&G.shopOpen(n.id,t,wd))return null;if(ph==='sleep')return{b:h,spot:'bed',act:'sleep'};if(ph==='social'&&r<.72)return null;
  return daheim();}
 function spotIn(r,kind,n){if(kind&&typeof kind==='object'){if(kind.bed){const s=G.nbBed(r,kind.x,kind.y+1);return{fx:kind.x,fy:kind.y,sx:s[0],sy:s[1]};}return{fx:kind.x,fy:kind.y+1,sx:kind.x,sy:kind.y};}const want=FT[kind];const c=[];for(let y=r.y0;y<r.y0+r.h;y++)for(let x=r.x0;x<r.x0+r.w;x++){const t=tileAt(x,y);if(want!=null&&t!==want)continue;if(want==null){if(!SOLIDS[t]&&t!==T.DOOR)c.push({fx:x,fy:y,sx:x,sy:y});continue;}for(const [dx,dy] of [[0,1],[0,-1],[1,0],[-1,0]]){const ax=x+dx,ay=y+dy;if(ax<r.x0||ay<r.y0||ax>=r.x0+r.w||ay>=r.y0+r.h)continue;const at=tileAt(ax,ay);if(!SOLIDS[at]&&at!==T.DOOR)c.push({fx:x,fy:y,sx:ax,sy:ay});}}
  if(!c.length)return null;
@@ -2955,7 +2955,7 @@ const hourOf=t=>(6+t/DAYLEN*24)%24;
 const clockStr=t=>{const h=hourOf(t),hh=Math.floor(h),mm=Math.floor((h-hh)*60/10)*10;return String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');};
 Object.assign(G,{WDAY,WD2,wday,hourOf,clockStr});
 // ---- Öffnungszeiten (Stunden von–bis, Tage-Maske; bis < von = über Mitternacht)
-const HOURS={chapel:[7,20,'all'],craft:[9,18,'MoSa'],shop:[8,19,'MoSa'],inn:[10,2,'all'],potion:[8,20,'all'],casino:[12,2,'all'],guild:[8,20,'MoSa']};
+const HOURS={chapel:[7,20,'all'],craft:[8,18,'MoSa'],shop:[7,19,'MoSa'],inn:[9,2,'all'],potion:[7,20,'all'],casino:[12,2,'all'],guild:[7,20,'MoSa']};
 const HCLS=id=>id==='anselm'?'chapel':id==='holger'||id==='flora'||id==='baldur'?'craft':id==='edwin'||id==='isolde'?'guild':/^(wirt|inn_)/.test(id)?'inn':/^(fortunato|kasimir|bella)$/.test(id)?'casino':/^(wenda|pot_)/.test(id)||id==='brann'||id==='mara'?'potion':'shop';
 G.shopOpen=(id,t,wd)=>{const c=HOURS[HCLS(id)],h=hourOf(t==null?G.dayInfo().t:t);if(wd==null)wd=wday();let open=c[1]>c[0]?(h>=c[0]&&h<c[1]):(h>=c[0]||h<c[1]);if(c[2]==='MoSa'&&wd===6)open=false;return open;};
 G.shopHoursTxt=id=>{const c=HOURS[HCLS(id)];return `${String(c[0]).padStart(2,'0')}:00–${String(c[1]).padStart(2,'0')}:00 Uhr, ${c[2]==='MoSa'?'Mo–Sa (sonntags Ruhetag)':'täglich'}`;};
@@ -3350,7 +3350,7 @@ SHOPS.wenda={n:'Wendas Trankladen',items:PSET[0].slice(),buys:'potion'};SHOPS.po
 // Schmiede-Ware: je Schmied eigene Höchststufe
 {const _ss=G.smithStock;G.smithStock=sid=>{sid=sid||G._shopSid||'hilda';const cap=SMCAP[sid]||P.level;const L0=P.level;const st=P.smithStocks||(P.smithStocks={});const day=Math.floor((P.dayT||0)/720);let s=st[sid];
  if(!s||s.day!==day||s.lvl!==L0){const keep=P.smithStock;P.smithStock=null;P.level=Math.min(L0,cap);try{_ss();}finally{P.level=L0;}s=st[sid]={day,lvl:L0,items:P.smithStock.items,cap};P.smithStock=keep;}return s.items;};
- G.buyGear=i=>{const st=G.smithStock(),it=st[i];if(!it)return false;if(P.gold<it.shopPrice){G.toast('Nicht genug Gold','#ff8a80');return false;}if(!P.inv.some(s=>!s)){G.toast('Kein Platz im Rucksack','#ff8a80');return false;}P.gold-=it.shopPrice;const c=Object.assign({},it);delete c.shopPrice;give(c);st.splice(i,1);sfx('coin');G.invDirty=true;return true;};}
+ G.buyGear=i=>{const st=G.smithStock(),it=st[i];if(!it)return false;const pr=G.gearPrice?G.gearPrice(it):it.shopPrice;if(P.gold<pr){G.toast('Nicht genug Gold','#ff8a80');return false;}if(!P.inv.some(s=>!s)){G.toast('Kein Platz im Rucksack','#ff8a80');return false;}P.gold-=pr;const c=Object.assign({},it);delete c.shopPrice;give(c);st.splice(i,1);sfx('coin');G.invDirty=true;return true;};}
 // quickHeal kennt auch kleine Tränke
 {const _qh=quickHeal;quickHeal=G.quickHeal=function(){if(!P.inv.some(s=>s&&(s.id==='potion'||s.id==='potion2'))){const i=P.inv.findIndex(s=>s&&s.id==='potion_s');if(i>=0){useItem(i);return;}}return _qh();};}
 
@@ -3439,7 +3439,7 @@ const GUIDE_MECH=[
  ['🔍 Geheimnisse & Kisten','Eldmar ist voller versteckter Kisten, Höhlen und Orte, die man nicht gleich sieht. Schau hinter Felsen, in Ruinen, an Ufern und am Ende von Pfaden. Manche Wege öffnen sich erst später.'],
  ['🛏 Schlafen & Gemütlichkeit','Schlafen geht ab 21 Uhr im eigenen Bett oder in einem gemieteten Gästezimmer. Danach bist du „ausgeruht“. Je gemütlicher dein Haus eingerichtet ist, desto stärker wirkt das.'],
  ['🏡 Einrichten & Dorf-Deko','Mit dem Schreinerhammer in der Hand öffnest du im eigenen Haus (oder in einem befreundeten Dorf) einen zoombaren Plan. Dort stellst du gekaufte Möbel bzw. Deko frei auf – so viele du willst.'],
- ['📅 Woche & Öffnungszeiten','Eine Woche hat sieben Tage. Händler haben Arbeitszeiten, manche einen Ruhetag. Die genauen Zeiten einer Person stehen hier im Buch, sobald du einmal mit ihr gesprochen hast.'],
+ ['📅 Woche & Öffnungszeiten','Eine Woche hat sieben Tage. Händler haben Arbeitszeiten, manche einen Ruhetag. Die genauen Zeiten einer Person stehen hier im Buch, sobald du einmal mit ihr gesprochen hast. Ist ein Laden zu, klopfe an der Haustür der Person: Wer daheim ist, verkauft dir auch nachts etwas, aber ein Fünftel teurer.'],
  ['⚔ Waffen-Kombos','Mit jeder Nahkampfwaffe gilt: Drei Treffer im Rhythmus ergeben eine Kombo, der dritte ist ein Wuchtschlag. Er holt kurz aus, mit einer Ausweichrolle brichst du ihn ab. EINZIGARTIGE Waffen haben am Ende einen Spezialeffekt – Schwert: Blutung · Axt: Rüstungsbruch · Streitkolben: Betäubung · Dolch: Gift · Speer/Hellebarde: Durchbohren · Zweihänder/Sense: Wirbelschlag · Kriegshammer/Morgenstern: Erdbeben. Je seltener die Waffe, desto härter der dritte Schlag. Bögen und Zauberbücher brauchen 3 bis 6 Treffer: Pfeilhagel, Verbrennen, Einfrieren, Kettenblitz oder Heilung. Einzigartige Waffen bringen ihren eigenen Effekt mit (z. B. Frost → Einfrieren). Kombo und Finisher stehen bei jeder Waffe in der Beschreibung.'],
  ['🍞 Kochen & Stärkungen','Bäcker backen aus Zutaten Gerichte, die dich für einige Minuten stärken (Tempo, Stärke, Glück …). Aktive Stärkungen siehst du oben neben deinem Gold.'],
  ['⚖ Gesetz & Strafen','Diebstahl und Angriffe bringen Kopfgeld. Wachen bieten Bezahlen, Kerker oder Flucht an. Im Kerker verlierst du Gold und die Wachen nehmen dir Gegenstände ab. Auch der Tod kostet spürbar Gold – sei vorsichtig.'],
