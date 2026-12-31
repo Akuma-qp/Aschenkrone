@@ -65,14 +65,14 @@ M.char=function(o,W,s,px){const L=teile(o);if(!L)return char0(o,W,s,px);const ws
 let HD=null;
 fetch('./modelle/haende.bin'+(api.ver||'')).then(r=>{if(!r.ok)throw new Error('haende');return r.arrayBuffer();}).then(b=>{const l=new DataView(b).getUint32(4,true);HD=Object.assign(JSON.parse(new TextDecoder().decode(new Uint8Array(b,8,l))),{b,o:8+l});}).catch(e=>console.warn('Modell fehlt:',e.message));
 // Netz mit beiden Händen (bei der Ritterrüstung der ganze Brustteil mit Handschuhen), linke und rechte Haltung; '' = locker wie gebaut
-function griffNetz(n,l,r){const z=n+'|g'+l+'|'+r;if(M.data[z])return z;const d=M.data[n],q=HD.n[n==='kleid'?'frau':n],[i0,m]=d.h.r[/^rs_/.test(n)?'chest':'hands'],I=new Uint16Array(d.ib.buffer.slice(d.ib.byteOffset,d.ib.byteOffset+d.ib.byteLength)),neu=new Map(),ib=new Uint16Array(m);
+function griffNetz(n,l,r){const z=n+'|g'+l+'|'+r;if(M.data[z])return z;const d=M.data[n],nb=n.split('|')[0],q=HD.n[nb==='kleid'?'frau':nb],[i0,m]=d.h.r[/^rs_/.test(n)?'chest':'hands'],I=new Uint16Array(d.ib.buffer.slice(d.ib.byteOffset,d.ib.byteOffset+d.ib.byteLength)),neu=new Map(),ib=new Uint16Array(m);
  for(let i=0;i<m;i++){const v=I[i0+i];let k=neu.get(v);if(k===undefined)neu.set(v,k=neu.size);ib[i]=k;}
  const vb=new Uint8Array(neu.size*28),S=new Int16Array(vb.buffer),o=HD.o+q[0],c=q[1],ix=new Uint16Array(HD.b.slice(o,o+c*2)),P=new Int16Array(HD.b.slice(o+c*2,o+c*2+c*6*HD.k.length)),N=new Int8Array(HD.b,o+c*2+c*6*HD.k.length,c*6*HD.k.length);
  for(const [v,k] of neu)vb.set(d.vb.subarray(v*28,v*28+28),k*28);
  for(let i=0;i<c;i++){const k=neu.get(ix[i]);if(k===undefined)continue;const h=HD.k.indexOf(S[k*14]>0?l:r);if(h<0)continue;for(let j=0;j<3;j++){S[k*14+j]=P[(h*c+i)*3+j];vb[k*28+8+j]=N[(h*2*c+i)*3+j];vb[k*28+12+j]=N[((h*2+1)*c+i)*3+j];}}
- M.data[z]={h:{v:neu.size,i:m,s:d.h.s,r:{hand:[0,m]}},vb,ib:new Uint8Array(ib.buffer),von:n};return z;}
+ M.data[z]={h:{v:neu.size,i:m,s:d.h.s,r:{hand:[0,m]}},vb,ib:new Uint8Array(ib.buffer),von:nb};return z;}
 // Finger der Figur ab Eintrag i0 der Warteschlange in die gewünschte Haltung bringen
-function finger(Q,i0,l,r){const e=Q[i0],n=e.n.split('|')[0],h=M.data[n].h.r.hands,neu=[];for(let i=i0+1;i<Q.length;i++){const x=Q[i];if(HD.n[x.n]&&x.rg.some(r=>r[0]===M.data[x.n].h.r.chest[0])){x.n=griffNetz(x.n,l,r);x.rg=[M.data[x.n].h.r.hand];return;}}
+function finger(Q,i0,l,r){const e=Q[i0],n=e.n.split('|')[0],h=M.data[e.n].h.r.hands,neu=[];for(let i=i0+1;i<Q.length;i++){const x=Q[i];if(HD.n[x.n.split('|')[0]]&&x.rg.some(r=>r[0]===M.data[x.n].h.r.chest[0])){x.n=griffNetz(x.n,l,r);x.rg=[M.data[x.n].h.r.hand];return;}}
  let da=0;for(const [a,c] of e.rg){if(a<=h[0]&&a+c>=h[0]+h[1]){da=1;if(h[0]>a)neu.push([a,h[0]-a]);if(a+c>h[0]+h[1])neu.push([h[0]+h[1],a+c-h[0]-h[1]]);}else neu.push([a,c]);}
  if(!da||!HD.n[n==='kleid'?'frau':n])return;e.rg=neu;const z=griffNetz(n,l,r);Q.push({n:z,M:e.M,B:e.B,T:e.T,fl:e.fl,rg:[M.data[z].h.r.hand],hr:null,T2:null});}
 const m3=(a,b)=>{const o=[];for(let r=0;r<3;r++)for(let c=0;c<3;c++)o.push(a[r*3]*b[c]+a[r*3+1]*b[3+c]+a[r*3+2]*b[6+c]);return o;},v3=(a,v)=>[0,3,6].map(r=>a[r]*v[0]+a[r+1]*v[1]+a[r+2]*v[2]),ab=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],plus=(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k],mal=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],kreuz=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],eins=v=>{const l=Math.hypot(v[0],v[1],v[2])||1;return[v[0]/l,v[1]/l,v[2]/l];};

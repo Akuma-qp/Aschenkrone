@@ -47,28 +47,90 @@ const HF=n=>/^(aug|bra|ohr)/.test(n)?0:/^(mun|lip)/.test(n)?.001:.005,AUGE=[.031
  kiefer:[[.052,.740,.060],[.032,.026,.055],(a,o)=>{o[0]=.0085;}],
  wange:[[.046,.763,.112],[.024,.022,.034],(a,o)=>{o[0]=.0055;o[2]=.0040;}],
  wangenk:[[.052,.797,.112],[.024,.013,.034],(a,o)=>{o[0]=.0045;o[2]=.0040;}],
+ // Zweite Reihe Regler (31.12.2026)
+ stirn:[[0,.880,.160],[.055,.030,.045],(a,o)=>{o[2]=.015;},0,.7],
+ schlaefe:[[.070,.850,.100],[.024,.030,.045],(a,o)=>{o[0]=.0105;}],
+ gbreit:[[0,.780,.110],[.085,.085,.080],(a,o)=>{o[0]=a[0]*.20;}],
+ glang:[[0,.760,.130],[.085,.055,.070],(a,o)=>{o[1]=a[1]*.24;}],
+ augt:[AUGE,[.026,.018,.050],(a,o)=>{o[2]=.0070;},1],
+ braua:[[.020,.847,.155],[.022,.013,.040],(a,o)=>{o[0]=.0085;}],
+ braun:[[.040,.847,.150],[.034,.013,.040],(a,o)=>{o[1]=a[0]*.42;}],
+ nass:[[0,.784,.184],[.015,.012,.016],(a,o)=>{o[1]=.0095;}],
+ nasw:[[0,.826,.155],[.011,.012,.022],(a,o)=>{o[2]=.0085;}],
+ oberl:[[0,.757,.160],[.024,.0065,.022],(a,o)=>{o[1]=.0040;o[2]=.0045;}],
+ unterl:[[0,.746,.158],[.022,.0070,.022],(a,o)=>{o[1]=-.0042;o[2]=.0048;}],
+ mundv:[[0,.752,.155],[.034,.016,.035],(a,o)=>{o[2]=.0080;}],
+ unterk:[[0,.694,.095],[.040,.016,.045],(a,o)=>{o[1]=-.019;o[2]=.006;},0,.45],
+ kehl:[[0,.672,.085],[.015,.017,.035],(a,o)=>{o[2]=.0105;},0,.35],
+ ohrab:[[.078,.800,.045],[.024,.045,.045],(a,o)=>{o[0]=Math.max(0,a[0]+.004)*.95;o[2]=-Math.max(0,a[0]+.004)*.25;},1,.6],
+ ohrs:[[.086,.836,.030],[.016,.017,.030],(a,o)=>{const k=Math.max(0,Math.min(1,(a[0]+.014)/.008));o[1]=.040*k;o[2]=-.014*k;o[0]=.007*k;},0,.15],
  ohr:[[.078,.800,.045],[.024,.045,.045],(a,o)=>{const k=Math.max(0,a[0]+.004);o[0]=k*.45;o[1]=a[1]*.30*Math.min(1,k/.006);o[2]=a[2]*.30*Math.min(1,k/.006);},1]};
 const gA=[0,0,0],gO=[0,0,0];
 // Verschiebung an der Stelle p (x schon positiv), Ergebnis in r
 function zug(L,x,y,z,r){r[0]=r[1]=r[2]=0;for(const [G1,w,dy] of L){const [m,R,f,flach]=G1;gA[0]=x-m[0];gA[1]=y-m[1]-dy;gA[2]=z-m[2];const u=gA[0]/R[0],q=gA[1]/R[1],s=gA[2]/R[2],d=u*u+q*q+s*s;if(d>7)continue;const k=(w<0&&G1.length>4?w*G1[4]:w)*Math.exp(flach?-d*d*.7:-d);gO[0]=gO[1]=gO[2]=0;f(gA,gO);
   // Seitliche Verschiebung läuft zur Gesichtsmitte hin auf null aus
   r[0]+=k*gO[0]*(m[0]?Math.min(1,x/.012):1);r[1]+=k*gO[1];r[2]+=k*gO[2];}}
-function gesicht(vb,s,e,gf,g){const S=new Int16Array(vb.buffer),C=new Int8Array(vb.buffer),k=s/32767,h=.0015,L=Object.keys(gf).filter(n=>GESICHT[n]).map(n=>[GESICHT[n],gf[n],g==='f'?HF(n):0]),r=[0,0,0],a=[0,0,0],b=[0,0,0],c=[0,0,0];let n=0;
- for(let i=0;i<e;i++){const p=i*14,q=i*28,y=S[p+1]*k;if(y<.65)continue;const x0=S[p]*k,sg=x0<0?-1:1,x=x0*sg,z=S[p+2]*k;if(x>.13)continue;zug(L,x,y,z,r);if(Math.abs(r[0])+Math.abs(r[1])+Math.abs(r[2])<2e-5)continue;n++;
+// ---------- Körperformen ----------
+// o.km: dieselbe Rechnung an Po, Hüfte, Nacken und Brust. Kleidung, Rüstung, Umhang und lange Haare laufen durch dieselbe Verschiebung, darum schaut nichts heraus. Arme bleiben, wo sie sind
+const RUMPF={
+ po:[[.066,.005,-.100],[.088,.095,.095],(a,o)=>{o[2]=-.068;},0,.55],
+ poh:[[.066,.000,-.120],[.085,.080,.085],(a,o)=>{o[1]=.042;}],
+ pob:[[.175,.030,-.030],[.080,.105,.110],(a,o)=>{o[0]=.046;},0,.6],
+ seite:[[.165,.255,.010],[.080,.060,.120],(a,o)=>{o[0]=.052;},0,.6],
+ nacken:[[.095,.635,-.005],[.055,.045,.060],(a,o)=>{o[1]=.036;},0,.5],
+ brusth:[[.075,.450,.150],[.085,.090,.070],(a,o)=>{o[1]=.040;}],
+ brusta:[[.075,.450,.150],[.075,.085,.070],(a,o)=>{o[0]=.026;}],
+ // Kein Regler: Unter dem weiten Ausschnitt des Heilergewands sinkt die Schulter am Hals etwas ein, sonst blitzt neben der Kapuze Haut durch
+ kragen:[[.100,.625,-.010],[.045,.040,.060],(a,o)=>{o[1]=-.024;}]};
+const rumpfwerte=(km,brust)=>{let k=null;for(const n in RUMPF)if(km&&km[n]&&(brust||n.slice(0,5)!=='brust'))(k||(k={}))[n]=Math.round(km[n]*50)/50;return k;};
+function rumpf(vb,s,e,w){return zuege(vb,s,e,Object.keys(w).map(n=>[RUMPF[n],w[n],0]),-.35,.75,.32,true);}
+const gesicht=(vb,s,e,gf,g)=>zuege(vb,s,e,Object.keys(gf).filter(n=>GESICHT[n]).map(n=>[GESICHT[n],gf[n],g==='f'?HF(n):0]),.62,9,.13,false);
+function zuege(vb,s,e,L,von,bis,breit,arme){const S=new Int16Array(vb.buffer),C=new Int8Array(vb.buffer),k=s/32767,h=.0015,r=[0,0,0],a=[0,0,0],b=[0,0,0],c=[0,0,0];let n=0;
+ for(let i=0;i<e;i++){const p=i*14,q=i*28,y=S[p+1]*k;if(y<von||y>bis)continue;const x0=S[p]*k,sg=x0<0?-1:1,x=x0*sg,z=S[p+2]*k;if(x>breit)continue;let frei=1;if(arme){for(let j=0;j<4;j++){const b=vb[q+20+j];if(b>6&&b<13)frei-=vb[q+24+j]/255*1.4;}if(frei<=0)continue;}zug(L,x,y,z,r);if(arme)for(let j=0;j<3;j++)r[j]*=frei;if(Math.abs(r[0])+Math.abs(r[1])+Math.abs(r[2])<2e-5)continue;n++;
   S[p]=(x+r[0])*sg/k;S[p+1]=(y+r[1])/k;S[p+2]=(z+r[2])/k;
   // Richtung mitdrehen: n' = n - (Ableitung der Verschiebung)^T n
-  zug(L,x+h,y,z,a);zug(L,x,y+h,z,b);zug(L,x,y,z+h,c);const N=[C[q+8]*sg,C[q+9],C[q+10]],o=[a,b,c].map((v,j)=>N[j]-((v[0]-r[0])*N[0]+(v[1]-r[1])*N[1]+(v[2]-r[2])*N[2])/h),l=127/(Math.hypot(...o)||1);C[q+8]=o[0]*l*sg;C[q+9]=o[1]*l;C[q+10]=o[2]*l;}
+  zug(L,x+h,y,z,a);zug(L,x,y+h,z,b);zug(L,x,y,z+h,c);if(arme)for(const v of [a,b,c])for(let j=0;j<3;j++)v[j]*=frei;const N=[C[q+8]*sg,C[q+9],C[q+10]],o=[a,b,c].map((v,j)=>N[j]-((v[0]-r[0])*N[0]+(v[1]-r[1])*N[1]+(v[2]-r[2])*N[2])/h),l=127/(Math.hypot(...o)||1);C[q+8]=o[0]*l*sg;C[q+9]=o[1]*l;C[q+10]=o[2]*l;}
  return n;}
+// ---------- Feineres Netz an Brust, Bauch und Po ----------
+// Die Kleidung hat dort nur wenige große Dreiecke, verschoben sehen sie eckig aus. Darum werden sie einmal je Modell geteilt (Punkte wölben sich nach den Richtungen der Nachbarn),
+// an Brust und Po geglättet und dann behalten. Alte Punkte behalten ihre Nummern, die sparsamen Netze für die Ferne gelten also weiter. ab[i] = neues erstes Dreieck des alten Dreiecks i
+const KANTE=.021,glocke=(x,y,z,m,r)=>Math.exp(-(((Math.abs(x)-m[0])/r[0])**2+((y-m[1])/r[1])**2+((z-m[2])/r[2])**2));
+function feiner(n){const d=D[n];if(d.fein!==undefined)return d.fein;d.fein=null;if(!d.ib||Object.values(d.h.r).some(q=>q.length>2))return null;const s=d.h.s,k=s/32767,n0=d.h.v,I0=new Uint16Array(d.ib.buffer,d.ib.byteOffset,d.h.i),S0=new Int16Array(d.vb.slice().buffer),C0=new Int8Array(d.vb.slice().buffer);
+ const P=[],N=[],T=[],U=[],B=[],R=[],arm=[];for(let i=0;i<n0;i++){const p=i*14,q=i*28;P.push([S0[p]*k,S0[p+1]*k,S0[p+2]*k]);R.push(S0[p+3]);N.push([C0[q+8],C0[q+9],C0[q+10],C0[q+11]]);T.push([C0[q+12],C0[q+13],C0[q+14],C0[q+15]]);const u=new Uint16Array(S0.buffer,q+16,2);U.push([u[0],u[1]]);const w=new Map();let a=0;for(let j=0;j<4;j++){const b=d.vb[q+20+j],g=d.vb[q+24+j]/255;if(g)w.set(b,(w.get(b)||0)+g);if(b>6&&b<13)a+=g;}B.push(w);arm.push(a);}
+ // Punkte an derselben Stelle (Nähte der Textur) gehören zusammen
+ const ort=new Map(),W=[],naht=i=>{const p=P[i],y=Math.round(p[0]*2e4)+'|'+Math.round(p[1]*2e4)+'|'+Math.round(p[2]*2e4);let g=ort.get(y);if(g===undefined)ort.set(y,g=i);return g;};for(let i=0;i<n0;i++)W.push(naht(i));
+ const richt=L=>{const G=new Map();for(const t of L){const a=P[t[0]],b=P[t[1]],c=P[t[2]],x=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],y=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],f=[x[1]*y[2]-x[2]*y[1],x[2]*y[0]-x[0]*y[2],x[0]*y[1]-x[1]*y[0]];for(const v of t){let g=G.get(W[v]);if(!g)G.set(W[v],g=[0,0,0]);for(let j=0;j<3;j++)g[j]+=f[j];}}for(const g of G.values()){const l=Math.hypot(...g)||1;for(let j=0;j<3;j++)g[j]/=l;}return G;};
+ let L=[];for(let i=0;i<d.h.i;i+=3)L.push([I0[i],I0[i+1],I0[i+2],i/3]);const innen=(i)=>P[i][1]>-.30&&P[i][1]<.60&&arm[i]<.5;
+ for(let g=0;g<3;g++){const V=richt(L),mi=new Map(),neu=[],teil=(a,b)=>{const p=P[a],q=P[b],l=Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2]);if(l<KANTE||!innen(a)||!innen(b))return-1;const y=a<b?a*65536+b:b*65536+a;let m=mi.get(y);if(m!==undefined)return m;m=P.length;if(m>=65000)return-1;mi.set(y,m);
+   const c=[0,1,2].map(j=>(p[j]+q[j])/2),na=V.get(W[a]),nb=V.get(W[b]);if(na&&nb&&na[0]*nb[0]+na[1]*nb[1]+na[2]*nb[2]>.2){const h=(x,v)=>(c[0]-x[0])*v[0]+(c[1]-x[1])*v[1]+(c[2]-x[2])*v[2],ha=h(p,na),hb=h(q,nb),o=[0,1,2].map(j=>-.36*(ha*na[j]+hb*nb[j])),f=Math.min(1,.12*l/(Math.hypot(...o)||1));for(let j=0;j<3;j++)c[j]+=o[j]*f;}
+   P.push(c);R.push(R[a]);const mix=(A,h)=>{const o=A[a].map((v,j)=>v+A[b][j]),e=127/(Math.hypot(o[0],o[1],o[2])||1);return[o[0]*e,o[1]*e,o[2]*e,h];};N.push(mix(N,N[a][3]));T.push(mix(T,T[a][3]));U.push([(U[a][0]+U[b][0])/2,(U[a][1]+U[b][1])/2]);const w=new Map();for(const x of [B[a],B[b]])for(const [i,v] of x)w.set(i,(w.get(i)||0)+v/2);B.push(w);arm.push((arm[a]+arm[b])/2);W.push(naht(m));return m;};
+  for(const [a,b,c,t] of L){const x=teil(a,b),y=teil(b,c),z=teil(c,a),e=(...v)=>neu.push([...v,t]);
+   if(x<0&&y<0&&z<0)e(a,b,c);else if(x>=0&&y>=0&&z>=0){e(a,x,z);e(x,b,y);e(z,y,c);e(x,y,z);}
+   else{const [p,q,r,u,v,w]=x>=0&&z<0||x>=0&&y<0&&z<0?[a,b,c,x,y,z]:y>=0&&x<0?[b,c,a,y,z,x]:[c,a,b,z,x,y];/* u geteilt, w nicht */if(v<0){e(p,u,r);e(u,q,r);}else{e(u,q,v);e(p,u,v);e(p,v,r);}}}
+  L=neu;if(!mi.size)break;}
+ if(P.length===n0)return null;
+ // Glätten: Knicke der groben Falten an Brust und Po verschwinden, Säume bleiben
+ const nb=new Map(),kn=new Map();for(const t of L)for(let j=0;j<3;j++){const a=W[t[j]],b=W[t[(j+1)%3]];if(a===b)continue;for(const [x,y] of [[a,b],[b,a]]){let g=nb.get(x);if(!g)nb.set(x,g=new Set());g.add(y);}const y=Math.min(a,b)*65536+Math.max(a,b);kn.set(y,(kn.get(y)||0)+1);}
+ const rand=new Set();for(const [y,c] of kn)if(c===1){rand.add(y%65536);rand.add(Math.floor(y/65536));}
+ const wt=new Map();for(const i of nb.keys()){if(rand.has(i)||arm[i]>.3)continue;const [x,y,z]=P[i],g=Math.min(1,1.5*Math.max(z>0?glocke(x,y,z,[.07,.43,.14],[.10,.13,.12]):0,z<.03?glocke(x,y,z,[.07,0,-.10],[.12,.13,.10]):0));if(g>.05)wt.set(i,g);}
+ for(let g=0;g<14;g++){const f=g%2?-.40:.42,neu=[];for(const [i,w] of wt){const m=[0,0,0],e=nb.get(i);for(const j of e)for(let c=0;c<3;c++)m[c]+=P[j][c]/e.size;neu.push([i,m.map((v,c)=>P[i][c]+(v-P[i][c])*f*w)]);}for(const [i,p] of neu)P[i]=p;}
+ for(let i=0;i<P.length;i++)if(W[i]!==i&&wt.has(W[i]))P[i]=P[W[i]];
+ // Richtungen bleiben die gemittelten alten: die Faltentextur ist genau darauf gerechnet
+ const nv=P.length,vb=new Uint8Array(nv*28),S=new Int16Array(vb.buffer),C=new Int8Array(vb.buffer),Uu=new Uint16Array(vb.buffer);vb.set(d.vb.subarray(0,n0*28));
+ for(let i=0;i<nv;i++){const p=i*14,q=i*28;if(i<n0&&!wt.has(W[i]))continue;for(let j=0;j<3;j++)S[p+j]=Math.round(P[i][j]/k);S[p+3]=R[i];for(let j=0;j<4;j++){C[q+8+j]=Math.round(N[i][j]);C[q+12+j]=Math.round(T[i][j]);}if(i<n0)continue;Uu[p+8]=U[i][0];Uu[p+9]=U[i][1];const w=[...B[i]].sort((a,b)=>b[1]-a[1]).slice(0,4),su=w.reduce((a,b)=>a+b[1],0);let rest=255;for(let j=w.length-1;j>=0;j--){const g=j?Math.round(w[j][1]/su*255):rest;rest-=g;vb[q+20+j]=w[j][0];vb[q+24+j]=g;}}
+ const ab=new Uint32Array(d.h.i/3+1),ib=new Uint16Array(L.length*3);{let j=0;for(let i=0;i<L.length;i++){while(j<=L[i][3])ab[j++]=i;ib[i*3]=L[i][0];ib[i*3+1]=L[i][1];ib[i*3+2]=L[i][2];}while(j<ab.length)ab[j++]=L.length;}
+ const um=([a,c])=>[ab[a/3]*3,(ab[(a+c)/3]-ab[a/3])*3],r={};for(const q in d.h.r)r[q]=um(d.h.r[q]);const sp=M.spar&&M.spar(n);
+ return d.fein={h:Object.assign({},d.h,{v:nv,i:ib.length,r}),vb,ib:new Uint8Array(ib.buffer),um,sp:sp?new Map([...sp.values()].map(z=>{const u=um(z);return[u[0],[...u,...z.slice(2)]];})):undefined};}
 // Eigene Fassung eines Netzes: gleiche Dreiecke und Texturen, andere Punkte
-function koerper(n,b,br,gf,g){const d=D[n],vb=d.vb.slice(),h=d.h;if(b!=null)form(vb,h.s,0,h.v,mischung(FIG[n]||(/_f$/.test(n)?'f':'m'),b));
+function koerper(n,b,br,gf,g,kf){const d=(b!=null||kf)&&feiner(n)||D[n],vb=d.vb.slice(),h=d.h;if(b!=null)form(vb,h.s,0,h.v,mischung(FIG[n]||(/_f$/.test(n)?'f':'m'),b));
  if(br!==1&&h.r.braue){const S=new Int16Array(vb.buffer),ix=new Uint16Array(d.ib.buffer,d.ib.byteOffset,h.i),[a,c]=h.r.braue;let lo=65535,hi=0;for(let i=a;i<a+c;i++){lo=Math.min(lo,ix[i]);hi=Math.max(hi,ix[i]);}
   for(let i=lo;i+1<=hi;i+=2)for(let j=0;j<3;j++){const p=i*14+j,m=(S[p]+S[p+14])/2;S[p]=m+(S[p]-m)*br;S[p+14]=m+(S[p+14]-m)*br;}}
- if(gf)gesicht(vb,h.s,h.v,gf,g);
- return{h,vb,ib:d.ib,von:n};}
+ if(kf)rumpf(vb,h.s,h.v,kf);if(gf)gesicht(vb,h.s,h.v,gf,g);
+ const o={h,vb,ib:d.ib,von:n};if(d.um){o.um=d.um;if(d.sp)o.sp=d.sp;}return o;}
 // Haare, die über die Brust fallen, als kleines eigenes Netz
-function haar(n,teile,b,g,gf){const d=D[n],R=d.h.r,ix=new Uint16Array(d.ib.buffer,d.ib.byteOffset,d.ib.byteLength/2),r={};let nv=0,ni=0;const L=teile.map(k=>{const [a,c,f]=R[k];let m=0;for(let i=a;i<a+c;i++)if(ix[i]>m)m=ix[i];const q=[k,a,c,f||0,m+1,ni,nv];ni+=c;nv+=m+1;return q;});
+function haar(n,teile,b,g,gf,kf){const d=D[n],R=d.h.r,ix=new Uint16Array(d.ib.buffer,d.ib.byteOffset,d.ib.byteLength/2),r={};let nv=0,ni=0;const L=teile.map(k=>{const [a,c,f]=R[k];let m=0;for(let i=a;i<a+c;i++)if(ix[i]>m)m=ix[i];const q=[k,a,c,f||0,m+1,ni,nv];ni+=c;nv+=m+1;return q;});
  const vb=new Uint8Array(nv*28),ib=new Uint16Array(ni);for(const [k,a,c,f,m,i0,v0] of L){vb.set(d.vb.subarray(f*28,(f+m)*28),v0*28);ib.set(ix.subarray(a,a+c),i0);r[k]=[i0,c,v0];}
- if(!((b!=null?form(vb,d.h.s,0,nv,mischung(g,b)):0)+(gf?gesicht(vb,d.h.s,nv,gf,g):0)))return{leer:1,h:d.h,vb:new Uint8Array(0),ib:new Uint8Array(0)};
+ if(!((b!=null?form(vb,d.h.s,0,nv,mischung(g,b)):0)+(kf?rumpf(vb,d.h.s,nv,kf):0)+(gf?gesicht(vb,d.h.s,nv,gf,g):0)))return{leer:1,h:d.h,vb:new Uint8Array(0),ib:new Uint8Array(0)};
  return{h:{s:d.h.s,v:nv,i:ni,r},vb,ib:new Uint8Array(ib.buffer),von:d.von};}
 // Ohrringe: kleiner Reif je Seite, am Kopfknochen
 const OHR={m:[.0745,.773,.050],f:[.0805,.771,.054]},GOLD=[1.02,1.05,1.0],SILBER=[1.0,1.24,2.0];
@@ -103,13 +165,21 @@ function dehne(B,o,J,n,boden,ws){const key=n+JSON.stringify(o.km);if(zN!==key){z
  if(ws)for(let r=0;r<3;r++)ws.m[12+r]+=punkt(B,hand,palm,r)-punkt(alt,hand,palm,r);}
 // Um wie viel der Kopf durch die Regler höher sitzt (für die Kamera im Editor)
 M.hoeher=(km,fem)=>{const d=D[fem?'frau':'mensch'];if(!km||!d)return 0;const J=d.h.j,z=masse(km);return(J.thigh.l[1]-J.foot.l[1])*(z.glied[4][1]-1)+(J.foot.l[1]-d.h.boden)*(z.glied[6][0]-1)+(J.neck[1]-J.spine[1])*(z.bauch[1]-1)+(J.head[1]-J.neck[1])*(z.hals[1]-1);};
+// Ansicht in Unterwäsche (o.unter, vom Editor gesetzt): Kopf und Hände bleiben, statt der Kleidung kommt der Körper aus haut_m oder haut_f (werkzeuge/blender/unterwaesche.py)
+const STOFFU=[.80,.77,.70];
+function ausziehen(e,g,Q,o){const r=D[e.n].h.r,h=D['haut_'+g].h.r,n='haut_'+g,oben=g==='f'||o.brust>0,rg=[];for(const [a,c] of e.rg)for(const k of ['head','hands','eyes','braue','bart','haar']){const q=r[k];if(q&&q[0]>=a&&q[0]+q[1]<=a+c)rg.push(q.slice());}
+ e.rg=rg;const T=e.T.slice();T.set(STOFFU,3);Q.push({n,M:e.M,B:e.B,T,fl:e.fl,rg:[h.haut,h.hose,oben?h.top:h.brusthaut].map(q=>q.slice()),hr:null,T2:null});}
+// Unter Helm und Kapuze bleiben Ohren und Stirn in der Grundform, sonst stechen sie durch
+const HELMZU=['ohrab','ohrs','stirn','schlaefe','gbreit'];
+function unterHelm(o,gf){if(!gf||!(o.helm||o.hood||o.rs&&o.rs.helm&&o.rs.helm[0]!=='krone')||!HELMZU.some(k=>gf[k]))return gf;const r={};let n=0;for(const k in gf)if(!HELMZU.includes(k)){r[k]=gf[k];n++;}return n?r:null;}
 M.char=function(o,W,s,px){const Q=M.queue(),i0=Q.length,ws=char0(o,W,s,px),g=FIG[Q[i0]&&Q[i0].n];if(!g)return M.fassen?M.fassen(o,Q,i0,ws):ws;const e=Q[i0];
+ if(o.unter&&M.want('haut_'+g))ausziehen(e,g,Q,o);
  if(o.km){const h=D[e.n].h;dehne(e.B,o,h.j,e.n,h.boden,ws);}
- const b=feld&&o.brust!=null?Math.round(Math.max(0,Math.min(1,o.brust))*40)/40:null,br=o.brows==='thin'?.55:o.brows==='thick'?1.65:1,form1=b!=null&&!(g==='m'&&b===0),gf=o.gf||null,gk=gf?'|'+JSON.stringify(gf):'';
- for(let i=i0;i<Q.length;i++){const x=Q[i],n=x.n;if(x===e){if(form1||br!==1||gf)x.n=merke(n+'|'+(form1?b:'')+'|'+br+gk,()=>koerper(n,form1?b:null,br,gf,g));}else if(form1&&WEICH.test(n))x.n=merke(n+'|'+b,()=>koerper(n,b,1));
-  if((form1||gf)&&x.hr){const [hn,hp]=x.hr,key=merke(hn+'|'+hp.join()+'|'+(form1?b:'')+gk,()=>haar(hn,hp,form1?b:null,g,gf));if(key&&!D[key].leer&&hp.every(k=>D[key].h.r[k]))x.hr=[key,hp];}}
+ const b=feld&&o.brust!=null?Math.round(Math.max(0,Math.min(1,o.brust))*40)/40:null,br=o.brows==='thin'?.55:o.brows==='thick'?1.65:1,form1=b!=null&&!(g==='m'&&b===0),gf=unterHelm(o,o.gf||null),gk=gf?'|'+JSON.stringify(gf):'',kf=rumpfwerte(o.km&&o.km.nacken&&o.rs&&o.rs.chest?Object.assign({},o.km,{nacken:0}):o.km,b>0),kk=kf?'|k'+JSON.stringify(kf):'',kh=o.rs&&o.rs.chest&&o.rs.chest[0]==='heiler'?Object.assign({kragen:g==='f'?2:1},kf):kf,khk=kh?'|k'+JSON.stringify(kh):'';
+ for(let i=i0;i<Q.length;i++){const x=Q[i],n=x.n;if(x===e){if(form1||br!==1||gf||kh)x.n=merke(n+'|'+(form1?b:'')+'|'+br+gk+khk,()=>koerper(n,form1?b:null,br,gf,g,kh));if(D[x.n].um)x.rg=x.rg.map(D[x.n].um);}else{const w=form1&&(WEICH.test(n)||n.startsWith('haut_')),k=kf&&/^(rs_|umhang|haut_)/.test(n);if(w||k)x.n=merke(n+'|'+(w?b:'')+kk,()=>koerper(n,w?b:null,1,null,g,kf));if(D[x.n].um)x.rg=x.rg.map(D[x.n].um);}
+  if((form1||gf||kf)&&x.hr){const [hn,hp]=x.hr,key=merke(hn+'|'+hp.join()+'|'+(form1?b:'')+gk+kk,()=>haar(hn,hp,form1?b:null,g,gf,kf));if(key&&!D[key].leer&&hp.every(k=>D[key].h.r[k]))x.hr=[key,hp];}}
  const mk=o.marks||(o.mark?[o.mark]:[]),hat=k=>mk.indexOf(k)>=0?1:0,lp=o.lipC?api.C(o.lipC):null;
- if(e.rg.length&&bild){const hc=api.C(o.skin||'#f1c27d'),hk=Math.min(1,.58+.5*(hc[0]+hc[1]+hc[2])/3);const rb=D[FIG[e.n]?e.n:g==='f'?'frau':'mensch'].h.r.braue;e.rg=e.rg.filter(a=>a[0]!==rb[0]||a[1]!==rb[1]);const bc=api.C(o.browC||(o.hair&&o.hair[0]==='#'?o.hair:'#3a2a1a'));e.ge={br:[bc[0]*.54,bc[1]*.54,bc[2]*.54,o.brows==='thin'?.70:o.brows==='thick'?.30:.50],ls:o.lidC?api.C(o.lidC).concat(.55):[0,0,0,0],y:g==='f'?1:0,li:lp?[lp[0]*hk,lp[1]*hk,lp[2]*hk,.8]:[0,0,0,0],mk:[hat('freckles'),hat('mole'),hat('scar'),hat('paint')],pc:o.paintC?api.C(o.paintC):[.12,.18,.55],ha:AKHT&&(o.falten||o.tat)?{f:o.falten||0,t:o.tat||[],c:api.C(o.tatC||'#1d2a33')}:null};}
+ if(e.rg.length&&bild){const hc=api.C(o.skin||'#f1c27d'),hk=Math.min(1,.58+.5*(hc[0]+hc[1]+hc[2])/3);const rb=D[e.n].h.r.braue;e.rg=e.rg.filter(a=>a[0]!==rb[0]||a[1]!==rb[1]);const bc=api.C(o.browC||(o.hair&&o.hair[0]==='#'?o.hair:'#3a2a1a'));e.ge={br:[bc[0]*.54,bc[1]*.54,bc[2]*.54,o.brows==='thin'?.70:o.brows==='thick'?.30:.50],ls:o.lidC?api.C(o.lidC).concat(.55):[0,0,0,0],y:g==='f'?1:0,li:lp?[lp[0]*hk,lp[1]*hk,lp[2]*hk,.8]:[0,0,0,0],mk:[hat('freckles'),hat('mole'),hat('scar'),hat('paint')],pc:o.paintC?api.C(o.paintC):[.12,.18,.55],ha:AKHT&&(o.falten||o.tat)?{f:o.falten||0,t:o.tat||[],c:api.C(o.tatC||'#1d2a33')}:null};}
  if(o.ear&&o.ear!=='none'&&!(o.rs&&o.rs.helm||o.helm||o.hood)){const n='ohrring_'+g;if(!D[n])D[n]=ring(g);const T=new Float32Array(30).fill(1);T.set(o.ear==='gold'?GOLD:SILBER,9);Q.push({n:gf&&gf.ohr?merke(n+gk,()=>{const d=D[n],vb=d.vb.slice();gesicht(vb,d.h.s,d.h.v,gf,g);return{h:d.h,vb,ib:d.ib,von:d.von};}):n,M:e.M,B:e.B,T,fl:e.fl,rg:[D[n].h.r.ring],hr:null,T2:null});}
  return M.fassen?M.fassen(o,Q,i0,ws):ws;};
 // Von M.flush gerufen: Masken und Farben für diese Figur setzen
