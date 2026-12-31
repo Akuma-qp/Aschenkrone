@@ -41,6 +41,18 @@ const TILE=32,WW=1312,H=1152,W=WW+270,VCX=576,VCY=600,RV=48,CH=16,SEED=4242;
 const T={GRASS:0,GRASS2:1,PATH:2,WATER:3,TREE:4,ROCK:5,SAND:6,COBBLE:7,HOUSE:8,FIELD:9,ASH:10,WALL:11,FLOWER:12,DEAD:13,SWAMP:14,LAVA:15,DIRT:16,WELL:17,CWALL:18,TOWER:19,TENT:20,FIRE:21,RUIN:22,BARRIER:23,CRYPT:24,CROP:25,VOID:26,WOOD:27,STONEF:28,IWALL:29,SWALL:30,DOOR:31,TABLE:32,BED:33,BARREL:34,SHELF:35,HEARTH:36,ANVIL:37,ALTAR:38,PEW:39,CARPET:40,CHEST:41,PILLAR:42,CRATE:43,THRONE:44,SNOW:45,ICE:46,GOLD:47,FWALL:48,WAYSTONE:49,CLIFF:50,CACTUS:51,MUSH:52,DGRASS:53,BONES:54,BURNT:55,STUMP:56,HERBS:57,BRIDGE:58,LEDGE:59,CLIMB:60,PFURN:61,HAY:62,STALL:63,STRAW:64,TROUGH:65,CART:66,SACK:67,PFENCE:68,OVEN:69,RACK:70,DUMMY:71,COUNTER:72,LOOM:73,CAULDRON:74,BENCH:75,ARMOR:76,DESK:77,GRIND:78,WHEEL:79,DIVAN:80,FUR:81,SLOTM:82,FELT:83,MISTW:84,STAIR:85};
 const SOLIDS=new Uint8Array(96);[T.WATER,T.TREE,T.ROCK,T.HOUSE,T.WALL,T.LAVA,T.WELL,T.CWALL,T.TOWER,T.TENT,T.FIRE,T.RUIN,T.CRYPT,T.VOID,T.IWALL,T.SWALL,T.TABLE,T.BED,T.BARREL,T.SHELF,T.HEARTH,T.ANVIL,T.ALTAR,T.PEW,T.CHEST,T.PILLAR,T.CRATE,T.THRONE,T.FWALL,T.WAYSTONE,T.CLIFF,T.CACTUS,T.MUSH,T.STUMP,T.CLIMB,T.PFURN,T.HAY,T.STALL,T.TROUGH,T.CART,T.SACK,T.PFENCE,T.OVEN,T.RACK,T.DUMMY,T.COUNTER,T.LOOM,T.CAULDRON,T.BENCH,T.ARMOR,T.DESK,T.GRIND,T.WHEEL,T.DIVAN,T.SLOTM,T.FELT].forEach(t=>SOLIDS[t]=1);
 const map=new Uint8Array(W*H),BIO=new Uint8Array(WW*H);
+// ---------- Fertige Karte (karten/<welt>.bin, gebaut von werkzeuge/karten.mjs) ----------
+// Vier teure Abschnitte der Weltberechnung liegen fertig in einer Datei, laden.js holt sie vor core.js: Landschaften, Grundkarte, Erreichbarkeit, Wassertiefe.
+// Zu jedem Abschnitt gehört eine Kennung aus dem Quelltext der Berechnung und ihren Eingaben. Fehlt die Datei oder passt die Kennung nicht (Gelände, Häuser oder Code geändert),
+// wird der Abschnitt wie früher berechnet. Eine veraltete Datei macht den Start also nur langsamer, nie falsch.
+const summe=(a,h=7)=>{const n=a.length>>2,w=new Uint32Array(a.buffer,a.byteOffset,n);for(let i=0;i<n;i++)h=Math.imul(h^w[i],16777619)+(h>>>15)|0;for(let i=n*4;i<a.length;i++)h=Math.imul(h^a[i],16777619)|0;return h>>>0;};
+const kennung=(...L)=>{let h=2166136261,g=5381;for(const x of L){const s=typeof x==='function'||typeof x==='string'?String(x):JSON.stringify(x);for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);h=Math.imul(h^c,16777619);g=Math.imul(g,33)+c|0;}}return(h>>>0).toString(36)+(g>>>0).toString(36);};
+// Datei: Länge des Kopfes, Kopf als JSON {name:[Kennung,Anfang,Länge,Zusatz]}, dann die Daten. l = Lauflängen (Wert, Anzahl), sonst roh
+const FK=(()=>{try{const b=window.AKKarte;window.AKKarte=null;if(!b)return{};const n=new DataView(b).getUint32(0,true),k=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n)));for(const i in k)k[i].d=new Uint8Array(b,4+n+k[i][1],k[i][2]);return k;}catch(e){return{};}})();
+G.karteFertig=[];
+function fertigTeil(name,ke,laenge){const k=FK[name];if(!k||k[0]!==ke)return null;const d=k.d;if(!k[3].l)return d.length===laenge?{d,z:k[3]}:null;const o=new Uint8Array(laenge);let p=0;for(let i=0;i<d.length;){const v=d[i++];let n=0,s=0,c;do{c=d[i++];n|=(c&127)<<s;s+=7;}while(c&128);if(v)o.fill(v,p,p+n);p+=n;}return p===laenge?{d:o,z:k[3]}:null;}
+// ziel = Feld, das der Abschnitt füllt. nachher(z) übernimmt Zusatzwerte aus der Datei, rechne() liefert sie
+function teil(name,ke,ziel,rechne,nachher){const f=fertigTeil(name,ke,ziel.length);if(f){ziel.set(f.d);G.karteFertig.push(name);if(nachher)nachher(f.z);return;}const z=rechne()||{};if(nachher)nachher(z);if(window.AKKarteBau)window.AKKarteBau[name]={ke,d:ziel.slice(),z};}
 const BNAMES=['village','meadow','forest','swamp','waste','winter','ash','dark','desert','peaks','mist','dune','heath'];
 const dV=(x,y)=>Math.hypot(x-VCX,y-VCY);
 const TOWNS=[{id:'frost',name:'Frosthafen',x:300,y:190,r:23,gnd:'snow',wall:'wood',gates:[Math.PI/2,0]},
@@ -93,6 +105,7 @@ function biomeRaw(x,y){const d=dV(x,y);if(d<RV+1)return'village';const mx=x+(noi
 // v23 (Ladezeit): gleiche Berechnung wie biomeRaw, aber Gitterwerte des Rauschens werden zwischengespeichert (identisches Ergebnis, viel schneller)
 // mkNC(s) = noise(x,y,s) mit gemerkter Gitterzelle: gleiches Ergebnis, schneller beim zeilenweisen Durchgehen
 const mkNC=s=>{let lx=1e9,ly=1e9,a=0,b=0,c=0,d=0;return(x,y)=>{const xi=Math.floor(x),yi=Math.floor(y);if(xi!==lx||yi!==ly){lx=xi;ly=yi;a=h2(xi,yi,s);b=h2(xi+1,yi,s);c=h2(xi,yi+1,s);d=h2(xi+1,yi+1,s);}const xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v;};};
+function landschaften(){
 (()=>{
  const n405=mkNC(405),n401=mkNC(401),n403=mkNC(403),n402=mkNC(402),n404=mkNC(404),BI={};BNAMES.forEach((n,i)=>BI[n]=i);
  // Das Rauschen verschiebt x und y um höchstens 98 Felder (mx um 35): Gerechnet wird es nur dort, wo eine Grenze in Reichweite liegt. Ergebnis wie biomeRaw
@@ -114,6 +127,8 @@ if(SAH){const mi=BNAMES.indexOf('meadow'),di=BNAMES.indexOf('dune'),ei=BNAMES.in
 // v57 Weltwechsel (Morhaven): die Wiesen werden zur düsteren Aschenheide, rund um das kleine Eichenhain (früher Schwarzwall) wächst grünes Land
 if(MOR){const mi=BNAMES.indexOf('meadow'),hi=BNAMES.indexOf('heath'),di=BNAMES.indexOf('dark');for(let i=0;i<BIO.length;i++)if(BIO[i]===mi)BIO[i]=hi;
  const ex=210,ey=1050;for(let y=ey-60;y<=ey+60;y++)for(let x=ex-60;x<=ex+60;x++){if(x<0||y<0||x>=WW||y>=H)continue;const i=y*WW+x;if(BIO[i]!==di)continue;const d=Math.hypot(x-ex,y-ey)+(noise(x/14,y/14,771)-.5)*16;if(d<44)BIO[i]=mi;}}
+}
+teil('bio',kennung(landschaften,mkNC,noise,h2,dV,WORLD,[WW,H,VCX,VCY,RV],BNAMES),BIO,landschaften);
 function biome(x,y){x=Math.floor(x);y=Math.floor(y);if(x>=WW)return'interior';if(x<0||y<0||y>=H)return'waste';return BNAMES[BIO[y*WW+x]];}
 const BL={heath:'m',dune:'m',meadow:'m',forest:'f',swamp:'s',waste:'w',winter:'i',ash:'a',village:'v',interior:'x',dark:'d',desert:'e',peaks:'p',mist:'n'};
 // Gegnerstufe: wächst mit der Entfernung zum Dorf (Stufe 1 bis 40), je Region etwas verschoben
@@ -289,8 +304,8 @@ function morTown(get,set){const GR=t=>t===T.GRASS||t===T.GRASS2||t===T.DGRASS||t
   while(q.length){const [x,y]=q.pop();for(const [ox,oy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+ox,ny=y+oy;if(Math.abs(nx-VCX)>RV+2||Math.abs(ny-VCY)>RV+2)continue;const k=ny*W+nx;if(seen[k]||!ok(nx,ny))continue;seen[k]=1;q.push([nx,ny]);}}
   let fixed=0;for(const b of BUILD){if(b.wild||!b.mor)continue;const tx=b.door.tx,ty=b.y+b.h;if(seen[ty*W+tx])continue;fixed++;for(let yy=-6;yy<=6;yy++)for(let xx=-6;xx<=6;xx++){const x=tx+xx,y=ty+yy;if(get(x,y)===T.WATER&&inV(x,y)&&y>VCY-7)set(x,y,T.BRIDGE);}}if(!fixed)break;}}
 function seaCoast(y){return Math.round(1266+noise(y/46,3.1,SEED+771)*16+noise(y/11,9.7,SEED+772)*5);}G.seaCoast=seaCoast;
-function gen(){
- map.fill(T.VOID);const nA=mkNC(SEED),nB=mkNC(SEED+1),nC=mkNC(SEED+2),nM=mkNC(SEED+50),nO=mkNC(SEED+7);
+let GRUND=null;
+function grundkarte(){const nA=mkNC(SEED),nB=mkNC(SEED+1),nC=mkNC(SEED+2),nM=mkNC(SEED+50),nO=mkNC(SEED+7);
  for(let y=0;y<H;y++)for(let x=0;x<WW;x++){
   const d=dV(x,y),b=biome(x,y),X=x*.62,Y=y*.62,n=nA(X/9,Y/9)*.6+nB(X/4,Y/4)*.3+nC(X,Y)*.1,m=nM(x/3.2,y/3.2),r=h2(x,y,SEED+99),o=nO(x/30,y/30);let t=T.GRASS;
   if(b==='village'){t=SAH?T.SAND:MOR?(r<.6?T.DGRASS:T.GRASS2):(r<.5?T.GRASS:T.GRASS2);if(r>.95&&!SAH&&!MOR)t=T.FLOWER;const cross=Math.abs(x-VCX)<=1||Math.abs(y-VCY)<=1;if(SAH){if(d<7||(cross&&d<RV-.4))t=T.COBBLE;}else if(d<5||(cross&&d<RV-.4&&y>=CASTLE.y0))t=T.COBBLE;}
@@ -314,7 +329,12 @@ function gen(){
    if(y===CASTLE.y1&&(Math.abs(x-VCX)===3||Math.abs(x-VCX)===4))t=T.TOWER;if((ex&&Math.abs(y-(CASTLE.y0+CASTLE.y1)/2)<1)||(ey&&Math.abs(x-VCX)===9))t=T.TOWER;if(Math.abs(x-VCX)<=2&&y>CASTLE.y0+8)t=T.COBBLE;}
   else if(b==='village'&&d>=RV-.6&&d<RV+.6&&!inCastle(x,y)){const gate=SAH?(Math.abs(x-VCX)<=1||Math.abs(y-VCY)<=1):((Math.abs(x-VCX)<=1&&y>VCY)||Math.abs(y-VCY)<=1);t=gate?T.COBBLE:T.WALL;}
   if(x<3||y<3||x>=WW-3||y>=H-3)t=(b==='ash'||b==='waste'||b==='winter'||b==='peaks'||b==='desert'||b==='dune')?T.CLIFF:T.TREE;
-  map[y*W+x]=t;}
+  GRUND[y*WW+x]=t;}
+}
+function gen(){
+ map.fill(T.VOID);GRUND=new Uint8Array(WW*H);
+ teil('grund',kennung(grundkarte,mkNC,noise,h2,dV,segD,canyonW,inCastle,biome,CASTLE,CANYON,T,[WORLD,WW,H,VCX,VCY,RV,SEED],String(summe(BIO))),GRUND,grundkarte);
+ for(let y=0;y<H;y++)map.set(GRUND.subarray(y*WW,y*WW+WW),y*W);GRUND=null;
  const set=(x,y,t)=>{if(x>=3&&y>=3&&x<WW-3&&y<H-3)map[y*W+x]=t;};
  const get=(x,y)=>map[y*W+x];
  const road=(x,y)=>{if(dV(x,y)<RV-.5||inCastle(x,y)||townAt(x,y))return;const t=get(x,y),b=biome(x,y);if(t===T.FWALL||t===T.BARRIER||t===T.BRIDGE)return;// Brücke bleibt Brücke, der breite Pinsel kommt an jedem Feld mehrmals vorbei
@@ -2797,6 +2817,7 @@ const QORE=new Map(),QFLOOR=/^(dune|desert)$/.test(biome(VCX,VCY+RV+12))?T.SAND:
   let tr=0;for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++)if(map[(y+dy)*W+x+dx]===T.TREE)tr++;if(tr<16)continue;
   made++;let a=R(i,3)*6.283;const len=16+Math.floor(R(i,4)*36);for(let st=0;st<len;st++){carve1(Math.round(x),Math.round(y));a+=(h2(i,st,1802)-.5)*.9;x+=Math.cos(a);y+=Math.sin(a);if(x<6||y<6||x>WW-6||y>H-6)break;}
   if(made%3===0){const cx=Math.round(x),cy=Math.round(y);if(cx>6&&cy>6&&cx<WW-6&&cy<H-6&&!townAt(cx,cy)){for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)carve1(cx+dx,cy+dy);const t=map[cy*W+cx];if(!SOLIDS[t]&&t!==T.WATER&&t!==T.LAVA)OCH.push({id:'s_'+i,tx:cx,ty:cy,loot:'secret'});}}}
+ function erreichbar(){
  // Erreichbarkeit: abgeschlossene Inseln mit dem Rest der Welt verbinden (Bäume/Felsen weg, über Wasser Stege)
  const N=WW*H,par=new Int32Array(N).fill(-1),SOFTA=new Uint8Array(128);SOFT.forEach(t=>SOFTA[t]=1);const cost=i=>{const y0=(i/WW)|0,t=map[y0*W+i-y0*WW];if(!SOLIDS[t]||t===T.CLIMB||t===T.BARRIER||t===T.LEDGE||t===T.WAYSTONE)return 0;if(SOFTA[t])return 1;if(t===T.WATER)return 2;return -1;};
  const start=VCY*WW+VCX+2;const best=new Int32Array(N).fill(1e9);best[start]=0;
@@ -2812,7 +2833,11 @@ const QORE=new Map(),QFLOOR=/^(dune|desert)$/.test(biome(VCX,VCY+RV+12))?T.SAND:
  {const pass=i=>{const t=map[Math.floor(i/WW)*W+i%WW];return !SOLIDS[t]||t===T.CLIMB||t===T.BARRIER||t===T.LEDGE;};const rs=new Uint8Array(N);const q=[start];rs[start]=1;for(let k=0;k<q.length;k++){const c=q[k],x=c%WW,y=(c/WW)|0;for(let q4=0;q4<4;q4++){const dx=DX4[q4],dy=DY4[q4];const nx=x+dx,ny=y+dy;if(nx<1||ny<1||nx>=WW-1||ny>=H-1)continue;const j=ny*WW+nx;if(!rs[j]&&pass(j)){rs[j]=1;q.push(j);}}}
   const s3=new Uint8Array(N);for(let i=0;i<N;i++){if(rs[i]||s3[i]||!pass(i))continue;const comp=[i];s3[i]=1;for(let k=0;k<comp.length&&comp.length<6;k++){const c=comp[k],x=c%WW,y=(c/WW)|0;for(let q4=0;q4<4;q4++){const dx=DX4[q4],dy=DY4[q4];const j=(y+dy)*WW+x+dx;if(!rs[j]&&!s3[j]&&pass(j)){s3[j]=1;comp.push(j);}}}
    if(comp.length<5)for(const c0 of comp){const x=c0%WW,y=(c0/WW)|0,t=map[y*W+x];if(t===T.WATER||t===T.BRIDGE||t===T.WAYSTONE||t===T.PATH||t===T.COBBLE||t===T.LEDGE||t===T.CLIMB)continue;if(OCH.some(o=>o.tx===x&&o.ty===y))continue;const b=biome(x,y);map[y*W+x]=(b==='desert'||b==='waste'||b==='ash'||b==='peaks')?T.ROCK:T.TREE;}}}
- G.REACHFIX=fixed;})();
+ return{fixed};}
+ // In der Datei stehen nur die Änderungen an der Karte (vorher XOR nachher), fast alles 0
+ const AEND=new Uint8Array(W*H);
+ teil('wege',kennung(erreichbar,groundAt,String(summe(map)),String(summe(BIO)),[...SOLIDS].join(''),[...SOFT],DX4,DY4,OCH.map(o=>[o.tx,o.ty])),AEND,()=>{const vor=map.slice(),z=erreichbar();for(let i=0;i<vor.length;i++){AEND[i]=map[i]^vor[i];map[i]=vor[i];}return z;},z=>{G.REACHFIX=z.fixed;});
+ for(let i=0;i<AEND.length;i++)if(AEND[i])map[i]^=AEND[i];})();
 // v45: Regionshinweis beim ersten Betreten (Gegnerstufen + Einschätzung)
 function regionTick(){const tx=Math.floor(P.x/TILE),ty=Math.floor(P.y/TILE);{const tw=townAt(tx,ty);if(tw){P.tseen=P.tseen||{};if(!P.tseen[tw.id]){P.tseen[tw.id]=1;const rk=TREALM[tw.id];G.toast(`🏰 ${tw.name}${rk?' · '+REALMS[rk].n+' ('+stance(REP()[rk]||0)+')':''}`,'#ffe9b0',true);}return;}}const b=biome(tx,ty);const z=NZ[b];if(!z||townAt(tx,ty))return;P.bseen=P.bseen||{};if(P.bseen[b])return;P.bseen[b]=1;const L=P.level,c=L>=z[0]?'#7be07f':L>=z[0]-3?'#ffd54a':'#ff7a6a',t=L>=z[0]?'Du bist bereit.':L>=z[0]-3?'Vorsicht – die Gegner sind etwas stärker als du.':'Sehr gefährlich – sammle erst Erfahrung in einer leichteren Region.';G.toast(`🧭 ${ZN[b]} · Gegner Stufe ${z[0]}–${z[1]}. ${t}`,c,true);}
 G.regionOf=pt=>{if(!pt)return null;const tx=Math.floor(pt.x/TILE),ty=Math.floor(pt.y/TILE);if(tx<0||tx>=WW)return null;const b=biome(tx,ty);const z=NZ[b];return z?{b,n:ZN[b],r:z}:null;};
@@ -4204,10 +4229,13 @@ const RT={sah:{jorg:{n:'Skarabäenplage',give:'Riesenskarabäen rollen mir nacht
 {for(let y=0;y<H;y++)for(let x=seaCoast(y);x<WW;x++)map[y*W+x]=T.WATER;
  const isW=(x,y)=>map[y*W+x]===T.WATER;const fix=o=>{if(!o||o.tx==null||o.tx>=WW)return;let g=0;while(isW(o.tx,o.ty)&&g++<60)o.tx--;};(G.POI||[]).forEach(fix);(G.OCH||[]).forEach(fix);
  if(G.RUINS)G.RUINS=G.RUINS.filter(r=>!isW(r.x,r.y));
- const D=new Uint8Array(WW*H);const q=new Int32Array(WW*H);let qh=0,qt=0;
+ const D=new Uint8Array(WW*H);function tiefe(){
+ const q=new Int32Array(WW*H);let qh=0,qt=0;
  for(let y=0;y<H;y++)for(let x=0;x<WW;x++){if(!isW(x,y))continue;let sh=false;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=WW||ny>=H)continue;const t=map[ny*W+nx];if(t!==T.WATER&&t!==T.BRIDGE){sh=true;break;}}if(sh){D[y*WW+x]=1;q[qt++]=y*WW+x;}}
  while(qh<qt){const i=q[qh++],x=i%WW,y=(i-x)/WW,d=D[i];if(d>=24)continue;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=WW||ny>=H)continue;const j=ny*WW+nx;if(D[j]||!isW(nx,ny))continue;D[j]=d+1;q[qt++]=j;}}
  for(let i=0;i<WW*H;i++)if(!D[i]&&map[(Math.floor(i/WW))*W+i%WW]===T.WATER)D[i]=24;
+ }
+ teil('tiefe',kennung(tiefe,isW,String(summe(map)),[W,WW,H]),D,tiefe);
  G.wdep=(x,y)=>x<0||y<0||x>=WW||y>=H?0:D[y*WW+x];G.isSea=(x,y)=>x<WW&&x>=seaCoast(y)-1;}
 // Zugriff für angriffe.js (eigene Boss-Fähigkeiten)
 G.BX={hitPlayer,monBlocked,shoot,ABN};
