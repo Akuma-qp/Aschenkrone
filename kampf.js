@@ -30,7 +30,7 @@ G.kWeg=(m,dt,d,dx,dy)=>{if(G.time>=naechst||G.time<naechst-1){naechst=G.time+.12
 const dreh=(x,y,a,v)=>{const c=Math.cos(a),s=Math.sin(a);return[x*c-y*s,x*s+y*c,v];};
 // Beim Umkreisen und Zurückweichen bleibt der Blick auf dem Spieler
 const upd0=G.update;
-G.update=function(dt){upd0(dt);const P=G.P;for(const m of G.mons)if(m._kb>G.time&&!m.dead&&!m.sg&&!m.st){const dx=P.x-m.x,dy=P.y-m.y,l=Math.hypot(dx,dy)||1;m.fx=dx/l;m.fy=dy/l;}};
+G.update=function(dt){upd0(dt);const P=G.P;for(const m of G.mons)if(m._kb>G.time&&!(m.festT>0)&&!m.dead&&!m.sg&&!m.st){const dx=P.x-m.x,dy=P.y-m.y,l=Math.hypot(dx,dy)||1;m.fx=dx/l;m.fy=dy/l;}};
 
 // ===================== 2) Bosse =====================
 const AUS=m=>m.boss==='dragon'||m.boss==='knut'||m.boss==='mini'&&!m.B.dboss||m.B&&m.B.lite;
