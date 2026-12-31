@@ -1,11 +1,11 @@
 // land3d.js: Berge, Klippen und Felskanten als zusammenhängendes Gebirge statt einzelner Säulen.
 // Aus den Klippenfeldern der Karte entsteht je Geländestück ein Höhennetz mit Stufen, Bruchkanten und Schnee, Moos oder Sand auf den flachen Stellen.
 // Oberfläche: modelle/land_fels_f.webp / _n.webp (kachelbar, gebaut mit werkzeuge/blender/land_tex.py), von drei Seiten aufgelegt, damit nichts verzerrt.
-// Aufruf: M.fels(mb.bau,tx,ty,'klippe'|'kante'); false = Modelle fehlen oder "Niedrig", dann zeichnet r3d.js die alte Form. Hängt sich wie aussen3d.js an M.bauNew/bauEnd/bauDraw/bauFree.
+// Aufruf: M.fels(mb.bau,tx,ty,'klippe'|'kante'); false = Modelle fehlen oder "Niedrig", dann zeichnet r3d.js die alte Form. Hängt sich wie aussen3d.js an M.bauNew/bauStueck/bauDraw/bauFree.
 'use strict';
 window.AKLAND=function(M,api){const {G}=api,T=G.T;let gl=null,im=null,gt=null,PR={},Q=[];const SZ=28;
 const VER=((document.querySelector('script[src*="land3d.js"]')||{}).src||'').replace(/^[^?]*/,'');
-const {initGL,load,flush,bauNew,bauEnd,bauDraw,bauFree}=M;const img=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error(u));i.src=u;});
+const {initGL,load,flush,bauNew,bauStueck,bauDraw,bauFree}=M;const img=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error(u));i.src=u;});
 let lad=null;const an=()=>!!(im&&gl&&api.q()>0);
 M.initGL=g=>{gl=g;gt=null;PR={};initGL(g);};
 M.load=()=>{lad=lad||Promise.all(['f','n'].map(k=>img('./modelle/land_fels_'+k+'.webp'+VER))).then(async a=>{const v=[];if(gl&&api.R.hochladen&&await api.R.hochladen(a,(b,k)=>{v[k]=textur(b,k);}))gt=v;im=a;M.ok.land=true;if(api.R.erneuern)api.R.erneuern();}).catch(e=>console.warn('Modell fehlt: land_fels',e&&e.message));return Promise.all([load(),lad]);};
@@ -28,29 +28,29 @@ function hoehe(L,x,z){const wx=x+(vn(x*1.7,z*1.7,5)-.5)*.42,wz=z+(vn(x*1.7,z*1.7
   // Stufen: Absätze mit steiler Wand dazwischen
   const st=.62+.25*vn(x*.3,z*.3,9),u=H/st,n=Math.floor(u),r=u-n;H=(n+mix(r,ss(.30,.78,r),.72))*st;o=Math.max(.5,H)*ss(.36,.62,f+.10*(vn(x*3.1,z*3.1,10)-.5));}
  if(ka>0){const e=ss(.34,.52,f+.08*(vn(x*2.6,z*2.6,11)-.5));const y=.66*e+(e>.98?.03*scholle(x*1.2,z*1.2,40):0);o=mix(o,y,ka);}return o;}
-function netz(o,n){const L=o.fl,H=M.landH;let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(const [x,z] of L){x0=Math.min(x0,x);z0=Math.min(z0,z);x1=Math.max(x1,x);z1=Math.max(z1,z);}
+function*netz(o,n){const L=o.fl,H=M.landH;let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(const [x,z] of L){x0=Math.min(x0,x);z0=Math.min(z0,z);x1=Math.max(x1,x);z1=Math.max(z1,z);}
  // Jedes Geländestück zeichnet nur seine eigenen 16x16 Felder, der Fuß darf ins Nachbarfeld laufen
  const cx=o.cx,cz=o.cz;x0=Math.max(cx,x0-1);z0=Math.max(cz,z0-1);x1=Math.min(cx+15,x1+1);z1=Math.min(cz+15,z1+1);
  const w=(x1-x0+1)*n+1,d=(z1-z0+1)*n+1,W=w+2,h=new Float32Array(W*(d+2)),gy=new Float32Array(W*(d+2)),nah=new Set();for(let z=z0-1;z<=z1+1;z++)for(let x=x0-1;x<=x1+1;x++){let t=0;for(let b=-1;b<2&&!t;b++)for(let a=-1;a<2;a++)if(TK(x+a,z+b)){t=1;break;}if(t)nah.add(x*4096+z);}
  const ht=(x,z)=>{const i=Math.floor(x),j=Math.floor(z),u=x-i,v=z-j;return mix(mix(H(i,j),H(i+1,j),u),mix(H(i,j+1),H(i+1,j+1),u),v);};
- for(let j=0;j<d+2;j++)for(let i=0;i<W;i++){const x=x0+(i-1)/n,z=z0+(j-1)/n,k=j*W+i,a=Math.floor(x),b=Math.floor(z);if(nah.has(a*4096+b)||nah.has((a-(x===a?1:0))*4096+b)||nah.has(a*4096+b-(z===b?1:0))){h[k]=hoehe(L,x,z);gy[k]=ht(x,z);}}
+ for(let j=0;j<d+2;j++){if(!(j&3))yield;for(let i=0;i<W;i++){const x=x0+(i-1)/n,z=z0+(j-1)/n,k=j*W+i,a=Math.floor(x),b=Math.floor(z);if(nah.has(a*4096+b)||nah.has((a-(x===a?1:0))*4096+b)||nah.has(a*4096+b-(z===b?1:0))){h[k]=hoehe(L,x,z);gy[k]=ht(x,z);}}}yield;
  // Nur Flächen, an denen Fels ist
  const id=new Int32Array(w*d).fill(-1),P=[],I=[];let v=0;const ev=(i,j)=>{const q=j*w+i;if(id[q]<0){id[q]=v++;P.push([i,j]);}return id[q];},hh=(i,j)=>h[(j+1)*W+i+1];
  for(let j=0;j<d-1;j++)for(let i=0;i<w-1;i++){const a=hh(i,j),b=hh(i+1,j),c=hh(i,j+1),e=hh(i+1,j+1);if(Math.max(a,b,c,e)<.03)continue;const p=ev(i,j),q=ev(i+1,j),r=ev(i,j+1),s=ev(i+1,j+1);if(Math.abs(a-e)<Math.abs(b-c))I.push(p,r,s,p,s,q);else I.push(p,r,q,q,r,s);}
  if(!v)return null;const buf=new ArrayBuffer(v*SZ),f=new Float32Array(buf),i8=new Int8Array(buf),u8=new Uint8Array(buf);
- P.forEach(([i,j],m)=>{const k=(j+1)*W+i+1,x=x0+i/n,z=z0+j/n,y=h[k];let gx=(gy[k+1]+h[k+1]-gy[k-1]-h[k-1])*n/2,gz=(gy[k+W]+h[k+W]-gy[k-W]-h[k-W])*n/2;const l=Math.hypot(gx,gz,1),nx=-gx/l,ny=1/l,nz=-gz/l;
+ for(let m=0;m<v;m++){if(!(m&255))yield;const [i,j]=P[m],k=(j+1)*W+i+1,x=x0+i/n,z=z0+j/n,y=h[k];let gx=(gy[k+1]+h[k+1]-gy[k-1]-h[k-1])*n/2,gz=(gy[k+W]+h[k+W]-gy[k-W]-h[k-W])*n/2;const l=Math.hypot(gx,gz,1),nx=-gx/l,ny=1/l,nz=-gz/l;
   // Wände leicht nach außen und innen versetzen: Schichten statt glatter Rampe
   const st=(1-ny)*(vn(y*2.7+x*.35,z*.35+y,12)-.5)*.34*(y>.05?1:0),o4=m*SZ,q=m*7;f[q]=x+nx*st;f[q+1]=gy[k]+(y<.02?-.14:y);f[q+2]=z+nz*st;i8[o4+12]=nx*127;i8[o4+13]=ny*127;i8[o4+14]=nz*127;
   let s=0;for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const ii=cl(i+1+a*(n>2?2:1),0,W-1),jj=cl(j+1+b*(n>2?2:1),0,d+1);s+=cl(h[jj*W+ii]-y,-.5,1.6);}
   const ao=cl(.92-s*.17,.30,1)*(.66+.34*ss(0,.7,y));const bi=G.biome(Math.floor(x),Math.floor(z)),F=G.MOR&&bi!=='peaks'&&bi!=='winter'?(FARBE[bi]||NORM).map(c=>c*.82):FARBE[bi]||NORM,O=OBEN[bi]||GRUEN,t=.90+.2*vn(x*.4,z*.4,13);
-  for(let c=0;c<3;c++){u8[o4+16+c]=cl(F[c]*t*220,0,255);u8[o4+20+c]=cl(O[c]*200,0,255);}u8[o4+19]=ao*255;u8[o4+23]=O[3]*255;u8[o4+24]=bi==='peaks'||bi==='winter'?255:0;});
+  for(let c=0;c<3;c++){u8[o4+16+c]=cl(F[c]*t*220,0,255);u8[o4+20+c]=cl(O[c]*200,0,255);}u8[o4+19]=ao*255;u8[o4+23]=O[3]*255;u8[o4+24]=bi==='peaks'||bi==='winter'?255:0;}
  const ix=v<65536?new Uint16Array(I):null;if(!ix)return null;const e={v:gl.createBuffer(),i:gl.createBuffer(),n:I.length};gl.bindBuffer(gl.ARRAY_BUFFER,e.v);gl.bufferData(gl.ARRAY_BUFFER,buf,gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,e.i);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,ix,gl.STATIC_DRAW);return e;}
 const weg=e=>{if(e&&gl){api.R.feldWeg(e);gl.deleteBuffer(e.v);gl.deleteBuffer(e.i);}};
 M.bauNew=nah=>{const o=bauNew(nah);if(o){o.fl=[];o.fnah=nah;}return o;};
 // Zu Beginn eines Geländestücks (16x16 Felder ab x,y): auch Felsen des Nachbarstücks beachten, deren Fuß herüberragt
 M.felsAnfang=(o,x,y)=>{if(!o||!o.fl||!an())return;o.cx=x;o.cz=y;for(let i=-1;i<=16;i++)for(const [a,b] of [[x+i,y-1],[x+i,y+16],[x-1,y+i],[x+16,y+i]])if(TK(a,b))o.fl.push([a,b]);};
 M.fels=(o,x,y)=>{if(!o||!o.fl||!an())return false;o.fl.push([x,y]);return true;};
-M.bauEnd=o=>{const l=bauEnd(o);if(!o||!o.fl||!o.fl.length)return l;const hoch=api.q()>1,a=netz(o,o.fnah?hoch?5:4:2);return a?{land:a,fern:o.fnah?netz(o,2):null,b:l}:l;};
+M.bauStueck=function*(o){const l=yield*bauStueck(o);if(!o||!o.fl||!o.fl.length)return l;const hoch=api.q()>1,a=yield*netz(o,o.fnah?hoch?5:4:2);return a?{land:a,fern:o.fnah?yield*netz(o,2):null,b:l}:l;};
 M.bauDraw=(l,mat,fern)=>{if(l&&l.land){Q.push(fern&&l.fern||l.land);if(l.b)bauDraw(l.b,mat,fern);}else bauDraw(l,mat,fern);};
 M.bauFree=l=>{if(l&&l.land){weg(l.land);weg(l.fern);bauFree(l.b);}else bauFree(l);};
 
