@@ -2605,7 +2605,7 @@ function tavOf(n){let best=null,bd=70;for(const b of TAVS){const d=Math.hypot(b.
 const ROLE={hilda:['anvil','hammer'],bernd:['hearth','knead'],mara:['shelf','brew'],anselm:['altar','pray'],durin:['anvil','hammer'],holger:['table','saw'],aldric:['throne','sit'],samira:['throne','sit'],liv:['table','eat'],aldwin:['table','eat'],jarl:['throne','sit']};
 const FT={bed:T.BED,table:T.TABLE,hearth:T.HEARTH,shelf:T.SHELF,altar:T.ALTAR,anvil:T.ANVIL,throne:T.THRONE,pew:T.PEW,desk:T.DESK,bench:T.BENCH,divan:T.DIVAN,loom:T.LOOM,wheel:T.WHEEL,oven:T.OVEN,cauldron:T.CAULDRON,counter:T.COUNTER};
 function phase(t){return t>=505||t<22?'sleep':t<75?'morning':t<370?'work':t<465?'social':'home';}
-G.SOLIDS=SOLIDS;G.ablauf={want:(...a)=>want(...a),houseOf:n=>houseOf(n),tavOf:n=>tavOf(n),npcs:()=>NPCS}; // für tagesablauf.js
+G.SOLIDS=SOLIDS;G.ablauf={npcPath:(...a)=>npcPath(...a),stepPath:(...a)=>stepPath(...a),want:(...a)=>want(...a),houseOf:n=>houseOf(n),tavOf:n=>tavOf(n),npcs:()=>NPCS}; // für tagesablauf.js
 // Wo eine Figur um diese Zeit sein will. Arbeit und Andacht stehen hier, Abend und Nacht in tagesablauf.js (Fürsten halten sich an den alten festen Plan)
 function want(n,t,dayO){const ph=phase(t),h=houseOf(n);if(n.id==='elara')return null;const day=dayO!=null?dayO:Math.floor(((P&&P.dayT)||0)/DAYLEN),r=h2(n.id.length*31+n.id.charCodeAt(0),day,991),wd=((day%7)+7)%7;
  {const J=G.jobNow&&G.jobNow(n,t,wd);if(J)return J;}

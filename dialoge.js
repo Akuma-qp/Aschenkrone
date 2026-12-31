@@ -1217,6 +1217,205 @@ w Ruhig. So soll es sein.
 k Danke. (Er schaut sofort wieder geradeaus.)
 f Nach Dienst. Im Krug. Ich zahle.
 r Der Saal hallt. Das haben jetzt alle gehört.
+@bw_magd
+? Was gibt es heute noch zu tun?
+= Einkaufen, putzen, kochen, und dann wieder von vorn. Aber heute scheint wenigstens die Sonne auf den Hof.
+= Frag lieber, was schon erledigt ist. Das geht schneller.
+? Kennst du hier alle Leute?
+= Die Gesichter alle. Bei den Namen schummle ich manchmal.
+= Seit so viele hergezogen sind, nicht mehr. Früher kannte ich sogar jeden Hund.
+n Am Markt sind die Eier schon wieder teurer geworden.
+n Bei den Nachbarn zieht es durchs Dach. Seit drei Wochen reden sie davon, es zu flicken.
+n Greta hat neue Ware bekommen. Die Schlange ging bis zum Brunnen.
+w Die Arbeit läuft nicht weg. Leider.
+w Wer früh aufsteht, hat am Markt die Auswahl. Wer spät kommt, hat Rüben.
+k Das ist lieb von dir. Das hört man selten.
+f Schön, dass du vorbeikommst. Bei dir muss ich wenigstens nichts aufwischen.
+r Dafür habe ich heute wirklich keine Zeit.
+r So redest du nicht mit mir. Und die Stiefel putzt du dir auch ab.
+@bw_waesche
+? Was erzählt man sich am Brunnen?
+= Dass du viel unterwegs bist. Und dass du oft mit zerrissenem Hemd wiederkommst.
+= Zu viel, um es zu glauben, und zu wenig, um es zu vergessen.
+? Ist das Wasser nicht kalt?
+= Im Winter spürst du nach dem dritten Hemd nichts mehr. Das ist fast angenehm.
+= Eiskalt. Aber sauber, und das ist die Hauptsache.
+n Jemand hat gestern Nacht am Tor gerufen. Die Wache sagt, es war der Wind.
+n Am Fluss liegt morgens Nebel, so dick wie Wolle.
+w Blut geht mit kaltem Wasser heraus. Falls du es einmal brauchst.
+w Rot färbt ab. Weiß färbt nie ab. Es ist ungerecht.
+k Ach, du. Jetzt werde ich noch rot wie das Tuch hier.
+f Bring dein Hemd ruhig vorbei. Für dich mache ich das nebenher.
+r Pass auf, sonst landet dein Umhang im Farbeimer.
+@bw_handwerk
+? Wie lange lernt man so ein Handwerk?
+= Sieben Jahre, bis man es kann. Danach merkt man, was man alles nicht kann.
+= Bis die Finger es allein machen. Dann hast du Zeit, dich über das Wetter zu ärgern.
+? Woran arbeitest du gerade?
+= An drei Sachen zugleich, und alle hätten gestern fertig sein sollen.
+= An etwas, das hält. Schnelle Arbeit bekommst du woanders.
+n Seit die Stadt wächst, will jeder zuerst drankommen.
+n Hilda hat Eisen bekommen, gutes diesmal. Man hört es am Klang.
+n Holger sucht noch Leute mit ruhiger Hand.
+w Gutes Werkzeug leiht man nicht aus. Auch nicht dir.
+w Erst messen, dann schneiden. Ich habe es andersherum gelernt, frag meinen Daumen.
+k Danke. Das nehme ich mit nach Hause.
+f Wenn bei dir etwas kaputt ist, komm zuerst zu mir.
+r Red du nur. Am Ende stehst du doch hier und brauchst etwas.
+@bw_bauer
+? Wie steht die Ernte?
+= Besser als letztes Jahr. Letztes Jahr kamen erst die Schnecken und dann der Hagel.
+= Frag mich, wenn sie in der Scheune liegt. Vorher sage ich nichts, das bringt Unglück.
+? Hast du keine Angst vor der Mauer draußen?
+= Drinnen ist die Erde schlecht und die Miete hoch. Also bin ich lieber vorsichtig als hungrig.
+= Wenn die Krähen verstummen, gehe ich hinein. So einfach ist das.
+n Am Waldrand waren wieder Spuren. Groß, und keine Hufe.
+n Jorg hat sein Feld neu eingezäunt. Die Hasen lachen darüber.
+w Gießen am Morgen, hacken am Abend. Dazwischen hoffen.
+w Saat braucht Wasser in der Nähe. Alles andere ist Geduld.
+k Das tut gut. Hier draußen redet sonst nur der Wind.
+f Nimm dir ruhig eine Rübe. Aber nur eine.
+r Steh nicht auf meiner Saat herum, wenn du schon so redest.
+@bw_haendler
+? Wie laufen die Geschäfte?
+= Es wird viel geschaut, viel angefasst und wenig gekauft. Ein normaler Tag.
+= Seit die neuen Häuser stehen, viel besser. Leute brauchen Dinge. Viele Leute brauchen viele Dinge.
+? Kann ich bei dir etwas kaufen?
+= Heute ist alles vorbestellt. Greta und Hilda haben immer etwas für Leute wie dich.
+= Meine Ware ist nichts für Abenteurer. Geh zu Greta, die hat Tränke und Brot.
+n Die Karren aus dem Süden kommen später als sonst. Keiner sagt, warum.
+n Am Osttor nehmen sie jetzt zwei Kupfer für jeden Wagen.
+w Der erste Kunde am Morgen bekommt den besten Preis. So hat es meine Mutter gemacht.
+w Feilschen ist wie Tanzen. Wer zu schnell ist, tritt dem anderen auf die Füße.
+k So nette Kundschaft hätte ich gern jeden Tag.
+f Für dich lege ich nächstes Mal etwas zurück.
+r Schrei nicht so, du vertreibst mir die Kundschaft.
+@bw_traeger
+? Ist das nicht schwer?
+= Nur der Anfang. Und die Treppen. Und das Ende.
+= Man gewöhnt sich daran. Mein Rücken sagt etwas anderes.
+? Kommst du viel herum?
+= Von Tor zu Tor, zwanzigmal am Tag. Die Welt habe ich trotzdem noch nicht gesehen.
+= Bis zur Mauer und zurück. Draußen dürfen andere tragen.
+n Am Südtor stehen die Karren heute Schlange.
+n In der Taverne ist ein neues Fass da. Ich weiß es, weil ich es getragen habe.
+w Mit den Knien heben. Das sage ich jedem, und keiner hört zu.
+w Bezahlt wird nach Kisten. Also trage ich zwei auf einmal.
+k Danke. Meistens rufen sie mir nur hinterher, ich soll schneller gehen.
+f Wenn du mal etwas Schweres hast, sag Bescheid. Einmal umsonst.
+r Geh mir aus dem Weg, sonst fällt dir das hier auf den Fuß.
+@bw_alt
+? Wie war es hier früher?
+= Kleiner. Leiser. Und die Suppe war dicker.
+= Man schlief mit offener Tür. Heute schläft man mit offenem Auge.
+? Hast du einen Rat für mich?
+= Trockene Strümpfe. Lach nur, du wirst noch an mich denken.
+= Hör zu, wenn die Leute leise werden. Dann kommt das Wichtige.
+n Meine Knie sagen, das Wetter schlägt um. Die Knie haben immer recht.
+n Die jungen Leute bauen immer höher. Irgendwann sieht man den Himmel nicht mehr.
+w Gearbeitet habe ich genug. Jetzt schaue ich zu, das kann ich auch gut.
+w Ich sitze, ich schaue, ich merke mir alles. Das ist auch ein Beruf.
+k Du bist ein gutes Kind. Ja, auch mit Schwert.
+f Komm nachher vorbei, es gibt Suppe. Keine Widerrede.
+r In meinem Alter muss man sich das nicht mehr anhören.
+@bw_kind
+? Was spielt ihr da?
+= Fangen! Du bist dran, aber du darfst nicht mit dem Schwert.
+= Belagerung. Die Tonne da ist die Burg.
+? Hast du schon einmal ein Ungeheuer gesehen?
+= Ja! Nein. Aber ich habe eins gehört, unterm Bett.
+= Eine riesige Ratte! Die war sooo groß. Vielleicht auch nur so.
+n Hinter der Bäckerei wohnt eine Katze, die hat Junge bekommen!
+n Die Wache hat gesagt, wir sollen nicht auf die Mauer klettern. Also klettern wir jetzt heimlich.
+w Wenn ich groß bin, werde ich Ritter. Oder Bäcker. Wegen dem Kuchen.
+w Ich muss gar nichts arbeiten! Nur Holz holen. Und Wasser. Und auf meinen Bruder aufpassen.
+k Du bist nett! Darf ich deinen Helm mal aufsetzen?
+f Das ist mein Freund! Der ist ein echter Ritter, ich hab es euch gesagt!
+r Das sag ich meiner Mama!
+r Du bist gemein. Ich spiele jetzt woanders.
+@bw_edel
+? Lebt es sich gut in diesem Viertel?
+= Die Aussicht ist reizend. Der Wind vom Gerber weniger.
+= Man hört die Musik aus dem Casino bis spät in die Nacht. Man gewöhnt sich. Oder man geht hin.
+? Wart Ihr schon einmal außerhalb der Mauer?
+= Einmal, mit einer Kutsche. Wir sind umgekehrt, bevor es staubig wurde.
+= In jungen Jahren. Heute lasse ich mir lieber davon erzählen.
+n Fortunato soll eine Lieferung bekommen haben, über die er nicht spricht.
+n Auf der Burg wird wieder gerechnet. Das heißt nie etwas Gutes für unsere Beutel.
+w Man arbeitet nicht, man kümmert sich. Das ist anstrengender, als es klingt.
+w Papier, Siegel, Unterschrift. Und am Ende fehlt doch das richtige Siegel.
+k Wie aufmerksam. Gute Manieren sind selten geworden.
+f Ihr seid bei uns jederzeit willkommen. Auch in Stiefeln.
+r So spricht man vielleicht im Wald, aber nicht hier.
+@bw_gebet
+? Hilft das Beten?
+= Es hilft beim Zuhören. Und wer zuhört, hilft irgendwann auch.
+= Mir ja. Bei den Bohnen hat es bisher nicht geholfen.
+? Wer kommt alles in die Kirche?
+= Morgens die Alten, abends die Müden. Und bei Gewitter alle.
+= Jeder, der eine Bank zum Sitzen braucht. Wir fragen nicht nach.
+n Bruder Anselm sucht eine alte Schrift und hat dabei die halbe Kammer umgeräumt.
+n Vor der Kirche hat jemand Blumen abgelegt. Niemand weiß, für wen.
+w Kerzen, Kräuter, Kranke. In dieser Reihenfolge, jeden Tag.
+w Die Stille am Morgen ist mir die liebste Arbeit.
+k Friede sei mit dir. Und eine gute Mahlzeit, du siehst dünn aus.
+f Für dich brennt hier immer ein Licht.
+r Ich vergebe dir. Aber ich merke es mir auch.
+@bw_bettler
+? Wie bist du auf der Straße gelandet?
+= Langsam. Dann ganz schnell.
+= Erst war das Schiff weg, dann das Geld, dann die Freunde. Die Freunde waren am schnellsten.
+? Was weißt du, was andere nicht wissen?
+= Welche Türen nachts offen stehen. Keine Sorge, ich gehe nur zum Schlafen hinein.
+= Dass die Reichen kleinere Münzen geben als die Armen.
+n Nachts geht einer mit Kapuze durch die Gassen. Redet mit niemandem.
+n Bernd legt abends das alte Brot vor die Tür. Aber das weißt du nicht von mir.
+w Dasitzen und freundlich schauen. Versuch das einmal zehn Stunden lang.
+w Früher habe ich Segel geflickt. Heute flicke ich mich.
+k Ein gutes Wort wärmt auch. Eine Münze allerdings noch mehr.
+f Wenn ich etwas höre, das dich angeht, erfährst du es zuerst.
+r Tritt nur zu. Tiefer als bis zum Boden geht es nicht.
+@bw_gaukler
+? Kannst du mir einen Trick zeigen?
+= Schau auf meine linke Hand. Siehst du? Genau das war der Fehler.
+= Ich habe gerade deine Münze verschwinden lassen. Nur ein Scherz. Schau trotzdem nach.
+? Kann man davon leben?
+= Von Kindern bekommt man Lachen, von Erwachsenen Kupfer. Satt wird man nur von einem.
+= Montags nicht. Am Markttag wie ein Fürst.
+n Im Casino lassen sie mich nicht mehr hinein. Angeblich habe ich zu flinke Finger.
+n Lukas hat ein neues Lied. Es ist dreimal so lang wie das alte.
+w Üben, fallen lassen, aufheben. Der Rest ist Lächeln.
+k Verbeugung! Und das ganz ohne Hut in der Hand.
+f Dir verrate ich irgendwann, wie das mit dem Ei geht.
+r Oh, ein Zwischenrufer. Von denen lebe ich.
+@bw_nacht
+? Was siehst du auf deiner Runde?
+= Katzen, Laternen und Leute, die behaupten, sie hätten nur frische Luft gebraucht.
+= Die Stadt, wenn sie nicht hinschaut. Da ist sie am schönsten.
+? Hast du nachts nie Angst?
+= Vor der Dunkelheit nicht. Vor dem, was still darin steht, schon.
+= Einmal bin ich vor meinem eigenen Schatten weggelaufen. Er war schneller.
+n Vorige Nacht brannte in der Kirche lange Licht.
+n Um zwei Uhr ist es am stillsten. Dann hört man sogar den Fluss.
+w Acht Viertel, eine Runde, jede Nacht. Der Weg wird mir nie langweilig.
+w Tagsüber schlafe ich. Sag das den Kindern in meiner Gasse.
+k Danke. Um diese Zeit freut man sich über jedes Wort.
+f Wenn du nachts Hilfe brauchst, ruf laut. Ich bin nie weit weg.
+r Leiser. Hier schlafen Leute.
+@bw_wache
+? Was passiert am Tor so alles?
+= Karren rein, Karren raus. Und dazwischen Leute, die ihren Schlüssel suchen.
+= Meistens nichts. Dafür stehe ich hier.
+? Darf ich auf die Mauer?
+= Nein. Und bevor du fragst: Auch nicht, wenn du ganz nett bittest.
+= Frag den Hauptmann. Der sagt auch nein, aber mit mehr Worten.
+n Wölfe sind näher an der Straße als sonst.
+n Vorgestern wollte einer mit drei Hühnern im Mantel durchs Tor. Eines hat gegackert.
+w Zwölf Stunden stehen. Irgendwann kennst du jeden Stein.
+w Wer in der Stadt eine Waffe zieht, bekommt es mit uns zu tun. Das gilt auch für Ritter.
+k Danke. Man bekommt hier selten ein freundliches Wort.
+f Dich lasse ich auch ohne Frage durch.
+r Vorsicht. Im Kerker ist noch ein Platz frei.
 `;
 const SAHARIM=`
 @mara
@@ -1951,7 +2150,7 @@ const wt=s=>G.wtx?G.wtx(s):s;
 const NAMEN={Bernd:'bernd',Hedwig:'hedwig',Jorg:'jorg',Mara:'mara',Lukas:'lukas',Edmund:'wache_s1',Anselm:'anselm'};
 const NRX=new RegExp('(?<![A-Za-zÄÖÜäöüß])('+Object.keys(NAMEN).join('|')+')(?=s?(?![A-Za-zÄÖÜäöüß]))','g');
 const namen=n=>s=>{if(G.WORLD==='aldmark')return s;s=s.replace(NRX,k=>{const p=G.npcById(NAMEN[k]);return p&&p.short||k;});return n.id==='hilda'&&G.WORLD==='saharim'?s.replace('Wölfe','Hyänen'):s;};
-const satz=n=>{const k=n.id+'@'+(n.town||'');if(R[k]||R[n.id]&&!(n.id==='runa'&&n.town==='dorn'))return{d:R[k]||R[n.id],w:s=>s};const d=B[n.id];return d?{d,w:namen(n)}:null;};G.talkOf=satz;
+const satz=n=>{const k=n.id+'@'+(n.town||'');if(R[k]||R[n.id]&&!(n.id==='runa'&&n.town==='dorn'))return{d:R[k]||R[n.id],w:s=>s};const d=B[n.id]||n.bw&&B['bw_'+n.bw];return d?{d,w:namen(n)}:null;};G.talkOf=satz;
 // ---- Auswahl: nie zweimal hintereinander derselbe Satz ----
 const zuletzt={};
 const nimm=(key,L)=>{const m=G.P?G.P.main||0:0;let A=L.filter(e=>typeof e==='string'||(m>=e.a&&m<=e.b));if(!A.length)return null;

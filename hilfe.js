@@ -16,5 +16,5 @@ G.imGebiet=z=>!!(z&&z.r&&Math.hypot(z.x-G.P.x,z.y-G.P.y)<z.r);
 G.wegTxt=(to,name)=>{const z=G.zielZeig(to,name);if(!z)return'';if(!z.r)return G.dirTo(to);if(G.imGebiet(z))return'hier in der Gegend';const d=Math.hypot(z.x-G.P.x,z.y-G.P.y)/T;return G.dirTo(z).replace(/ · .*/,'')+(d<60?', nicht weit':d<200?', ein Stück zu gehen':', weit weg');};
 // Sichtbarkeit über Köpfen, 0 bis 1, blendet weich ein. Mit wem man gerade reden kann, der ist immer beschriftet
 const blende=(n,voll,weg)=>{const d=Math.hypot(n.x-G.P.x,n.y-G.P.y)/T;return d<=voll?1:d>=weg?0:(weg-d)/(weg-voll);};
-G.nameNah=n=>blende(n,5,6.5);G.zeichenNah=n=>blende(n,9,11);
+G.nameNah=n=>n.bw?blende(n,2.6,3.6):blende(n,5,6.5);G.zeichenNah=n=>blende(n,9,11);
 })();
