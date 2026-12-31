@@ -41,7 +41,7 @@ button{touch-action:manipulation;cursor:pointer}
 #quests .qh{color:#ffd54a;font-weight:bold;font-size:10.5px;letter-spacing:.4px}#quests .qh2{color:#e0c48a;font-weight:bold;font-size:10px;margin-top:4px;border-top:1px solid rgba(138,106,58,.6);padding-top:3px}
 #quests .qd{color:#ffd54a;font-size:10px;white-space:nowrap;opacity:.9}
 #invTabs{display:flex;gap:4px;margin-bottom:6px}#invTabs button{flex:1;font-family:inherit;font-weight:bold;font-size:13px;padding:6px;border:2px solid #5a3d1e;border-radius:6px;background:#c9a86a;color:#3b2410;cursor:pointer}#invTabs button.on{background:#5a3d1e;color:#ffe9b0}
-#qBook{max-height:calc(100vh - 150px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;color:#3b2410;font-size:13px;line-height:1.45}.qbh{font-weight:bold;font-size:14px;margin:8px 0 4px;color:#5a3d1e;border-bottom:2px solid #8a6a3a}.qbc{background:rgba(255,245,215,.55);border:1px solid #a88a5a;border-radius:6px;padding:6px 8px;margin-bottom:6px}.qbt{font-weight:bold;color:#7a4a10}.qbd{color:#8a5a00;font-weight:bold;font-size:12px;margin-top:2px}.qbg{font-size:11.5px;opacity:.8}.qbi{font-style:italic;font-size:11.5px;opacity:.75;margin-top:3px}.qbe{opacity:.8}
+#qBook{max-height:calc(100vh - 150px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;color:#3b2410;font-size:13px;line-height:1.45}.qbh{font-weight:bold;font-size:14px;margin:8px 0 4px;color:#5a3d1e;border-bottom:2px solid #8a6a3a}.qbc{background:rgba(255,245,215,.55);border:1px solid #a88a5a;border-radius:6px;padding:6px 8px;margin-bottom:6px}.qbt{font-weight:bold;color:#7a4a10}.qbd{color:#8a5a00;font-weight:bold;font-size:12px;margin-top:2px}.qbg{font-size:11.5px;opacity:.8}.qbi{font-style:italic;font-size:11.5px;opacity:.75;margin-top:3px}.qbe{opacity:.8}#qBook .qzur{font-size:11.5px;padding:4px 10px;margin:5px 0 0;min-height:0;border-width:1px}
 #hudTR{position:fixed;right:calc(8px + env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top));display:flex;flex-direction:column;align-items:flex-end;gap:6px}
 #hotbar,#hudTL,#ctrls,.overlay>.panel,.tbtns,#dialog,#chat,#toasts{zoom:var(--gui,1)}.overlay>.panel{max-height:calc(100% / var(--gui,1))!important;max-width:calc(100vw / var(--gui,1) - 6px)!important}#dialog,#chat{max-width:calc(98vw / var(--gui,1))!important}#toasts{width:calc(92vw / var(--gui,1))}
 #mini{width:120px;height:120px;border:3px solid #5a3d1e;border-radius:6px;background:#000;box-shadow:0 2px 8px #000}
@@ -201,9 +201,9 @@ body:not(.pc) #bRotL,body:not(.pc) #bRotR,body:not(.pc) #bTiltU,body:not(.pc) #b
 .slot.uqs{border-color:#ff2a2a!important;animation:uqp 1.6s ease-in-out infinite}@keyframes uqp{0%,100%{box-shadow:0 0 4px 1px rgba(255,40,40,.7),inset 0 0 8px rgba(255,40,40,.6)}50%{box-shadow:0 0 12px 3px rgba(255,40,40,1),inset 0 0 14px rgba(255,60,60,.9)}}.uqTag{margin:6px 0 2px;text-align:center;font-weight:bold;letter-spacing:2px;color:#ff2a2a;text-shadow:0 0 6px rgba(255,40,40,.9),0 0 12px rgba(255,0,0,.6);animation:uqt 1.6s ease-in-out infinite}@keyframes uqt{50%{text-shadow:0 0 10px rgba(255,60,60,1),0 0 20px rgba(255,0,0,.9)}}.uqTxt{color:#b0101a!important;font-weight:bold}
 .docP{background:linear-gradient(#f6ead0,#ead8ac);border:1px solid #a8844a;border-radius:6px;padding:10px;color:#2b1a0a;font-family:Georgia,serif}.docP canvas{display:block;margin:4px auto 8px}.docPg{margin:6px 0;padding:6px 8px;border-left:3px solid #a8844a;background:rgba(255,250,235,.5);line-height:1.5;font-style:italic}.docPg ul{margin:4px 0 0 18px;padding:0;font-style:normal}.docL{position:relative;white-space:normal;line-height:1.55;padding:8px 10px 26px;font-style:italic}.docSeal{position:absolute;right:12px;bottom:4px;width:30px;height:30px;border-radius:50%;box-shadow:inset 0 0 6px rgba(0,0,0,.6),0 1px 2px rgba(0,0,0,.5)}.docN{margin-top:8px;font-size:13px;color:#5a3d1e}.docT{margin:8px 0;padding:8px;border:1px dashed #7a5a20;background:rgba(255,240,190,.6);line-height:1.5}
 </style>
-<link rel="stylesheet" href="held.css?v=134">
-<link rel="stylesheet" href="name.css?v=134">
-<link rel="stylesheet" href="handy.css?v=134">
+<link rel="stylesheet" href="held.css?v=136">
+<link rel="stylesheet" href="name.css?v=136">
+<link rel="stylesheet" href="handy.css?v=136">
 <!-- PWA: App-Infos & Icons -->
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#3b2410">
@@ -343,7 +343,7 @@ body:not(.pc) #bRotL,body:not(.pc) #bRotR,body:not(.pc) #bTiltU,body:not(.pc) #b
   <h3>Angeln 🎣 &amp; Katzen 🐱</h3>
   <p>Angler Fiete wohnt an einem Weiher in den Wiesen westlich von Eichenhain – ein kleiner Trampelpfad zweigt von der Weststraße zu ihm ab. Hilf ihm, dann bekommst du eine Angelrute. Wähle sie aus, schau aufs Wasser und wirf mit ⚔ aus. Zuckt der Schwimmer („!“), sofort nochmal drücken. Du fängst Fische (zum Essen und Verkaufen), Müll, Schätze und manchmal etwas ganz Besonderes. In Eichenhain streunen Katzen herum: Fütterst du eine mit Fisch, wird sie dein Haustier (+5 % Glück). Auf dem Königsbett schläft sie neben dir.</p>
   <h3>Quests 📜</h3>
-  <p>Oben links siehst du die Hauptquest (mit Himmelsrichtung und Entfernung) und darunter deine Nebenquests. Im Inventar gibt es den Reiter „📜 Quests“ (Taste <span class="kbd">J</span>) mit allen Details. Der Kompass oben zeigt mit einem goldenen ★ immer zum Ziel der Hauptquest, Nebenquests mit einem blauen „!“. Wie viel dir das Spiel dabei hilft, stellst du in den Einstellungen unter „Hilfe bei Quests“ ein: genau, grob (nur ein Gebiet) oder keine. Namen und Ausrufezeichen über den Leuten siehst du erst aus der Nähe.</p>
+  <p>Oben links siehst du die Hauptquest (mit Himmelsrichtung und Entfernung) und darunter deine Nebenquests. Im Inventar gibt es den Reiter „📜 Quests“ (Taste <span class="kbd">J</span>) mit allen Details, geschrieben wie ein Tagebuch. Du kannst höchstens fünf Bitten von Leuten gleichzeitig annehmen (Aufträge der Gilde zählen extra) und eine im Questbuch zurückgeben. Der Kompass oben zeigt mit einem goldenen ★ immer zum Ziel der Hauptquest, Nebenquests mit einem blauen „!“. Wie viel dir das Spiel dabei hilft, stellst du in den Einstellungen unter „Hilfe bei Quests“ ein: genau, grob (nur ein Gebiet) oder keine. Namen und Ausrufezeichen über den Leuten siehst du erst aus der Nähe.</p>
   <h3>Gesetz & Kopfgeld ⚖</h3>
   <p>In fremden Häusern kannst du Fässer, Kisten, Säcke und Regale durchsuchen (🖐 Stehlen). Sieht dich dabei jemand, bekommst du <b>Kopfgeld</b>. Wer Bürger angreift, bekommt ebenfalls Kopfgeld (der erste Schlag ist nur eine Warnung). Wachen verfolgen dich dann: Du kannst das Kopfgeld bezahlen, ins Gefängnis gehen (1 Tag, ein Viertel deines Golds plus Strafe, und die Wachen nehmen dir 3 zufällige Gegenstände ab) oder fliehen. Wer eine Wache tötet, kann das Kopfgeld erst am nächsten Morgen bei einer anderen, lebenden Wache begleichen. Auch Truhen in fremden Häusern zählen als Diebstahl, wenn jemand Wache hält – in der Burg steht immer eine Wache. Schlafende Bewohner merken nichts. Wer Katzen angreift, bekommt ebenfalls Kopfgeld. Je höher das Kopfgeld, desto höher die <b>Fahndungsstufe ★</b>: Ab ★★ (oder wenn du fliehst) greifen die Wachen an – und sie sind umso stärker, je höher die Stufe ist. Sprich eine Wache an, um dich zu ergeben. Wichtige Personen können nicht sterben, nur bewusstlos werden. Wenn du schläfst (oder im Kerker sitzt), sind am nächsten Morgen alle bewusstlosen und besiegten Bewohner und Wachen wieder auf den Beinen. Truhen für Quests und Dungeons bleiben frei plünderbar.</p>
   <h3>Die Hauptquest 📜</h3>
@@ -602,46 +602,47 @@ body:not(.pc) #bRotL,body:not(.pc) #bRotR,body:not(.pc) #bTiltU,body:not(.pc) #b
 
 <!-- Alle Spielskripte in der richtigen Reihenfolge. laden.js holt sie mit Fortschritt und startet sie. Neue Skripte hier eintragen. -->
 <template id="spiel">
-<script src="icons-art.js?v=134"></script>
-<script src="icons.js?v=134"></script>
-<script src="core.js?v=134"></script>
-<script src="tagesablauf.js?v=134"></script>
-<script src="hilfe.js?v=134"></script>
-<script src="dialoge.js?v=134"></script>
-<script src="dungeon-themen.js?v=134"></script>
-<script src="drachenhoehle.js?v=134"></script>
-<script src="dungeon.js?v=134"></script>
-<script src="angriffe.js?v=134"></script>
-<script src="angriffe2.js?v=134"></script>
-<script src="angriffe3.js?v=134"></script>
-<script src="angriffe4.js?v=134"></script>
-<script src="gegner.js?v=134"></script>
-<script src="angriffe5.js?v=134"></script>
-<script src="angriffe6.js?v=134"></script>
-<script src="kampf.js?v=134"></script>
-<script src="ignarok.js?v=134"></script>
-<script src="physik.js?v=134"></script>
-<script src="puppe.js?v=134"></script>
-<script src="sound.js?v=134"></script>
-<script src="r2d.js?v=134"></script>
-<script src="r3m.js?v=134"></script>
-<script src="haare3d.js?v=134"></script>
-<script src="ruestung3d.js?v=134"></script>
-<script src="bau3d.js?v=134"></script>
-<script src="aussen3d.js?v=134"></script>
-<script src="land3d.js?v=134"></script>
-<script src="innen3d.js?v=134"></script>
-<script src="haut.js?v=134"></script>
-<script src="aussehen3d.js?v=134"></script>
-<script src="moebel3d.js?v=134"></script>
-<script src="r3d.js?v=134"></script>
-<script src="held.js?v=134"></script>
-<script src="name.js?v=134"></script>
-<script src="filmbild.js?v=134"></script>
-<script src="ui.js?v=134"></script>
-<script src="handy.js?v=134"></script>
+<script src="icons-art.js?v=136"></script>
+<script src="icons.js?v=136"></script>
+<script src="core.js?v=136"></script>
+<script src="tagesablauf.js?v=136"></script>
+<script src="hilfe.js?v=136"></script>
+<script src="tagebuch.js?v=136"></script>
+<script src="dialoge.js?v=136"></script>
+<script src="dungeon-themen.js?v=136"></script>
+<script src="drachenhoehle.js?v=136"></script>
+<script src="dungeon.js?v=136"></script>
+<script src="angriffe.js?v=136"></script>
+<script src="angriffe2.js?v=136"></script>
+<script src="angriffe3.js?v=136"></script>
+<script src="angriffe4.js?v=136"></script>
+<script src="gegner.js?v=136"></script>
+<script src="angriffe5.js?v=136"></script>
+<script src="angriffe6.js?v=136"></script>
+<script src="kampf.js?v=136"></script>
+<script src="ignarok.js?v=136"></script>
+<script src="physik.js?v=136"></script>
+<script src="puppe.js?v=136"></script>
+<script src="sound.js?v=136"></script>
+<script src="r2d.js?v=136"></script>
+<script src="r3m.js?v=136"></script>
+<script src="haare3d.js?v=136"></script>
+<script src="ruestung3d.js?v=136"></script>
+<script src="bau3d.js?v=136"></script>
+<script src="aussen3d.js?v=136"></script>
+<script src="land3d.js?v=136"></script>
+<script src="innen3d.js?v=136"></script>
+<script src="haut.js?v=136"></script>
+<script src="aussehen3d.js?v=136"></script>
+<script src="moebel3d.js?v=136"></script>
+<script src="r3d.js?v=136"></script>
+<script src="held.js?v=136"></script>
+<script src="name.js?v=136"></script>
+<script src="filmbild.js?v=136"></script>
+<script src="ui.js?v=136"></script>
+<script src="handy.js?v=136"></script>
 </template>
-<script src="laden.js?v=134"></script>
+<script src="laden.js?v=136"></script>
 <script>AKLaden.start();</script>
 <!-- PWA: Service Worker starten (für Offline-Betrieb) -->
 <script>
