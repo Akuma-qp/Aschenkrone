@@ -857,6 +857,7 @@ let perfA=0,perfT=0,perfCool=0;
 // ---------- Dynamische Auflösung ----------
 // Ziel ist die Bildrate, die Bildschirm und Einstellung hergeben. Ist das Gerät zu langsam, sinkt die Auflösung in wenigen großen Schritten.
 // Danach tastet sie sich hinauf. Fällt dabei die Bildrate, geht es auf den letzten guten Wert (gut) zurück, und der zu hohe (decke) ist erst eine, dann zwei, dann vier Minuten gesperrt. So pendelt nichts. Der gefundene Wert gilt beim nächsten Start gleich wieder.
+// Ein einzelner Ruckler zählt nur wenig (perfWatch), und nahe an voller Schärfe geht es in einem Schritt hinauf: Jeder Wechsel legt alle Bildpuffer neu an und ruckelt selbst.
 // drossel: Stromsparmodus und eingebettete Seiten halten den Browser auf 30 Bildern fest, manche Bildschirme zeigen nur 50. Ist es mit kleinster Auflösung kein bisschen schneller als vorher, bringt weniger Schärfe nichts und das Bild wird wieder scharf.
 let rafI=1000/60,ruhe=0,drossel=0,rsQ='',vorher=0,gut=0,decke=9,deckeBis=0,sperre=30,uhr=0;
 const rsMin=()=>(window.devicePixelRatio||1)>=2?.5:.6,rsKey=()=>'aschen_aufl_'+G.settings.quality;
@@ -869,9 +870,9 @@ function aufloesung(rdt){if(G.settings.dynres==='0'){rsSetzen(1);return;}
  if(perfA>ziel*1.16){ruhe=0;if(rsT<1.2)return;
   if(RS>rsMin()){if(RS===1)vorher=perfA;if(gut&&gut<RS){decke=RS;sperre=Math.min(600,sperre*2);deckeBis=uhr+sperre;const g=gut;gut=0;rsSetzen(g);}else rsSetzen(RS*Math.max(.8,Math.min(.9,Math.sqrt(ziel/perfA)+.04)));}
   else if(!drossel&&(vorher?perfA>vorher*.94:Math.abs(perfA*30-1)<.03)){drossel=perfA;gut=0;rsSetzen(1);}}
- else{ruhe+=rdt;if(ruhe>5&&RS<1&&RS+.06<decke){gut=RS;rsSetzen(Math.min(RS+.08,decke-.03));}}}
+ else{ruhe+=rdt;if(ruhe>5&&RS<1&&RS+.06<decke){gut=RS;rsSetzen(Math.min(RS>=.84?1:RS+.08,decke-.03));}}}
 document.addEventListener('visibilitychange',()=>{drossel=0;});
-let perfGrace=8;function perfWatch(rdt){if(window.__noPerf||state!=='game'||G.settings.mode!=='3d'||G.paused()||document.hidden){perfT=0;perfGrace=Math.max(perfGrace,2);return;}if(G.R3D._built>0)return;{const P=G.P,j=perfWatch.lp?Math.hypot(P.x-perfWatch.lp.x,P.y-perfWatch.lp.y):0;perfWatch.lp={x:P.x,y:P.y};if(j>TILE*15)perfGrace=Math.max(perfGrace,4);}if(G.room!==perfWatch.rm){perfWatch.rm=G.room;perfGrace=Math.max(perfGrace,3);}if(perfGrace>0){perfGrace-=rdt;perfA=1/60;perfT=0;return;}perfA=perfA*.95+rdt*.05;perfCool-=rdt;aufloesung(rdt);perfT=perfA>1/22&&RS<=rsMin()+.02?perfT+rdt:0;
+let perfGrace=8;function perfWatch(rdt){if(window.__noPerf||state!=='game'||G.settings.mode!=='3d'||G.paused()||document.hidden){perfT=0;perfGrace=Math.max(perfGrace,2);return;}if(G.R3D._built>0)return;{const P=G.P,j=perfWatch.lp?Math.hypot(P.x-perfWatch.lp.x,P.y-perfWatch.lp.y):0;perfWatch.lp={x:P.x,y:P.y};if(j>TILE*15)perfGrace=Math.max(perfGrace,4);}if(G.room!==perfWatch.rm){perfWatch.rm=G.room;perfGrace=Math.max(perfGrace,3);}if(perfGrace>0){perfGrace-=rdt;perfA=1/60;perfT=0;return;}perfA=perfA*.95+Math.min(rdt,perfA*2)*.05;perfCool-=rdt;aufloesung(rdt);perfT=perfA>1/22&&RS<=rsMin()+.02?perfT+rdt:0;
  if(perfT>(perfA>1/15?3:9)&&perfCool<=0&&G.settings.quality!=='low'){const nq=G.settings.quality==='high'?'mid':'low';G.settings.quality=nq;G.saveSettings();G.R3D.dispose&&G.R3D.dispose();applyMode();refreshSettings();perfT=0;perfCool=15;perfA=0;toast(`⚙ Grafik automatisch auf „${nq==='mid'?'Mittel':'Niedrig'}“ gestellt, damit es flüssig läuft`,'#ffd54a',true);}}
 
 // ===== Entwickler-Konsole (passwortgeschützt) =====

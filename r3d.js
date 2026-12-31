@@ -254,7 +254,24 @@ function unitMeshes(){let m;
  U.farm=lmb([[0,.38,.38,.38],[.12,.46,.44,.46],[.3,.46,.42,.45],[.6,.37,.34,.36],[.88,.28,.26,.28],[1,.26,.25,.26]]);
  U.torsoW={};for(const k in TS){let up=0,lo=0;for(const r of TS[k]){if(r[0]>=.55)up=Math.max(up,r[1]);else lo=Math.max(lo,r[1]);}U.torsoW[k]=[up,lo];}U.torsoS={};for(const k in TS)U.torsoS[k]=loft2(TS[k].map(r=>[r[0],r[1],r[2],r[3],k[0]==='m'?.72:.8]),22);U.torso=U.torsoS.m_norm;U.torsoF=U.torsoS.f_norm;
  m=new MB();for(let i=0;i<16;i++){const a0=-1.3+i/16*2.6,a1=-1.3+(i+1)/16*2.6;m.tri([0,0,0],[Math.sin(a0),0,Math.cos(a0)],[Math.sin(a1),0,Math.cos(a1)],WHITE);}U.fan=upload(m);}
-function bindMesh(m){gl.bindBuffer(gl.ARRAY_BUFFER,m.buf);gl.vertexAttribPointer(0,3,gl.FLOAT,false,40,0);gl.vertexAttribPointer(1,3,gl.FLOAT,false,40,12);gl.vertexAttribPointer(2,3,gl.FLOAT,false,40,24);gl.vertexAttribPointer(3,1,gl.FLOAT,false,40,36);}
+// ---------- Sparsam mit der Grafikkarte reden ----------
+// Jeder Aufruf kostet Rechenzeit, auf Handys und schwachen PCs am meisten. Zwei Helfer für alle Dateien, die selbst zeichnen:
+// R.feld(o,art,setze) merkt sich je Netz o, welche Puffer wie angeschlossen sind (VAO): beim ersten Mal ruft es setze(F,neu), später genügt ein Aufruf. F(Platz,Zahl,Typ,normiert,Schritt,Versatz,jeExemplar).
+//   Danach mit R.feldAus() abschließen, bevor andere Puffer gebunden werden. Vor dem Löschen der Puffer R.feldWeg(o) rufen. Kann der Browser das nicht (R.feldAn() = false), schließt setze jedes Mal neu an.
+// R.setU(l,sh) gibt einem Programm die gemeinsamen Werte (Kamera, Licht, Nebel) und überspringt, was dort schon steht.
+let VX=null,vxAn=false,vxNr=0;
+// Programme, die mehrere Zeichner mit gleichem Quelltext brauchen (Möbel, Hausrat, Bergbau; Häuser und Umland), nur einmal übersetzen
+let teilP={};R.geteilt=n=>teilP[n]||(teilP[n]={});
+R.feldAn=()=>{if(VX===null)VX=gl.getExtension('OES_vertex_array_object')||false;return !!VX&&!R.keinFeld;};
+const fZeiger=(i,n,t,z,s,o)=>gl.vertexAttribPointer(i,n,t,z,s,o),fNeu=(i,n,t,z,s,o,je)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,t,z,s,o);if(je)stE.vertexAttribDivisorANGLE(i,1);};
+R.feld=(o,art,setze)=>{if(!R.feldAn()){setze(fZeiger,false);return;}let v=o._va;if(!v||v.nr!==vxNr)v=o._va={nr:vxNr,l:{}};let a=v.l[art];vxAn=true;if(a){VX.bindVertexArrayOES(a);return;}if(stE===null)stE=gl.getExtension('ANGLE_instanced_arrays')||false;a=v.l[art]=VX.createVertexArrayOES();VX.bindVertexArrayOES(a);setze(fNeu,true);};
+R.feldAus=()=>{if(vxAn){VX.bindVertexArrayOES(null);vxAn=false;}};
+R.feldWeg=o=>{const v=o&&o._va;if(v&&v.nr===vxNr&&gl){R.feldAus();for(const k in v.l)VX.deleteVertexArrayOES(v.l[k]);}if(o)o._va=null;};
+R.setU=(l,sh)=>{if(sh){gl.uniformMatrix4fv(l.uSVP,false,UVAL.uSVPs);return;}const alt=l._alt||(l._alt={});for(const k in UVAL){const u=l[k];if(!u)continue;const x=UVAL[k],n=x.length;let a=alt[k];if(a&&!R.keinFeld){let i=0;while(i<n&&a[i]===x[i])i++;if(i===n)continue;}else if(!a)a=alt[k]=new Float32Array(n);a.set(x);
+ if(n===16)gl.uniformMatrix4fv(u,false,x);else if(n===1)gl.uniform1f(u,x[0]);else if(n===2)gl.uniform2fv(u,x);else if(n===3)gl.uniform3fv(u,x);else gl.uniform4fv(u,x);}};
+const netzF=m=>F=>{gl.bindBuffer(gl.ARRAY_BUFFER,m.buf);F(0,3,gl.FLOAT,false,40,0);F(1,3,gl.FLOAT,false,40,12);F(2,3,gl.FLOAT,false,40,24);F(3,1,gl.FLOAT,false,40,36);};
+function maleNetz(m){if(m._va&&m._va.nr===vxNr&&m._va.l.n&&!R.keinFeld){VX.bindVertexArrayOES(m._va.l.n);vxAn=true;}else R.feld(m,'n',netzF(m));gl.drawArrays(gl.TRIANGLES,0,m.n);R.feldAus();}
+const meshWeg=m=>{if(m){R.feldWeg(m);gl.deleteBuffer(m.buf);}};
 let curFl=0;
 let SP=false,LS={},progM=null,progS=null,shFB=null,shTex=null,shSize=0,progSky=null,LK={},skyMesh=null,FPF=[0,0,-1];
 // Kugel ganz außerhalb des Ausschnitts der Matrix V? (ohneTiefe für die Schattenkarte)
@@ -279,11 +296,11 @@ function stapelProg(){const q=SP?'s':G.settings.quality;let p=stP[q];if(p)return
  N.forEach((n,i)=>gl.bindAttribLocation(o,i,n));gl.linkProgram(o);if(!gl.getProgramParameter(o,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(o));const l={};for(let i=0,n=gl.getProgramParameter(o,gl.ACTIVE_UNIFORMS);i<n;i++){const u=gl.getActiveUniform(o,i).name;l[u]=gl.getUniformLocation(o,u);}
  gl.useProgram(o);for(const [u,x] of [['uSh',1],['uMat',2],['uD0',5],['uD1',6],['uG0',11],['uG1',12],['uNz',0]])if(l[u])gl.uniform1i(l[u],x);if(l.uMS)gl.uniform2f(l.uMS,WW,H);if(l.uSun)gl.uniform3f(l.uSun,SUN[0],SUN[1],SUN[2]);if(l.uA)gl.uniform1f(l.uA,1);return stP[q]={p:o,l};}
 function stapelAus(){const Q=STP;STP=null;if(!Q||!Q.length)return;let P;try{P=stapelProg();}catch(e){console.error('Stapel',e);R.keinStapel=1;gl.useProgram(SP?progS:progM);for(const m of Q)m.st.n=0;return;}
- gl.useProgram(P.p);const l=P.l;if(SP)gl.uniformMatrix4fv(l.uSVP,false,UVAL.uSVPs);else for(const k in UVAL){const x=UVAL[k],u=l[k];if(!u)continue;const n=x.length;if(n===16)gl.uniformMatrix4fv(u,false,x);else if(n===1)gl.uniform1f(u,x[0]);else if(n===2)gl.uniform2fv(u,x);else if(n===3)gl.uniform3fv(u,x);else gl.uniform4fv(u,x);}
- if(!stB)stB=gl.createBuffer();for(let i=4;i<9;i++){gl.enableVertexAttribArray(i);stE.vertexAttribDivisorANGLE(i,1);}
- for(const m of Q){const s=m.st;bindMesh(m);gl.bindBuffer(gl.ARRAY_BUFFER,stB);gl.bufferData(gl.ARRAY_BUFFER,s.a.subarray(0,s.n*20),gl.DYNAMIC_DRAW);for(let i=0;i<5;i++)gl.vertexAttribPointer(4+i,4,gl.FLOAT,false,80,i*16);stE.drawArraysInstancedANGLE(gl.TRIANGLES,0,m.n,s.n);s.n=0;}
- for(let i=4;i<9;i++){stE.vertexAttribDivisorANGLE(i,0);gl.disableVertexAttribArray(i);}gl.useProgram(SP?progS:progM);}
-function draw(m,M,tint,alpha,emis){if(!m)return;teilNr++;if(STP&&(alpha==null||alpha>=.99)){const mo=DMO;DMO=0;if(SP&&(emis||0)>=.5)return;stapeln(m,M,tint||WHITE,emis||0,mo);return;}if(!SP){const mo=DMO;DMO=0;if(mo!==lastMO){gl.uniform1f(L.uMO,mo);lastMO=mo;}}if(SP){DMO=0;if((alpha!=null&&alpha<.99)||(emis||0)>=.5)return;gl.uniformMatrix4fv(LS.uM,false,M);bindMesh(m);gl.drawArrays(gl.TRIANGLES,0,m.n);return;}gl.uniformMatrix4fv(L.uM,false,M);gl.uniform3fv(L.uT,tint||WHITE);gl.uniform1f(L.uA,alpha==null?1:alpha);gl.uniform1f(L.uE,emis||0);gl.uniform1f(L.uFl,curFl);bindMesh(m);gl.drawArrays(gl.TRIANGLES,0,m.n);}
+ gl.useProgram(P.p);const l=P.l;if(SP)gl.uniformMatrix4fv(l.uSVP,false,UVAL.uSVPs);else R.setU(l,false);
+ const va=R.feldAn();if(!stB)stB=gl.createBuffer();if(!va)for(let i=4;i<9;i++){gl.enableVertexAttribArray(i);stE.vertexAttribDivisorANGLE(i,1);}
+ for(const m of Q){const s=m.st;R.feld(m,'s',F=>{netzF(m)(F);gl.bindBuffer(gl.ARRAY_BUFFER,stB);for(let i=0;i<5;i++)F(4+i,4,gl.FLOAT,false,80,i*16,1);});gl.bindBuffer(gl.ARRAY_BUFFER,stB);gl.bufferData(gl.ARRAY_BUFFER,s.a.subarray(0,s.n*20),gl.DYNAMIC_DRAW);stE.drawArraysInstancedANGLE(gl.TRIANGLES,0,m.n,s.n);s.n=0;}
+ R.feldAus();if(!va)for(let i=4;i<9;i++){stE.vertexAttribDivisorANGLE(i,0);gl.disableVertexAttribArray(i);}gl.useProgram(SP?progS:progM);}
+function draw(m,M,tint,alpha,emis){if(!m)return;teilNr++;if(STP&&(alpha==null||alpha>=.99)){const mo=DMO;DMO=0;if(SP&&(emis||0)>=.5)return;stapeln(m,M,tint||WHITE,emis||0,mo);return;}if(!SP){const mo=DMO;DMO=0;if(mo!==lastMO){gl.uniform1f(L.uMO,mo);lastMO=mo;}}if(SP){DMO=0;if((alpha!=null&&alpha<.99)||(emis||0)>=.5)return;gl.uniformMatrix4fv(LS.uM,false,M);maleNetz(m);return;}gl.uniformMatrix4fv(L.uM,false,M);gl.uniform3fv(L.uT,tint||WHITE);gl.uniform1f(L.uA,alpha==null?1:alpha);gl.uniform1f(L.uE,emis||0);gl.uniform1f(L.uFl,curFl);maleNetz(m);}
 const clamp01=v=>v<0?0:v>1?1:v;const SUN=(()=>{const s=[-.5,.72,.42],l=Math.hypot(...s);return s.map(v=>v/l);})();
 function ensureShadow(size){if(shSize===size&&shFB)return true;try{if(shFB){gl.deleteFramebuffer(shFB);gl.deleteTexture(shTex);}
  shTex=gl.createTexture();gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,shTex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,size,size,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
@@ -354,7 +371,7 @@ R.init=function(canvas){cv=canvas;if(!R._lh){R._lh=1;canvas.addEventListener('we
  try{const mts=gl.getParameter(gl.MAX_TEXTURE_SIZE)||0;if(mts&&mts<Math.max(WW,H)){console.warn('MAX_TEXTURE_SIZE zu klein',mts);}}catch(_){}
  try{const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o;};
   const mk=(v,f)=>{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,v));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,f));['aP','aN','aC','aM'].forEach((a,i)=>gl.bindAttribLocation(p,i,a));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));return p;};
-  R._mk=mk;R._progs={};PST=null;detTex=null;R.postFail=false;buildNoiseTex();const p=progM=getProg();progS=mk(SVS,SFS);gl.useProgram(p);for(let i=0;i<4;i++)gl.enableVertexAttribArray(i);
+  R._mk=mk;R._progs={};VX=null;vxAn=false;vxNr++;teilP={};BAUMG.clear();hzB.clear();PST=null;detTex=null;R.postFail=false;buildNoiseTex();const p=progM=getProg();progS=mk(SVS,SFS);gl.useProgram(p);for(let i=0;i<4;i++)gl.enableVertexAttribArray(i);
   for(const u of UN)L[u]=gl.getUniformLocation(p,u);
   for(const u of ['uSVP','uM'])LS[u]=gl.getUniformLocation(progS,u);gl.uniform1i(L.uSh,1);shFB=null;shSize=0;
   gl.enable(gl.DEPTH_TEST);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
@@ -1026,7 +1043,7 @@ const LBL=12,MVER=()=>(FD&&FD.on()?'n':'a')+(HM&&HM.on()?'n':'a')+(MD&&MD.ok.bau
 // Raum oder Dungeonblock: eigenes Netz plus Baukasten, Natur und Wasser
 const raumNeu=()=>{const mb=new MB();mb.wm=new MB();mb.wm.mat=2;mb.nat=MD?MD.natNew():null;mb.bau=MD&&MD.bauNew?MD.bauNew(1):null;return mb;};
 const raumEnd=(mb,ver)=>{const m=upload(mb)||{leer:1};m._v=ver;m.furn=fEnd(mb);m.bau=mb.bau?MD.bauEnd(mb.bau):null;m.nat=mb.nat?MD.natEnd(mb.nat):null;m.wasser=upload(mb.wm);return m;};
-const raumZu=m=>{if(m.buf)gl.deleteBuffer(m.buf);if(m.wasser)gl.deleteBuffer(m.wasser.buf);if(m.bau)MD.bauFree(m.bau);if(m.decke)MD.bauFree(m.decke);if(m.nat)MD.natFree(m.nat);fFree(m.furn);};
+const raumZu=m=>{if(m.buf)meshWeg(m);meshWeg(m.wasser);if(m.bau)MD.bauFree(m.bau);if(m.decke)MD.bauFree(m.decke);if(m.nat)MD.natFree(m.nat);fFree(m.furn);};
 const raumMal=(m,dd)=>{if(!m.leer)draw(m,I4,WHITE,1,0);if(m.nat)MD.natDraw(m.nat,dd,SP);if(m.bau)MD.bauDraw(m.bau,null,SP||dd>16);fDraw(m.furn);if(m.wasser&&!SP)RWAS.push(m.wasser);if(!SP&&m.feld&&G.settings.cam==='fp'){if(m.decke===undefined)m.decke=raumDecke(m.feld);if(m.decke)MD.bauDraw(m.decke,null,dd>16);}};
 // Decke nur für die Ich-Ansicht, gebaut beim ersten Blick
 const raumDecke=([r,x0,y0,x1,y1])=>{const o=MD&&MD.raumDecke&&MD.bauNew?MD.bauNew(1):null;if(!o)return null;for(let ty=y0;ty<=y1;ty++)for(let tx=x0;tx<=x1;tx++)MD.raumDecke(o,tx,ty,r,!r.long&&G.roomStyle?G.roomStyle(r):null,r.player&&ty>r.y0+15);return MD.bauEnd(o);};const RWAS=[];
@@ -1103,7 +1120,7 @@ function* blockBau(cx,cy,lod){const x0=cx*CH,y0=cy*CH;
 // Je Bild wird höchstens ein paar Millisekunden gebaut (bau = angefangener Block), der nächste Block zuerst. Danach folgt der Ring außerhalb des Bildes, damit beim Laufen und Umdrehen alles schon da ist.
 // Geänderte Blöcke (alt) bleiben sichtbar, bis ihr Ersatz fertig ist. Weggeräumt wird nach Entfernung, nicht nach Blickrichtung.
 let bau=null;
-function blockFrei(ch){for(const m of [ch.main,ch.water,ch.gh])if(m)gl.deleteBuffer(m.buf);if(ch.nat)MD.natFree(ch.nat);if(ch.bau)MD.bauFree(ch.bau);fFree(ch.furn);}
+function blockFrei(ch){for(const m of [ch.main,ch.water,ch.gh])meshWeg(m);if(ch.nat)MD.natFree(ch.nat);if(ch.bau)MD.bauFree(ch.bau);fFree(ch.furn);}
 function blockAnfang(cx,cy,lod){bau={key:(lod?'f':'')+cx+','+cy,cx,cy,g:blockBau(cx,cy,lod?1:0),fk:null,tq:TQ};}
 function blockWeiter(bis){do{TQ=bau.tq;FISHK=bau.fk;const s=bau.g.next();bau.tq=TQ;bau.fk=FISHK;FISHK=null;
   if(s.done){const v=chunks.get(bau.key);if(v)blockFrei(v);const n=s.value;n.used=performance.now();n.cx=bau.cx;n.cy=bau.cy;chunks.set(bau.key,n);bau=null;return true;}}while(performance.now()<bis);return false;}
@@ -1473,7 +1490,7 @@ function zeichneGefallene(vis,sp){for(const c of G.leichen){if(!vis(c.x/TILE,c.y
  if(!sp)for(const s of G.stecken){const q=G.phSteckt(s),x=q[0]/TILE,z=q[1]/TILE;if(!vis(x,z,2))continue;const L=s.kind==='bolt'?.4:.6;B=mTRS(x,groundH(x,z)+q[2],z,Math.atan2(Math.cos(q[3]),Math.sin(q[3])),-q[4],0,1,1,1);part(U.box,0,0,-L*.45,0,0,0,.045,.045,L*.9,[.4,.27,.15]);part(U.box,0,0,-L*.82,0,0,.785,.09,.015,.13,[.86,.82,.72]);part(U.box,0,0,-L*.82,0,0,.785,.015,.09,.13,[.86,.82,.72]);}}
 // Fallende Bäume: einmal gebaut wie im Kachelblock, dann als Ganzes gekippt
 const BAUMG=new Map();
-function zeichneBaeume(vis,sp){for(const [b,g] of BAUMG)if(G.baeume.indexOf(b)<0){if(g.mesh)gl.deleteBuffer(g.mesh.buf);if(g.nat)MD.natFree(g.nat);BAUMG.delete(b);}
+function zeichneBaeume(vis,sp){for(const [b,g] of BAUMG)if(G.baeume.indexOf(b)<0){meshWeg(g.mesh);if(g.nat)MD.natFree(g.nat);BAUMG.delete(b);}
  for(const b of G.baeume){if(!vis(b.x/TILE,b.y/TILE,5))continue;let g=BAUMG.get(b);
   if(!g){const mb=new MB(),n=MD?MD.natNew():null,q0=TQ;mb.nat=n;TQ=G.settings.quality==='high'?2:G.settings.quality==='mid'?1:0;try{objGeo0(mb,b.tx,b.ty,T.TREE);}finally{TQ=q0;}if(n)for(const k in n)if(!/^(laub|birke|nadel)/.test(k))delete n[k];
    const bw=baumWeite(b.tx,b.ty),sd=[13,11].map(i=>(h2(b.tx,b.ty,i)-.5)*bw),x=b.tx+.5+sd[0],z=b.ty+.5+sd[1];g={mesh:upload(mb),nat:n?MD.natEnd(n):null,x,z,y:(ht(b.tx,b.ty)+ht(b.tx+1,b.ty)+ht(b.tx,b.ty+1)+ht(b.tx+1,b.ty+1))/4};BAUMG.set(b,g);}
@@ -1748,7 +1765,10 @@ function inView(cx,cy){const v=VP,x0=cx*CH,z0=cy*CH,x1=Math.min(x0+CH,W),z1=Math
  for(const x of [x0,x1])for(const z of [z0,z1])for(const y of [-2,5]){cnt++;const cX=v[0]*x+v[4]*y+v[8]*z+v[12],cY=v[1]*x+v[5]*y+v[9]*z+v[13],cW=v[3]*x+v[7]*y+v[11]*z+v[15];if(cW<=0.01){n++;continue;}if(cX<-cW*1.1)l++;if(cX>cW*1.1)r++;if(cY<-cW*1.1)b++;if(cY>cW*1.1)t++;}
  return !(l===cnt||r===cnt||b===cnt||t===cnt||n===cnt);}
 R.grafik=()=>{if(!gl)return'';const e=gl.getExtension('WEBGL_debug_renderer_info');return gl.getParameter(e?e.UNMASKED_RENDERER_WEBGL:gl.RENDERER)+', gezeichnet '+cv.width+' x '+cv.height;};
-R.render=function(){if(!gl||R.lost)return;const P=G.P;if(++bildNr%600===0)haltungen.clear();{const np=getProg();if(np!==progM){progM=np;for(const u of UN)L[u]=gl.getUniformLocation(np,u);}gl.useProgram(progM);lastMO=-1;gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,nzTex);}
+// Im ersten Bild (noch hinter dem Ladebildschirm) und nach einem Wechsel der Grafikstufe alles übersetzen, was später gebraucht wird
+function waermen(){const k=vxNr+G.settings.quality;if(R._warm===k)return;R._warm=k;const mit=f=>{try{f();}catch(e){console.warn('Vorbereiten',e);}};
+ mit(()=>{SP=true;try{stapelProg();}finally{SP=false;}stapelProg();});mit(puffProg);mit(fussProg);if(G.settings.quality==='low')return;if(R.shadows!==false)mit(()=>ensureShadow(G.settings.quality==='high'?2048:1536));if(MD)mit(MD.waermen);if(FD)mit(FD.waermen);}
+R.render=function(){if(!gl||R.lost)return;waermen();if(MD)MD.backen();const P=G.P;if(++bildNr%600===0)haltungen.clear();{const np=getProg();if(np!==progM){progM=np;for(const u of UN)L[u]=gl.getUniformLocation(np,u);}gl.useProgram(progM);lastMO=-1;gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,nzTex);}
  const q=G.settings.quality;fogFar={low:24,mid:34,high:46}[q]||34;const RDs=G.settings.rd,RDv=RDs&&RDs!=='auto'?(RDs==='0'?160:+RDs):0;if(RDv)fogFar=RDv;
  const asp=VW/VH,zm={near:.78,normal:1,far:1.3}[G.settings.zoom]||1,k=zm*(asp<1?1+(1-asp)*.85:1),fov=asp<1?Math.min(1.3,2*Math.atan(Math.tan(.45)/asp)):.8;
  const px=P.x/TILE,pz=P.y/TILE,py=groundH(px,pz);
@@ -1786,10 +1806,11 @@ R.render=function(){if(!gl||R.lost)return;const P=G.P;if(++bildNr%600===0)haltun
  {let z=0;if(!inRoom&&!fp)for(const m of G.mons)if(m.boss&&m.aggro&&!m.dead&&Math.hypot(m.x/TILE-px,m.y/TILE-pz)<14){z=1.8;break;}R._bfrei=(R._bfrei||0)+(z-(R._bfrei||0))*.05;}
  if(MD)MD.frei=inRoom||P.dead?null:[px,py,pz,fp?-1:2.4+R._bfrei+(G.camTilt==null?0:Math.max(0,.893-G.camTilt)*5)];
  // Welche Kachelblöcke liegen im Bild, welche ringsum?
- const cand=[];if(!inRoom){const mx=fp?camE[0]:camT[0]-Math.sin(G.camRot||0)*4,mz=fp?camE[2]:camT[2]-Math.cos(G.camRot||0)*4,ccx=mx/CH,ccz=mz/CH,weit=fogFar+CH*1.5,rad=weit/CH+1,rund=[],fern=fogFar*1.15+CH*2.6,jetzt=performance.now();
-  for(let cy=Math.floor(ccz-rad);cy<=Math.ceil(ccz+rad);cy++)for(let cx=Math.floor(ccx-rad);cx<=Math.ceil(ccx+rad);cx++){if(cx<0||cy<0||cx*CH>=WW||cy*CH>=H)continue;const dd=Math.hypot((cx+.5)*CH-mx,(cy+.5)*CH-mz);if(dd>weit)continue;const e=[cx,cy,dd,fp&&dd>CH*(q==='high'?2.4:1.6)];if(dd<=fogFar+CH*.7&&inView(cx,cy))cand.push(e);else rund.push(e);}
-  const nah=(a,b)=>a[2]-b[2];cand.sort(nah);rund.sort(nah);R._built=gelaende(cand,rund,G.laedt?6:chunks.size<4?8:fp?2:1);
-  for(const [k,ch] of chunks)if(jetzt-ch.used>3000&&(Math.hypot((ch.cx+.5)*CH-mx,(ch.cy+.5)*CH-mz)>fern||k[0]==='f'&&chunks.has(k.slice(1)))){blockFrei(ch);chunks.delete(k);}}
+ // In einem Raum entsteht nebenbei schon die Umgebung vor der Tür, sonst müsste beim Hinausgehen alles auf einmal gebaut werden
+ const cand=[],tuer=inRoom&&G.room.ent;if(!inRoom||tuer){const mx=tuer?tuer.x/TILE:fp?camE[0]:camT[0]-Math.sin(G.camRot||0)*4,mz=tuer?tuer.y/TILE-4:fp?camE[2]:camT[2]-Math.cos(G.camRot||0)*4,ccx=mx/CH,ccz=mz/CH,weit=fogFar+CH*1.5,rad=weit/CH+1,rund=[],fern=fogFar*1.15+CH*2.6,jetzt=performance.now();
+  for(let cy=Math.floor(ccz-rad);cy<=Math.ceil(ccz+rad);cy++)for(let cx=Math.floor(ccx-rad);cx<=Math.ceil(ccx+rad);cx++){if(cx<0||cy<0||cx*CH>=WW||cy*CH>=H)continue;const dd=Math.hypot((cx+.5)*CH-mx,(cy+.5)*CH-mz);if(dd>weit)continue;const e=[cx,cy,dd,fp&&dd>CH*(q==='high'?2.4:1.6)];if(!tuer&&dd<=fogFar+CH*.7&&inView(cx,cy))cand.push(e);else rund.push(e);}
+  const nah=(a,b)=>a[2]-b[2];cand.sort(nah);rund.sort(nah);const neu=gelaende(cand,rund,G.laedt?6:chunks.size<4?8:fp?2:1);if(!tuer)R._built=neu;
+  if(!tuer)for(const [k,ch] of chunks)if(jetzt-ch.used>3000&&(Math.hypot((ch.cx+.5)*CH-mx,(ch.cy+.5)*CH-mz)>fern||k[0]==='f'&&chunks.has(k.slice(1)))){blockFrei(ch);chunks.delete(k);}}
  let CUTV=null;const scene=()=>{
  // Chunks
  const nowMs=performance.now();let builtG=0;const waters=[],boden=[];let cutA=null;if(inRoom){if(!SP)gl.uniform1f(L.uStat,1);if(G.room.long)drawLong(G.room,fp?camE[0]:camT[0],fp?camE[2]:camT[2],Math.min(22,fogFar+2)*(1+((G.hallK||1)-1)*1.4));else{raumMal(roomMesh(G.room),0);}waters.push(...RWAS.splice(0));if(!SP){R._built=0;R._offen=0;}if(!SP)gl.uniform1f(L.uStat,0);}
@@ -1798,7 +1819,7 @@ if(!SP)gl.uniform1f(L.uStat,1);if(!SP&&L.uCut){if(!fp&&G.P&&!G.P.dead&&!R.noCut)
   ch.used=nowMs;if(SP)draw(ch.main,I4,WHITE,1,0);else boden.push(ch.main);if(ch.nat)MD.natDraw(ch.nat,dd,SP);if(ch.bau)MD.bauDraw(ch.bau,null,SP||dd>(fp?20:17));fDraw(ch.furn);if(ch.water&&!SP)waters.push(ch.water);if(fp&&!SP&&q!=='low'&&!inRoom&&!far&&!ch.nat){const gdx=(cx+.5)*CH-camE[0],gdz=(cy+.5)*CH-camE[2];if(gdx*gdx+gdz*gdz<(CH*1.6)*(CH*1.6)){if(ch.gh===undefined&&builtG<1){ch.gh=buildGrassHi(cx,cy);builtG++;}if(ch.gh)boden.push(ch.gh);}}}
  if(!SP)gl.uniform1f(L.uStat,0);
  if(!inRoom)zeichneBaeume(vis,SP);
- if(!SP&&!fp)for(const ch of chunks.values())if(ch.gh){gl.deleteBuffer(ch.gh.buf);ch.gh=undefined;}
+ if(!SP&&!fp)for(const ch of chunks.values())if(ch.gh){meshWeg(ch.gh);ch.gh=undefined;}
  // Dynamische Weltobjekte
  if(!G.room&&!SP)drawFish(vis);
  if(G.room&&G.room.zrect){const r=G.room;for(let k=0;k<r.zrect.length;k++){if(r.revM&(1<<k))continue;const z=r.zrect[k];const x0=r.x0+z.x0-.45,x1=r.x0+z.x1+1.45,z0=r.y0+z.y0-.45,z1=r.y0+z.y1+1.45;B=mTRS((x0+x1)/2,2.26,(z0+z1)/2,0,0,0,1,1,1);part(U.box,0,0,0,0,0,0,x1-x0,.12,z1-z0,[0,0,0]);}}
@@ -1927,12 +1948,13 @@ const PFFS='#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\npr
  'float hs(vec2 p){return fract(sin(dot(p,vec2(12.99,78.23)))*4375.5);}float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hs(i),hs(i+vec2(1.0,0.0)),f.x),mix(hs(i+vec2(0.0,1.0)),hs(i+vec2(1.0,1.0)),f.x),f.y);}'+
  'void main(){float hot=step(1.01,max(vC.r,max(vC.g,vC.b)));vec2 q=vU*1.7+vec2(vS.x*3.7,vS.x*1.3-uT*mix(0.7,2.6,hot));float n=vn(q)*0.62+vn(q*2.3)*0.38;float d=length(vU)+(n-0.5)*1.05;float a=smoothstep(0.95,0.1,d)*vS.y*smoothstep(1.0,0.8,length(vU));if(a<0.004)discard;'+
  'vec3 c=hot>0.5?mix(vC*vec3(0.8,0.5,0.35),min(vC*1.05+0.12,vec3(1.8)),smoothstep(0.65,0.05,d)):vC*(0.7+0.6*n)*uL;gl_FragColor=vec4(c*a,a*mix(1.0,0.45,hot));}';
-function drawPuffs(L0,LT){if(!L0.length)return;if(!progPf){progPf=R._mk(PFVS,PFFS);LP={};for(const u of ['uVP','uR','uU','uT','uL'])LP[u]=gl.getUniformLocation(progPf,u);pfB={buf:gl.createBuffer(),n:0};}
+function puffProg(){if(!progPf){progPf=R._mk(PFVS,PFFS);LP={};for(const u of ['uVP','uR','uU','uT','uL'])LP[u]=gl.getUniformLocation(progPf,u);pfB={buf:gl.createBuffer(),n:0};}}
+function drawPuffs(L0,LT){if(!L0.length)return;puffProg();
  const fx=camT[0]-camE[0],fy=camT[1]-camE[1],fz=camT[2]-camE[2],l=Math.hypot(fx,fz)||1,R3=[-fz/l,0,fx/l],F=norm([fx,fy,fz]),U3=[R3[1]*F[2]-R3[2]*F[1],R3[2]*F[0]-R3[0]*F[2],R3[0]*F[1]-R3[1]*F[0]];
  for(const p of L0)p.d=(p.x-camE[0])*F[0]+(p.y-camE[1])*F[1]+(p.z-camE[2])*F[2];L0.sort((a,b)=>b.d-a.d);
  const a=new Float32Array(L0.length*60),C6=[[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]];let k=0;for(const p of L0){const sd=p.s*2+Math.min(.99,p.a);for(const [u,v] of C6){a[k++]=p.x;a[k++]=p.y;a[k++]=p.z;a[k++]=u;a[k++]=v;a[k++]=p.r;a[k++]=p.c[0];a[k++]=p.c[1];a[k++]=p.c[2];a[k++]=sd;}}
  gl.bindBuffer(gl.ARRAY_BUFFER,pfB.buf);gl.bufferData(gl.ARRAY_BUFFER,a,gl.DYNAMIC_DRAW);pfB.n=L0.length*6;gl.useProgram(progPf);gl.uniformMatrix4fv(LP.uVP,false,VP);gl.uniform3f(LP.uR,R3[0],R3[1],R3[2]);gl.uniform3f(LP.uU,U3[0],U3[1],U3[2]);gl.uniform1f(LP.uT,G.time%100);gl.uniform1f(LP.uL,LT);
- gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);bindMesh(pfB);gl.drawArrays(gl.TRIANGLES,0,pfB.n);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.useProgram(progM);}
+ gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);maleNetz(pfB);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.useProgram(progM);}
 // ---------- Fallen und Beute aus dem Baukasten ----------
 const PFEIL=[[.62,.46,.30],[.62,.62,.64],[.82,.80,.74]],lngTon=r=>{const t=r&&r.tint||[1,1,1];return [t.map(v=>.62*(v*.5+.5))];};
 // Zaumzeug und Zügel: Riemen am Kopf des Reittiers, die Zügel hängen leicht durch und laufen zur Faust
@@ -1974,11 +1996,12 @@ function beuteNeu(g,x,y,z,hoch,bt,rauch){const dreh=(g.y*.37+g.x*.21)%6.28;B=mTR
 let progFu=null,LF=null,fuB=null;
 const FUFS='precision mediump float;varying vec2 vU;varying vec3 vC;void main(){float d=length(vU),a=1.0-smoothstep(0.0,1.0,d);if(a<0.01)discard;gl_FragColor=vec4(0.0,0.0,0.0,a*vC.r);}';
 const FUVS='attribute vec3 aP;attribute vec3 aN;attribute vec3 aC;uniform mat4 uVP;varying vec2 vU;varying vec3 vC;void main(){vU=aN.xy;vC=aC;gl_Position=uVP*vec4(aP,1.0);}';
-function drawFuss(L0,st){if(!L0.length)return;if(!progFu){progFu=R._mk(FUVS,FUFS);LF=gl.getUniformLocation(progFu,'uVP');fuB={buf:gl.createBuffer(),n:0};}
+function fussProg(){if(!progFu){progFu=R._mk(FUVS,FUFS);LF=gl.getUniformLocation(progFu,'uVP');fuB={buf:gl.createBuffer(),n:0};}}
+function drawFuss(L0,st){if(!L0.length)return;fussProg();
  const a=new Float32Array(L0.length*240),I=[0,1,4,0,4,3,1,2,5,1,5,4,3,4,7,3,7,6,4,5,8,4,8,7],V=[];let k=0;
  for(const [x,z,r] of L0){const h=r*.72,al=st*clamp01((fogFar-Math.hypot(x-camE[0],z-camE[2]))/8);for(let i=0;i<9;i++){const u=i%3-1,v=(i/3|0)-1;V[i]=[x+u*h,groundH(x+u*h,z+v*h)+.035,z+v*h,u,v];}
   for(const i of I){const q=V[i];a[k]=q[0];a[k+1]=q[1];a[k+2]=q[2];a[k+3]=q[3];a[k+4]=q[4];a[k+6]=al;k+=10;}}
- gl.bindBuffer(gl.ARRAY_BUFFER,fuB.buf);gl.bufferData(gl.ARRAY_BUFFER,a,gl.DYNAMIC_DRAW);fuB.n=L0.length*24;gl.useProgram(progFu);gl.uniformMatrix4fv(LF,false,VP);bindMesh(fuB);gl.drawArrays(gl.TRIANGLES,0,fuB.n);gl.useProgram(progM);}
+ gl.bindBuffer(gl.ARRAY_BUFFER,fuB.buf);gl.bufferData(gl.ARRAY_BUFFER,a,gl.DYNAMIC_DRAW);fuB.n=L0.length*24;gl.useProgram(progFu);gl.uniformMatrix4fv(LF,false,VP);maleNetz(fuB);gl.useProgram(progM);}
 // ---------- Angriffsflächen aus angriffe.js ----------
 // Jede Fläche wird als Gitter über das Gelände gelegt: Füllung und Rand sind je ein Zeichenaufruf. Bewegte Flächen füllen denselben Puffer neu.
 const hzB=new Map(),NUP=[0,1,0];
@@ -2004,7 +2027,7 @@ function fxPrim(f,PF){const x=f[1]/TILE,z=f[2]/TILE,y=groundH(x,z);
 const NEBT=new Map();// Felder des Nebelschleiers, beim Geländebau gemerkt
 const SCHZ=[];// Schimmer an Truhen, wird mit den Flammen zusammen gezeichnet
 const schatz=(x,y,z)=>{if(SP)return;const g=G.time;SCHZ.push({x,y:y+.30,z,r:.95,c:[1.25,.85,.30],a:.13+.04*Math.sin(g*2.4+x),s:3});for(let i=0;i<4;i++){const u=(g*.32+i*.27+x*.13)%1,a=i*1.9+x*3+z,rr=.42-.12*u;SCHZ.push({x:x+Math.cos(a+g*.4)*rr,y:y+.12+u*.95,z:z+Math.sin(a+g*.4)*rr*.8,r:.045,c:[1.7,1.25,.5],a:.95*Math.sin(u*3.14159),s:7+i});}};
-function drawHaz(vis){const now=G.haz||[],PF=SCHZ.splice(0);for(const [h,e] of hzB)if(h.gone||now.indexOf(h)<0){gl.deleteBuffer(e.f.buf);gl.deleteBuffer(e.r.buf);hzB.delete(h);}
+function drawHaz(vis){const now=G.haz||[],PF=SCHZ.splice(0);for(const [h,e] of hzB)if(h.gone||now.indexOf(h)<0){meshWeg(e.f);meshWeg(e.r);hzB.delete(h);}
  for(const h of now){if(!vis(h.x/TILE,h.y/TILE,12))continue;const wait=h.wait&&h.age<h.wait;let e=hzB.get(h);if(!e)hzB.set(h,e={});const key=h.x+','+h.y+','+h.a+','+(h.r||h.len||0)+','+h.r0;if(e.key!==key)hazPut(h,e,key);
   const c=C('rgb('+h.c+')'),p=h.live===0?1-Math.max(0,h.t)/h.max:1,al=h.live===2?Math.max(0,1-h.lt/Math.min(h.af,.28))*(h.fade?.3:.5):h.live===1?.34:wait?.07:h.faint?.06:.1+p*p*.34;
   if(al>0.01){curFl=0;DMO=0;draw(e.f,I4,c,al,1);DMO=0;draw(e.r,I4,c,h.live===2?al:wait||h.faint?.3:.55+.4*p,1);}
@@ -2017,7 +2040,7 @@ function drawSky(di,LT){const nk=clamp01(1-(LT-.22)/.78),nt=clamp01((nk-.25)/.6)
  gl.uniform3f(LK.uF,F[0],F[1],F[2]);gl.uniform3f(LK.uR,Rv[0]*t*asp,Rv[1]*t*asp,Rv[2]*t*asp);gl.uniform3f(LK.uU,Uv[0]*t,Uv[1]*t,Uv[2]*t);gl.uniform3f(LK.uSun,SUN[0],SUN[1],SUN[2]);
  const bi=G.biome(Math.floor(G.P.x/TILE),Math.floor(G.P.y/TILE));let zen=bi==='ash'?[.36,.2,.16]:bi==='desert'?[.3,.5,.82]:bi==='winter'||bi==='peaks'?[.28,.46,.78]:[.2,.42,.8];if(di.dusk&&!di.night){const dk=clamp01(1-Math.abs(di.t-505)/60);zen=[zen[0]+.15*dk,zen[1]*(1-.3*dk),zen[2]*(1-.35*dk)];}
  zen=zen.map((v,i)=>v*(1-nk)+[.006,.01,.03][i]*nk);gl.uniform3f(LK.uZen,zen[0],zen[1],zen[2]);gl.uniform3f(LK.uHor,fogCol[0],fogCol[1],fogCol[2]);const sc=di.night?[.2,.25,.4]:di.dusk?[1.4,.7,.35]:bi==='ash'?[1.2,.6,.35]:[1.1,1,.88];gl.uniform3f(LK.uSC,sc[0],sc[1],sc[2]);gl.uniform1f(LK.uTime,G.time);gl.uniform1f(LK.uNight,nt);gl.uniform1f(LK.uHalo,di.dusk?.45:1);
- gl.disable(gl.DEPTH_TEST);gl.depthMask(false);bindMesh(skyMesh);gl.drawArrays(gl.TRIANGLES,0,skyMesh.n);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.useProgram(progM);}
+ gl.disable(gl.DEPTH_TEST);gl.depthMask(false);maleNetz(skyMesh);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.useProgram(progM);}
 // ---------- v67: Nachbearbeitung (Bloom + FXAA) ----------
 // Nur auf Grafikstufe „Mittel“ und „Hoch“. Auf „Niedrig“ wird wie bisher direkt auf den Bildschirm gezeichnet.
 // HDR: Wenn der Browser Half-Float-Framebuffer kann, landen sehr helle Stellen (Lava, Feuer, Magie, Sonnenglanz) mit Werten >1 im Bild
@@ -2051,7 +2074,7 @@ function postEnsure(w,h){if(PST&&PST.sF&&PST.w===w&&PST.h===h)return true;postFr
 // Vor dem Zeichnen der Szene: eigenen Framebuffer binden (oder null = direkt auf den Bildschirm)
 function postBegin(q,inRoom){const on=q!=='low'&&R.post!==false&&!R.postFail&&!R.dbgSh;if(!on||!postEnsure(cv.width,cv.height)){if(L.uHX)su1f('uHX',0);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);return false;}
  gl.bindFramebuffer(gl.FRAMEBUFFER,PST.sF);gl.viewport(0,0,cv.width,cv.height);if(L.uHX)su1f('uHX',PST.hdr?.55:0);return true;}
-function postPass(prog,fb,w,h){gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.viewport(0,0,w,h);gl.useProgram(prog);bindMesh(skyMesh);gl.drawArrays(gl.TRIANGLES,0,skyMesh.n);}
+function postPass(prog,fb,w,h){gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.viewport(0,0,w,h);gl.useProgram(prog);maleNetz(skyMesh);}
 function postEnd(q,inRoom){const p=PST,u=p.u;gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.depthMask(false);gl.activeTexture(gl.TEXTURE3);
  gl.bindTexture(gl.TEXTURE_2D,p.sT);gl.useProgram(p.pB);gl.uniform1i(u.BuS,3);gl.uniform2f(u.BuPx,1/p.w,1/p.h);gl.uniform1f(u.BuTh,p.hdr?.92:.8);postPass(p.pB,p.aF,p.bw,p.bh);
  gl.bindTexture(gl.TEXTURE_2D,p.aT);gl.useProgram(p.pL);gl.uniform1i(u.LuS,3);gl.uniform2f(u.LuPx,1/p.bw,0);postPass(p.pL,p.bF,p.bw,p.bh);
