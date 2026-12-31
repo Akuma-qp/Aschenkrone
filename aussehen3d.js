@@ -132,8 +132,9 @@ function koerper(n,b,br,gf,g,kf){const d=(b!=null||kf)&&feiner(n)||D[n],vb=d.vb.
  if(kf)rumpf(vb,h.s,h.v,kf);if(gf)gesicht(vb,h.s,h.v,gf,g);
  const o={h,vb,ib:d.ib,von:n};if(d.um){o.um=d.um;if(d.sp)o.sp=d.sp;}return o;}
 // Haare, die über die Brust fallen, als kleines eigenes Netz
-function haar(n,teile,b,g,gf,kf){const d=D[n],R=d.h.r,ix=new Uint16Array(d.ib.buffer,d.ib.byteOffset,d.ib.byteLength/2),r={};let nv=0,ni=0;const L=teile.map(k=>{const [a,c,f]=R[k];let m=0;for(let i=a;i<a+c;i++)if(ix[i]>m)m=ix[i];const q=[k,a,c,f||0,m+1,ni,nv];ni+=c;nv+=m+1;return q;});
- const vb=new Uint8Array(nv*28),ib=new Uint16Array(ni);for(const [k,a,c,f,m,i0,v0] of L){vb.set(d.vb.subarray(f*28,(f+m)*28),v0*28);ib.set(ix.subarray(a,a+c),i0);r[k]=[i0,c,v0];}
+function haar(n,teile,b,g,gf,kf){const d=D[n],R=d.h.r,grob=[],ix=new Uint16Array(d.ib.buffer,d.ib.byteOffset,d.ib.byteLength/2),r={};let nv=0,ni=0;const L=teile.map(k=>{const [a,c,f]=R[k];let m=0;for(let i=a;i<a+c;i++)if(ix[i]>m)m=ix[i];const q=[k,a,c,f||0,m+1,ni,nv];ni+=c;nv+=m+1;return q;});
+ for(const q of L)for(const s of ['#1','#2']){const z=R[q[0]+s];if(z){grob.push([q[0]+s,z[0],z[1],ni,q[6]]);ni+=z[1];}}// sparsame Fassungen auf denselben Punkten
+ const vb=new Uint8Array(nv*28),ib=new Uint16Array(ni);for(const [k,a,c,i0,v0] of grob){ib.set(ix.subarray(a,a+c),i0);r[k]=[i0,c,v0];}for(const [k,a,c,f,m,i0,v0] of L){vb.set(d.vb.subarray(f*28,(f+m)*28),v0*28);ib.set(ix.subarray(a,a+c),i0);r[k]=[i0,c,v0];}
  if(!((b!=null?form(vb,d.h.s,0,nv,mischung(g,b)):0)+(kf?rumpf(vb,d.h.s,nv,kf):0)+(gf?gesicht(vb,d.h.s,nv,gf,g):0)))return{leer:1,h:d.h,vb:new Uint8Array(0),ib:new Uint8Array(0)};
  return{h:{s:d.h.s,v:nv,i:ni,r},vb,ib:new Uint8Array(ib.buffer),von:d.von};}
 // Ohrringe: kleiner Reif je Seite, am Kopfknochen
