@@ -49,15 +49,20 @@ let wo=null,wk=null;
 function teile(o){if(wo===o)return wk;wo=o;wk=null;const rs=o.crown&&!(o.rs&&o.rs.helm)?Object.assign({},o.rs,{helm:['krone']}):o.rs;const zu=o.glasses||o.ears||o.tail||o.wings;if(!rs&&!o.cape&&!zu||!M.on)return null;const L=[],kleid=!(rs&&(rs.chest||rs.legs&&(SATZ[rs.legs[0]]||{}).legs==='rock_legs'))&&(o.dress||o.skirt),lang=rs&&rs.chest&&(SATZ[rs.chest[0]]||{}).chest==='robe_chest';if(o.robe&&!(rs&&rs.chest))return null;
  for(const s of ['helm','chest','legs','boots']){const t=rs&&rs[s];if(!t||s==='legs'&&(kleid||lang))continue;const q=SATZ[t[0]];if(!q)return null;for(const m of q[s].split(' '))L.push([m,t[1],s,DATEI(m.split('_')[0],o)]);}
  if(o.cape)L.push(['umhang_cape',o.cape,'cape',DATEI('umhang',o)]);if(zu)L.push(...merkmale(o,rs&&rs.helm&&(L[0]||[])[0]));let da=1;for(const t of L)if(!M.want(t[3]))da=0;return wk=da&&L.length?L:null;}
-let oo=null,oq=null;const ohne=(o,L)=>{if(oo===o&&oq.L===L)return oq.q;const q=Object.assign({},o);for(const t of L)for(const k of ERSATZ[t[2]])q[k]=null;oo=o;oq={L,q};return q;};
-M.can=o=>{const L=teile(o);return L?can0(ohne(o,L)):can0(o);};
-M.char=function(o,W,s,px){const L=teile(o);if(!L)return char0(o,W,s,px);const ws=char0(ohne(o,L),W,s,px),Q=M.queue(),e=Q[Q.length-1],r=M.data[e.n].h.r,weg={};
+// Die ersetzten Merkmale stehen nur während des Aufrufs auf null. Das spart je Figur und Bild zwei Kopien der ganzen Beschreibung
+const altK=[],altV=[];function ohne(o,L,f,W,s,px){const n=altK.length;for(const t of L)for(const k of ERSATZ[t[2]])if(o[k]!=null){altK.push(k);altV.push(o[k]);o[k]=null;}
+ try{return f(o,W,s,px);}finally{while(altK.length>n)o[altK.pop()]=altV.pop();}}
+// Farben eines Teils: je Modell und Farbe einmal gerechnet. Die Felder werden nur gelesen
+let FT=new Map();function farbe(mn,c,s2,n){const z=mn+'|'+c+'|'+s2+'|'+n;let T=FT.get(z);if(T)return T;const f=c?api.C(c):W1,g=(f[0]+f[1]+f[2])/3;T=new Float32Array(30).fill(1);
+ T.set(n[3]==='d'||n[3]==='t'&&mn[0]==='t'?f.map(v=>.03+v*1.12):f.map(v=>s2==='cape'?.05+v*1.05:.05+(v*.55+g*.45)*.86),3);T.set(mn==='waldlaeufer_helm'?[.80,.72,.50]:[.70,.54,.43],6);T.set(f.map(v=>.06+v*.64),9);if(FT.size>800)FT.clear();FT.set(z,T);return T;}
+M.can=o=>{const L=teile(o);return L?ohne(o,L,can0):can0(o);};
+M.char=function(o,W,s,px){const L=teile(o);if(!L)return char0(o,W,s,px);const ws=ohne(o,L,char0,W,s,px),Q=M.queue(),e=Q[Q.length-1],r=M.data[e.n].h.r,weg={};
  for(const t of L){for(const k of WEG[t[0]]||[])weg[k]=1;if(HUT[t[0]]&&e.hr){e.hr=[hutHaar(e.hr[0],t[0]),e.hr[1]];}if(OHNE_HAAR[t[0]]){e.hr=null;e.rg=e.rg.slice(0,1);}}
- if(weg.tunika===undefined&&L.some(t=>t[0]==='waldlaeufer_chest'))e.T.set([.78,.70,.56],3);if(L.some(t=>t[0]==='sah_kragen'))e.T.set([.96,.93,.86],3);if(L.some(t=>t[0]==='ritter_legs'))e.T.set([.42,.33,.27],6);
+ const farb=(c,i)=>{e.T=e.T.slice();e.T.set(c,i);};if(weg.tunika===undefined&&L.some(t=>t[0]==='waldlaeufer_chest'))farb([.78,.70,.56],3);if(L.some(t=>t[0]==='sah_kragen'))farb([.96,.93,.86],3);if(L.some(t=>t[0]==='ritter_legs'))farb([.42,.33,.27],6);
  const rg=[];for(const k of KOERPER)if(!weg[k]){const a=r[k],l=rg[rg.length-1];if(!a)continue;if(l&&l[0]+l[1]===a[0])l[1]+=a[1];else rg.push(a.slice());}
  if(!o.gest)e.rg=rg.concat(e.rg.slice(1));
  // Leder nimmt Farbe matter an als das Tuch des Umhangs
- for(const [mn,c,s2,n] of L){const f=c?api.C(c):W1,T=new Float32Array(30).fill(1);const g=(f[0]+f[1]+f[2])/3;T.set(n[3]==='d'||n[3]==='t'&&mn[0]==='t'?f.map(v=>.03+v*1.12):mn==='sah_sandalen'?[e.T[0]/1.08,e.T[1]/1.27,e.T[2]/1.42]:f.map(v=>s2==='cape'?.05+v*1.05:.05+(v*.55+g*.45)*.86),3);T.set(mn==='waldlaeufer_helm'?[.80,.72,.50]:[.70,.54,.43],6);T.set(f.map(v=>.06+v*.64),9);const h=M.data[n].h.r,q=[h[mn.split('_')[1]]];if(mn==='waldlaeufer_chest'&&!o.cape)q.push(h.koecher);Q.push({n,M:e.M,B:e.B,T,fl:e.fl,rg:q,hr:null,T2:null});}
+ for(const [mn,c,s2,n] of L){let T=farbe(mn,c,s2,n);if(mn==='sah_sandalen'){T=T.slice();T[3]=e.T[0]/1.08;T[4]=e.T[1]/1.27;T[5]=e.T[2]/1.42;}const h=M.data[n].h.r,q=[h[mn.split('_')[1]]];if(mn==='waldlaeufer_chest'&&!o.cape)q.push(h.koecher);Q.push({n,M:e.M,B:e.B,T,fl:e.fl,rg:q,hr:null,T2:null});}
  return ws;};
 // ---------- Hände ----------
 // modelle/haende.bin (werkzeuge/blender/haende.py): Fingerhaltungen und je Haltung die Lage des Griffs in der Hand:
@@ -75,13 +80,14 @@ function griffNetz(n,l,r){const z=n+'|g'+l+'|'+r;if(M.data[z])return z;const d=M
 function finger(Q,i0,l,r){const e=Q[i0],n=e.n.split('|')[0],h=M.data[e.n].h.r.hands,neu=[];for(let i=i0+1;i<Q.length;i++){const x=Q[i];if(HD.n[x.n.split('|')[0]]&&x.rg.some(r=>r[0]===M.data[x.n].h.r.chest[0])){x.n=griffNetz(x.n,l,r);x.rg=[M.data[x.n].h.r.hand];return;}}
  let da=0;for(const [a,c] of e.rg){if(a<=h[0]&&a+c>=h[0]+h[1]){da=1;if(h[0]>a)neu.push([a,h[0]-a]);if(a+c>h[0]+h[1])neu.push([h[0]+h[1],a+c-h[0]-h[1]]);}else neu.push([a,c]);}
  if(!da||!HD.n[n==='kleid'?'frau':n])return;e.rg=neu;const z=griffNetz(n,l,r);Q.push({n:z,M:e.M,B:e.B,T:e.T,fl:e.fl,rg:[M.data[z].h.r.hand],hr:null,T2:null});}
-const m3=(a,b)=>{const o=[];for(let r=0;r<3;r++)for(let c=0;c<3;c++)o.push(a[r*3]*b[c]+a[r*3+1]*b[3+c]+a[r*3+2]*b[6+c]);return o;},v3=(a,v)=>[0,3,6].map(r=>a[r]*v[0]+a[r+1]*v[1]+a[r+2]*v[2]),ab=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],plus=(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k],mal=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],kreuz=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],eins=v=>{const l=Math.hypot(v[0],v[1],v[2])||1;return[v[0]/l,v[1]/l,v[2]/l];};
+const m3=(a,b)=>[a[0]*b[0]+a[1]*b[3]+a[2]*b[6],a[0]*b[1]+a[1]*b[4]+a[2]*b[7],a[0]*b[2]+a[1]*b[5]+a[2]*b[8],a[3]*b[0]+a[4]*b[3]+a[5]*b[6],a[3]*b[1]+a[4]*b[4]+a[5]*b[7],a[3]*b[2]+a[4]*b[5]+a[5]*b[8],a[6]*b[0]+a[7]*b[3]+a[8]*b[6],a[6]*b[1]+a[7]*b[4]+a[8]*b[7],a[6]*b[2]+a[7]*b[5]+a[8]*b[8]],v3=(a,v)=>[a[0]*v[0]+a[1]*v[1]+a[2]*v[2],a[3]*v[0]+a[4]*v[1]+a[5]*v[2],a[6]*v[0]+a[7]*v[1]+a[8]*v[2]],ab=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],plus=(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k],mal=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],kreuz=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],eins=v=>{const l=Math.hypot(v[0],v[1],v[2])||1;return[v[0]/l,v[1]/l,v[2]/l];};
 // kleinste Drehung, die Richtung a auf b legt
 function dreh(a,b){a=eins(a);b=eins(b);const [x,y,z]=kreuz(a,b),c=mal(a,b),k=1/Math.max(.02,1+c);return[x*x*k+c,x*y*k-z,x*z*k+y,x*y*k+z,y*y*k+c,y*z*k-x,x*z*k-y,y*z*k+x,z*z*k+c];}
 const um=(n,w)=>{const [x,y,z]=n,c=Math.cos(w),s=Math.sin(w),k=1-c;return[x*x*k+c,x*y*k-z*s,x*z*k+y*s,x*y*k+z*s,y*y*k+c,y*z*k-x*s,x*z*k-y*s,y*z*k+x*s,z*z*k+c];},spalten=(a,b,c)=>[a[0],b[0],c[0],a[1],b[1],c[1],a[2],b[2],c[2]],quer=(v,s)=>eins(plus(v,s,-mal(v,s)));
 // Drehung der Hand: Schaft s läuft zur Zeigefingerseite heraus, die Finger zeigen so weit wie möglich nach f. Beim Buch zeigt s aus der Handfläche
-function handR(g,s,f,buch){const u=g[1],d=quer(g[2],u),x=kreuz(u,d);if(buch){const N=s.map(v=>v*Math.sign(mal(x,g[3]))),D=quer(f,s);return m3(spalten(kreuz(D,N),D,N),[...u,...d,...x]);}const D=quer(f,s);return m3(spalten(s,D,kreuz(s,D)),[...u,...d,...x]);}
-const lies=(B,i)=>({R:[0,1,2,4,5,6,8,9,10].map(k=>B[i*12+k]),t:[B[i*12+3],B[i*12+7],B[i*12+11]]}),an=(b,p)=>plus(v3(b.R,p),b.t),gr=(B,i)=>Math.hypot(B[i*12],B[i*12+4],B[i*12+8]),setz=(B,i,R,p,j)=>{const v=v3(R,j);for(let r=0;r<3;r++){for(let k=0;k<3;k++)B[i*12+r*4+k]=R[r*3+k];B[i*12+r*4+3]=p[r]-v[r];}};
+const reihe=(a,b,c)=>[a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2]];
+function handR(g,s,f,buch){const u=g[1],d=quer(g[2],u),x=kreuz(u,d);if(buch){const N=s.map(v=>v*Math.sign(mal(x,g[3]))),D=quer(f,s);return m3(spalten(kreuz(D,N),D,N),reihe(u,d,x));}const D=quer(f,s);return m3(spalten(s,D,kreuz(s,D)),reihe(u,d,x));}
+const lies=(B,i)=>{i*=12;return{R:[B[i],B[i+1],B[i+2],B[i+4],B[i+5],B[i+6],B[i+8],B[i+9],B[i+10]],t:[B[i+3],B[i+7],B[i+11]]};},an=(b,p)=>plus(v3(b.R,p),b.t),gr=(B,i)=>Math.hypot(B[i*12],B[i*12+4],B[i*12+8]),setz=(B,i,R,p,j)=>{const v=v3(R,j);for(let r=0;r<3;r++){for(let k=0;k<3;k++)B[i*12+r*4+k]=R[r*3+k];B[i*12+r*4+3]=p[r]-v[r];}};
 // Unterarm auf Ellbogen e und Handgelenk w legen, die Drehung um die Längsachse halb von der Hand übernehmen
 function unterarm(B,J,q,i,e,w,H){const la=lies(B,i),n=eins(ab(w,e)),j=ab(J.hand[q],J.larm[q]),A=m3(dreh(v3(la.R,j),n),la.R),C=m3(dreh(v3(H,j),n),H),p=quer([0,0,1],eins(j)),a=quer(v3(A,p),n),c=quer(v3(C,p),n);setz(B,i,m3(um(n,.5*Math.atan2(mal(kreuz(a,c),n),mal(a,c))),A),e,J.larm[q]);}
 // Arm so beugen, dass die Hand den Griff bei p umschließt. k = 0 bis 1 Anteil; außer Reichweite bleibt der Arm, wo er ist. ell = wohin der Ellbogen zeigt, fd = feste Fingerrichtung. Antwort: Hand greift wirklich
@@ -115,7 +121,7 @@ function fassen(o,Q,i0,ws){zug=0;const e=Q[i0],n=e.n.split('|')[0],k=o.wkind;if(
  const ch=lies(B,2),raum=v=>an(ch,v),ri=v=>eins(v3(ch.R,v)),la=lies(B,9+o2),hl=o.mon&&k!=='staff'||o.sitLegs||o.climb?null:haltung(k,o,o.swing>0?1-o.swing/.22:0);
  if(ws.lh&&!o.mon&&!o.sitLegs)zug=o.swing>0?weich(o.swing/.12):o.windup?1:0;
  let s=plus(f.map(v=>v*Math.cos(w)),Z,Math.sin(w)),R,Mt,p,zw='',E=an(la,J.larm[q]),W=an(la,J.hand[q]),hand=g[0],d;const hs=gr(B,11+o2);
- const lage=(p,s,d)=>{const c=MITTE[k]||[0,0];let Y=auf?s:s.map(v=>-v),x,z;if(ws.lh){z=d;x=kreuz(Y,z);}else if(k==='crossbow'){z=quer(ri([0,1,0]),s);x=kreuz(Y,z);}else{x=d;z=kreuz(x,Y);}return[...x,...Y,...z,...plus(plus(p,x,-c[0]),z,-c[1])];},auf2=(y,z)=>plus(plus([Mt[9],Mt[10],Mt[11]],[Mt[3],Mt[4],Mt[5]],y),[Mt[6],Mt[7],Mt[8]],z);
+ const lage=(p,s,d)=>{const c=MITTE[k]||[0,0];let Y=auf?s:s.map(v=>-v),x,z;if(ws.lh){z=d;x=kreuz(Y,z);}else if(k==='crossbow'){z=quer(ri([0,1,0]),s);x=kreuz(Y,z);}else{x=d;z=kreuz(x,Y);}const u=plus(plus(p,x,-c[0]),z,-c[1]);return[x[0],x[1],x[2],Y[0],Y[1],Y[2],z[0],z[1],z[2],u[0],u[1],u[2]];},auf2=(y,z)=>plus(plus([Mt[9],Mt[10],Mt[11]],[Mt[3],Mt[4],Mt[5]],y),[Mt[6],Mt[7],Mt[8]],z);
  if(k==='lute'){ // Laute quer vor dem Bauch: eine Hand zupft über dem Schallloch, die andere greift den Hals
   const y=ri([-.86,.46,.20]),z=quer(ri([.05,.22,1]),y),x=kreuz(y,z),p0=raum([.045,.36,.215]),z1=Math.sin(G.time*8.5)*.016+Math.sin(G.time*3.1)*.008;Mt=[...x,...y,...z,...p0];
   if(greifen(B,J,q,G0[q].sehne,plus(plus(p0,z,.022),x,z1),y,1,v3(ch.R,[.8,-1,-.35]),ri([-.62,-.55,-.10])))zw='sehne';const zh=greifen(B,J,a,G0[a].faust,plus(plus(p0,y,.31+.02*Math.sin(G.time*1.3)),z,-.018),y,1,v3(ch.R,[-.6,-1,.15]))?'faust':'';finger(Q,i0,q==='l'?zw:zh,q==='l'?zh:zw);
