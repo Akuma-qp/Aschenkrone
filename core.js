@@ -1114,10 +1114,13 @@ function npcSpot(n,at){const ht=Math.floor(n.hx/TILE),hy=Math.floor(n.hy/TILE);c
  if(at==='garden'){const r=scan((t,x,y)=>t===T.HERBS||(t===T.FLOWER),9);if(r)return r;}
  if(at==='npc'){const o=pick(NPCS.filter(q=>q!==n&&!q.abs&&Math.hypot(q.x-n.x,q.y-n.y)<TILE*16));if(o){n.healT=o;return[Math.floor(o.x/TILE)+1,Math.floor(o.y/TILE)];}}
  for(let k=0;k<12;k++){const x=ht+rint(-6,6),y=hy+rint(-6,6);if(ok(x,y))return[x,y];}return[ht,hy];}
-function npcPath(n,tx,ty){const sx=Math.floor(n.x/TILE),sy=Math.floor(n.y/TILE);if(sx===tx&&sy===ty)return[];const R0=22,Wd=R0*2+1,prev=new Int32Array(Wd*Wd).fill(-1);const id=(x,y)=>(y-sy+R0)*Wd+(x-sx+R0);
- const q=[[sx,sy]];prev[id(sx,sy)]=id(sx,sy);let found=false;for(let i=0;i<q.length&&i<1800;i++){const [x,y]=q[i];if(x===tx&&y===ty){found=true;break;}for(let q4=0;q4<4;q4++){const dx=DX4[q4],dy=DY4[q4];const nx=x+dx,ny=y+dy;if(Math.abs(nx-sx)>R0||Math.abs(ny-sy)>R0)continue;const k=id(nx,ny);if(prev[k]>=0)continue;if(!walkTile(nx,ny))continue;prev[k]=id(x,y);q.push([nx,ny]);}}
- if(!found)return null;const path=[];let k=id(tx,ty);while(k!==id(sx,sy)){const x=k%Wd-R0+sx,y=Math.floor(k/Wd)-R0+sy;path.unshift([x,y]);k=prev[k];}return path;}
-function npcTick(n,dt,dn){const J=JOBS[n.id];if(!J&&!n.wander){if(n.path&&n.path.length&&stepPath(n,dt))return;n.moving=false;if(!n.loc&&n.hx!=null&&Math.hypot(n.x-n.hx,n.y-n.hy)>TILE*2&&dn>=70){n._ht=(n._ht||0)-dt;if(n._ht<=0){n._ht=3;goTo(n,Math.floor(n.hx/TILE),Math.floor(n.hy/TILE));if(!n.path.length)n.moving=false;}}return;}
+// Kürzester Weg für Figuren, höchstens 70 Felder weit. Die Felder dafür werden wiederverwendet, damit abends beim Aufbruch nichts ruckelt
+const PF_R=82,PF_W=PF_R*2+1,pfVon=new Int32Array(PF_W*PF_W),pfNr=new Uint16Array(PF_W*PF_W),pfQ=new Int32Array(9200);let pfLauf=0;
+function npcPath(n,tx,ty){const sx=Math.floor(n.x/TILE),sy=Math.floor(n.y/TILE);if(sx===tx&&sy===ty)return[];const weit=Math.max(Math.abs(sx-tx),Math.abs(sy-ty));if(weit>70)return null;const R0=weit>16?weit+12:22,LIM=weit>16?9000:1800;
+ if(++pfLauf>65535){pfNr.fill(0);pfLauf=1;}const ziel=(ty-sy+PF_R)*PF_W+tx-sx+PF_R,start=PF_R*PF_W+PF_R;let e=1,found=false;pfQ[0]=start;pfNr[start]=pfLauf;pfVon[start]=start;
+ for(let i=0;i<e&&i<LIM&&!found;i++){const k=pfQ[i],dx=k%PF_W-PF_R,dy=(k/PF_W|0)-PF_R;if(k===ziel){found=true;break;}for(let q=0;q<4;q++){const nx=dx+DX4[q],ny=dy+DY4[q];if(nx>R0||nx<-R0||ny>R0||ny<-R0)continue;const m=(ny+PF_R)*PF_W+nx+PF_R;if(pfNr[m]===pfLauf||!walkTile(nx+sx,ny+sy))continue;pfNr[m]=pfLauf;pfVon[m]=k;if(e<pfQ.length)pfQ[e++]=m;}}
+ if(!found)return null;const path=[];for(let k=ziel;k!==start;k=pfVon[k])path.push([k%PF_W-PF_R+sx,(k/PF_W|0)-PF_R+sy]);return path.reverse();}
+function npcTick(n,dt,dn){const J=JOBS[n.id];if(!J&&!n.wander&&!n.wacht){if(n.path&&n.path.length&&stepPath(n,dt))return;n.moving=false;if(!n.loc&&n.hx!=null&&Math.hypot(n.x-n.hx,n.y-n.hy)>TILE*2&&dn>=70){n._ht=(n._ht||0)-dt;if(n._ht<=0){n._ht=3;goTo(n,Math.floor(n.hx/TILE),Math.floor(n.hy/TILE));if(!n.path.length)n.moving=false;}}return;}
  if(dn<70||(G.ui&&G.ui.dlgNpc===n)){n.moving=false;n.act=null;return;}
  if(!J){n.wt-=dt;if(n.wt<=0){n.wt=rnd(2,5);const s=npcSpot(n,'patrol');n.path=npcPath(n,s[0],s[1])||[];}}
  else if(!n.job||(n.job.done&&n.jobT<=0)){n.ji=((n.ji==null?Math.floor(Math.random()*J.length):n.ji)+1)%J.length;const j=J[n.ji];const s=npcSpot(n,j[0]);n.job={act:j[1],dur:j[2],done:false};n.path=npcPath(n,s[0],s[1])||[];n.act=null;n.jobT=0;}
@@ -1132,7 +1135,7 @@ function npcTick(n,dt,dn){const J=JOBS[n.id];if(!J&&!n.wander){if(n.path&&n.path
    else if(n.act==='play'){G.parts.push({x:n.x+rnd(-6,6),y:n.y-6,z:30,vx:rnd(-20,20),vy:-40,life:.9,c:'#ffe9a0'});}
    else if(n.act==='pray'){G.parts.push({x:n.x,y:n.y-6,z:34,vx:0,vy:-25,life:.8,c:'#fff3b0'});}}}}
 G.npcSwing=n=>n.swingAt&&G.time-n.swingAt<.3?Math.max(0,.22-(G.time-n.swingAt)):n.act==='hammer'||n.act==='hoe'?Math.max(0,.22-(n.actT||0)):0;
-G.npcTool=n=>n.ally?'spear':G.isGuard&&G.isGuard(n)?(n.id==='wache_burg'||n.id==='konrad'?'sword':'spear'):n.id==='fiete'&&n.act==='fish'?'rod':n.ract==='saw'?'axe':n.act==='hammer'?'mace':n.act==='hoe'?'hoe':n.act==='heal'?'staff':n.act==='play'?'lute':null;
+G.npcTool=n=>n.ally?'spear':G.isGuard&&G.isGuard(n)?(n.id==='wache_burg'||n.id==='konrad'?'sword':'spear'):n.id==='fiete'&&n.act==='fish'?'rod':n.ract==='saw'?'axe':n.act==='hammer'?'mace':n.act==='hoe'?'hoe':n.act==='heal'?'staff':n.act==='play'?'lute':n.ract==='read'&&n.sit?'tome_light':null;
 G.npcVisible=n=>!n.dead&&!(n.vis&&!n.vis())&&(n.id!=='elara'||(G.P.main>=7&&G.P.main<30));
 // In der Drachenhöhle steht Elara erst hinter der Halle (innen), nach dem Verlassen wartet sie draußen vor dem Maul
 function placeElara(innen){const e=NPCS.find(n=>n.id==='elara');e.loc=null;if(HORT&&G.P.main===7){const q=innen&&G.room&&G.room.elara;if(q){e.loc=G.room;e.x=(q[0]+.5)*TILE;e.y=(q[1]+.5)*TILE;}else{e.x=(LAIR.x+3.5)*TILE;e.y=(LAIR.y+4.5)*TILE;}return;}if(G.P.main>=8){e.x=(VCX+2.5)*TILE;e.y=(VCY-29.5)*TILE;}else{e.x=(LAIR.x+.5)*TILE;e.y=(LAIR.y+2.5)*TILE;}}
@@ -2562,18 +2565,25 @@ const TAVS=BUILD.filter(b=>b.room&&(b.id==='tavern'||b.id==='jarl'||/taverne|sch
 function houseOf(n){if(n._house!==undefined)return n._house;if(n.id==='konrad'||n.id==='otto'){n._house=BUILD.find(b=>b.id==='guard')||null;if(n._house)return n._house;}let best=null,bd=12;const hx=n.hx/TILE,hy=n.hy/TILE;for(const b of BUILD){if(!b.room||b.kind==='barn'||b.wild&&b.id!=='angler'||b.player||b.kind==='chapel'&&n.id!=='anselm'||b.kind==='keep'&&!(n.id==='aldric'))continue;const d=Math.hypot(b.door.tx-hx,b.y+b.h-hy);if(d<bd){bd=d;best=b;}}if(n.id==='aldric')best=BUILD.find(b=>b.id==='keep');if(n.id==='anselm')best=BUILD.find(b=>b.id==='chapel')||best;n._house=best;return best;}
 function tavOf(n){let best=null,bd=70;for(const b of TAVS){const d=Math.hypot(b.door.tx-n.hx/TILE,b.door.ty-n.hy/TILE);if(d<bd){bd=d;best=b;}}return best;}
 const ROLE={hilda:['anvil','hammer'],bernd:['hearth','knead'],mara:['shelf','brew'],anselm:['altar','pray'],durin:['anvil','hammer'],holger:['table','saw'],aldric:['throne','sit'],samira:['throne','sit'],liv:['table','eat'],aldwin:['table','eat'],jarl:['throne','sit']};
-const FT={bed:T.BED,table:T.TABLE,hearth:T.HEARTH,shelf:T.SHELF,altar:T.ALTAR,anvil:T.ANVIL,throne:T.THRONE,pew:T.PEW};
+const FT={bed:T.BED,table:T.TABLE,hearth:T.HEARTH,shelf:T.SHELF,altar:T.ALTAR,anvil:T.ANVIL,throne:T.THRONE,pew:T.PEW,desk:T.DESK,bench:T.BENCH,divan:T.DIVAN,loom:T.LOOM,wheel:T.WHEEL,oven:T.OVEN,cauldron:T.CAULDRON,counter:T.COUNTER};
 function phase(t){return t>=505||t<22?'sleep':t<75?'morning':t<370?'work':t<465?'social':'home';}
-function want(n,t,dayO){const ph=phase(t),h=houseOf(n);if(n.id==='elara')return null;const day=dayO!=null?dayO:Math.floor(((P&&P.dayT)||0)/DAYLEN),r=h2(n.id.length*31+n.id.charCodeAt(0),day,991),wd=day%7;
- {const J=G.jobNow&&G.jobNow(n,t,wd);if(J)return J;if(h&&G.weekWant){const ww=G.weekWant(n,t,ph,h,r,wd);if(ww)return ww;}}
- if(n.id==='otto'||n.id==='berta'&&false)return ph==='sleep'&&t>=600?{b:h,spot:'bed',act:'sleep'}:null;
- if(ph==='work')return null;if(!h)return ph==='sleep'?null:null;
- if(ph==='sleep')return{b:h,spot:n.child&&false?'any':'bed',act:'sleep'};
- if(ph==='social'){const tv=tavOf(n);if(tv&&r<.5&&!n.lord&&n.id!=='aldric')return{b:tv,spot:'table',act:'drink'};if(r<.72)return null;}
- const ro=ROLE[n.id];if(ro&&(ph!=='social'||r<.86))return{b:ro[0]==='altar'&&n.id==='anselm'?BUILD.find(b=>b.id==='chapel'):h,spot:ro[0],act:ro[1]};
- return{b:h,spot:r<.5?'table':r<.75?'hearth':'any',act:r<.5?'eat':'warm'};}
+G.SOLIDS=SOLIDS;G.ablauf={want:(...a)=>want(...a),houseOf:n=>houseOf(n),tavOf:n=>tavOf(n),npcs:()=>NPCS}; // für tagesablauf.js
+// Wo eine Figur um diese Zeit sein will. Arbeit und Andacht stehen hier, Abend und Nacht in tagesablauf.js (Fürsten halten sich an den alten festen Plan)
+function want(n,t,dayO){const ph=phase(t),h=houseOf(n);if(n.id==='elara')return null;const day=dayO!=null?dayO:Math.floor(((P&&P.dayT)||0)/DAYLEN),r=h2(n.id.length*31+n.id.charCodeAt(0),day,991),wd=((day%7)+7)%7;
+ {const J=G.jobNow&&G.jobNow(n,t,wd);if(J)return J;}
+ const daheim=()=>{const ro=ROLE[n.id];if(ro&&(ph!=='social'||r<.86))return{b:ro[0]==='altar'&&n.id==='anselm'?BUILD.find(b=>b.id==='chapel'):h,spot:ro[0],act:ro[1]};return{b:h,spot:r<.5?'table':r<.75?'hearth':'any',act:r<.5?'eat':'warm'};};
+ if(!h)return null;const fest=n.lord||n.id==='aldric';
+ if(!fest&&G.abendWant){const a=G.abendWant(n,t,day,h,daheim);if(a)return a;}
+ if(G.weekWant){const ww=G.weekWant(n,t,h,r,wd);if(ww)return ww;}
+ if(!fest||ph==='work')return null;if(ph==='sleep')return{b:h,spot:'bed',act:'sleep'};if(ph==='social'&&r<.72)return null;
+ return daheim();}
 function spotIn(r,kind,n){if(kind&&typeof kind==='object'){if(kind.bed){const s=G.nbBed(r,kind.x,kind.y+1);return{fx:kind.x,fy:kind.y,sx:s[0],sy:s[1]};}return{fx:kind.x,fy:kind.y+1,sx:kind.x,sy:kind.y};}const want=FT[kind];const c=[];for(let y=r.y0;y<r.y0+r.h;y++)for(let x=r.x0;x<r.x0+r.w;x++){const t=tileAt(x,y);if(want!=null&&t!==want)continue;if(want==null){if(!SOLIDS[t]&&t!==T.DOOR)c.push({fx:x,fy:y,sx:x,sy:y});continue;}for(const [dx,dy] of [[0,1],[0,-1],[1,0],[-1,0]]){const ax=x+dx,ay=y+dy;if(ax<r.x0||ay<r.y0||ax>=r.x0+r.w||ay>=r.y0+r.h)continue;const at=tileAt(ax,ay);if(!SOLIDS[at]&&at!==T.DOOR)c.push({fx:x,fy:y,sx:ax,sy:ay});}}
- if(!c.length)return null;const taken=new Set(NPCS.filter(q=>q!==n&&q.spot).map(q=>q.spot.sx+','+q.spot.sy+(kind==='bed'?'b'+q.spot.fx+','+q.spot.fy:'')));const free=c.filter(s=>!taken.has(s.sx+','+s.sy+(kind==='bed'?'b'+s.fx+','+s.fy:'')));const L=free.length?free:c;return L[Math.floor(h2(n.id.length,n.id.charCodeAt(1)||3,77)*L.length)%L.length];}
+ if(!c.length)return null;
+ // Ein Bett ist zwei Felder lang und hat Platz für eine Person. Ist an Bett, Tisch oder Feuer nichts frei, gibt es null, dann wird irgendein freier Platz im Raum gesucht
+ const bett=kind==='bed',key=q=>{if(!bett)return q.sx+','+q.sy;let o=q.fy;while(tileAt(q.fx,o-1)===T.BED)o--;return 'b'+q.fx+','+(o+((q.fy-o)>>1)*2);};
+ const taken=new Set();for(const q of NPCS)if(q!==n&&q.spot&&q.loc===r)taken.add(key(q.spot));const free=c.filter(q=>!taken.has(key(q)));if(!free.length&&kind!=='any')return null;let L=free.length?free:c;
+ if(kind==='table'){const st=L.filter(q=>q.sx===q.fx);if(st.length)L=st;} // Stühle stehen vor und hinter dem Tisch
+ return L[Math.floor(h2(n.id.length,n.id.charCodeAt(1)||3,77)*L.length)%L.length];}
 function goTo(n,x,y){n.path=npcPath(n,x,y)||[];n.moving=true;}
 // v58: NPCs stehen nicht ineinander – wer still steht, macht Platz; wer festhängt, hört auf zu laufen
 let sepT=0;function npcSep(dt){sepT-=dt;if(sepT>0)return;sepT=.35;const L=G.nah('NPCS').filter(n=>!n.dead&&!n.lie&&!n.sit&&!(n.posed&&n.loc)&&G.npcVisible(n)&&Math.hypot(n.x-P.x,n.y-P.y)<TILE*45);
@@ -2583,8 +2593,8 @@ function stepPath(n,dt){if(!n.path||!n.path.length)return false;const [px,py]=n.
 function clearPose(n){n.lie=0;n.sit=0;n.spot=null;n.ract=null;n.act=null;}
 function enterB(n,b){const r=b.room;n.loc=r;n.x=(r.door.tx+.5)*TILE;n.y=(r.door.ty-.5)*TILE;n.path=[];}
 function leaveB(n){const r=n.loc;n.loc=null;const b=r.b;n.x=(b.door.tx+.5)*TILE;n.y=(b.y+b.h+.6)*TILE;n.path=[];clearPose(n);n.posed=0;n.job=null;}
-G.routine=(n,dt,dn)=>{if(n.abs&&n.id==='elara')return false;const di=G.dayInfo(),w=want(n,di.t);const near=dn<TILE*40;
- if(!near){n._ft=(n._ft||0)-dt;if(n._ft>0)return !!(w||n.loc);n._ft=2.5;if(w&&w.b&&w.b.room){if(n.loc!==w.b.room){n.loc=w.b.room;}if(n.spot&&n.ract===w.act&&n.posed&&n.loc===w.b.room){n.path=[];return true;}const s=spotIn(n.loc,w.spot,n);clearPose(n);n.path=[];n.moving=false;if(s){n.spot=s;n.x=(s.sx+.5)*TILE;n.y=(s.sy+.5)*TILE;n.ract=w.act;applyPose(n,s);}return true;}if(n.loc){leaveB(n);n.path=[];if(n.hx!=null&&n.hx<WW*TILE){n.x=n.hx;n.y=n.hy;}}if(n.lord||n.id==='aldric'){n.x=n.hx;n.y=n.hy;}return false;}
+G.routine=(n,dt,dn)=>{if(n.abs&&n.id==='elara')return false;const di=G.dayInfo(),w=want(n,di.t);n.wacht=!!w&&w.act==='guard';const near=dn<TILE*40;
+ if(!near){n._ft=(n._ft||0)-dt;if(n._ft>0)return !!(w||n.loc);n._ft=2.5;if(w&&w.b&&w.b.room){if(n.loc!==w.b.room){n.loc=w.b.room;}if(n.spot&&n.ract===w.act&&n.posed&&n.loc===w.b.room){n.path=[];return true;}const s=spotIn(n.loc,w.spot,n)||spotIn(n.loc,'any',n);clearPose(n);n.path=[];n.moving=false;if(s){n.spot=s;n.x=(s.sx+.5)*TILE;n.y=(s.sy+.5)*TILE;n.ract=w.act;applyPose(n,s);}return true;}if(n.loc){leaveB(n);n.path=[];if(n.hx!=null&&n.hx<WW*TILE){n.x=n.hx;n.y=n.hy;}}if(n.lord||n.id==='aldric'){n.x=n.hx;n.y=n.hy;}return false;}
  if(dn<70&&!n.lie&&(!n.path||!n.path.length)){n.moving=false;return !!(w||n.loc);}
  if(G.ui&&G.ui.dlgNpc===n){n.moving=false;return true;}
  if(!w||!w.b||!w.b.room){if(n.loc){const r=n.loc;if(n.lie||n.sit)clearPose(n);const tx=r.door.tx,ty=r.door.ty-1;if(Math.floor(n.x/TILE)===tx&&Math.floor(n.y/TILE)===ty){leaveB(n);return true;}if(!n.path||!n.path.length)goTo(n,tx,ty);if(!stepPath(n,dt)){n.x=(tx+.5)*TILE;n.y=(ty+.5)*TILE;}return true;}
@@ -2594,8 +2604,9 @@ G.routine=(n,dt,dn)=>{if(n.abs&&n.id==='elara')return false;const di=G.dayInfo()
   const b=w.b,tx=b.door.tx,ty=b.y+b.h;if(Math.abs(Math.floor(n.x/TILE)-tx)<=0&&Math.abs(Math.floor(n.y/TILE)-ty)<=1){enterB(n,b);return true;}n.act=null;n.job=null;if(!n.path||!n.path.length||n._goal!==b.id){n._goal=b.id;goTo(n,tx,ty);if(!n.path.length){n.x=(tx+.5)*TILE;n.y=(ty+.5)*TILE;}}if(!stepPath(n,dt)&&n.path&&!n.path.length&&!(Math.floor(n.y/TILE)>=ty-1)){n.x=(tx+.5)*TILE;n.y=(ty+.5)*TILE;}return true;}
  if(n.spot&&n.ract===w.act){if(!n.posed&&stepPath(n,dt))return true;if(!n.posed){n.path=[];applyPose(n,n.spot);}n.moving=false;poseAct(n,dt);return true;}
  clearPose(n);n.posed=0;const s=spotIn(R0,w.spot,n)||spotIn(R0,'any',n);if(!s)return true;n.spot=s;n.ract=w.act;goTo(n,s.sx,s.sy);if(!n.path.length){n.x=(s.sx+.5)*TILE;n.y=(s.sy+.5)*TILE;}return true;};
-function applyPose(n,s){n.posed=1;const dx=s.fx-s.sx,dy=s.fy-s.sy,l=Math.hypot(dx,dy)||1;n.fx=dx/l||0;n.fy=dy/l||1;if(n.ract==='sleep'){n.lie=1;let top=s.fy;while(tileAt(s.fx,top-1)===T.BED)top--;const by=top+Math.floor((s.fy-top)/2)*2+1;n.x=(s.fx+.5)*TILE;n.y=(Math.min(by,s.fy+1)+.5)*TILE;if(tileAt(s.fx,Math.floor(n.y/TILE))!==T.BED)n.y=(s.fy+.5)*TILE;}else if(n.ract==='drink'||n.ract==='eat'||n.ract==='sit'){n.sit=1;if(n.ract==='sit'){n.x=(s.fx+.5)*TILE;n.y=(s.fy+.62)*TILE;n.fx=0;n.fy=1;}}n.act=n.ract==='hammer'?'hammer':n.ract==='saw'?'hammer':n.ract==='knead'?'hoe':n.ract==='brew'?'heal':n.ract==='pray'?'pray':null;n.moving=false;}
-function poseAct(n,dt){n.moving=false;n.actT=(n.actT||0)+dt;if(n.actT>1.3){n.actT=0;if(n.lie)G.parts.push({x:n.x+8,y:n.y-14,z:22,vx:8,vy:-18,life:1.2,c:'#cfd8ff',txt:'z'});else if(n.ract==='drink'&&Math.random()<.3)G.parts.push({x:n.x,y:n.y-10,z:26,vx:0,vy:-20,life:.8,c:'#ffd54a'});else if(n.ract==='brew')G.parts.push({x:n.x+n.fx*12,y:n.y+n.fy*12,z:18,vx:0,vy:-30,life:.8,c:'#7fff9a'});else if(n.ract==='hammer'||n.ract==='saw'){for(let i=0;i<4;i++)G.parts.push({x:n.x+n.fx*14,y:n.y+n.fy*14,z:14,vx:rnd(-60,60),vy:rnd(-60,20),life:.3,c:n.ract==='saw'?'#c8a070':'#ffb04a'});}}}
+const SITZT=new Set(['drink','eat','sit','read','write','sew','count','mend']);
+function applyPose(n,s){n.posed=1;const dx=s.fx-s.sx,dy=s.fy-s.sy,l=Math.hypot(dx,dy)||1;n.fx=dx/l||0;n.fy=dy/l||1;if(n.ract==='sleep'){n.lie=1;let top=s.fy;while(tileAt(s.fx,top-1)===T.BED)top--;const by=top+Math.floor((s.fy-top)/2)*2+1;n.x=(s.fx+.5)*TILE;n.y=(Math.min(by,s.fy+1)+.5)*TILE;if(tileAt(s.fx,Math.floor(n.y/TILE))!==T.BED)n.y=(s.fy+.5)*TILE;}else if(SITZT.has(n.ract)){n.sit=1;if(n.ract!=='sit'&&n.loc&&s.sx===s.fx&&tileAt(s.fx,s.fy)===T.TABLE)n.y=(s.sy+.5+n.fy*.34)*TILE; /* auf den Stuhl rücken */if(n.ract==='sit'){n.x=(s.fx+.5)*TILE;n.y=(s.fy+.62)*TILE;n.fx=0;n.fy=1;}}n.act=n.ract==='hammer'?'hammer':n.ract==='play'?'play':n.ract==='saw'?'hammer':n.ract==='knead'?'hoe':n.ract==='brew'?'heal':n.ract==='pray'?'pray':null;n.moving=false;}
+function poseAct(n,dt){n.moving=false;n.actT=(n.actT||0)+dt;if(n.actT>1.3){n.actT=0;if(n.lie)G.parts.push({x:n.x+8,y:n.y-14,z:22,vx:8,vy:-18,life:1.2,c:'#cfd8ff',txt:'z'});else if(n.ract==='drink'&&Math.random()<.3)G.parts.push({x:n.x,y:n.y-10,z:26,vx:0,vy:-20,life:.8,c:'#ffd54a'});else if(n.ract==='play'){G.parts.push({x:n.x+rnd(-6,6),y:n.y-6,z:30,vx:rnd(-20,20),vy:-40,life:.9,c:'#ffe9a0'});}else if(n.ract==='brew')G.parts.push({x:n.x+n.fx*12,y:n.y+n.fy*12,z:18,vx:0,vy:-30,life:.8,c:'#7fff9a'});else if(n.ract==='hammer'||n.ract==='saw'){for(let i=0;i<4;i++)G.parts.push({x:n.x+n.fx*14,y:n.y+n.fy*14,z:14,vx:rnd(-60,60),vy:rnd(-60,20),life:.3,c:n.ract==='saw'?'#c8a070':'#ffb04a'});}}}
 G.npcPose=n=>n.lie?'lie':n.sit?'sit':null;
 // ===================== Kriminalität: Diebstahl, Angriffe, Kopfgeld, Wachen =====================
 const GUARDS=new Set(['otto','konrad','dieter','ilse','gerd','wache_frost','wache_moor','wache_wald','wache_sand']);
@@ -3328,10 +3339,8 @@ SHOPS.wenda={n:'Wendas Trankladen',items:PSET[0].slice(),buys:'potion'};SHOPS.po
 // ---- Tagesabläufe: Arbeitszeiten, Sonntags-Andacht, Mittwochs-Stammtisch, feste Betten
 G.jobNow=(n,t,wd)=>{if(!n.job22||!G.shopOpen(n.id,t,wd))return null;return{b:n.job22.b,spot:{x:n.job22.x,y:n.job22.y},act:'work'};};
 const CHAPEL=BUILD.find(b=>b.id==='chapel');
-G.weekWant=(n,t,ph,h,r,wd0)=>{const wd=wd0!=null?wd0:wday();
- if(n.bed22&&ph==='sleep')return{b:h,spot:{x:n.bed22.x,y:n.bed22.y,bed:1},act:'sleep'};
+G.weekWant=(n,t,h,r,wd)=>{
  if(wd===6&&t>=90&&t<165&&!n.lord&&!n.job22&&r<.75){if(!n.town&&CHAPEL)return{b:CHAPEL,spot:'pew',act:'sit'};const tv=n.town&&BUILD.find(b=>b.id===n.town+'_tav');if(tv&&tv.room)return{b:tv,spot:'table',act:'sit'};}
- if(wd===2&&ph==='social'&&!n.lord&&!n.child&&!n.job22){const tv=!n.town?BUILD.find(b=>b.id==='tavern'):BUILD.find(b=>b.id===n.town+'_tav');if(tv&&tv.room)return{b:tv,spot:'table',act:'drink'};}
  return null;};
 G.nbBed=(r,x,y)=>{for(const [dx,dy] of [[1,0],[-1,0],[0,1],[1,1],[-1,1],[0,2],[1,2],[-1,2]]){const ax=x+dx,ay=y+dy;if(ax<r.x0||ay<r.y0||ax>=r.x0+r.w||ay>=r.y0+r.h)continue;const t=tileAt(ax,ay);if(!SOLIDS[t]&&t!==T.DOOR&&!VDS[ay*W+ax])return[ax,ay];}return[x,y];};
 
@@ -3455,7 +3464,7 @@ function npcDetail(n){const id=n.id,o=[...npcServ(n)];const hrs=(SHOPS[id]||G.of
  if(id==='baldur'){const B=P.home.build,u=HUPG[B?B.l:(P.home.lvl||0)+1];o.push(u?`🏗 Ausbau: ${u.n} ${B?'· fertig '+buildWhen(B.t):u.p.toLocaleString('de-DE')+' G'}`:'🏗 Dein Haus ist voll ausgebaut');}if(id==='edwin')o.push('🗺 '+G.offers('edwin').map(x=>`${x.n} ${x.price} G`).join(' · '));
  return o;}
 // v24: genauer Wochenplan einer Person – direkt aus derselben Tagesablauf-Logik berechnet, nach der sie im Spiel läuft
-const ACTN={hammer:'schmiedet',knead:'backt',brew:'braut Tränke',saw:'sägt',mend:'flickt',write:'schreibt',spin:'spinnt',stir:'kocht',sleep:'schläft',work:'arbeitet',drink:'sitzt bei einem Getränk',eat:'isst',warm:'wärmt sich am Feuer',sit:'sitzt',pray:'betet',read:'liest',cook:'kocht',sew:'näht',craft:'werkelt',count:'zählt Gold',guard:'hält Wache'};
+const ACTN={hammer:'schmiedet',knead:'backt',brew:'braut Tränke',saw:'sägt',mend:'flickt',write:'schreibt',spin:'spinnt',stir:'kocht',sleep:'schläft',work:'arbeitet',drink:'sitzt bei einem Getränk',eat:'isst',warm:'wärmt sich am Feuer',sit:'sitzt',pray:'betet',read:'liest',cook:'kocht',sew:'näht',craft:'werkelt',count:'zählt Gold',guard:'hält Wache',play:'macht Musik'};
 const placeName=b=>b?(b.room&&b.room.name)||b.name||(b.kind==='keep'?'Burg':b.kind==='chapel'?'Kapelle':'Haus'):'';
 const outsideName=n=>{const x=n.hx/TILE,y=n.hy/TILE;let best=null,bd=1e9;for(const b of BUILD){if(b.wild||!b.name)continue;const d=Math.hypot(b.x+b.w/2-x,b.y+b.h/2-y);if(d<bd){bd=d;best=b;}}const tw=npcTown(n);return (bd<14&&best?'bei „'+best.name+'“':'draußen')+(tw==='wild'?'':' ('+TNAME(tw)+')');};
 G.weekPlan=n=>{const dn=Math.floor((P.dayT||0)/DAYLEN),ws=dn-dn%7,out=[];const fixed=n.post&&n.post.b?placeName(n.post.b):null;
