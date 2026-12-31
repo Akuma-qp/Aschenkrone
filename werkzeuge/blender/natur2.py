@@ -8,7 +8,8 @@ OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'mode
 NAT = '/tmp/work/nat/'
 A = 2048
 DT = [('p', '<i2', 3), ('r', '<i2'), ('n', 'i1', 4), ('t', 'i1', 4), ('u', '<u2', 2), ('w', 'u1', 4)]
-CARD = dict(palme=(0, 1024, 256, 1024), akazie=(1024, 1024, 512, 512), salbei=(1024, 1536, 512, 512), duerr=(1536, 1536, 512, 512), eiche=(0, 0, 512, 512))
+CARD = dict(palme=(0, 1024, 256, 1024), akazie=(1024, 1024, 512, 512), salbei=(1024, 1536, 512, 512), duerr=(1536, 1536, 512, 512), eiche=(0, 0, 512, 512), fichte=(512, 0, 512, 512), zweig=(256, 1536, 512, 512))
+HALB = ('palmr', 'kaktus')                                       # Rinden mit 512 statt 1024 Bildpunkten Höhe, darunter liegt die Karte zweig
 BARK = dict(palmr=(256, 1024), kaktus=(512, 1024), totholz=(768, 1024), eicher=(1024, 0))
 AGAVE, KNOCHEN, HUT, STIEL = (1536, 1024, 128, 512), (1664, 1024, 128, 512), (1792, 1024, 256, 256), (1792, 1280, 256, 256)
 nz = lambda v: v / (np.linalg.norm(v, axis=-1, keepdims=True) + 1e-9)
@@ -61,6 +62,8 @@ def nmap(h, s):
 
 
 def setz(x, y, farbe, hoehe, s):
+    if (x, y) in [BARK[k] for k in HALB]:
+        farbe, hoehe = (farbe[::2] + farbe[1::2]) / 2, (hoehe[::2] + hoehe[1::2]) / 2
     H, W = hoehe.shape
     f[y:y + H, x:x + W, :3], f[y:y + H, x:x + W, 3], n[y:y + H, x:x + W] = np.clip(farbe, 0, 1), 1, nmap(gaussian_filter(hoehe, .8), s)
 
@@ -124,6 +127,44 @@ la = np.abs(np.sin(U3 * 44 * math.pi))
 c[:128] = mix((.42, .35, .27), (.90, .84, .72), la)[:128]              # oben im Bild: Lamellen
 setz(x, y, c, np.where(V3 < .5, la, pn(w, hh_, 24, 2, 54, 3) * .5), 2)
 
+
+
+# Kahler Zweig mit Schnee auf den Ästchen (v unten = Ansatz), in vierfacher Größe gemalt
+def zweigbild(seed, G=512, F=3):
+    from PIL import ImageDraw
+    r, Z = np.random.default_rng(seed), G * F
+    holz, schnee = Image.new('L', (Z, Z)), Image.new('L', (Z, Z))
+    dh, ds = ImageDraw.Draw(holz), ImageDraw.Draw(schnee)
+
+    def ast(x, y, a, L, w, tiefe):
+        m = max(4, int(L / 14))
+        for i in range(m):
+            a += r.normal(0, .10)
+            x1, y1, w1 = x + math.sin(a) * L / m, y - math.cos(a) * L / m, w * (1 - .55 * (i + 1) / m)
+            if not (6 < x1 < G - 6 and 6 < y1 < G - 2):
+                return
+            q = [x * F, y * F, x1 * F, y1 * F]
+            dh.line(q, 255, max(1, int(w1 * F)))
+            dh.ellipse([(x1 - w1 / 2) * F, (y1 - w1 / 2) * F, (x1 + w1 / 2) * F, (y1 + w1 / 2) * F], fill=255)
+            if r.random() < .58:                                  # Schnee liegt auf einer Seite und trägt etwas auf
+                o = (w1 * .5 + .6) * (1 if math.sin(a) > 0 else -1)
+                ox, oy = -math.cos(a) * o, -abs(math.sin(a)) * abs(o) - .8
+                ds.line([(x + ox) * F, (y + oy) * F, (x1 + ox) * F, (y1 + oy) * F], 255, int((w1 * .60 + 1.3) * F))
+            x, y = x1, y1
+            if tiefe < 3 and i > 0 and r.random() < (.72, .55, .34)[tiefe]:
+                ast(x, y, a + (1 if (i + tiefe) % 2 else -1) * r.uniform(.45, .95), L * r.uniform(.38, .62) * (1 - .45 * i / m), max(2.3, w1 * .62), tiefe + 1)
+    ast(G / 2, G - 3, 0, G * .92, 9, 0)
+    kl = lambda im: np.asarray(im.resize((G, G), Image.LANCZOS), np.float32) / 255
+    return kl(holz), kl(schnee)
+
+
+x, y, w, hh_ = CARD['zweig']
+ho, sn = zweigbild(77)
+c = mix((.30, .235, .19), (.46, .39, .33), pn(w, hh_, 20, 20, 61)) * (1 - sn[..., None]) + np.array([.84, .88, .94]) * sn[..., None]
+a = np.clip(np.maximum(ho, sn), 0, 1)
+i = distance_transform_edt(a < .5, return_distances=False, return_indices=True)
+f[y:y + hh_, x:x + w, :3], f[y:y + hh_, x:x + w, 3], n[y:y + hh_, x:x + w] = c[i[0], i[1]], a, (.5, .5, 1)
+
 # ---------------------------------------------------------------- Netze: (Punkt, Normale, Tangente, u, v, Bereich, AO)
 PARTS, WIND = {}, {}
 
@@ -136,7 +177,7 @@ class Mb:
         """Rohr entlang P; R je Punkt; rippen: Halbmesser an jeder zweiten Kante kleiner"""
         P = np.array(P, float)
         x0, y0 = BARK[bk][:2] if isinstance(bk, str) else bk[:2]
-        bw, bh = (256, 1024) if isinstance(bk, str) else bk[2:]
+        bw, bh = (256, 512 if bk in HALB else 1024) if isinstance(bk, str) else bk[2:]
         L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]
         ref, prev = np.array([.31, .0, .95]) if abs(nz(P[1] - P[0])[2]) < .8 else np.array([1., .1, 0]), None
         for i in range(len(P)):
@@ -438,6 +479,157 @@ def pilz(name, seed, lod):
             s.rohr([p - no * .012, p + no * .012, p + no * .020], [g * 1.15, g * .85, .002], 6, (STIEL[0], STIEL[1] + 130, 256, 124), 1.)
     s.fertig(name + '_%d' % lod, 0)
 
+# ---------------------------------------------------------------- Winterwald
+def lauf(r, p, d, L, m, knick, hoch):
+    """Gewundener Ast: Punkte, die Richtung wandert zufällig und strebt nach oben (hoch) oder hängt (negativ)"""
+    P, d = [np.array(p, float)], nz(np.array(d, float))
+    for _ in range(m):
+        d = nz(d + r.normal(0, knick, 3) + [0, 0, hoch])
+        P.append(P[-1] + d * L / m)
+    return np.array(P)
+
+
+def stamm(s, r, H, R, bk, lod, neig, knick, wurzel=1.6):
+    a, m = r.uniform(0, 6.28), 9 if lod == 0 else 5
+    P = lauf(r, [0, 0, 0], [math.cos(a) * neig, math.sin(a) * neig, 1], H, m, knick, .06)
+    Rr = [R * (1 - .86 * (i / m) ** 1.15) for i in range(m + 1)]
+    s.rohr(np.vstack([[0, 0, -.14], P[0] + [0, 0, .02], P[0] * .7 + P[1] * .3, P[1:]]), [R * wurzel * 1.25, R * wurzel, R * 1.08] + Rr[1:], 8 if lod == 0 else 5, bk, .30, lambda p: .62 + .38 * min(1, max(0, p[2]) / .5))
+    return P, Rr
+
+
+def an(P, Rr, t):
+    x = t * (len(P) - 1)
+    i = min(int(x), len(P) - 2)
+    return P[i] + (P[i + 1] - P[i]) * (x - i), Rr[i] + (Rr[i + 1] - Rr[i]) * (x - i)
+
+
+def kahl(name, seed, H, krone, breit, R, bk, neig, steil, nast, lod):
+    """Laubbaum ohne Blätter: Stamm, Äste, Nebenäste, an den Enden verschneite Zweige"""
+    r, s = np.random.default_rng(seed), Mb()
+    P, Rr = stamm(s, r, H, R, bk, 0 if lod == 0 else 1, neig, .055)
+    r = np.random.default_rng(seed + 100)
+    nf = lambda p, fn: nz(np.array([p[0] * .5, p[1] * .5, .85]) + fn * np.sign(fn[2] + 1e-6) * .5)
+    ao = lambda p, t: .72 + .28 * t
+
+    def zweig(p, d, z):
+        s.karte(p - nz(d) * z * .08, d, r.normal(0, 1, 3), z, z, 'zweig', nf, ao, 6, (0, 1), .10 if lod == 0 else 0)
+    for i in range(nast):
+        t = krone + (.97 - krone) * (i + r.uniform(0, .7)) / nast
+        a, (p, rr) = i * 2.4 + r.uniform(-.5, .5), an(P, Rr, t)
+        L = breit * (1 - .62 * ((t - krone) / (1 - krone)) ** 1.3) * r.uniform(.70, 1.2)
+        Q = lauf(r, p, [math.cos(a), math.sin(a), steil + .7 * t], L, 5 if lod == 0 else 3, .15, .07)
+        q0 = min(rr * .62, .012 + L * .034)
+        Rq = [q0 * (1 - .80 * j / (len(Q) - 1)) for j in range(len(Q))]
+        s.rohr(Q, Rq, 5 if lod == 0 else 3, bk, .45)
+        zweig(Q[-1], Q[-1] - Q[-2], L * r.uniform(.62, .8))
+        for k in range(4 if lod == 0 else 2):
+            u, (p2, r2) = .28 + .66 * (k + r.uniform(.1, .8)) / (4 if lod == 0 else 2), (0, 0)
+            p2, r2 = an(Q, Rq, min(u, .97))
+            d = nz(nz(Q[-1] - Q[0]) * .7 + r.normal(0, .55, 3) + [0, 0, .28])
+            l = L * r.uniform(.40, .62) * (1.25 - .5 * u)
+            if lod == 0:
+                S = lauf(r, p2, d, l * .6, 3, .16, .05)
+                s.rohr(S, [r2 * .66, r2 * .50, r2 * .36, r2 * .16], 3, bk, .45)
+                zweig(S[1], S[2] - S[1] + r.normal(0, .3, 3) * l * .2, l * .95), zweig(S[-1], S[-1] - S[-2], l * 1.05)
+            else:
+                zweig(p2, d, l * 1.6)
+    s.fertig('%s_%d' % (name, lod))
+
+
+def nadelast(s, r, p, d, L, lod, nf, ao, fall=.16):
+    sd = np.cross(d, [0, 0, 1.]) + [0, 0, r.uniform(-.22, .22)]
+    s.karte(p, d, sd, L * 1.02 * (1.12 if lod == 0 else 1.45), L, 'fichte', nf, ao, 0, (0, 1), fall)
+    if lod == 0:
+        s.karte(p + nz(d) * L * .16, d, np.cross(d, nz(sd)) + nz(sd) * .35, L * .55, L * .74, 'fichte', nf, ao, 0, (0, 1), fall * 1.2)
+
+
+def kiefer(name, seed, H, lod):
+    """Waldkiefer: langer astarmer Stamm, abgestorbene Aststummel, lockere Krone nur oben"""
+    r, s = np.random.default_rng(seed), Mb()
+    P, Rr = stamm(s, r, H, .108, 'eicher', lod, .07, .035, 1.45)
+    r = np.random.default_rng(seed + 100)
+    nf = lambda p, fn: nz(np.array([p[0] * 1.1, p[1] * 1.1, .8]) + fn * np.sign(fn[2] + 1e-6) * .4)
+    for i in range(9 if lod == 0 else 3):
+        t, a = r.uniform(.22, .60), r.uniform(0, 6.28)
+        p, rr = an(P, Rr, t)
+        d = np.array([math.cos(a), math.sin(a), r.uniform(-.25, .2)])
+        l = r.uniform(.22, .62)
+        s.rohr(lauf(r, p, d, l, 2, .15, -.03), [.020, .013, .005], 3, 'eicher', .5)
+        if i % 3 == 0:
+            s.karte(p + nz(d) * l * .4, d, r.normal(0, 1, 3), l * 1.1, l * 1.1, 'zweig', nf, lambda q, t: .8, 6)
+    m = 17 if lod == 0 else 11
+    for i in range(m):
+        t = .58 + .41 * (i + r.uniform(0, .6)) / m
+        a, (p, rr) = i * 2.4 + r.uniform(-.4, .4), an(P, Rr, min(t, .995))
+        g = (t - .58) / .42
+        L = (.62 + .55 * math.sin(math.pi * min(1, g * .8 + .22))) * r.uniform(.6, 1.15) * (1 - .45 * g)
+        Q = lauf(r, p, [math.cos(a), math.sin(a), .10 + .7 * g], L * .8, 3, .16, .08)
+        s.rohr(Q, [.030 * (1 - .5 * g), .022, .015, .007], 4 if lod == 0 else 3, 'eicher', .5)
+        ao = lambda q, tt: float(np.clip(.50 + .5 * np.hypot(q[0], q[1]) / 1.0, .45, 1))
+        for k in range(3 if lod == 0 else 1):
+            q, d = Q[min(3, k + 1)], nz(Q[-1] - Q[0] + r.normal(0, .32, 3) * L + [0, 0, .12 * L])
+            nadelast(s, r, q, d, L * r.uniform(.55, .8) * (1 if lod == 0 else 1.45), lod, nf, ao, .06)
+    nadelast(s, r, P[-1] - [0, 0, .25], np.array([.05, .0, 1.]), .55, lod, nf, lambda q, t: 1., 0)
+    s.fertig('%s_%d' % (name, lod))
+
+
+def fichte(name, seed, H, wd, unten, luecke, lod, R=.066):
+    """Fichte mit hängenden Ästen, Lücken im Kleid und dürren Zweigen unter der Krone"""
+    r, s = np.random.default_rng(seed), Mb()
+    P, Rr = stamm(s, r, H, R * H / 2.6, 'eicher', lod, .03, .018, 1.4)
+    r = np.random.default_rng(seed + 100)
+    nf = lambda p, fn: nz(np.array([p[0] * 1.5 / wd, p[1] * 1.5 / wd, .75]) + fn * np.sign(fn[2] + 1e-6) * .4)
+    lv = max(6, int((5.4 if lod == 0 else 3.4) * H * (1 - unten)))
+    lue = [(r.uniform(0, 6.28), r.uniform(unten, .8)) for _ in range(luecke)]
+    for i in range(lv):
+        g = i / (lv - 1)
+        t = unten + (.98 - unten) * g
+        L0 = wd * ((1 - g) ** .78 * (.72 + .28 * min(1, g * 5)) * (1 + .22 * math.sin(i * 2.1 + seed))) + .08
+        m = max(4, round((8 if lod == 0 else 5) * (1 - g * .5)))
+        for k in range(m):
+            a = (k + .5 * (i % 2) + r.uniform(-.32, .32)) / m * math.tau
+            if any(abs((a - la + math.pi) % math.tau - math.pi) < .75 and abs(t - lt) < .10 for la, lt in lue):
+                continue
+            l = L0 * r.uniform(.68, 1.22)
+            d = nz(np.array([math.cos(a), math.sin(a), -.42 + .85 * g + r.uniform(-.10, .10)]))
+            p, _ = an(P, Rr, min(t, .995))
+            nadelast(s, r, p, d, l, lod, nf, lambda q, tt: float(np.clip(.38 + .62 * np.hypot(q[0], q[1]) / L0, .36, 1)) * (.8 + .2 * g), .20)
+    for i in range(int((10 if lod == 0 else 4) * min(1, unten * 4)) if unten > .15 else 0):
+        a, (p, rr) = i * 2.4 + r.uniform(-.4, .4), an(P, Rr, r.uniform(unten * .45, unten * 1.05))
+        d, l = np.array([math.cos(a), math.sin(a), r.uniform(-.35, .05)]), r.uniform(.30, .60)
+        s.karte(p, d, r.normal(0, 1, 3), l, l, 'zweig', nf, lambda q, t: .8, 6)
+    nadelast(s, r, P[-1] - [0, 0, .22], np.array([0, .0, 1.]), .34, lod, nf, lambda q, t: 1., 0)
+    s.fertig('%s_%d' % (name, lod))
+
+
+def reisig(lod):
+    """Kahler Strauch aus verschneiten Zweigen"""
+    r, s = np.random.default_rng(31), Mb()
+    for i in range((11, 6)[lod]):
+        a = i * 2.4
+        z = r.uniform(.50, .85)
+        s.karte(np.array([math.cos(a) * .06, math.sin(a) * .06, -.04]), [math.cos(a) * r.uniform(.2, .9), math.sin(a) * r.uniform(.2, .9), 1.], np.array([-math.sin(a), math.cos(a), r.uniform(-.3, .3)]), z * .9, z, 'zweig', lambda p, fn: nz(np.array([p[0], p[1], .8])), lambda p, t: .6 + .4 * t, 6, (0, 1), .12)
+    s.fertig('reisig_%d' % lod)
+
+
+def liegend(lod):
+    """Umgestürzter Stamm mit Bruchstelle und Aststümpfen, liegt entlang x"""
+    r, s = np.random.default_rng(43), Mb()
+    P = np.array([[-1.05 + 2.1 * i / 6, .05 * math.sin(i * 1.4), .11 + .03 * math.sin(i * .9)] for i in range(7)])
+    s.rohr(np.vstack([P[0] + [.05, 0, 0], P]), [.01, .165, .15, .145, .13, .115, .10, .03], 8 if lod == 0 else 5, 'eicher', .45, lambda p: .5 + .5 * min(1, max(0, p[2]) / .2))
+    for i in range(6 if lod == 0 else 2):
+        q, a = P[1 + i % 5], r.uniform(.3, 2.8)
+        d = np.array([.4, math.cos(a), abs(math.sin(a))])
+        l = r.uniform(.18, .55)
+        s.rohr(lauf(r, q, d, l, 2, .12, 0), [.04, .026, .010], 4 if lod == 0 else 3, 'eicher', .5)
+        s.karte(q + nz(d) * l * .5, d, r.normal(0, 1, 3), .5, .5, 'zweig', lambda p, fn: nz(np.array([0, p[1], 1.])), lambda p, t: .85, 6)
+    s.fertig('liegend_%d' % lod, 0)
+
+
+for l in (0, 1):
+    # Namen beginnen mit laub oder nadel, damit Durchsicht, Fällen und Fernbild wie bei den anderen Bäumen greifen
+    kahl('laub2', 7, 3.15, .40, 1.05, .085, 'totholz', .05, .75, 11, l), kahl('laub3', 19, 2.7, .30, 1.35, .125, 'eicher', .12, .30, 12, l)
+    kiefer('nadel2', 23, 3.4, l), fichte('nadel3', 37, 3.45, .90, .07, 4, l), fichte('nadel4', 41, 1.55, .52, .05, 1, l, .05), reisig(l), liegend(l)
 
 for l in (0, 1):
     palme('palme0', 3, l), palme('palme1', 12, l), akazie('akazie', 4, l)

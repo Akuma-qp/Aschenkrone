@@ -106,8 +106,11 @@ function haltung(k,o,t){const sd=o.sdir===-1?-1:1,sl=o.swing>0;
  if(k==='greatsword'||k==='scythe'){const a=(1.45-weich(t)*2.9)*sd;return[[.04+.10*Math.sin(a),k==='scythe'?.34:.43,.31],[Math.sin(a),k==='scythe'?-.30:.10,Math.cos(a)],k==='scythe'?-.22:.105];}
  return null;}
 let zug=0;
+// Beim Reiten hält die freie Hand die Zügel über dem Sattelknauf. M.zuegelHand = Faust in der Welt, r3d.js zieht von dort die Zügel zum Maul
+function zuegel(o,e,J,G0,a){const B=e.B,ch=lies(B,2),sg=a==='l'?1:-1,p=an(ch,[sg*.035,.34,.235]);if(!greifen(B,J,a,G0[a].faust,p,eins(v3(ch.R,[sg*-.25,1,.30])),1,v3(ch.R,[sg*.8,-1,-.3])))return false;
+ const w=e.M;M.zuegelHand=[0,1,2].map(i=>w[i]*p[0]+w[4+i]*p[1]+w[8+i]*p[2]+w[12+i]);return true;}
 // Waffe in der Hand der Figur: Hand, Handgelenk und Lage der Waffe aufeinander abstimmen. ws = Vorschlag aus r3m.js
-function fassen(o,Q,i0,ws){zug=0;const e=Q[i0],n=e.n.split('|')[0],k=o.wkind;if(!HD||!ws||!k||!M.data[n]||k==='none'||!M.data[n].h.r.hands||e.rg.length<1)return ws;const J=M.data[n].h.j,B=e.B,G0=HD.g[/^(mensch|kleid_m)$/.test(n)?'mensch':'frau'],q=ws.lh?'r':'l',a=ws.lh?'l':'r',buch=k.indexOf('tome')===0,art=buch?'buch':k==='crossbow'?'abzug':'faust',g=G0[q][art],o2=q==='l'?0:1,m=ws.m,X=[m[0],m[1],m[2]],Z=[m[8],m[9],m[10]],f=[-m[4],-m[5],-m[6]];
+function fassen(o,Q,i0,ws){zug=0;const e=Q[i0],n=e.n.split('|')[0],k=o.wkind;if(o.ride)M.zuegelHand=null;if(!HD||!ws||!M.data[n]||!M.data[n].h.r.hands||e.rg.length<1)return ws;if(!k||k==='none'){if(o.ride&&zuegel(o,e,M.data[n].h.j,HD.g[/^(mensch|kleid_m)$/.test(n)?'mensch':'frau'],'r'))finger(Q,i0,'','faust');return ws;}const J=M.data[n].h.j,B=e.B,G0=HD.g[/^(mensch|kleid_m)$/.test(n)?'mensch':'frau'],q=ws.lh?'r':'l',a=ws.lh?'l':'r',buch=k.indexOf('tome')===0,art=buch?'buch':k==='crossbow'?'abzug':'faust',g=G0[q][art],o2=q==='l'?0:1,m=ws.m,X=[m[0],m[1],m[2]],Z=[m[8],m[9],m[10]],f=[-m[4],-m[5],-m[6]];
  let w=-ws.wrx,auf=false;if(ws.lh){zug=Math.max(0,Math.min(1,(ws.wrx+1.2)/2.7));w=1.22+.35*zug;auf=true;}else if(w<0){w+=Math.PI;auf=true;}w=Math.max(.62,Math.min(2,w));
  const ch=lies(B,2),raum=v=>an(ch,v),ri=v=>eins(v3(ch.R,v)),la=lies(B,9+o2),hl=o.mon&&k!=='staff'||o.sitLegs||o.climb?null:haltung(k,o,o.swing>0?1-o.swing/.22:0);
  if(ws.lh&&!o.mon&&!o.sitLegs)zug=o.swing>0?weich(o.swing/.12):o.windup?1:0;
@@ -123,6 +126,7 @@ function fassen(o,Q,i0,ws){zug=0;const e=Q[i0],n=e.n.split('|')[0],k=o.wkind;if(
  else if(hl&&(p=raum(hl[0]),s=ri(hl[1]),greifen(B,J,q,g,p,s,1,hl[3]&&v3(ch.R,hl[3]),hl[4]&&ri(hl[4])))){const h=lies(B,11+o2);d=quer(v3(h.R,g[2]),s);if(k==='hoe')d=kreuz(s.map(v=>-v),quer(ri(o.swing>0?[0,1,0]:[0,0,-1]),s));p=an(h,hand);Mt=lage(p,s,d);if(hl[2]!==null&&greifen(B,J,a,G0[a].faust,auf2(hl[2],0),s,1))zw='faust';}
  else{if(buch){const N=quer([0,1,0],f);R=handR(g,N,f,1).map(v=>v*hs);p=plus(W,v3(R,ab(hand,J.hand[q])));Mt=buchLage(p,N,f);}else{R=handR(g,s,f).map(v=>v*hs);p=plus(W,v3(R,ab(hand,J.hand[q])));Mt=lage(p,s,quer(f,s));}
   unterarm(B,J,q,9+o2,E,W,R);setz(B,11+o2,R,W,J.hand[q]);if(ZWEI[k]&&!o.sitLegs&&!o.climb&&greifen(B,J,a,G0[a].faust,auf2(ZWEI[k],0),s,1))zw='faust';}
+ if(o.ride&&!zw&&zuegel(o,e,J,G0,a))zw='faust';
  finger(Q,i0,q==='l'?art:zw,q==='l'?zw:art);
  // r3d.js rückt die Waffe noch um .01 entlang des Schafts
  const r=[Mt[3],Mt[4],Mt[5]];return{lh:ws.lh,wrx:0,m:[Mt[0],Mt[1],Mt[2],0,...r,0,Mt[6],Mt[7],Mt[8],0,Mt[9]-r[0]*.01,Mt[10]-r[1]*.01,Mt[11]-r[2]*.01,1]};}
