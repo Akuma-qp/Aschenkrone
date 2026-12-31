@@ -13,7 +13,7 @@ const ART={
  fiete:{a:'s',lang:23,bett:23.5},sven:{a:'gw',werk:'gold'},ylva:{a:'gl',musik:1},durin:{a:'ag',werk:'schmied',bett:23.7},brann:{a:'lg',werk:'schreib'},wendla:{a:'al',werk:'trank'},finn:{a:'ag',werk:'holz'},hakim:{a:'gs',werk:'gold'},
  olaf:{a:'gw',auf:5.5},freya:{a:'al',werk:'web'},knut:{a:'gs'},sigrun:{a:'ag',werk:'gold'},hanne:{a:'ga',werk:'gold'},gesa:{a:'gw',auf:5.5},jan:{a:'gs'},wiebke:{a:'gw'},ansgar:{a:'ga',werk:'gold'},bodo:{a:'ws',bett:21.5},rika:{a:'sg',bett:21,auf:4.8},
  kraut:{a:'la',werk:'trank'},leyla:{a:'ag',werk:'gold'},amir:{a:'gs'},nadia:{a:'al',werk:'web'},tarik:{a:'aw',werk:'flick'},mauz:{a:'as',werk:'trank'},wuffel:{a:'gs'},nala:{a:'aw',werk:'web'},ulf:{a:'gw'},randver:{a:'ag',werk:'holz'},skeggi:{a:'wl',bett:21.5},
- rike:{a:'as',werk:'gold',bett:2,auf:8},jost:{a:'wa',werk:'flick'},oswin:{a:'sw',lang:23.5,bett:0},moorhexe:{a:'sa',werk:'trank',lang:23,bett:1},seherin:{a:'sl',lang:23.5,bett:1},odo:{a:'ga',werk:'gold',bett:0.5}};
+ rike:{a:'as',werk:'gold',bett:1,auf:6.6},jost:{a:'wa',werk:'flick'},oswin:{a:'sw',lang:23.5,bett:0},moorhexe:{a:'sa',werk:'trank',lang:23,bett:1},seherin:{a:'sl',lang:23.5,bett:1},odo:{a:'ga',werk:'gold',bett:0.5}};
 const BAUER=/_farm$/,FRUEH={a:'wl',bett:20.6,auf:5};
 const art=n=>n._art||(n._art=n.child?{a:'swl',bett:20,auf:6.8}:ART[n.id]||(/^smith_/.test(n.id)?{a:'ga',werk:'schmied'}:/^pot_/.test(n.id)?{a:'al',werk:'trank'}:n.job22&&!n.bed22?{a:'gw'}:BAUER.test((A.houseOf(n)||{}).id||'')&&!n.lord?FRUEH:{a:['gw','wl','sg','lw'][Math.floor(zahl(n,1)*4)]}));
 const saat=n=>n._saat||(n._saat=[...n.id].reduce((s,c)=>(s*33+c.charCodeAt(0))%99991,7));
@@ -53,9 +53,9 @@ const WACHE={act:'guard'};
 G.abendWant=(n,t,tag,b,frueh)=>{
  if(WG[n.id]){if(tag>0&&nachtDienst(n,tag-1)&&t<215)return t<12?null:{b,spot:'bed',act:'sleep'};if(nachtDienst(n,tag))return t>=480?WACHE:null;}
  if(ALLEIN.test(n.id))return t>=600||t<55?{b,spot:'bed',act:'sleep'}:t>=480?WACHE:null;
- const o=art(n),auf=o.auf!=null&&U(o.auf)<400?U(o.auf):n.job22&&n.job22.b===A.tavOf(n)?85:o.auf!=null?0:14+zahl(n,4)*16;
+ const o=art(n),laden=!!(G.SHOPS&&G.SHOPS[n.id]),auf=o.auf!=null&&U(o.auf)<400?U(o.auf):n.job22&&n.job22.b===A.tavOf(n)?62:o.auf!=null?0:laden?4+zahl(n,4)*8:14+zahl(n,4)*16;
  if(t<auf)return{b,spot:n.bed22?{x:n.bed22.x,y:n.bed22.y,bed:1}:'bed',act:'sleep'};
- if(t<62+zahl(n,6)*26)return frueh();
+ if(t<(laden&&((tag%7)+7)%7!==6?20+zahl(n,6)*8:62+zahl(n,6)*26))return frueh(); // Händler sind um 07:00 Uhr am Stand, sonntags erst später
  const P=plan(n,tag);let w=null;for(const s of P){if(t<s[0])break;w=s[1];}return w;};
 G.abendPlan={plan,gaeste,art,nachtDienst,sitze};
 })();
