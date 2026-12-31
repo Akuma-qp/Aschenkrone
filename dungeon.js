@@ -86,9 +86,10 @@ const harmlos=(x,y,fr)=>{let n=0,geraden=0;const f=RING.map(([i,j])=>fr(x+i,y+j)
 function placeTraps(r,D,Z,bad,kp){const {w,h}=D,b=r.b,dx=Math.floor(w/2);let sd=0;const rn=()=>h2(b.x*5+(sd++)*17,b.y*11+sd*3,4409);
  const fr=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&!SOLIDS[map[at(r,x,y)]];const no=[[dx,h-1,3],[dx,2,2]];
  for(const q of D.rooms){if(q.rest)no.push([q.rest[0],q.rest[1],3]);if(q.mini)no.push([q.mini.at[0],q.mini.at[1],2]);}
- const free=()=>{const seen=new Set([dx+','+(h-1)]),q=[[dx,h-1]];while(q.length){const [x,y]=q.pop();for(const [i,j] of [[1,0],[-1,0],[0,1],[0,-1]]){const X=x+i,Y=y+j,k=X+','+Y;if(seen.has(k)||bad.has(k)||!fr(X,Y))continue;seen.add(k);q.push([X,Y]);}}
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(fr(x,y)&&!bad.has(x+','+y)&&!seen.has(x+','+y))return false;
-  return D.chests.every(([x,y])=>[[1,0],[-1,0],[0,1],[0,-1]].some(([i,j])=>seen.has((x+i)+','+(y+j))));};
+ const free=()=>{const seen=new Uint8Array(w*h),q=[(h-1)*w+dx],o0=at(r,0,0);seen[q[0]]=1;for(const k of bad){const c=k.indexOf(','),X=+k.slice(0,c),Y=+k.slice(c+1);if(X>=0&&Y>=0&&X<w&&Y<h&&!seen[Y*w+X])seen[Y*w+X]=2;}
+  const zu=(X,Y)=>{const j=Y*w+X;if(X<0||Y<0||X>=w||Y>=h||seen[j]||SOLIDS[map[o0+Y*W+X]])return;seen[j]=1;q.push(j);};while(q.length){const i=q.pop(),x=i%w,y=(i-x)/w;zu(x+1,y);zu(x-1,y);zu(x,y+1);zu(x,y-1);}
+  for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i++)if(!seen[i]&&!SOLIDS[map[o0+y*W+x]])return false;
+  return D.chests.every(([x,y])=>[[1,0],[-1,0],[0,1],[0,-1]].some(([i,j])=>{const X=x+i,Y=y+j;return X>=0&&Y>=0&&X<w&&Y<h&&seen[Y*w+X]===1;}));};
  const put=(k,x,y,z)=>{const F=foot(k,x,y);if(F.some(([X,Y])=>!fr(X,Y)||no.some(n=>Math.max(Math.abs(X-n[0]),Math.abs(Y-n[1]))<n[2]))||r.traps.some(t=>Math.max(Math.abs(t.x-r.x0-x),Math.abs(t.y-r.y0-y))<3))return false;
   const lk=F.length===1&&harmlos(x,y,(X,Y)=>fr(X,Y)&&!bad.has(X+','+Y))&&!D.chests.some(c=>Math.abs(c[0]-x)+Math.abs(c[1]-y)===1);for(const p of F)bad.add(p+'');if(!lk&&!free()){for(const p of F)bad.delete(p+'');return false;}
   const tr={k,x:r.x0+x,y:r.y0+y,ph:h2(x,y,77)*6,z:{x0:r.x0+z[0],y0:r.y0+z[1],x1:r.x0+z[2],y1:r.y0+z[3]}};
@@ -135,8 +136,9 @@ function build(r,D){const tu=r.tune=Object.assign({},TUNE,D.tune);
  const bad=new Set();placeTraps(r,D,Z,bad,kp);
  // Einrichtung: fest je Dungeon, aber nie so, dass ein Feld unerreichbar wird
  const solid=(x,y)=>!!SOLIDS[map[at(r,x,y)]];
- const whole=()=>{const seen=new Uint8Array(w*h),q=[(h-1)*w+dx];seen[q[0]]=1;while(q.length){const i=q.pop(),x=i%w,y=(i-x)/w;for(const [ox,oy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+ox,ny=y+oy,j=ny*w+nx;if(nx<0||ny<0||nx>=w||ny>=h||seen[j]||bad.has(nx+','+ny)||solid(nx,ny))continue;seen[j]=1;q.push(j);}}
-  for(let i=0;i<w*h;i++)if(!seen[i]&&!bad.has(i%w+','+Math.floor(i/w))&&!solid(i%w,Math.floor(i/w)))return false;
+ const badF=new Uint8Array(w*h);for(const k of bad){const [x,y]=k.split(',').map(Number);if(x>=0&&y>=0&&x<w&&y<h)badF[y*w+x]=1;}
+ const whole=()=>{const seen=new Uint8Array(w*h),q=[(h-1)*w+dx],o0=at(r,0,0);seen[q[0]]=1;const zu=(nx,ny)=>{const j=ny*w+nx;if(nx<0||ny<0||nx>=w||ny>=h||seen[j]||badF[j]||SOLIDS[map[o0+ny*W+nx]])return;seen[j]=1;q.push(j);};while(q.length){const i=q.pop(),x=i%w,y=(i-x)/w;zu(x+1,y);zu(x-1,y);zu(x,y+1);zu(x,y-1);}
+  for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i++)if(!seen[i]&&!badF[i]&&!SOLIDS[map[o0+y*W+x]])return false;
   return D.chests.every(([x,y])=>[[1,0],[-1,0],[0,1],[0,-1]].some(([ox,oy])=>{const nx=x+ox,ny=y+oy;return nx>=0&&ny>=0&&nx<w&&ny<h&&seen[ny*w+nx];}));};
  let sd=0;const rn=()=>h2(b.x*7+(sd++)*13,b.y*3+sd*5,2973);
  for(const q of D.rooms){const z=Z[q.id];for(let i=0;i<q.pn*1.7;i++){let x=z.x0+Math.floor(rn()*(z.x1-z.x0+1)),y=z.y0+Math.floor(rn()*(z.y1-z.y0+1));const t=T[q.props[Math.floor(rn()*q.props.length)]];
