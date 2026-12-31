@@ -41,7 +41,8 @@ const HUT={waldlaeufer_helm:(x,y)=>y>.850-.145*x,hut_spitz:(x,y)=>y>.850,hut_tur
  robe_chest:(x,y)=>y<.61,mantel_chest:(x,y)=>y<.64,schuppen_helm:(x,y,z)=>y>.838||y<.66||(x/.112)**2+((z-.046)/.128)**2>1,sah_nemes:(x,y,z)=>y>.838||y<.66||(x/.108)**2+((z-.046)/.122)**2>1,pelz_chest:(x,y)=>y<.66};
 function hutHaar(n,k){const z=n+'|'+k;if(M.data[z])return z;const d=M.data[n],weg=HUT[k],S=d.h.s/32767,P=new Int16Array(d.vb.buffer,d.vb.byteOffset,d.h.v*14),I=new Uint16Array(d.ib.buffer.slice(d.ib.byteOffset,d.ib.byteOffset+d.ib.byteLength));
  const drin=v=>{const i=v*14;return weg(P[i]*S,P[i+1]*S,P[i+2]*S);},ib=[],vs=[],r={};
- for(const s in d.h.r){const [i0,m,v0]=d.h.r[s],neu=new Map(),st=ib.length,sv=vs.length;for(let i=i0;i<i0+m;i+=3){const t=[I[i]+v0,I[i+1]+v0,I[i+2]+v0];if(t.some(drin))continue;for(const v of t){let q=neu.get(v);if(q===undefined){q=neu.size;neu.set(v,q);vs.push(v);}ib.push(q);}}r[s]=[st,ib.length-st,sv];}
+ let neu,sv;// 'name#1' und 'name#2' (sparsame Fassungen, haare3d.js) folgen direkt auf 'name' und teilen sich dessen Punkte
+ for(const s in d.h.r){const [i0,m,v0]=d.h.r[s],st=ib.length;if(!s.includes('#')){neu=new Map();sv=vs.length;}for(let i=i0;i<i0+m;i+=3){const t=[I[i]+v0,I[i+1]+v0,I[i+2]+v0];if(t.some(drin))continue;for(const v of t){let q=neu.get(v);if(q===undefined){q=neu.size;neu.set(v,q);vs.push(v);}ib.push(q);}}r[s]=[st,ib.length-st,sv];}
  const vb=new Uint8Array(vs.length*28);vs.forEach((v,i)=>vb.set(d.vb.subarray(v*28,v*28+28),i*28));M.data[z]={h:{v:vs.length,i:ib.length,s:d.h.s,r},vb,ib:new Uint8Array(Uint16Array.from(ib).buffer),von:d.von};return z;}
 let wo=null,wk=null;
 // Unter Kleid und langer Robe sieht man die Hose nicht, sie würde beim Laufen nur durchstechen.
