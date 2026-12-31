@@ -1048,6 +1048,58 @@ def drachenei():
     return t
 
 
+def feder(t, w, a, b, br, dick, ziel=(.5, 1.)):
+    """Schmales Federblatt von a nach b, Breite br in Richtung w"""
+    a, b, w = (np.asarray(q, float) for q in (a, b, w))
+    for s in (1, -1):
+        def f(u, v, s=s):
+            q = (.42 + .58 * math.sin(min(1, v * 1.5) * PI / 2)) * (1 - max(0, v - .72) / .28 * .72)
+            p = a + (b - a) * v + w * ((u - .5) * -s * br * q)
+            return (p[0], p[1] + s * dick * (1 - abs(u - .5) * 1.8) * (1 - v * .7), p[2])
+        t.fl(f, 2, 5 if B.FEIN else 3, 'leinwand', (0, .2), (0, .5), None, 1)
+
+
+@teil('rabe', boden=False)
+def rabe():
+    """Rumpf eines Raben im Flug, Schnabel nach +z, Flügel sind eigene Teile. 1 Gefieder, 2 Schnabel"""
+    t = Teil(); nu, nv = (12, 16) if B.FEIN else (8, 9)
+    X = [0, .07, .16, .26, .36, .46, .58, .72, .86, 1]; Rr = [0, .030, .042, .046, .050, .066, .076, .064, .036, .012]; Y = [.028, .030, .030, .024, .012, 0, -.004, 0, .006, .008]
+    def f(u, v):
+        a = -u * TAU; r = np.interp(v, X, Rr) * (1 + .05 * math.sin(a * 6 + v * 31) * (v > .3)); return (math.sin(a) * r, np.interp(v, X, Y) + math.cos(a) * r * .92, .205 - v * .40)
+    t.fl(f, nu, nv, 'leinwand', (0, .5), (0, .8), None, 1)
+    def s(u, v):                                                               # kräftiger, leicht gebogener Schnabel
+        a = u * TAU; r = .019 * (1 - v) ** .7; return (math.sin(a) * r * .75, .026 - .016 * v * v + math.cos(a) * r, .185 + v * .088)
+    t.fl(s, 7, 5 if B.FEIN else 3, 'misc', (0, .1), (0, .1), METALL, 2)
+    for i in range(7 if B.FEIN else 5):                                        # keilförmiger Schwanz
+        q = (i / (6 if B.FEIN else 4) - .5) * 2; feder(t, (1, 0, 0), (q * .014, .010 - abs(q) * .004, -.165), (q * .085, .006 - abs(q) * .010, -.36 + abs(q) * .055), .050, .004)
+    return t
+
+
+@teil('rabenfluegel', boden=False)
+def rabenfluegel():
+    """Linker Flügel (+x), Schulter im Ursprung. 1 Gefieder"""
+    t = Teil(); n = 5 if B.FEIN else 3
+    def arm(u, v):
+        a = -u * TAU; x = v * .30; r = .020 * (1 - v * .55); return (x, math.cos(a) * r * .8, .022 * math.sin(v * PI) + .035 + math.sin(a) * r * 1.5 - v * .01)
+    t.fl(arm, 7, 7 if B.FEIN else 4, 'leinwand', (0, .2), (0, .6), None, 1)
+    for i in range(9 if B.FEIN else 6):                                        # Armschwingen
+        q = i / (8 if B.FEIN else 5); x = .01 + q * .20; feder(t, (1, 0, 0), (x, .004, .045 + .012 * math.sin(q * PI)), (x + .015 + q * .02, -.004, -.115 - .02 * q), .052 if B.FEIN else .07, .003)
+    for i in range(7 if B.FEIN else 5):                                        # Handschwingen, gefingert
+        q = i / (6 if B.FEIN else 4); a = .20 + q * 1.15; L = .205 + .045 * math.sin(q * PI); x = .215 + q * .075
+        feder(t, (math.cos(a), 0, math.sin(a)), (x, .003, .045), (x + math.sin(a) * L, .012 * q, .045 - math.cos(a) * L), .040, .003)
+    return t
+
+
+@teil('rabenfeder', boden=False)
+def rabenfeder():
+    """Einzelne Feder, liegt am Boden. 1 Gefieder, 2 Kiel"""
+    t = Teil(); feder(t, (1, 0, 0), (0, .006, .07), (.02, .012, -.13), .046, .003)
+    def k(u, v):
+        a = u * TAU; return (math.sin(a) * .0025, .008 + math.cos(a) * .0025, .13 - v * .10)
+    t.fl(k, 4, 2, 'misc', (0, .1), (0, .1), METALL, 2)
+    return t
+
+
 @teil('feuerkorb')
 def feuerkorb():
     """Eisenkorb auf drei Beinen, Flamme bei y = .62. 1 Eisen, 2 Kohle"""
