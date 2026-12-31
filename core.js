@@ -436,14 +436,16 @@ function stadtboden(){const at=(x,y)=>map[y*W+x],frei=new Set([T.GRASS,T.GRASS2,
  for(const k of ['beet1','beet2']){const [a,c,w,h]=EFELD[k];for(let y=0;y<h;y++)for(let x=0;x<w;x++)map[(VCY+c+y)*W+VCX+a+x]=T.HERBS;}
  for(let y=-24;y<=30;y++)for(let x=-34;x<=30;x++)if(PLATZ(x,y)||x>=9&&x<=23&&y>=17&&y<=25)leg(VCX+x,VCY+y);
  for(const [f,b,von,bis,hoch] of EWEG)for(let a=von;a<=bis;a++){const c=f(a+.5);for(let q=Math.floor(c-b-1);q<=c+b+1;q++)if(Math.abs(q+.5-c)<=b)leg(VCX+(hoch?q:a),VCY+(hoch?a:q));}
+ // Mauergasse: innen an der Stadtmauer entlang und um die Burg, damit keine Gasse blind endet
+ for(let y=VCY-CR;y<=VCY+CR;y++)for(let x=VCX-CR;x<=VCX+CR;x++){const c=cV(x,y),dx=Math.max(CASTLE.x0-x,x-CASTLE.x1),dy=Math.max(CASTLE.y0-y,y-CASTLE.y1),b=Math.max(dx,dy),w=RV-3.2-c;if((w>=0&&w<=3.1||b>=1&&b<=3&&c<RV-3)&&b>=1&&frei.has(at(x,y)))map[y*W+x]=T.COBBLE;}
  const baum=[];for(let y=VCY-CR;y<=VCY+CR;y++)for(let x=VCX-CR;x<=VCX+CR;x++){if(h2(x,y,8101)>.09||cV(x,y)>RV-6||burg(x,y))continue;let ok=1;for(let j=-1;j<=2&&ok;j++)for(let i=-1;i<=1;i++){const t=at(x+i,y+j);if(!frei.has(t)||t===T.PATH)ok=0;}if(ok&&!baum.some(([a,c])=>Math.hypot(a-x,c-y)<3))baum.push([x,y]);}
  for(const [x,y] of baum)map[y*W+x]=T.TREE;}
 // Von jeder Haustür führt ein ausgetretener Pfad zur nächsten Straße. Pfade laufen zusammen, wo es passt, und umgehen Beete, Felder und Bäume.
-function trampelpfade(){const R=13,S=2*R+1,frei=new Set([T.GRASS,T.GRASS2,T.DGRASS,T.FLOWER,T.DIRT,T.SAND,T.SNOW,T.ASH,T.SWAMP]),ziel=new Set([T.COBBLE,T.BRIDGE]),neu=new Set();
- for(const b of BUILD){if(b.wild||b.kind==='keep')continue;const x0=b.door.tx,y0=b.y+b.h,at=(x,y)=>x<1||y<1||x>=W-1||y>=H-1?-1:map[y*W+x];if(!frei.has(at(x0,y0)))continue;
+function trampelpfade(){const frei=new Set([T.GRASS,T.GRASS2,T.DGRASS,T.FLOWER,T.DIRT,T.SAND,T.SNOW,T.ASH,T.SWAMP]),ziel=new Set([T.COBBLE,T.BRIDGE]),neu=new Set();
+ for(const b of BUILD){if(b.kind==='keep'||!b.door)continue;const x0=b.door.tx,y0=b.y+b.h;/* Landstraßen enden nicht auf freiem Feld, sondern vor dem Eingang ihres Ziels */if(b.wild&&!ROADS.some(r=>[r[0],r[r.length-1]].some(q=>Math.hypot(q[0]-x0,q[1]-y0)<22)))continue;const R=b.wild?23:13,S=2*R+1,at=(x,y)=>x<1||y<1||x>=W-1||y>=H-1?-1:map[y*W+x];if(!frei.has(at(x0,y0)))continue;
   const D=new Float32Array(S*S).fill(1e9),V=new Int32Array(S*S).fill(-1),zu=new Uint8Array(S*S),off=[];let end=-1;const st=R*S+R;D[st]=0;off.push(st);
   while(off.length){let k=0;for(let i=1;i<off.length;i++)if(D[off[i]]<D[off[k]])k=i;const c=off.splice(k,1)[0];if(zu[c])continue;zu[c]=1;const cx=c%S,cy=(c/S)|0,x=x0+cx-R,y=y0+cy-R,t=at(x,y);if(ziel.has(t)||t===T.PATH&&!neu.has(y*W+x)){end=c;break;}
-   for(const [dx,dy] of [[0,1],[1,0],[-1,0],[0,-1]]){const nx=cx+dx,ny=cy+dy;if(nx<0||ny<0||nx>=S||ny>=S)continue;const X=x+dx,Y=y+dy,u=at(X,Y),n=ny*S+nx;if(!(frei.has(u)||ziel.has(u)||u===T.PATH))continue;const w=u===T.PATH?.35:1+h2(X,Y,1717)*.7+(at(X-1,Y)===T.HOUSE||at(X+1,Y)===T.HOUSE||at(X,Y+1)===T.HOUSE?.8:0);if(D[c]+w<D[n]){D[n]=D[c]+w;V[n]=c;off.push(n);}}}
+   for(const [dx,dy] of [[0,1],[1,0],[-1,0],[0,-1]]){const nx=cx+dx,ny=cy+dy;if(nx<0||ny<0||nx>=S||ny>=S)continue;const X=x+dx,Y=y+dy,u=at(X,Y),n=ny*S+nx;if(!(frei.has(u)||ziel.has(u)||u===T.PATH||b.wild&&(u===T.TREE||u===T.DEAD||u===T.ROCK)))continue;const w=u===T.PATH?.35:!frei.has(u)&&!ziel.has(u)?6:1+h2(X,Y,1717)*.7+(at(X-1,Y)===T.HOUSE||at(X+1,Y)===T.HOUSE||at(X,Y+1)===T.HOUSE?.8:0);if(D[c]+w<D[n]){D[n]=D[c]+w;V[n]=c;off.push(n);}}}
   for(let c=end<0?-1:V[end];c>=0;c=V[c]){const i=(y0+((c/S)|0)-R)*W+x0+c%S-R;if(map[i]!==T.PATH){map[i]=T.PATH;neu.add(i);}}}}
 gen();
 
