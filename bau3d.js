@@ -16,7 +16,9 @@ M.load=()=>{lad=lad||laden().catch(e=>console.warn('Modell fehlt: '+DN,e&&e.mess
 M.bauOben=(o,z)=>{const m=o.oben||(o.oben=new Map());let l=m.get(z);if(!l){m.set(z,l=[]);l.nah=o.nah;}return l;};
 M.bauNew=nah=>{if(!an())return null;const o=[];o.nah=nah&&api.q()>1;return o;};
 const W1=[1,1,1],HZ=[.80,.66,.52];
-M.bau=(o,k,x,y,z,e)=>{const g=D.h.r[k+'_1'],r=!o.nah&&g||D.h.r[k];if(!r){console.warn('Bauteil fehlt:',k);return;}o.push([r,x,y,z,e||{},g||r,!o.eins&&M.schneeig&&M.schneeig(x,z)?10:0]);};
+// Oberkanten aller gebauten Schornsteine, für den Rauch
+const SCHORN=M.schorn=new Map();
+M.bau=(o,k,x,y,z,e)=>{const g=D.h.r[k+'_1'],r=!o.nah&&g||D.h.r[k];if(!r){console.warn('Bauteil fehlt:',k);return;}if(k==='schornstein')SCHORN.set(Math.round(x*4)+','+Math.round(z*4),{x,y:z,h:y+1.15*((e&&e.s&&e.s[1])||1)});o.push([r,x,y,z,e||{},g||r,!o.eins&&M.schneeig&&M.schneeig(x,z)?10:0]);};
 // Farbe je Stoff an die Grundhelligkeit der Texturen angleichen (0 matt,1 Holz,2 Glas,3 Metall,4 Licht,5 Dach,6 glasiert,7 Stein)
 const HELL=[1.10,1.85,1.4,1.2,1,1.62,1.25,1.12];
 // Feine Stücke bekommen zusätzlich ein sparsames Netz (l.grob) für Ferne und Schatten

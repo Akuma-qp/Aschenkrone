@@ -1121,6 +1121,30 @@ function drawFish(vis){const T0=G.time,ku=MD&&MD.bauTeil;const ccx=Math.floor(ca
 // Oberfläche von Wasser oder Lava über einem Feld. Farbe je Eckpunkt gemittelt, die Tiefe steckt in der Normalen (x)
 function wECK(x,y){let r=0,g=0,b=0;for(const [dx,dy] of [[-1,-1],[0,-1],[-1,0],[0,0]]){const c=watCol(Math.max(0,Math.min(WW-1,x+dx)),Math.max(0,Math.min(H-1,y+dy)));r+=c[0];g+=c[1];b+=c[2];}return[r/4,g/4,b/4];}
 function fluessig(m,tx,ty,lava){const E=(x,y)=>[[x,hv(x,y)-.15,y],[hv(x,y)-.15-ht(x,y),1,0],lava?[2,.7,.18]:wECK(x,y)],a=E(tx,ty),b=E(tx+1,ty),c=E(tx+1,ty+1),d=E(tx,ty+1),o=m.mat;if(lava)m.mat=4;for(const q of [a,b,c,a,c,d])m.v(q[0],q[1],q[2]);m.mat=o;}
+// ---------- Leben in der Stadt (Orte in stadtleben.js) ----------
+let KRB=null;const kramIn=(cx,cy)=>{if(!KRB){KRB=new Map();for(const e of [...G.KRAM,...G.LEINEN]){const k=Math.floor(e.x/CH)+','+Math.floor(e.y/CH);(KRB.get(k)||KRB.set(k,[]).get(k)).push(e);}}return KRB.get(cx+','+cy)||[];};
+function kramGeo(mb,e){if(!mb.bau){if(e.k==='laterne'){mb.box(e.x,groundH(e.x,e.y)+1.1,e.y,.1,2.2,.1,[.25,.18,.12]);mb.box(e.x,groundH(e.x,e.y)+2.2,e.y,.24,.3,.24,[.9,.7,.35]);}else for(const [x,y] of e.felder)mb.box(x+.5,groundH(x+.5,y+.5)+.3,y+.5,.7,.6,.6,[.42,.28,.16]);return;}
+ const x=e.x,z=e.y,q=Math.floor(x),v=Math.floor(z),r=i=>h2(q,v,880+i),f=[W3_,BHOLZ],B_=(k,a,c,o,y)=>MD.bau(mb.bau,k,a,groundH(a,c)-.02+(y||0),c,Object.assign({f},o)),HF=(n,a,c,s)=>HM&&HM.on&&HM.on()&&HD.put(mb,n,a,groundH(a,c),c,s);
+ if(e.k==='laterne')B_('laternenpfahl',x-Math.cos(e.r)*.1,z+Math.sin(e.r)*.1,{r:e.r,s:[1.15,1.32,1.15]});
+ else if(e.k==='karren'){const c=Math.cos(e.r);B_('karren',x-c*.40,z,{r:e.r,s:1.2,f:[[1,.92,.82],BHOLZ]});const L=(k,a,b,o,y)=>MD.bau(mb.bau,k,x-c*.40+c*a,groundH(x,z)+y,z+b,Object.assign({f},o));
+  if(e.last===0){L('fass',-.55,-.30,{s:.9},.80);L('fass',-.05,.28,{s:.9},.80);L('fass',.42,-.22,{s:.9},.80);}else if(e.last===1){L('heuballen',-.45,.26,{s:1.25,r:.1},.80);L('heuballen',.25,-.24,{s:1.25,r:-.1},.80);L('heuballen',-.10,0,{s:1.2,r:.3},1.30);}else{L('kiste',-.50,-.22,{s:1.05,r:.1},.80);L('kiste',.10,.20,{s:1.15,r:-.2},.80);L('krug',.52,-.25,{},.80);}}
+ else if(e.k==='faesser'){B_('fass',x-.22,z-.10,{r:r(1)*6});B_(r(2)<.4?'fasswasser':'fass',x+.27,z+.02,{r:r(3)*6,s:.92});if(r(4)<.5)B_('krug',x+.02,z+.36,{s:.8});}
+ else if(e.k==='kisten'){B_('kiste',x-.18,z-.05,{r:r(1)*.5,s:1.15});if(r(2)<.6)B_('kiste',x-.16,z-.04,{r:r(3),s:.85},.56);B_(r(4)<.5?'krug':'kiste',x+.32,z+.10,{r:r(5)*2,s:.8});}
+ else if(e.k==='holz')B_('holzstoss',x,z-.05,{s:1.12,f:[W3_,[.58,.43,.29]]});
+ else if(e.k==='saecke'){if(!HF('h_saecke',x,z-.02,.95))B_('kiste',x,z,{});}
+ else if(e.k==='bank'){mb.auto=1;const y=groundH(x,z),h=[.36,.25,.16];mb.box(x,y+.44,z-.02,1.7,.07,.40,h);mb.box(x-.65,y+.21,z-.02,.09,.42,.34,mulc(h,.7));mb.box(x+.65,y+.21,z-.02,.09,.42,.34,mulc(h,.7));mb.auto=0;mb.mat=0;if(r(1)<.4)B_('krug',x+.95,z,{s:.75});}}
+// Wäscheleine: durchhängendes Seil und Tücher, die unten im Wind wehen (Stoff 5 bewegt sich im Shader, Nachkomma = wie stark)
+function leineGeo(mb,e){const x=e.x,g=Math.max(groundH(x,e.y+.5),groundH(x,e.y+e.L-.5)),Y=t=>g+e.h-1.1*(t/e.L)*(1-t/e.L),n=8;for(let i=0;i<n;i++){const a=e.L*i/n,b=e.L*(i+1)/n;mb.mat=0;mb.limb(x,Y(a),e.y+a,x,Y(b),e.y+b,.012,.012,4,[.55,.48,.38]);}
+ for(const t of e.st){const N=4,M=3,c=t.c,P=(i,j)=>{const u=i/N,v=j/M;return[x+.05*Math.sin(u*7+t.z*3)*v+.02,Y(t.z+u*t.w)-t.h*v+.015,e.y+t.z+u*t.w];},V=(i,j)=>{const k=.90+.14*Math.sin(i*1.9+t.z*5);mb.mat=5+.55*j/M;mb.v(P(i,j),[.85,.5,.1],c.map(v=>v*k*.9));};for(let i=0;i<N;i++)for(let j=0;j<M;j++){V(i,j);V(i+1,j);V(i+1,j+1);V(i,j);V(i+1,j+1);V(i,j+1);}}mb.mat=0;}
+// Je Bild: Zugpferde, Hunde, Rauch aus den nächsten Schornsteinen, nachts ein Schein um die Laternen
+let KRN=[],KRT=-9,KRC=0,KRX=0,KRY=0;const pferdE=e=>e._h||(e._h={x:e.pferd.x*TILE,y:e.pferd.y*TILE,fx:e.pferd.fx,fy:0,c:e.pferd.c,mane:'#1e1814',anim:e.x,moving:false,graze:0,pat:0,armor:null,saddle:null});
+function stadtLeben(vis,rauch,q){const P=G.P,px=P.x/TILE,pz=P.y/TILE;if(G.time-KRT>.6||KRC!==(MD?MD.schorn.size:0)||G.time<KRT||Math.abs(px-KRX)+Math.abs(pz-KRY)>5){KRT=G.time;KRC=MD?MD.schorn.size:0;KRX=px;KRY=pz;const nah=(l,R,n)=>l.map(e=>[Math.hypot(e.x-px,e.y-pz),e]).filter(e=>e[0]<R).sort((a,b)=>a[0]-b[0]).slice(0,n).map(e=>e[1]);
+  KRN=[nah(G.KRAM.filter(e=>e.pferd&&!e.weg),50,9),nah(G.KRAM.filter(e=>e.k==='laterne'&&!e.weg),30,14),MD&&MD.schorn?nah([...MD.schorn.values()].filter(s=>h2(Math.floor(s.x*3),Math.floor(s.y*3),Math.floor((P.dayT||0)/120))<.8),46,10):[]];}
+ for(const e of KRN[0]){const h=pferdE(e);if(vis(e.pferd.x,e.pferd.y,3))einmal(h,()=>drawHorse(h));}
+ for(const d of G.HUNDE){const x=d.x/TILE,z=d.y/TILE;if(!vis(x,z,2))continue;einmal(d,()=>{const l=Math.hypot(d.fx,d.fy)||1;B=mTRS(x,groundH(x,z),z,Math.atan2(d.fx/l,d.fy/l),0,0,1,1,1);d.mvg=d.moving?1:0;tier3('wolf',d,.52,C(d.c));});}
+ if(SP||q==='low')return;const w=G.time*.13;
+ for(const s of KRN[2]){if(!vis(s.x,s.y,5))continue;const o=h2(Math.floor(s.x*3),Math.floor(s.y*3),7);for(let i=0;i<7;i++){const u=(G.time*.09+o+i/7)%1;rauch(s.x+u*u*2.2+Math.sin(w*5+i*2+o*9)*.16*u,s.h+.32+u*3.9,s.y+u*.6,.30+u*1.15,[.98,.97,.97],.95*Math.min(1,u*7)*Math.pow(1-u,1.3),i*5+Math.floor(o*9));}}
+ const n=G.dayInfo().light;if(n<.75){const a=(.75-n)/.53;for(const e of KRN[1]){if(!vis(e.x,e.y,4))continue;const x=e.x+Math.cos(e.r)*.42,z=e.y-Math.sin(e.r)*.42,y=groundH(e.x,e.y),f=1+.04*Math.sin(G.time*7+e.x*3);rauch(x,y+2.12,z,.62*f,[1.5,.85,.32],.30*a,3);rauch(x,y+1.5,z,1.7*f,[1.25,.62,.20],.10*a,8);}}}
 // Baut einen Block in kleinen Schritten: nach jeder Zeile und jedem Gebäude ist eine Pause möglich (siehe gelaende)
 function* blockBau(cx,cy,lod){const x0=cx*CH,y0=cy*CH;
  TQ=lod?0:G.settings.quality==='high'?2:G.settings.quality==='mid'?1:0;const mb=new MB(1),wm=new MB(),grs=[];mb.nat=MD?MD.natNew():null;mb.bau=MD&&MD.bauNew?MD.bauNew(!lod):null;if(mb.bau&&MD.felsAnfang&&x0<WW)MD.felsAnfang(mb.bau,x0,y0);wm.mat=2;mb.wm=wm;if(!lod){FISHK='~'+cx+','+cy;FISHM.set(FISHK,[]);}else FISHK=null;const gq=lod?0:G.settings.quality==='high'?4:G.settings.quality==='mid'?2:0;const x1=Math.min(x0+CH,WW),y1=Math.min(y0+CH,H);const VWd=x1-x0+1,vp=[],vn=[],vc=[],vo=[];
@@ -1141,6 +1165,7 @@ function* blockBau(cx,cy,lod){const x0=cx*CH,y0=cy*CH;
   if(!liquid(t)||t===T.BRIDGE)objGeo(mb,tx,ty,t);const dv=!lod&&G.decoAt?G.decoAt(tx,ty):0;if(dv)decoGeo(mb,tx,ty,dv);}
  for(const b of G.BUILD)if(Math.floor(b.x/CH)===cx&&Math.floor(b.y/CH)===cy){yield;buildingGeo(mb,b);}
  {const L=G.VIDX&&G.VIDX.get(cx+','+cy);if(L)for(const it of L){yield;const S=G.SHP[G.FDECO[it.i].sh];furnGeo(mb,it.i,it.x,it.y,groundH(it.x+S.w/2,it.y+S.h/2));}}
+ if(G.KRAM){for(const e of kramIn(cx,cy)){yield;if(e.st)leineGeo(mb,e);else if(!e.weg)kramGeo(mb,e);}}
  yield;if(mb.nat){grs.sort((a,b)=>h2(a[0]*97|0,a[2]*89|0,5)-h2(b[0]*97|0,b[2]*89|0,5));for(const g of grs)NT(mb,'gras',...g);}
  if(!lod){FISHM.set(cx+','+cy,FISHM.get(FISHK));FISHM.delete(FISHK);}FISHK=null;
  yield;const o={main:upload(mb),water:upload(wm)};mb.zurueck();yield;o.nat=mb.nat?MD.natEnd(mb.nat):null;yield;o.bau=mb.bau?yield*MD.bauStueck(mb.bau):null;if(mb.bau&&mb.bau.oben){o.oben=[];for(const [z,l] of mb.bau.oben){yield;o.oben.push([z,yield*MD.bauStueck(l)]);}}yield;o.furn=fEnd(mb);return o;}
@@ -1907,6 +1932,7 @@ if(!SP)hausreihen(fp);if(!SP)gl.uniform1f(L.uStat,1);if(!SP&&L.uCut){if(!fp&&G.P
  if(G.fish&&!inRoom){const f=G.fish,x=f.x/TILE,z=f.y/TILE,wy=groundH(x,z)+.02,dip=f.st==='bite'?-.08-Math.abs(Math.sin(G.time*20))*.05:Math.sin(G.time*3)*.02;B=mTRS(x,wy+dip,z,0,0,0,1,1,1);if(!bt('schwimmer',[[1.2,.22,.15],[1.2,1.15,1.05]],mTRS(0,.03,0,0,.12,.1,1,1,1))){part(U.sph,0,.06,0,0,0,0,.12,.12,.12,[.95,.2,.15]);part(U.sph,0,.13,0,0,0,0,.08,.06,.08,[.95,.95,.9]);}if(f.st==='bite'){part(U.ring,0,0,0,0,0,0,.6+Math.sin(G.time*12)*.2,1,.6+Math.sin(G.time*12)*.2,[.85,.95,1],.3,.5);}
   const hx=P.x/TILE+P.fx*.55,hz=P.y/TILE+P.fy*.55,hy=groundH(P.x/TILE,P.y/TILE)+1.55,dx=x-hx,dy=wy+.1-hy,dz=z-hz,L=Math.hypot(dx,dy,dz);B=mTRS((x+hx)/2,(wy+.1+hy)/2,(z+hz)/2,Math.atan2(dx,dz),-Math.asin(dy/L),0,1,1,1);part(U.box,0,0,0,0,0,0,.008,.008,L,[.9,.9,.9]);}
  for(const c of (inRoom?[]:G.nah('CATS')))if(vis(c.x/TILE,c.y/TILE,2))einmal(c,()=>drawCat(c));for(const h of G.nah('HORSES'))if(G.horseVisible(h)&&vis(h.x/TILE,h.y/TILE,3))einmal(h,()=>drawHorse(h));if(G.PET&&G.PET.room===G.room&&vis(G.PET.x/TILE,G.PET.y/TILE,2))drawCat(G.PET);if(G.COMP&&!G.COMP.hide&&!G.room&&vis(G.COMP.x/TILE,G.COMP.y/TILE,2))drawMonster3(G.COMP);
+ if(!inRoom&&G.KRAM)stadtLeben(vis,rauch,q);
  if(inRoom&&G.room.deko&&MD&&MD.flamme){const r=G.room;for(const [x,y,s] of r._fk||(r._fk=[...r.deko].filter(e=>e[1][0]==='feuerkorb').map(e=>[...e[0].split(',').map(v=>+v+.5),e[1][1]])))if(vis(x,y,3))MD.flamme(x,.57*s,y,.62*s);}
  if(!inRoom&&MD&&MD.flamme)for(const b of G.nah('BUILD'))if(b._fl&&vis(b.x+b.w/2,b.y+b.h,6))for(const f of b._fl)MD.flamme(f[0],f[1],f[2],f[3]);
  if(!inRoom&&MD&&MD.flamme&&G._fires)for(const F of G._fires){const x=F[0]+.5,z=F[1]+.5;if(vis(x,z,3)){const y=groundH(x,z);MD.flamme(x,y+.04,z,.72);MD.flamme(x+.20,y+.02,z+.10,.42);MD.flamme(x-.18,y+.02,z-.08,.36);}}
