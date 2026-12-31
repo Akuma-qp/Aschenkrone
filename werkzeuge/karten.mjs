@@ -11,7 +11,8 @@ function lauf(welt,karte){const nix=()=>{},el=new Proxy(function(){},{get:(t,k)=
 function rle(a){const o=[];for(let i=0;i<a.length;){let j=i+1;while(j<a.length&&a[j]===a[i])j++;o.push(a[i]);let n=j-i;while(n>127){o.push(n&127|128);n>>=7;}o.push(n);i=j;}return Uint8Array.from(o);}
 const gleich=(a,b)=>a.length===b.length&&Buffer.compare(Buffer.from(a),Buffer.from(b))===0;let alt=0;
 fs.mkdirSync(path.join(W,'karten'),{recursive:true});
-for(const welt of ['aldmark','saharim','morhaven']){const p=path.join(W,'karten',welt+'.bin'),r=lauf(welt),B=r.w.AKKarteBau,namen=Object.keys(B);
+const nurWelt=process.argv.slice(2).filter(a=>a!=='pruefen');// einzelne Welten: node werkzeuge/karten.mjs aldmark
+for(const welt of ['aldmark','saharim','morhaven']){if(nurWelt.length&&!nurWelt.includes(welt))continue;const p=path.join(W,'karten',welt+'.bin'),r=lauf(welt),B=r.w.AKKarteBau,namen=Object.keys(B);
  if(!nur){const kopf={},D=[];let o=0;for(const n of namen){const l=rle(B[n].d),k=l.length<B[n].d.length,d=k?l:Uint8Array.from(B[n].d);kopf[n]=[B[n].ke,o,d.length,Object.assign({},B[n].z,k?{l:1}:{})];D.push(d);o+=d.length;}
   const h=Buffer.from(JSON.stringify(kopf)),n=Buffer.alloc(4);n.writeUInt32LE(h.length);fs.writeFileSync(p,Buffer.concat([n,h,...D]));}
  // Gegenprobe: mit der Datei muss dieselbe Welt herauskommen
