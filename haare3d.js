@@ -26,19 +26,23 @@ const weich=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x);}
 const MUSTER={fein:(a,p,t,h,z,k)=>k||z>.34?0:weich(0,.22,t)*(.35+z*1.5),breit:(a,p,t,h,z,k)=>k||zufall(Math.floor((a[0]+a[2]*.55)/.013))>.36?0:weich(0,.14,t)*(.72+z*.28),
  vorn:(a,p,t,h,z,k)=>k||a[2]<.088||Math.abs(a[0])>.052?0:weich(0,.10,t),spitzen:(a,p,t,h)=>weich(.60,.76,h),verlauf:(a,p,t,h)=>weich(.18,.86,h),
  halb:(a,p,t,h,z,k)=>weich(-.004,.004,k?p[0]:a[3]),unter:(a,p,t,h,z,k)=>1-weich(.852,.866,k?p[1]:a[1])};
+// Sparsame Fassungen für die Ferne ('name#1') und für weit weg und Schatten ('name#2'): dieselben Strähnen und Punkte, nur weniger Stufen entlang und quer.
+// Antwort: die benutzten Reihen von 0 bis n-1, die erste und die letzte sind immer dabei
+const reihen=(n,k)=>{const o=[],z=Math.max(1,Math.round((n-1)/k));for(let i=0;i<=z;i++)o.push(Math.round(i*(n-1)/z));return o;};
+function grob(ib,r,name,F,v0){for(const [st,lang,quer] of [[1,2,1],[2,4,2]]){const a=ib.length;for(const [v,z,c] of F){const Y=reihen(z,lang),X=reihen(c,quer);for(let y=1;y<Y.length;y++)for(let x=1;x<X.length;x++){const p=v+Y[y-1]*c+X[x-1],q=v+Y[y-1]*c+X[x],s=v+Y[y]*c+X[x],t=v+Y[y]*c+X[x-1];ib.push(p,q,s,p,s,t);}}r[name+'#'+st]=[a,ib.length-a,v0];}}
 // Teile (Namen) in Länge l zu einem Netz zusammensetzen
-function netz(g,teile,l,mu){const q=Q[g],R=q.h.r,G=[];let nv=0,ni=0;const gr=api.q()<2?.7:1;
- for(const [name,n] of teile){const st=G.length;for(const k of [n,n+KM[l]]){if(!R[k])continue;const T=auf(q,k);let gi=0,vi=0;for(const [r,c,m] of T.L)for(let i=0;i<m;i++,gi++,vi+=r*c){const f=T.K[gi*3+l]/255;if(f<.03)continue;const z=c>4&&r>12&&f>.99?r:Math.max(2,Math.min(r,Math.ceil((r-1)*Math.pow(f,.6)*(c===2?gr:1))+1));G.push([vi,r,c,f,z,T]);nv+=z*c;ni+=(z-1)*(c-1)*6;}}G.push([name,st]);}
- const vb=new Uint8Array(nv*28),S=new Int16Array(vb.buffer),C=new Int8Array(vb.buffer),U=new Uint16Array(vb.buffer),ib=new Uint16Array(ni),r={},ms=q.h.s/32767;let v=0,i=0,v0=0,i0=0,mf=null,top=-9,tief=9;
+function netz(g,teile,l,mu){const q=Q[g],R=q.h.r,G=[];let nv=0;const gr=api.q()<2?.7:1;
+ for(const [name,n] of teile){const st=G.length;for(const k of [n,n+KM[l]]){if(!R[k])continue;const T=auf(q,k);let gi=0,vi=0;for(const [r,c,m] of T.L)for(let i=0;i<m;i++,gi++,vi+=r*c){const f=T.K[gi*3+l]/255;if(f<.03)continue;const z=c>4&&r>12&&f>.99?r:Math.max(2,Math.min(r,Math.ceil((r-1)*Math.pow(f,.6)*(c===2?gr:1))+1));G.push([vi,r,c,f,z,T]);nv+=z*c;}}G.push([name,st]);}
+ const vb=new Uint8Array(nv*28),S=new Int16Array(vb.buffer),C=new Int8Array(vb.buffer),U=new Uint16Array(vb.buffer),ib=[],r={},ms=q.h.s/32767;let F=[],v=0,v0=0,i0=0,mf=null,top=-9,tief=9;
  if(mu){for(const e of G){if(e.length===2)break;const [a,rr,c,f,,{P}]=e,o=(a+Math.round(f*(rr-1))*c)*3+1;top=Math.max(top,P[a*3+1]*ms);tief=Math.min(tief,P[o]*ms);}mf=MUSTER[mu];}
- for(const e of G){if(e.length===2){mf=null;r[e[0]]=[i0,i-i0,v0];i0=i;v0=v;continue;}const [a,rr,c,f,z,T]=e,{P,N}=T,wz=mf&&[P[a*3]*ms,P[a*3+1]*ms,P[a*3+2]*ms,P[(a+Math.round(f*(rr-1)*.5)*c)*3]*ms],zz=mf&&zufall(a);
+ for(const e of G){if(e.length===2){mf=null;r[e[0]]=[i0,ib.length-i0,v0];grob(ib,r,e[0],F,v0);F=[];i0=ib.length;v0=v;continue;}const [a,rr,c,f,z,T]=e,{P,N}=T,wz=mf&&[P[a*3]*ms,P[a*3+1]*ms,P[a*3+2]*ms,P[(a+Math.round(f*(rr-1)*.5)*c)*3]*ms],zz=mf&&zufall(a);F.push([v-v0,z,c]);
   for(let y=0;y<z;y++){const t=y/(z-1),x=t*f*(rr-1),u=Math.min(rr-2,x|0),w=x-u,A=a+u*c,B=A+c,n=a+Math.round(x)*c,tt=t*(rr-1),t0=Math.min(rr-2,tt|0),tw=tt-t0;
    for(let k=0;k<c;k++,v++){const s=v*14,d=v*28,p=A+k,o=B+k,m=n+k;for(let j=0;j<3;j++){S[s+j]=P[p*3+j]*(1-w)+P[o*3+j]*w;C[d+8+j]=N[p*3+j]*(1-w)+N[o*3+j]*w;}
     // aT: Richtung quer zur Strähne, aT.w: Verschattung
     const k1=k<c-1?k+1:k,k2=k1-1;let X=P[(A+k1)*3]-P[(A+k2)*3],Y=P[(A+k1)*3+1]-P[(A+k2)*3+1],Z=P[(A+k1)*3+2]-P[(A+k2)*3+2];const q1=127/(Math.hypot(X,Y,Z)||1);
     S[s+3]=4;if(mf){const pp=[S[s]*ms,S[s+1]*ms,S[s+2]*ms],an=mf(wz,pp,t,top-tief>.24?(top-pp[1])/(top-tief):c>4&&rr>12&&f>.99?0:t,zz,c>4);if(an>.004)S[s+3]=16+Math.round(an*100);}C[d+11]=FW[T.F[m]];C[d+12]=X*q1;C[d+13]=Y*q1;C[d+14]=Z*q1;C[d+15]=T.A[m];const h=a+t0*c+k;U[s+8]=T.U[h*2]*257;U[s+9]=(T.U[h*2+1]*(1-tw)+T.U[(h+c)*2+1]*tw)*257;vb[d+20]=T.J[m*2];vb[d+21]=T.J[m*2+1];vb[d+24]=T.W[m];vb[d+25]=255-T.W[m];
-    if(y<z-1&&k<c-1){const g0=v-v0;ib[i++]=g0;ib[i++]=g0+1;ib[i++]=g0+c+1;ib[i++]=g0;ib[i++]=g0+c+1;ib[i++]=g0+c;}}}}
- return{h:{s:q.h.s,v:nv,i:ni,r},vb,ib:new Uint8Array(ib.buffer),von:'haar'};}
+    if(y<z-1&&k<c-1){const g0=v-v0;ib.push(g0,g0+1,g0+c+1,g0,g0+c+1,g0+c);}}}}
+ return{h:{s:q.h.s,v:nv,i:ib.length,r},vb,ib:new Uint8Array(Uint16Array.from(ib).buffer),von:'haar'};}
 // Für M.char: [Modell, Teile] oder null. rg = Bereiche der Figur; fehlen die Dateien, kommen dort die alten Haare hinein
 M.haar=function(o,fem,r,rg){const g=fem?'f':'m',st=(o.hairStyle==='wild'?'messy':o.hairStyle)||(fem?'long':'short'),kopf=o.hair&&st!=='bald',bart=o.beard&&(o.fem!=null||!o.dress);
  if(!Q[g]||!bild){if(kopf)rg.push(r.haar);if(bart&&r.bart)rg.push(r.bart);return null;}
