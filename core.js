@@ -193,6 +193,10 @@ const MLAY={smith:[-9,-5],bakery:[4,-5],tavern:[10,-5],healer:[-14,-4],h1:[-20,-
 const MNAME={keep:'Dornenburg',chapel:'Rabenkapelle',casino:'Spielhölle „Schwarze Sieben“',tavern:'Schenke „Zum Gehenkten“',market:'Schattenmarkt',stable:'Rappenstall',cstab:'Burgstall',cbarr:'Kaserne der Dornengarde',farm:'Krähenhof',barn:'Scheune',mill:'Knochenmühle',guard:'Wachhaus',smith:'Schwarzschmiede',healer:'Haus der Pestärztin',trank:'Giftküche',werk:'Sargtischlerei',h10:'Haus des Totengräbers',bakery:'Bäckerei'};
 const MROOF=['#2a2a32','#33282c','#2c3030','#3a2e2a','#282430'];
 if(MOR)BUILD.forEach((b,i)=>{b.ox=b.x;b.oy=b.y;const L=MLAY[b.id];if(L){b.x=L[0];b.y=L[1];}if(MNAME[b.id])b.name=MNAME[b.id];b.mor=1;b.roof=MROOF[i%MROOF.length];b.stone=1;});
+// Eichenhain: eigener Straßenplan. ELAY rückt vorhandene Häuser an die Gasse, EKUL sind Häuser als Kulisse (kein Innenraum, Tür bleibt zu). hoch = Stockwerke, giebel = Giebel zur Straße.
+const EGASSE=[[-24,20,-2,23],[-24,27,-2,28]],ELAY={h9:[-22,17,3,1],h2:[-10,17,2,1],h11:[-22,24,2,0],h6:[-6,24,2,1]};
+const EKUL=[[-18,17,4,3,0,'#8a4a2e'],[-14,17,4,2,0,'#6f4a34'],[-6,17,4,3,1,'#7d3f2a'],[-18,24,3,2,1,'#7a4a2a'],[-15,24,5,2,0,'#6a3f30'],[-10,24,4,3,0,'#8a5238']];
+if(!SAH&&!MOR){for(const b of BUILD){const L=ELAY[b.id];if(!L)continue;b.x=L[0];b.y=L[1];b.hoch=L[2];b.giebel=L[3];delete b.annex;}EKUL.forEach((k,i)=>BUILD.push({id:'kul'+i,kind:'house',kulisse:1,x:k[0],y:k[1],w:k[2],h:3,hoch:k[3],giebel:k[4],roof:k[5],status:1}));}
 BUILD.forEach(b=>{b.x+=VCX;b.y+=VCY;if(b.ox!=null){b.ox+=VCX;b.oy+=VCY;}});
 const TP=(id,dx,dy)=>{const t=TOWNS.find(q=>q.id===id);return{x:t.x+dx,y:t.y+dy};};
 const SCHWC=TP('schwarz',6,-6);
@@ -408,6 +412,7 @@ function gen(){
  if(MOR)morTown(get,set);
  map[VCY*W+VCX]=T.WELL;
  for(const w of WAYS){map[w.ty*W+w.tx]=T.WAYSTONE;if(SOLIDS[map[(w.ty+1)*W+w.tx]])map[(w.ty+1)*W+w.tx]=T.COBBLE;}
+ if(!SAH&&!MOR)for(const [x0,y0,x1,y1] of EGASSE)for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const t=get(VCX+x,VCY+y);if(t!==T.HOUSE&&t!==T.WAYSTONE)set(VCX+x,VCY+y,T.COBBLE);}
  trampelpfade();
 }
 // Von jeder Haustür führt ein ausgetretener Pfad zur nächsten Straße. Pfade laufen zusammen, wo es passt, und umgehen Beete, Felder und Bäume.
@@ -569,7 +574,7 @@ function furnish(b){let r;const k=b.id;
   [[0,6],[0,5],[1,6],[10,6],[10,5]].forEach(([x,y])=>F(r,x,y,T.HAY));F(r,9,6,T.SACK);F(r,10,3,T.BARREL);CH_(r,10,4,'home');return;}
  r=makeRoom(b,8,6,T.WOOD,T.IWALL);F(r,0,0,T.BED);F(r,0,1,T.BED);F(r,6,0,T.HEARTH);F(r,7,0,T.BARREL);F(r,3,2,T.TABLE);F(r,4,2,T.TABLE);F(r,7,3,T.SHELF);F(r,3,4,T.CARPET);F(r,4,4,T.CARPET);CH_(r,0,5,'home');}
 for(const b of BUILD){if(b.wild||b.status!=null)continue;const nm=b.name||'';b.status=/_farm$|^farm$/.test(b.id)||/Kate|Hütte|Bau\b|Torf/.test(nm)?0:/Handelshaus|Halle|Palast|Villa|Vogtshaus|Bäckerei|Schmiede|Alchemist|Basar|Feste|Jarl/.test(nm)||b.kind==='keep'?2:1;}
-for(const b of BUILD)if(b.kind!=='mill'&&b.kind!=='stall')furnish(b);
+for(const b of BUILD)if(b.kind!=='mill'&&b.kind!=='stall'&&!b.kulisse)furnish(b);
 {const gb=BUILD.find(b=>b.id==='h1');if(gb&&gb.room)gb.room.board={x:gb.room.x0+3,y:gb.room.y0};}
 // v38: jedes Haus bekommt eigenen Boden, eigene Wände und eigenes Licht
 const WOODV=[[[1,1,1],null],[[1.18,1.1,.96],'rgba(255,235,190,.16)'],[[.72,.66,.64],'rgba(25,12,4,.32)'],[[1.06,.82,.72],'rgba(150,45,20,.16)'],[[.94,.94,.9],'rgba(120,120,110,.12)']];
