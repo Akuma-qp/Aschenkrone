@@ -45,7 +45,7 @@ function netz(o,n){const L=o.fl,H=M.landH;let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(
   const ao=cl(.92-s*.17,.30,1)*(.66+.34*ss(0,.7,y));const bi=G.biome(Math.floor(x),Math.floor(z)),F=G.MOR&&bi!=='peaks'&&bi!=='winter'?(FARBE[bi]||NORM).map(c=>c*.82):FARBE[bi]||NORM,O=OBEN[bi]||GRUEN,t=.90+.2*vn(x*.4,z*.4,13);
   for(let c=0;c<3;c++){u8[o4+16+c]=cl(F[c]*t*220,0,255);u8[o4+20+c]=cl(O[c]*200,0,255);}u8[o4+19]=ao*255;u8[o4+23]=O[3]*255;u8[o4+24]=bi==='peaks'||bi==='winter'?255:0;});
  const ix=v<65536?new Uint16Array(I):null;if(!ix)return null;const e={v:gl.createBuffer(),i:gl.createBuffer(),n:I.length};gl.bindBuffer(gl.ARRAY_BUFFER,e.v);gl.bufferData(gl.ARRAY_BUFFER,buf,gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,e.i);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,ix,gl.STATIC_DRAW);return e;}
-const weg=e=>{if(e&&gl){gl.deleteBuffer(e.v);gl.deleteBuffer(e.i);}};
+const weg=e=>{if(e&&gl){api.R.feldWeg(e);gl.deleteBuffer(e.v);gl.deleteBuffer(e.i);}};
 M.bauNew=nah=>{const o=bauNew(nah);if(o){o.fl=[];o.fnah=nah;}return o;};
 // Zu Beginn eines Geländestücks (16x16 Felder ab x,y): auch Felsen des Nachbarstücks beachten, deren Fuß herüberragt
 M.felsAnfang=(o,x,y)=>{if(!o||!o.fl||!an())return;o.cx=x;o.cz=y;for(let i=-1;i<=16;i++)for(const [a,b] of [[x+i,y-1],[x+i,y+16],[x-1,y+i],[x+16,y+i]])if(TK(a,b))o.fl.push([a,b]);};
@@ -77,10 +77,10 @@ function prog(q,sh){const k=(sh?'s':'m')+q;if(PR[k]!==undefined)return PR[k];try
 function textur(i,k){const ex=gl.getExtension('EXT_texture_filter_anisotropic'),t=gl.createTexture();gl.activeTexture(gl.TEXTURE7+k);gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,i);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);if(ex)gl.texParameterf(gl.TEXTURE_2D,ex.TEXTURE_MAX_ANISOTROPY_EXT,api.q()>1?6:3);return t;}
 function tex(){return gt=gt||im.map(textur);}
 const FMT=[[3,5126,false,0],[3,5120,true,12],[4,5121,true,16],[4,5121,true,20],[4,5121,true,24]];
-function setU(l,sh){const uv=api.uv;if(sh){gl.uniformMatrix4fv(l.uSVP,false,uv.uSVPs);return;}for(const k in uv){const x=uv[k],u=l[k];if(!u)continue;if(x.length===16)gl.uniformMatrix4fv(u,false,x);else if(x.length===1)gl.uniform1f(u,x[0]);else if(x.length===2)gl.uniform2fv(u,x);else if(x.length===3)gl.uniform3fv(u,x);else gl.uniform4fv(u,x);}}
-function zeichne(sh,cut){const L=Q;Q=[];if(!L.length||!im)return;const P=prog(sh?0:api.q(),sh);if(!P)return;const l=P.l;gl.useProgram(P.p);setU(l,sh);if(!sh){const t=tex();for(let k=0;k<2;k++){gl.activeTexture(gl.TEXTURE7+k);gl.bindTexture(gl.TEXTURE_2D,t[k]);}gl.activeTexture(gl.TEXTURE0);gl.uniform1f(l.uStat,0);gl.uniform1f(l.uE,0);gl.uniform1f(l.uFl,0);gl.uniform4fv(l.uCut,cut?cut.c:[0,0,0,0]);if(cut)gl.uniform1f(l.uCutY,cut.y);}
- gl.disable(gl.CULL_FACE);const na=sh?1:5;for(let i=0;i<5;i++)i<na?gl.enableVertexAttribArray(i):gl.disableVertexAttribArray(i);
- for(const e of L){gl.bindBuffer(gl.ARRAY_BUFFER,e.v);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,e.i);for(let i=0;i<na;i++){const [n,t,z,o]=FMT[i];gl.vertexAttribPointer(i,n,t,z,SZ,o);}gl.drawElements(gl.TRIANGLES,e.n,gl.UNSIGNED_SHORT,0);M.tri+=e.n/3;M.calls++;}
- for(let i=0;i<4;i++)gl.enableVertexAttribArray(i);gl.disableVertexAttribArray(4);gl.useProgram(sh?api.progS():api.progM());}
+function zeichne(sh,cut){const L=Q;Q=[];if(!L.length||!im)return;const P=prog(sh?0:api.q(),sh);if(!P)return;const l=P.l;gl.useProgram(P.p);api.R.setU(l,sh);if(!sh){const t=tex();for(let k=0;k<2;k++){gl.activeTexture(gl.TEXTURE7+k);gl.bindTexture(gl.TEXTURE_2D,t[k]);}gl.activeTexture(gl.TEXTURE0);gl.uniform1f(l.uStat,0);gl.uniform1f(l.uE,0);gl.uniform1f(l.uFl,0);gl.uniform4fv(l.uCut,cut?cut.c:[0,0,0,0]);if(cut)gl.uniform1f(l.uCutY,cut.y);}
+ gl.disable(gl.CULL_FACE);const na=sh?1:5,R=api.R,va=R.feldAn();if(!va)for(let i=0;i<5;i++)i<na?gl.enableVertexAttribArray(i):gl.disableVertexAttribArray(i);
+ for(const e of L){R.feld(e,'n',(F,neu)=>{gl.bindBuffer(gl.ARRAY_BUFFER,e.v);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,e.i);for(let i=0;i<(neu?5:na);i++){const [n,t,z,o]=FMT[i];F(i,n,t,z,SZ,o);}});gl.drawElements(gl.TRIANGLES,e.n,gl.UNSIGNED_SHORT,0);M.tri+=e.n/3;M.calls++;}
+ R.feldAus();if(!va){for(let i=0;i<4;i++)gl.enableVertexAttribArray(i);gl.disableVertexAttribArray(4);}gl.useProgram(sh?api.progS():api.progM());}
 M.flush=(sh,cut)=>{zeichne(sh,cut);flush(sh,cut);};
+{const w0=M.waermen;M.waermen=()=>{w0();prog(0,true);prog(api.q(),false);};}
 };
