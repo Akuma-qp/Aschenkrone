@@ -59,6 +59,7 @@ function gpuNeu(n){let g;const d=DATA[n];if(d.von){const b=gpu(d.von),eig=d.ib!=
 let SP=null,spB=null,spG=null;
 async function ladeSpar(){try{const r=await fetch('./modelle/spar.bin'+(api.ver||''));if(!r.ok)return;const b=await r.arrayBuffer(),hl=new DataView(b).getUint32(4,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,8,hl)));for(const n in h)h[n].m=new Map(h[n].t.map(z=>[z[0],z]));spB=new Uint8Array(b,8+hl);SP=h;}catch(e){}}
 function spNetz(n){const d=DATA[n];if(!SP||!d||M.vollNetz)return null;if(d.sp===undefined){const v=d.von&&DATA[d.von],x=SP[v&&v.ib===d.ib?d.von:n];d.sp=x&&x.v===d.h.v&&x.i===d.h.i?x.m:null;}return d.sp;}
+M.spar=spNetz;
 // Bereiche zeichnen, aneinandergrenzende in einem Aufruf; m = Tabelle aus spNetz, st = 1 fern, 2 weit fern und Schatten. ib = volle Dreiecksliste, sie ist danach wieder gebunden
 function teilen(m,ib,rg,st){const A=[],B=[],zu=(L,o,n)=>{const e=L[L.length-1];if(e&&e[0]+e[1]===o)e[1]+=n;else L.push([o,n]);};
  for(const [s,c] of rg){let o=s;const e=s+c;if(m&&st)while(o<e){const z=m.get(o);if(!z||o+z[1]>e||!z[st*2+1])break;zu(B,z[st*2],z[st*2+1]);o+=z[1];}if(o<e)zu(A,o,e-o);}
