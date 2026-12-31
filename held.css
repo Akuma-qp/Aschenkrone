@@ -64,13 +64,16 @@
 .m-pc .nav .zur{margin-top:auto}
 .m-pc .pan{padding:28px 28px 24px}.m-pc .pan .chips{display:none}.m-pc .pan .kopf{padding-bottom:18px}
 .m-pc .pan #charOpts{padding-right:8px;margin-right:-8px}
-.m-pc .kurz,.m-pc .hint,.m-pc .tools .zur{display:none}
+.m-pc .kurz,.m-pc .tools .zur{display:none}
+.m-pc .hint,.m-pad .hint{left:auto;right:16px;bottom:auto;top:28px;font-size:16px}
+.m-pad .hint{top:calc(28px + env(safe-area-inset-top))}
+@media (max-height:860px){.m-pc .nav{padding-top:18px}.m-pc .nav h1{padding-bottom:8px}.held.m-pc .hn{min-height:42px}.m-pc .hs{min-height:29px}}
 
 /* iPad quer: Figur links, Bereiche als Reiter oben */
 .held.m-pad{grid-template-columns:47% 53%;grid-template-rows:calc(76px + env(safe-area-inset-top)) minmax(0,1fr)}
 .m-pad .stage{grid-area:1/1/3/2}.m-pad .nav{grid-area:1/2;border-bottom:1px solid var(--l);padding-top:env(safe-area-inset-top)}.m-pad .pan{grid-area:2/2;padding:18px 26px calc(20px + env(safe-area-inset-bottom))}
 .m-pad .tools{top:calc(16px + env(safe-area-inset-top))}
-.m-pad .nav h1,.m-pad .subs,.m-pad .kopf,.m-pad .nav .zur,.m-pad .hint,.m-pad .kurz{display:none}
+.m-pad .nav h1,.m-pad .subs,.m-pad .kopf,.m-pad .nav .zur,.m-pad .kurz{display:none}
 .m-pad .pan .chips{margin-bottom:16px}
 .m-pad .hn,.m-quer .hn,.m-hoch .hn{flex:1;flex-direction:column;justify-content:center;gap:3px;padding:4px 2px;border-bottom:3px solid transparent}
 .held.m-pad .hn,.held.m-quer .hn,.held.m-hoch .hn{font-size:14px}.m-pad .hn.on,.m-hoch .hn.on{border-bottom-color:var(--g)}
@@ -94,4 +97,4 @@
 .m-hoch .tools{top:calc(10px + env(safe-area-inset-top))}
 .m-hoch .kurz{position:absolute;right:12px;top:calc(12px + env(safe-area-inset-top));z-index:2}
 /* iPad hochkant hat mehr Platz: größere Figur, Ansichten und Merken sichtbar */
-@media (min-width:600px){.held.m-hoch{grid-template-rows:minmax(0,54fr) minmax(0,38fr) calc(72px + env(safe-area-inset-bottom))}.m-hoch .views{display:flex}.m-hoch .tools .merk{display:flex}.m-hoch .hint{display:none}.held.m-hoch .hn{font-size:15px}}
+@media (min-width:600px){.held.m-hoch{grid-template-rows:minmax(0,54fr) minmax(0,38fr) calc(72px + env(safe-area-inset-bottom))}.m-hoch .views{display:flex}.m-hoch .tools .merk{display:flex}.m-hoch .hint{left:70px;bottom:auto;top:calc(22px + env(safe-area-inset-top));font-size:16px}.held.m-hoch .hn{font-size:15px}}
