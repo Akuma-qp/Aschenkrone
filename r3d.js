@@ -430,7 +430,7 @@ function winterBaum(mb,tx,ty,ox,y,oz,s,sd,kd){const n=winterDicht(tx,ty),a=h2(tx
  const gn=(g,v)=>NC(g,v*(.82+h2(sd,3,5)*.36),.6).map((q,i)=>q*[.80,.86,1][i]);
  if(kd==='beech'||kd==='birch'){const bi=kd==='birch',k=bi||c<.62?'laub2':'laub3',h=.88+c*.2;NT(mb,k,ox,y-.05,oz,(bi?.92:k==='laub3'?1.12:1.18)*gr,rot,[h,h*.98,h*.96],bi?[1.05,1.04,1.0]:k==='laub3'?[.62,.55,.48]:[.66+c*.1,.65+c*.08,.61],hf);}
  else if(n<7&&c<.24)NT(mb,'nadel4',ox,y-.05,oz,.75+h2(tx,ty,905)*.6,rot,gn([.13,.27,.19],2),[.66,.58,.52],hf);
- else if(kd==='pine')NT(mb,n>4&&c<.80?'nadel2':n>6?'nadel3':'nadel0',ox,y-.05,oz,1.1*gr,rot,gn([.15,.27,.18],2),n>4?[.74,.63,.55]:[.68,.62,.58],hf);
+ else if(kd==='pine')NT(mb,n>4&&c<.42?'nadel2':n>4&&c<.75?'nadel3':'nadel0',ox,y-.05,oz,1.1*gr,rot,gn([.15,.27,.18],2),n>4&&c<.42?[.74,.63,.55]:[.68,.62,.58],hf);
  else NT(mb,n>4?(c<.75?'nadel3':'nadel1'):c<.6?'nadel1':'nadel0',ox,y-.05,oz,1.1*gr,rot,gn([.1,.22,.18],2),[.66,.59,.54],hf);
  // Unterholz zwischen den Stämmen
  const u=h2(tx,ty,906),w=h2(tx,ty,907)*6.283,ux=tx+.5+Math.cos(w)*.42,uz=ty+.5+Math.sin(w)*.42;

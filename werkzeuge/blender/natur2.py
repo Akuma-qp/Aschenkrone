@@ -629,7 +629,7 @@ def liegend(lod):
 for l in (0, 1):
     # Namen beginnen mit laub oder nadel, damit Durchsicht, Fällen und Fernbild wie bei den anderen Bäumen greifen
     kahl('laub2', 7, 3.15, .40, 1.05, .085, 'totholz', .05, .75, 11, l), kahl('laub3', 19, 2.7, .30, 1.35, .125, 'eicher', .12, .30, 12, l)
-    kiefer('nadel2', 23, 3.4, l), fichte('nadel3', 37, 3.45, .84, .27, 4, l), fichte('nadel4', 41, 1.55, .52, .05, 1, l, .05), reisig(l), liegend(l)
+    kiefer('nadel2', 23, 3.4, l), fichte('nadel3', 37, 3.45, .90, .07, 4, l), fichte('nadel4', 41, 1.55, .52, .05, 1, l, .05), reisig(l), liegend(l)
 
 for l in (0, 1):
     palme('palme0', 3, l), palme('palme1', 12, l), akazie('akazie', 4, l)
