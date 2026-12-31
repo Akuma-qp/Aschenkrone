@@ -34,6 +34,7 @@ const rou0=G.routine;G.routine=(n,dt,dn)=>{if(n.tuer){if(!K||K.n!==n){n.tuer=0;r
 // Tür: klopfen statt hineingehen, solange zu ist. Hineinlaufen geht weiterhin
 const lab0=G.targetLabel;G.targetLabel=t=>t.k==='door'&&kannKlopfen(t.b)?['✊','Klopfen']:lab0(t);
 const act0=G.extraAct;G.extraAct=t=>{if(t.k==='door'&&kannKlopfen(t.b)){G.klopfen(t.b);return true;}return act0?act0(t):false;};
+const mark0=G.npcMark;G.npcMark=n=>n.tuer&&!G.wartetHaupt(n)?'':mark0(n);
 // Gespräch an der Tür
 const dlg0=G.npcDialog;G.npcDialog=function(n){const hb=!K&&G.SHOPS[n.id]&&!G.shopOpen(n.id)&&A.houseOf(n);if(hb&&(wer(hb)||[]).includes(n)&&vorDerTuer(n,hb)){K={b:hb,n,offen:1,sprach:1,drau:1,t:4};n.tuer=1;n._klopfT=null;}
  const d=dlg0(n);if(!teuer(n))return d;const S=G.SHOPS[n.id],U=G.ui,B=(l,f)=>({l,f,c:1}),b=K&&K.b;
