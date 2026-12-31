@@ -2,7 +2,7 @@
 // Mit Internet: holt immer die neueste Version (Updates kommen sofort an).
 // Ohne Internet: startet das Spiel aus dem Speicher.
 // Bei jedem Spiel-Update die Versionsnummer hier um 1 erhöhen.
-const CACHE = 'aschenkrone-v132';
+const CACHE = 'aschenkrone-v133';
 
 const FILES = [
   './karten/aldmark.bin', './karten/saharim.bin', './karten/morhaven.bin',
@@ -12,7 +12,7 @@ const FILES = [
   './bilder/laden_grund.webp', './bilder/laden_drache.webp', './bilder/laden_vorn.webp', './bilder/laden_licht.webp',
   './icons-art.js',
   './icons.js',
-  './core.js', './tagesablauf.js',
+  './core.js', './tagesablauf.js', './hilfe.js',
   './dialoge.js',
   './dungeon-themen.js', './drachenhoehle.js', './dungeon.js',
   './angriffe.js', './angriffe2.js', './angriffe3.js', './angriffe4.js', './gegner.js', './angriffe5.js', './angriffe6.js', './kampf.js', './ignarok.js',
