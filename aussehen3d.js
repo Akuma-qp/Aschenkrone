@@ -79,7 +79,9 @@ const RUMPF={
  seite:[[.165,.255,.010],[.080,.060,.120],(a,o)=>{o[0]=.052;},0,.6],
  nacken:[[.095,.635,-.005],[.055,.045,.060],(a,o)=>{o[1]=.036;},0,.5],
  brusth:[[.075,.450,.150],[.085,.090,.070],(a,o)=>{o[1]=.040;}],
- brusta:[[.075,.450,.150],[.075,.085,.070],(a,o)=>{o[0]=.026;}]};
+ brusta:[[.075,.450,.150],[.075,.085,.070],(a,o)=>{o[0]=.026;}],
+ // Kein Regler: Unter dem weiten Ausschnitt des Heilergewands sinkt die Schulter am Hals etwas ein, sonst blitzt neben der Kapuze Haut durch
+ kragen:[[.100,.625,-.010],[.045,.040,.060],(a,o)=>{o[1]=-.024;}]};
 const rumpfwerte=(km,brust)=>{let k=null;for(const n in RUMPF)if(km&&km[n]&&(brust||n.slice(0,5)!=='brust'))(k||(k={}))[n]=Math.round(km[n]*50)/50;return k;};
 function rumpf(vb,s,e,w){return zuege(vb,s,e,Object.keys(w).map(n=>[RUMPF[n],w[n],0]),-.35,.75,.32,true);}
 const gesicht=(vb,s,e,gf,g)=>zuege(vb,s,e,Object.keys(gf).filter(n=>GESICHT[n]).map(n=>[GESICHT[n],gf[n],g==='f'?HF(n):0]),.62,9,.13,false);
@@ -163,13 +165,18 @@ function dehne(B,o,J,n,boden,ws){const key=n+JSON.stringify(o.km);if(zN!==key){z
  if(ws)for(let r=0;r<3;r++)ws.m[12+r]+=punkt(B,hand,palm,r)-punkt(alt,hand,palm,r);}
 // Um wie viel der Kopf durch die Regler höher sitzt (für die Kamera im Editor)
 M.hoeher=(km,fem)=>{const d=D[fem?'frau':'mensch'];if(!km||!d)return 0;const J=d.h.j,z=masse(km);return(J.thigh.l[1]-J.foot.l[1])*(z.glied[4][1]-1)+(J.foot.l[1]-d.h.boden)*(z.glied[6][0]-1)+(J.neck[1]-J.spine[1])*(z.bauch[1]-1)+(J.head[1]-J.neck[1])*(z.hals[1]-1);};
+// Ansicht in Unterwäsche (o.unter, vom Editor gesetzt): Kopf und Hände bleiben, statt der Kleidung kommt der Körper aus haut_m oder haut_f (werkzeuge/blender/unterwaesche.py)
+const STOFFU=[.80,.77,.70];
+function ausziehen(e,g,Q,o){const r=D[e.n].h.r,h=D['haut_'+g].h.r,n='haut_'+g,oben=g==='f'||o.brust>0,rg=[];for(const [a,c] of e.rg)for(const k of ['head','hands','eyes','braue','bart','haar']){const q=r[k];if(q&&q[0]>=a&&q[0]+q[1]<=a+c)rg.push(q.slice());}
+ e.rg=rg;const T=e.T.slice();T.set(STOFFU,3);Q.push({n,M:e.M,B:e.B,T,fl:e.fl,rg:[h.haut,h.hose,oben?h.top:h.brusthaut].map(q=>q.slice()),hr:null,T2:null});}
 // Unter Helm und Kapuze bleiben Ohren und Stirn in der Grundform, sonst stechen sie durch
 const HELMZU=['ohrab','ohrs','stirn','schlaefe','gbreit'];
 function unterHelm(o,gf){if(!gf||!(o.helm||o.hood||o.rs&&o.rs.helm&&o.rs.helm[0]!=='krone')||!HELMZU.some(k=>gf[k]))return gf;const r={};let n=0;for(const k in gf)if(!HELMZU.includes(k)){r[k]=gf[k];n++;}return n?r:null;}
 M.char=function(o,W,s,px){const Q=M.queue(),i0=Q.length,ws=char0(o,W,s,px),g=FIG[Q[i0]&&Q[i0].n];if(!g)return M.fassen?M.fassen(o,Q,i0,ws):ws;const e=Q[i0];
+ if(o.unter&&M.want('haut_'+g))ausziehen(e,g,Q,o);
  if(o.km){const h=D[e.n].h;dehne(e.B,o,h.j,e.n,h.boden,ws);}
- const b=feld&&o.brust!=null?Math.round(Math.max(0,Math.min(1,o.brust))*40)/40:null,br=o.brows==='thin'?.55:o.brows==='thick'?1.65:1,form1=b!=null&&!(g==='m'&&b===0),gf=unterHelm(o,o.gf||null),gk=gf?'|'+JSON.stringify(gf):'',kf=rumpfwerte(o.km&&o.km.nacken&&o.rs&&o.rs.chest?Object.assign({},o.km,{nacken:0}):o.km,b>0),kk=kf?'|k'+JSON.stringify(kf):'';
- for(let i=i0;i<Q.length;i++){const x=Q[i],n=x.n;if(x===e){if(form1||br!==1||gf||kf)x.n=merke(n+'|'+(form1?b:'')+'|'+br+gk+kk,()=>koerper(n,form1?b:null,br,gf,g,kf));if(D[x.n].um)x.rg=x.rg.map(D[x.n].um);}else{const w=form1&&WEICH.test(n),k=kf&&/^(rs_|umhang)/.test(n);if(w||k)x.n=merke(n+'|'+(w?b:'')+kk,()=>koerper(n,w?b:null,1,null,g,kf));if(D[x.n].um)x.rg=x.rg.map(D[x.n].um);}
+ const b=feld&&o.brust!=null?Math.round(Math.max(0,Math.min(1,o.brust))*40)/40:null,br=o.brows==='thin'?.55:o.brows==='thick'?1.65:1,form1=b!=null&&!(g==='m'&&b===0),gf=unterHelm(o,o.gf||null),gk=gf?'|'+JSON.stringify(gf):'',kf=rumpfwerte(o.km&&o.km.nacken&&o.rs&&o.rs.chest?Object.assign({},o.km,{nacken:0}):o.km,b>0),kk=kf?'|k'+JSON.stringify(kf):'',kh=o.rs&&o.rs.chest&&o.rs.chest[0]==='heiler'?Object.assign({kragen:g==='f'?2:1},kf):kf,khk=kh?'|k'+JSON.stringify(kh):'';
+ for(let i=i0;i<Q.length;i++){const x=Q[i],n=x.n;if(x===e){if(form1||br!==1||gf||kh)x.n=merke(n+'|'+(form1?b:'')+'|'+br+gk+khk,()=>koerper(n,form1?b:null,br,gf,g,kh));if(D[x.n].um)x.rg=x.rg.map(D[x.n].um);}else{const w=form1&&(WEICH.test(n)||n.startsWith('haut_')),k=kf&&/^(rs_|umhang|haut_)/.test(n);if(w||k)x.n=merke(n+'|'+(w?b:'')+kk,()=>koerper(n,w?b:null,1,null,g,kf));if(D[x.n].um)x.rg=x.rg.map(D[x.n].um);}
   if((form1||gf||kf)&&x.hr){const [hn,hp]=x.hr,key=merke(hn+'|'+hp.join()+'|'+(form1?b:'')+gk+kk,()=>haar(hn,hp,form1?b:null,g,gf,kf));if(key&&!D[key].leer&&hp.every(k=>D[key].h.r[k]))x.hr=[key,hp];}}
  const mk=o.marks||(o.mark?[o.mark]:[]),hat=k=>mk.indexOf(k)>=0?1:0,lp=o.lipC?api.C(o.lipC):null;
  if(e.rg.length&&bild){const hc=api.C(o.skin||'#f1c27d'),hk=Math.min(1,.58+.5*(hc[0]+hc[1]+hc[2])/3);const rb=D[e.n].h.r.braue;e.rg=e.rg.filter(a=>a[0]!==rb[0]||a[1]!==rb[1]);const bc=api.C(o.browC||(o.hair&&o.hair[0]==='#'?o.hair:'#3a2a1a'));e.ge={br:[bc[0]*.54,bc[1]*.54,bc[2]*.54,o.brows==='thin'?.70:o.brows==='thick'?.30:.50],ls:o.lidC?api.C(o.lidC).concat(.55):[0,0,0,0],y:g==='f'?1:0,li:lp?[lp[0]*hk,lp[1]*hk,lp[2]*hk,.8]:[0,0,0,0],mk:[hat('freckles'),hat('mole'),hat('scar'),hat('paint')],pc:o.paintC?api.C(o.paintC):[.12,.18,.55],ha:AKHT&&(o.falten||o.tat)?{f:o.falten||0,t:o.tat||[],c:api.C(o.tatC||'#1d2a33')}:null};}

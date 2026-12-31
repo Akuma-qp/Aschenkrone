@@ -56,6 +56,10 @@
 .held .foot{display:flex;flex-direction:column;gap:10px;padding-top:16px}
 .held .foot .go{min-height:56px;font-size:20px}
 
+/* Unterwäsche: Knopf bei den Ansichten, am kleinen Handy als Symbol links */
+.held .unt,.held .hb.aus{display:none}.m-quer .unt:not(.aus),.m-hoch .unt:not(.aus){display:flex}
+@media (min-width:600px){.m-hoch .unt:not(.aus){display:none}}
+
 /* PC: Liste links, Figur in der Mitte, Regler rechts */
 .held.m-pc{grid-template-columns:clamp(210px,19vw,280px) minmax(0,1fr) clamp(340px,28vw,440px);grid-template-rows:minmax(0,1fr)}
 .m-pc .nav{flex-direction:column;gap:4px;padding:28px 16px 20px;overflow-y:auto}.m-pc .nav h1{padding:0 0 16px 14px}
