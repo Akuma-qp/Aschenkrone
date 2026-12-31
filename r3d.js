@@ -1775,7 +1775,7 @@ R.grafik=()=>{if(!gl)return'';const e=gl.getExtension('WEBGL_debug_renderer_info
 // Im ersten Bild (noch hinter dem Ladebildschirm) und nach einem Wechsel der Grafikstufe alles übersetzen, was später gebraucht wird
 function waermen(){const k=vxNr+G.settings.quality;if(R._warm===k)return;R._warm=k;const mit=f=>{try{f();}catch(e){console.warn('Vorbereiten',e);}};
  mit(()=>{SP=true;try{stapelProg();}finally{SP=false;}stapelProg();});mit(puffProg);mit(fussProg);if(G.settings.quality==='low')return;if(R.shadows!==false)mit(()=>ensureShadow(G.settings.quality==='high'?2048:1536));if(MD)mit(MD.waermen);if(FD)mit(FD.waermen);}
-R.render=function(){if(!gl||R.lost)return;waermen();if(MD)MD.backen();const P=G.P;if(++bildNr%600===0)haltungen.clear();{const np=getProg();if(np!==progM){progM=np;for(const u of UN)L[u]=gl.getUniformLocation(np,u);}gl.useProgram(progM);lastMO=-1;gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,nzTex);}
+R.render=function(){if(!gl||R.lost)return;waermen();if(MD){MD.backen();if(MD.vorab&&!bau&&!G.laedt&&G.settings.quality!=='low')MD.vorab(1.5);}const P=G.P;if(++bildNr%600===0)haltungen.clear();{const np=getProg();if(np!==progM){progM=np;for(const u of UN)L[u]=gl.getUniformLocation(np,u);}gl.useProgram(progM);lastMO=-1;gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,nzTex);}
  const q=G.settings.quality;fogFar={low:24,mid:34,high:46}[q]||34;const RDs=G.settings.rd,RDv=RDs&&RDs!=='auto'?(RDs==='0'?160:+RDs):0;if(RDv)fogFar=RDv;
  const asp=VW/VH,zm={near:.78,normal:1,far:1.3}[G.settings.zoom]||1,k=zm*(asp<1?1+(1-asp)*.85:1),fov=asp<1?Math.min(1.3,2*Math.atan(Math.tan(.45)/asp)):.8;
  const px=P.x/TILE,pz=P.y/TILE,py=groundH(px,pz);
