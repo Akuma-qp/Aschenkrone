@@ -135,7 +135,7 @@ function male(Q,sh){if(!Q.length)return;const q=api.q(),p=getP(sh?0:q,sh);if(!p)
  R.feldAus();if(!va){gl.disableVertexAttribArray(4);gl.disableVertexAttribArray(5);}gl.useProgram(sh?api.progS():api.progM());};
 // ---------- Knochen ----------
 const Rx=a=>{const c=Math.cos(a),s=Math.sin(a);return[1,0,0,0,c,-s,0,s,c];},Ry=a=>{const c=Math.cos(a),s=Math.sin(a);return[c,0,s,0,1,0,-s,0,c];},Rz=a=>{const c=Math.cos(a),s=Math.sin(a);return[c,-s,0,s,c,0,0,0,1];};
-const mm=(a,b)=>{const o=new Array(9);for(let i=0;i<3;i++)for(let j=0;j<3;j++)o[i*3+j]=a[i*3]*b[j]+a[i*3+1]*b[3+j]+a[i*3+2]*b[6+j];return o;},mv=(a,v)=>[a[0]*v[0]+a[1]*v[1]+a[2]*v[2],a[3]*v[0]+a[4]*v[1]+a[5]*v[2],a[6]*v[0]+a[7]*v[1]+a[8]*v[2]];
+const mm=(a,b)=>[a[0]*b[0]+a[1]*b[3]+a[2]*b[6],a[0]*b[1]+a[1]*b[4]+a[2]*b[7],a[0]*b[2]+a[1]*b[5]+a[2]*b[8],a[3]*b[0]+a[4]*b[3]+a[5]*b[6],a[3]*b[1]+a[4]*b[4]+a[5]*b[7],a[3]*b[2]+a[4]*b[5]+a[5]*b[8],a[6]*b[0]+a[7]*b[3]+a[8]*b[6],a[6]*b[1]+a[7]*b[4]+a[8]*b[7],a[6]*b[2]+a[7]*b[5]+a[8]*b[8]],mv=(a,v)=>[a[0]*v[0]+a[1]*v[1]+a[2]*v[2],a[3]*v[0]+a[4]*v[1]+a[5]*v[2],a[6]*v[0]+a[7]*v[1]+a[8]*v[2]];
 const nrm=v=>{const l=Math.hypot(v[0],v[1],v[2])||1;return[v[0]/l,v[1]/l,v[2]/l];};
 function align(a,b){a=nrm(a);b=nrm(b);const v=[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],c=a[0]*b[0]+a[1]*b[1]+a[2]*b[2],k=1/(1+c);return[v[0]*v[0]*k+c,v[0]*v[1]*k-v[2],v[0]*v[2]*k+v[1],v[1]*v[0]*k+v[2],v[1]*v[1]*k+c,v[1]*v[2]*k-v[0],v[2]*v[0]*k-v[1],v[2]*v[1]*k+v[0],v[2]*v[2]*k+c];}
 // Knochen = Drehung (Modellraum) um den Gelenkpunkt, der am Elternknochen hängt
@@ -178,6 +178,12 @@ function halten(m,wk,schuetze){const t=G.time,Z=m._hz||(m._hz={t,aw:0,cw:0,ow:0}
  const r=1-Math.exp(-dt*(f?26:12)),z=1-Math.exp(-dt*(q?f?30:14:7)),an=q?f?1:Math.max(.0,w):0;
  for(const k of HK){const v=q&&q[k]!=null?q[k]:0;Z[k]=(Z[k]||0)+((k==='a'||k==='c'||k==='s'||k==='z'||k==='e'||k==='f'?q?v:Z[k]||0:v*an)-(Z[k]||0))*r;}
  const arm=q&&q.a!=null&&!schuetze&&!(ak==='smash'&&hieb);const pp=m.ps&&m.ps.p>0?m.ps.p*.6:0;Z.pp=pp;Z.aw+=((arm?1:0)-Z.aw)*z;Z.cw+=((q&&q.c!=null&&!schuetze?1:0)-Z.cw)*z;return Z;}
+// Farben einer Figur: je Farbauswahl einmal gerechnet. Die Felder werden nur gelesen, wer etwas ändert, nimmt eine Kopie (slice)
+const des=(c,k)=>{const l=c[0]*.3+c[1]*.6+c[2]*.1;return c.map(v=>v+(l-v)*k);};
+let TN=new Map();function toene(o){const z=o.skin+'|'+o.body+'|'+o.legs+'|'+o.hair+'|'+o.eyeC+'|'+o.boots+'|'+o.beltC+'|'+o.browC+'|'+o.eye2,q=TN.get(z);if(q)return q;
+ const s0=api.C(o.skin||'#f1c27d'),lum=(s0[0]+s0[1]+s0[2])/3,sk=[s0[0]*.45+lum*1.22*.55,s0[1]*.45+lum*.97*.55,s0[2]*.45+lum*.81*.55],bd=api.C(o.body||'#3d6fb6'),lg=api.C(o.legs||'#4a3a2a'),hr=api.C(o.hair||'#3a2a1a'),ey=api.C(o.eyeC||'#4a3020'),T=new Float32Array(30);
+ T.set([sk[0]*1.05,sk[1]*1.17,sk[2]*1.42],0);T.set(bd.map(v=>.05+v*1.12),3);T.set(lg.map(v=>.05+v*1.22),6);T.set([1,1,1],9);T.set(des(hr,.32).map(v=>.05+v*.95),12);T.set(des(ey,.30),15);{const f=(c,a)=>c?des(api.C(c),.15).map((v,i)=>.04+v*.96/a[i]):[1,1,1];T.set(f(o.boots,[.44,.38,.33]),18);T.set(f(o.beltC,[.44,.37,.30]),21);T.set(des(api.C(o.browC||o.hair||'#3a2a1a'),.32).map(v=>.05+v*.95),24);T.set(des(o.eye2?api.C(o.eye2):ey,.30),27);}
+ if(TN.size>600)TN.clear();TN.set(z,T);return T;}
 M.char=function(o,W,s,px){const fn=figur(o),h=DATA[fn].h,J=h.j,ge=GEST[o.gest],bod=ge?J.boden:h.boden,AL=ALS[fn]||(ALS[fn]=aligns(J));const t=G.time,ph=(o.anim||0)*12,w=o.moving?1:0,sw=w?Math.sin(ph):0;
  const br=Math.sin(t*1.7+px*.1),bob=w?Math.abs(Math.cos(ph))*.028-.012:0,I=[1,0,0,0,1,0,0,0,1],O=new Float32Array(228);const wk0=o.wkind&&o.wkind!=='none'?o.wkind:null,hz=o.wer?halten(o.wer,wk0,/bow/.test(wk0||'')):null,swp=o.swing>0?1-o.swing/.22:0,tw=hz?hz.w:o.swing>0?Math.sin(swp*Math.PI*.9)*.35-.15:o.mon?.35*(+o.windup||0):o.windup?.35:0,sd0=hz?1:o.sdir===-1?-1:1;
  const drop=o.sitLegs&&!o.ride?-.46:0,pe=bone(null,Ry(sw*.10),J.pelvis);pe.t[1]+=bob+drop-bod-(ge&&!o.sitLegs?(J.thigh.l[1]-J.foot.l[1])*(1-Math.cos(ge[5])):0)-(hz&&!o.sitLegs?(J.thigh.l[1]-J.foot.l[1])*(1-Math.cos(hz.k+Math.abs(hz.g)*.55)):0);pe.t[0]+=w?Math.sin(ph)*.018:Math.sin(t*.5+px)*.006;
@@ -213,8 +219,7 @@ M.char=function(o,W,s,px){const fn=figur(o),h=DATA[fn].h,J=h.j,ge=GEST[o.gest],b
  if(hz&&!o.sitLegs&&!o.ride&&!o.ross){const d=-fmin*Math.min(1,(Math.abs(hz.g)+hz.k+hz.l+Math.abs(hz.pp))*4);for(let i=0;i<19;i++)O[i*12+7]+=d;if(WH)WH.p[1]+=d;}
  if(o.wer&&o.wer.leiche&&!o.ross){const i=lh?10:9,V=O.slice(i*12,i*12+12);if(fallen(o.wer,'mensch',fn,h.b,O,W)&&WH){const q=O.subarray(i*12,i*12+12),mt=a=>[a[0],a[1],a[2],a[4],a[5],a[6],a[8],a[9],a[10]],a=mt(V),z=1/(a[0]*a[0]+a[3]*a[3]+a[6]*a[6]),R=mm(mt(q),[a[0]*z,a[3]*z,a[6]*z,a[1]*z,a[4]*z,a[7]*z,a[2]*z,a[5]*z,a[8]*z]),v=[WH.p[0]-V[3],WH.p[1]-V[7],WH.p[2]-V[11]],u=mv(R,v);WH={R:mm(R,WH.R),p:[u[0]+q[3],u[1]+q[7],u[2]+q[11]]};}}
  const hand=()=>WH&&{lh,wrx:lh?-1.2+2.7*bo:wk==='staff'?1.25:thr?-1.5:wrx,m:[WH.R[0],WH.R[3],WH.R[6],0,WH.R[1],WH.R[4],WH.R[7],0,WH.R[2],WH.R[5],WH.R[8],0,WH.p[0],WH.p[1],WH.p[2],1]};
- const des=(c,k)=>{const l=c[0]*.3+c[1]*.6+c[2]*.1;return c.map(v=>v+(l-v)*k);},s0=api.C(o.skin||'#f1c27d'),lum=(s0[0]+s0[1]+s0[2])/3,sk=[s0[0]*.45+lum*1.22*.55,s0[1]*.45+lum*.97*.55,s0[2]*.45+lum*.81*.55],bd=api.C(o.body||'#3d6fb6'),lg=api.C(o.legs||'#4a3a2a'),hr=api.C(o.hair||'#3a2a1a'),ey=api.C(o.eyeC||'#4a3020'),T=new Float32Array(30);
- T.set([sk[0]*1.05,sk[1]*1.17,sk[2]*1.42],0);T.set(bd.map(v=>.05+v*1.12),3);T.set(lg.map(v=>.05+v*1.22),6);T.set([1,1,1],9);T.set(des(hr,.32).map(v=>.05+v*.95),12);T.set(des(ey,.30),15);{const f=(c,a)=>c?des(api.C(c),.15).map((v,i)=>.04+v*.96/a[i]):[1,1,1];T.set(f(o.boots,[.44,.38,.33]),18);T.set(f(o.beltC,[.44,.37,.30]),21);T.set(des(api.C(o.browC||o.hair||'#3a2a1a'),.32).map(v=>.05+v*.95),24);T.set(des(o.eye2?api.C(o.eye2):ey,.30),27);}
+ let T=toene(o);if(ge)T=T.slice();
  if(ge){gestalt(o,W,O,T,h.r,ge,fn);return hand();}
  const r=h.r,rg=[[0,r.beutel[0]+r.beutel[1]],r.braue],hr3=M.haar?M.haar(o,weib(o),r,rg):null;   // Frisur und Bart: haare3d.js
  let T2=null;if(o.beard&&o.beard!==o.hair&&o.beard[0]==='#'){T2=T.slice();T2.set(des(api.C(o.beard),.32).map(v=>.05+v*.95),12);}

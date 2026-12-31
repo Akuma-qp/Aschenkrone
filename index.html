@@ -343,7 +343,7 @@ body:not(.pc) #bRotL,body:not(.pc) #bRotR,body:not(.pc) #bTiltU,body:not(.pc) #b
   <h3>Angeln 🎣 &amp; Katzen 🐱</h3>
   <p>Angler Fiete wohnt an einem Weiher in den Wiesen westlich von Eichenhain – ein kleiner Trampelpfad zweigt von der Weststraße zu ihm ab. Hilf ihm, dann bekommst du eine Angelrute. Wähle sie aus, schau aufs Wasser und wirf mit ⚔ aus. Zuckt der Schwimmer („!“), sofort nochmal drücken. Du fängst Fische (zum Essen und Verkaufen), Müll, Schätze und manchmal etwas ganz Besonderes. In Eichenhain streunen Katzen herum: Fütterst du eine mit Fisch, wird sie dein Haustier (+5 % Glück). Auf dem Königsbett schläft sie neben dir.</p>
   <h3>Quests 📜</h3>
-  <p>Oben links siehst du die Hauptquest (mit Himmelsrichtung und Entfernung) und darunter deine Nebenquests. Im Inventar gibt es den Reiter „📜 Quests“ (Taste <span class="kbd">J</span>) mit allen Details. Der Kompass oben zeigt mit einem goldenen ★ immer zum Ziel der Hauptquest, Nebenquests mit einem blauen „!“.</p>
+  <p>Oben links siehst du die Hauptquest (mit Himmelsrichtung und Entfernung) und darunter deine Nebenquests. Im Inventar gibt es den Reiter „📜 Quests“ (Taste <span class="kbd">J</span>) mit allen Details. Der Kompass oben zeigt mit einem goldenen ★ immer zum Ziel der Hauptquest, Nebenquests mit einem blauen „!“. Wie viel dir das Spiel dabei hilft, stellst du in den Einstellungen unter „Hilfe bei Quests“ ein: genau, grob (nur ein Gebiet) oder keine. Namen und Ausrufezeichen über den Leuten siehst du erst aus der Nähe.</p>
   <h3>Gesetz & Kopfgeld ⚖</h3>
   <p>In fremden Häusern kannst du Fässer, Kisten, Säcke und Regale durchsuchen (🖐 Stehlen). Sieht dich dabei jemand, bekommst du <b>Kopfgeld</b>. Wer Bürger angreift, bekommt ebenfalls Kopfgeld (der erste Schlag ist nur eine Warnung). Wachen verfolgen dich dann: Du kannst das Kopfgeld bezahlen, ins Gefängnis gehen (1 Tag, ein Viertel deines Golds plus Strafe, und die Wachen nehmen dir 3 zufällige Gegenstände ab) oder fliehen. Wer eine Wache tötet, kann das Kopfgeld erst am nächsten Morgen bei einer anderen, lebenden Wache begleichen. Auch Truhen in fremden Häusern zählen als Diebstahl, wenn jemand Wache hält – in der Burg steht immer eine Wache. Schlafende Bewohner merken nichts. Wer Katzen angreift, bekommt ebenfalls Kopfgeld. Je höher das Kopfgeld, desto höher die <b>Fahndungsstufe ★</b>: Ab ★★ (oder wenn du fliehst) greifen die Wachen an – und sie sind umso stärker, je höher die Stufe ist. Sprich eine Wache an, um dich zu ergeben. Wichtige Personen können nicht sterben, nur bewusstlos werden. Wenn du schläfst (oder im Kerker sitzt), sind am nächsten Morgen alle bewusstlosen und besiegten Bewohner und Wachen wieder auf den Beinen. Truhen für Quests und Dungeons bleiben frei plünderbar.</p>
   <h3>Die Hauptquest 📜</h3>
@@ -522,6 +522,9 @@ body:not(.pc) #bRotL,body:not(.pc) #bRotR,body:not(.pc) #bTiltU,body:not(.pc) #b
   <div class="snote">Schaltet den Ton aus, wenn du die App wechselst oder den Tab verlässt.</div>
   </div>
   <div class="stab" data-tab="game">
+  <div class="slabel">Hilfe bei Quests</div>
+  <div class="seg" data-k="hilfe"><button data-v="genau">Genau</button><button data-v="grob">Grob</button><button data-v="keine">Keine</button></div>
+  <div class="snote" style="margin-top:4px">Genau: Ziel mit Entfernung. Grob: nur ein Gebiet. Keine: nur der Text, frag die Leute nach dem Weg.</div>
 <div class="slabel">Schwierigkeit</div>
   <div class="seg" data-k="diff"><button data-v="leicht">Leicht</button><button data-v="normal">Normal</button><button data-v="schwer">Schwer</button></div>
   <div class="snote" id="diffNote"></div>
@@ -603,6 +606,7 @@ body:not(.pc) #bRotL,body:not(.pc) #bRotR,body:not(.pc) #bTiltU,body:not(.pc) #b
 <script src="icons.js?v=134"></script>
 <script src="core.js?v=134"></script>
 <script src="tagesablauf.js?v=134"></script>
+<script src="hilfe.js?v=134"></script>
 <script src="dialoge.js?v=134"></script>
 <script src="dungeon-themen.js?v=134"></script>
 <script src="drachenhoehle.js?v=134"></script>
