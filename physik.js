@@ -23,7 +23,14 @@ G.phLauf=(mx,my,dt)=>{const P=G.P,l=Math.hypot(mx,my);if(l>1){mx/=l;my/=l;}G._gl
  // Nur ein Hauch: in Kurven höchstens gut 2 Grad, sonst sieht Laufen im Kreis nach Umfallen aus
  K.vor+=(cl(f*.01,-.07,.07)+(P.sprint?.05:0)-K.vor)*g;K.quer+=(cl(q*.006,-.04,.04)-K.quer)*g;return V;};
 // Ausweichrolle: schneller Antritt, dann auslaufend. Im Mittel 1, die Strecke bleibt also gleich
-G.phRolle=t=>.6+.8*cl(t/.26,0,1);
+G.phRolle=t=>.45+1.1*cl(t/G.ROLLE.dauer,0,1);
+// Bild der Rolle: {w Überschlag 0 bis 2 Pi, k wie eng zusammengerollt 0 bis 1}, sonst null. Zu Pferd gibt es keinen Überschlag
+const weich=(a,b,v)=>{v=cl((v-a)/(b-a),0,1);return v*v*(3-2*v);};
+G.phRoll=()=>{const P=G.P;if(!(P.dodgeT>0)||P.dead||P.riding)return null;const u=1-P.dodgeT/G.ROLLE.dauer;return{w:2*PI*weich(-.12,1.06,u),k:weich(0,.26,u)*(1-weich(.72,1,u)),u};};
+// Staub beim Abrollen und ein kleines Einfedern, wenn die Figur wieder steht
+let rollt=false;G.phRollStaub=true;
+function rolle(){const P=G.P,r=G.phRoll();if(r){if(!rollt){rollt=true;staub(P.x,P.y+6,5,45,bodenfarbe(P.x,P.y));}if(r.u>.2&&r.u<.8&&Math.random()<.35)G.parts.push({x:P.x+rnd(-6,6),y:P.y+7,z:2,vx:-P.ddx*rnd(10,40),vy:-P.ddy*rnd(10,40),life:rnd(.3,.5),k:'dust',c:bodenfarbe(P.x,P.y)});}
+ else if(rollt){rollt=false;if(!P.dead&&!P.riding){K.duckV+=1.5;staub(P.x+P.ddx*8,P.y+6+P.ddy*8,5,38,bodenfarbe(P.x,P.y));if(G.sfx)G.sfx('step',{surf:'soft'});}}}
 
 // ---------- Höhe der Figur: Sprung, Aufsetzen auf Felsen, Herunterfallen von Kanten ----------
 // Angaben in Kacheln. P.z aus core.js entscheidet weiter allein, was übersprungen werden kann
@@ -159,7 +166,7 @@ const kind0=G.treeKind;G.treeKind=(tx,ty)=>{if(G.baeume.length)for(const b of G.
 
 // ---------- Takt ----------
 const upd0=G.update;G.update=function(dt){upd0(dt);const P=G.P;if(!P)return;
- try{hoehe(dt);
+ try{rolle();hoehe(dt);
   if(P.hurtT>.2&&!K.h){K.h=1;K.ruck=1;}if(!(P.hurtT>0))K.h=0;K.ruck*=Math.exp(-dt*9);
   K.duckV+=(-K.duck*210-K.duckV*19)*dt;K.duck+=K.duckV*dt;
   if(P.dead){if(!tot)tot={w:.06,v:1,f:0};if(tot.w<1.5){tot.v+=9*Math.sin(tot.w)*dt;tot.w=Math.min(1.5,tot.w+tot.v*dt);if(tot.w>=1.5)staub(P.x,P.y,7,45,bodenfarbe(P.x,P.y));}tot.f=tot.w;}else tot=null;
