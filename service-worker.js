@@ -12,7 +12,7 @@ const FILES = [
   './bilder/laden_grund.webp', './bilder/laden_drache.webp', './bilder/laden_vorn.webp', './bilder/laden_licht.webp',
   './icons-art.js',
   './icons.js',
-  './core.js', './tagesablauf.js', './klopfen.js', './hilfe.js', './tagebuch.js',
+  './core.js', './tagesablauf.js', './hilfe.js', './tagebuch.js',
   './dialoge.js',
   './dungeon-themen.js', './drachenhoehle.js', './dungeon.js',
   './angriffe.js', './angriffe2.js', './angriffe3.js', './angriffe4.js', './gegner.js', './angriffe5.js', './angriffe6.js', './kampf.js', './ignarok.js',
