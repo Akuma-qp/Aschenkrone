@@ -93,7 +93,7 @@ M.haus=(o,b,base,fm,fr,e)=>{const x=b.x,z=b.y,w=b.w,d=b.h,cx=x+w/2,cz=z+d/2,r0=k
  if(e.wild)return top;const v=Math.floor(e.vh*4),st=e.st;
  if(v===1&&!hoch&&!stein)M.bau(o,'vordach',cx,b0,z+d,{f:[mul(e.dach,.9),e.holz]});
  if(v===2&&w>=5&&!hoch&&!stein)M.bau(o,'erker',x+w*.2,b0+1.35,z+d-.02,{f:[e.putz,e.holz,mul(e.dach,.9)],s:[1,.9,1]});
- if((v===3||st>=2)&&!stein&&d>=3&&e.art!=='stroh'){const gx=x+w*(v===3?.7:.3),q=.52,m=rhD(d)/(d/2);M.bau(o,'gaube',gx,top+rhD(d)-m*(d/2-q)+.05,z+d-q,{f:[e.putz,e.holz,e.dach],s:.95});}
+ if((v===3||st>=2)&&!stein&&d>=3&&e.art!=='stroh'){const gx=x+w*(v===3?.7:.3),q=.52,m=rhD(d)/(d/2);const gy=top+rhD(d)-m*(d/2-q)+(e.schnee?.15:.05);M.bau(o,'gaube',gx,gy,z+d-q,{f:[e.putz,e.holz,e.dach],s:.95});if(e.schnee)M.bau(o,'gaubenschnee',gx,gy,z+d-q,{f:[[1.0,1.03,1.08]],s:.95});}
  if(st===0){M.bau(o,'kiste',x+w-.45,b0-(base-fr>.3?base-fr:0),z+d+.42,{r:.2,f});M.bau(o,'fass',x+.42,b0-(base-fr>.3?base-fr:0),z+d+.40,{f});}
  return top;};
 M.kapelle=(o,b,base,fm,fr,e)=>{const x=b.x,z=b.y,w=b.w,d=b.h,cx=x+w/2,H=2.5,TW=1.56,tz=z+d-.25,zf=tz+TW/2,f=[e.putz,e.holz];M.sockel(o,x,z,w,d,base,fm,base,0,e);const st=Math.max(0,Math.min(8,Math.round((base-fr)/.22)));for(let i=0;i<st;i++)M.bau(o,'stufe',cx,base-i*.22,z+d+.55+i*.26,{f:[[.68,.655,.61]],moos:e.moos});
