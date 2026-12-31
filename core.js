@@ -1765,7 +1765,7 @@ function mainMark(n){const st=curStep();if(!st)return '';const gv=stepGiver(st),
 G.mainMark=mainMark;
 // Schlafende Figuren lassen sich wecken, wenn die Hauptquest gerade auf sie wartet
 const wartetHaupt=n=>{switch(P.main){case 0:return n.id==='mara';case 1:case 8:return n.id==='aldric';case 2:return n.id==='aldric'&&P.mN>=qd('prove');case 5:return n.id==='gunnar'&&(!P.macc||Object.keys(P.shards||{}).length>=3);case 7:return n.id==='elara';}return !!mainMark(n);};
-G.weckbar=n=>!!n.lie&&!n.dead&&!(n.ko>0)&&wartetHaupt(n);
+G.wartetHaupt=n=>wartetHaupt(n);G.weckbar=n=>!!n.lie&&!n.dead&&!(n.ko>0)&&wartetHaupt(n);
 // v21: Kapitel werden fortlaufend durchnummeriert (neue Dorf-Kapitel eingeschoben)
 for(const m of [3,4,9])for(const st of MSQ[m])st.ch=`Kapitel ${st.cn}: ${st.arc} · ${st.stn}`;
 // Spielstände: Schritt über seine ID wiederfinden (neue Schritte verschieben keine Fortschritte)
@@ -2339,7 +2339,7 @@ function act(){const t=target();if(!t)return;if(G.extraAct&&G.extraAct(t))return
 // ===== Umgebung: Nur was in der Nähe ist, wird jedes Bild angefasst =====
 // G.nah('NPCS') = Einträge der Liste G.NPCS (BUILD, OCH, HORSES, CATS ...) rings um den Spieler, in derselben Reihenfolge. Neu gesucht wird alle 0,4 s, nach 6 Feldern Weg oder wenn die Liste sich ändert.
 // Der Umkreis ist immer größer als die Sichtweite. Nur für Dinge benutzen, die fern ohnehin nichts bewirken
-const NAH={};let nahUhr=0;
+const NAH={};let nahUhr=0;G.nahNeu=name=>{NAH[name]=null;}; // nach einem Sprung (Haustür) sofort neu suchen
 G.nahR=()=>{const rd=G.settings.rd;return Math.max(64,(rd==='0'?160:+rd||0)+18);};
 G.nah=name=>{const L=G[name];if(!L||!P)return[];const x=P.x/TILE,y=P.y/TILE,R=G.nahR();let c=NAH[name];
  if(c&&c.L===L&&c.n===L.length&&c.R===R&&nahUhr-c.t<.4&&Math.abs(x-c.x)<6&&Math.abs(y-c.y)<6)return c.l;
@@ -2577,7 +2577,7 @@ function want(n,t,dayO){const ph=phase(t),h=houseOf(n);if(n.id==='elara')return 
  if(!h)return null;const fest=n.lord||n.id==='aldric';
  if(!fest&&G.abendWant){const a=G.abendWant(n,t,day,h,daheim);if(a)return a;}
  if(G.weekWant){const ww=G.weekWant(n,t,h,r,wd);if(ww)return ww;}
- if(!fest||ph==='work')return null;if(ph==='sleep')return{b:h,spot:'bed',act:'sleep'};if(ph==='social'&&r<.72)return null;
+ if(!fest||ph==='work'||ph==='morning'&&SHOPS[n.id]&&G.shopOpen(n.id,t,wd))return null;if(ph==='sleep')return{b:h,spot:'bed',act:'sleep'};if(ph==='social'&&r<.72)return null;
  return daheim();}
 function spotIn(r,kind,n){if(kind&&typeof kind==='object'){if(kind.bed){const s=G.nbBed(r,kind.x,kind.y+1);return{fx:kind.x,fy:kind.y,sx:s[0],sy:s[1]};}return{fx:kind.x,fy:kind.y+1,sx:kind.x,sy:kind.y};}const want=FT[kind];const c=[];for(let y=r.y0;y<r.y0+r.h;y++)for(let x=r.x0;x<r.x0+r.w;x++){const t=tileAt(x,y);if(want!=null&&t!==want)continue;if(want==null){if(!SOLIDS[t]&&t!==T.DOOR)c.push({fx:x,fy:y,sx:x,sy:y});continue;}for(const [dx,dy] of [[0,1],[0,-1],[1,0],[-1,0]]){const ax=x+dx,ay=y+dy;if(ax<r.x0||ay<r.y0||ax>=r.x0+r.w||ay>=r.y0+r.h)continue;const at=tileAt(ax,ay);if(!SOLIDS[at]&&at!==T.DOOR)c.push({fx:x,fy:y,sx:ax,sy:ay});}}
  if(!c.length)return null;
