@@ -1124,8 +1124,7 @@ function npcTick(n,dt,dn){const J=JOBS[n.id];if(!J&&!n.wander&&!n.wacht){if(n.pa
  if(dn<70||(G.ui&&G.ui.dlgNpc===n)){n.moving=false;n.act=null;return;}
  if(!J){n.wt-=dt;if(n.wt<=0){n.wt=rnd(2,5);const s=npcSpot(n,'patrol');n.path=npcPath(n,s[0],s[1])||[];}}
  else if(!n.job||(n.job.done&&n.jobT<=0)){n.ji=((n.ji==null?Math.floor(Math.random()*J.length):n.ji)+1)%J.length;const j=J[n.ji];const s=npcSpot(n,j[0]);n.job={act:j[1],dur:j[2],done:false};n.path=npcPath(n,s[0],s[1])||[];n.act=null;n.jobT=0;}
- if(n.path&&n.path.length){const [px,py]=n.path[0];const gx=(px+.5)*TILE,gy=(py+.5)*TILE,ddx=gx-n.x,ddy=gy-n.y,dd=Math.hypot(ddx,ddy);const sp=(n.child?62:40)*dt;
-  if(dd<=sp){n.x=gx;n.y=gy;n.path.shift();}else{n.x+=ddx/dd*sp;n.y+=ddy/dd*sp;n.fx=ddx/dd;n.fy=ddy/dd;}n.moving=true;n.act=null;return;}
+ if(n.path&&n.path.length){geh(n,n.child?62:40,dt,1);n.act=null;return;}
  n.moving=false;if(n.job&&!n.job.done){n.job.done=true;n.jobT=rnd(n.job.dur[0],n.job.dur[1]);n.act=n.job.act==='idle'?null:n.job.act;if(n.act==='hammer'){n.fx=0;n.fy=-1;}if(n.act==='heal'&&n.healT){const o=n.healT,l=Math.hypot(o.x-n.x,o.y-n.y)||1;n.fx=(o.x-n.x)/l;n.fy=(o.y-n.y)/l;}}
  if(n.job)n.jobT-=dt;
  if(n.act){n.actT=(n.actT||0)+dt;const cyc=n.act==='hammer'?.9:n.act==='hoe'?1.1:1.4;if(n.actT>cyc){n.actT=0;
@@ -2591,13 +2590,30 @@ function goTo(n,x,y){n.path=npcPath(n,x,y)||[];n.moving=true;}
 let sepT=0;function npcSep(dt){sepT-=dt;if(sepT>0)return;sepT=.35;const L=G.nah('NPCS').filter(n=>!n.dead&&!n.lie&&!n.sit&&!(n.posed&&n.loc)&&G.npcVisible(n)&&Math.hypot(n.x-P.x,n.y-P.y)<TILE*45);
  for(const n of L){if(n.moving){const d=Math.hypot(n.x-(n._wx||0),n.y-(n._wy||0));n._ws=d<2?(n._ws||0)+.35:0;n._wx=n.x;n._wy=n.y;if(n._ws>1.4){n.path=[];n.moving=false;n._ws=0;}}}
  for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j];if((a.loc||null)!==(b.loc||null))continue;const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d>=22)continue;const m=(a.moving&&!b.moving)?b:(b.moving&&!a.moving)?a:(a.lord||a.guard||a.post)?b:b;if(m.moving||m===G.ui&&0)continue;const tx0=Math.floor(m.x/TILE),ty0=Math.floor(m.y/TILE);let best=null,bd=1e9;for(const [ox,oy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]]){const tx=tx0+ox,ty=ty0+oy;if(m.loc?false:!walkTile(tx,ty))continue;const cx=(tx+.5)*TILE,cy=(ty+.5)*TILE;if(L.some(o=>o!==m&&Math.hypot(o.x-cx,o.y-cy)<22))continue;const dd=Math.hypot(cx-m.x,cy-m.y);if(dd<bd){bd=dd;best=[tx,ty];}}if(best&&!m.loc&&!(G.ui&&G.ui.dlgNpc===m))m.path=[best];}}
-function stepPath(n,dt){if(!n.path||!n.path.length)return false;const [px,py]=n.path[0];const gx=(px+.5)*TILE,gy=(py+.5)*TILE,ddx=gx-n.x,ddy=gy-n.y,dd=Math.hypot(ddx,ddy);const sp=(n.child?62:44)*dt;if(dd<=sp){n.x=gx;n.y=gy;n.path.shift();}else{n.x+=ddx/dd*sp;n.y+=ddy/dd*sp;n.fx=ddx/dd;n.fy=ddy/dd;}n.moving=true;n.anim+=dt;return true;}
+// Ein Schritt auf dem Weg. Kommt jemand entgegen oder steht im Weg, geht die Figur ein Stück neben der Feldmitte (rechts vorbei),
+// kreuzt jemand, wartet eine der beiden kurz. Wo nur ein Feld frei ist, reicht der Platz im Feld, zur Not schlüpfen sie aneinander vorbei
+const WEICH=.18;
+function schau(n,hx,hy){let ax=0,ay=0,br=1,nd=1e9;const seit=(m,weit)=>{const rx=-hy,ry=hx,tx=Math.floor((n.x+hx*20)/TILE+rx*m),ty=Math.floor((n.y+hy*20)/TILE+ry*m),frei=weit&&walkTile(tx,ty)&&walkTile(Math.floor(n.x/TILE+rx*m),Math.floor(n.y/TILE+ry*m));const w=(frei?weit:12)*m;ax=rx*w;ay=ry*w;return frei;};
+ const pruef=(o,ox,oy,held)=>{const dx=ox-n.x,dy=oy-n.y,vor=dx*hx+dy*hy,quer=-dx*hy+dy*hx,d=Math.hypot(dx,dy);if(d>74||vor<-8||Math.abs(quer)>27||d>=nd)return;const geht=!held&&o.moving&&o.path&&o.path.length,gl=geht?(o._rx||0)*hx+(o._ry||0)*hy:0;
+  if(geht&&gl>.5){if(vor>2&&d<30){br=Math.min(br,.45);}return;} // jemand geht voraus: nicht auflaufen
+  if(geht&&gl>-.5){if(d<46&&vor>0&&!((o._wart||0)>0)&&n._saatW>o._saatW&&(n._wart||0)<1.4)br=Math.min(br,.12);return;} // Wege kreuzen sich
+  nd=d;if(geht)seit(1,17);else{const m=quer>1?-1:quer<-1?1:1;if(!seit(m,23))seit(-m,23);}};
+ for(const o of G.nah('NPCS'))if(o!==n&&!o.dead&&!o.lie&&(o.loc||null)===(n.loc||null)&&Math.abs(o.x-n.x)<74&&Math.abs(o.y-n.y)<74&&G.npcVisible(o))pruef(o,o.x,o.y,false);
+ if((G.room||null)===(n.loc||null)&&Math.abs(P.x-n.x)<74)pruef(null,P.x,P.y,true);
+ n._ax=ax;n._ay=ay;n._br=br;if(ax||ay)n._halt=.5;}
+function geh(n,v,dt,frei){const [px,py]=n.path[0],mx=(px+.5)*TILE,my=(py+.5)*TILE;if(n._saatW==null)n._saatW=h2(n.id.length,n.id.charCodeAt(0)*31+n.id.charCodeAt(n.id.length-1),n.id.charCodeAt(1)||7);
+ if(Math.hypot(P.x-n.x,P.y-n.y)<TILE*30||n.loc&&n.loc===G.room){n._sT=(n._sT||0)-dt;if(n._sT<=0){n._sT=WEICH*(.8+n._saatW*.4);const l=Math.hypot(mx-n.x,my-n.y)||1;const alt=[n._ax||0,n._ay||0];let hx=n._rx||0,hy=n._ry||0; /* eigene Laufrichtung, fx zeigt nahe am Helden zu ihm */if(!n.moving||hx*(mx-n.x)+hy*(my-n.y)<=0){hx=(mx-n.x)/l;hy=(my-n.y)/l;}if(Math.abs(hx)>Math.abs(hy)*1.8){hx=Math.sign(hx);hy=0;}else if(Math.abs(hy)>Math.abs(hx)*1.8){hy=Math.sign(hy);hx=0;}schau(n,hx,hy);if(!n._ax&&!n._ay&&n._halt>0){n._ax=alt[0];n._ay=alt[1];}}
+  n._halt=(n._halt||0)-dt;n._wart=n._br<.3?(n._wart||0)+dt:Math.max(0,(n._wart||0)-dt*.5);}else{n._ax=n._ay=0;n._br=1;n._wart=0;}
+ if((n._ax||n._ay)&&n.path.length>1){const q=n.path[1],ux=q[0]-px,uy=q[1]-py;if(Math.abs(ux)+Math.abs(uy)===1&&(mx-n.x)*ux+(my-n.y)*uy<14&&Math.abs((mx-n.x)*uy-(my-n.y)*ux)<15&&walkTile(q[0],q[1])){n.path.shift();return geh(n,v,dt,frei);}} // schräg vorbei statt seitwärts treten
+ const ende=n.path.length<2&&!frei, /* wer frei umhergeht, bleibt am Ziel neben anderen stehen, an Türen und Möbeln zählt die Feldmitte */gx=mx+(ende?0:n._ax||0),gy=my+(ende?0:n._ay||0),dx=gx-n.x,dy=gy-n.y,d=Math.hypot(dx,dy),sp=v*(n._wart>1.4?1:n._br||1)*dt;
+ if(d<=sp){n.x=gx;n.y=gy;n.path.shift();}else{n.x+=dx/d*sp;n.y+=dy/d*sp;n.fx=n._rx=dx/d;n.fy=n._ry=dy/d;}n.moving=true;}
+function stepPath(n,dt){if(!n.path||!n.path.length)return false;geh(n,n.child?62:44,dt);n.anim+=dt;return true;}
 function clearPose(n){n.lie=0;n.sit=0;n.spot=null;n.ract=null;n.act=null;}
 function enterB(n,b){const r=b.room;n.loc=r;n.x=(r.door.tx+.5)*TILE;n.y=(r.door.ty-.5)*TILE;n.path=[];}
 function leaveB(n){const r=n.loc;n.loc=null;const b=r.b;n.x=(b.door.tx+.5)*TILE;n.y=(b.y+b.h+.6)*TILE;n.path=[];clearPose(n);n.posed=0;n.job=null;}
 G.routine=(n,dt,dn)=>{if(n.abs&&n.id==='elara')return false;const di=G.dayInfo(),w=want(n,di.t);n.wacht=!!w&&w.act==='guard';const near=dn<TILE*40;
  if(!near){n._ft=(n._ft||0)-dt;if(n._ft>0)return !!(w||n.loc);n._ft=2.5;if(w&&w.b&&w.b.room){if(n.loc!==w.b.room){n.loc=w.b.room;}if(n.spot&&n.ract===w.act&&n.posed&&n.loc===w.b.room){n.path=[];return true;}const s=spotIn(n.loc,w.spot,n)||spotIn(n.loc,'any',n);clearPose(n);n.path=[];n.moving=false;if(s){n.spot=s;n.x=(s.sx+.5)*TILE;n.y=(s.sy+.5)*TILE;n.ract=w.act;applyPose(n,s);}return true;}if(n.loc){leaveB(n);n.path=[];if(n.hx!=null&&n.hx<WW*TILE){n.x=n.hx;n.y=n.hy;}}if(n.lord||n.id==='aldric'){n.x=n.hx;n.y=n.hy;}return false;}
- if(dn<70&&!n.lie&&(!n.path||!n.path.length)){n.moving=false;return !!(w||n.loc);}
+ if(dn>=70)n._hoe=0;else if(!n.lie&&(!n.path||!n.path.length)){n.moving=false;const da=w&&w.b&&w.b.room?n.loc===w.b.room:!n.loc;if(da||(n._hoe=(n._hoe||0)+dt)<3.5)return !!(w||n.loc);} // bleibt höflich stehen, geht nach kurzer Zeit aber weiter, auch wenn der Held in der Tür steht
  if(G.ui&&G.ui.dlgNpc===n){n.moving=false;return true;}
  if(!w||!w.b||!w.b.room){if(n.loc){const r=n.loc;if(n.lie||n.sit)clearPose(n);const tx=r.door.tx,ty=r.door.ty-1;if(Math.floor(n.x/TILE)===tx&&Math.floor(n.y/TILE)===ty){leaveB(n);return true;}if(!n.path||!n.path.length)goTo(n,tx,ty);if(!stepPath(n,dt)){n.x=(tx+.5)*TILE;n.y=(ty+.5)*TILE;}return true;}
   if((n.lord||n.id==='aldric')&&!JOBS[n.id]){const d=Math.hypot(n.x-n.hx,n.y-n.hy);if(d>8){if(!n.path||!n.path.length)goTo(n,Math.floor(n.hx/TILE),Math.floor(n.hy/TILE));if(!stepPath(n,dt)){n.x=n.hx;n.y=n.hy;}return true;}}return false;}
