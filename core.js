@@ -2215,8 +2215,10 @@ G.decoTick=()=>{if(P.berry){for(const k in P.berry)if(P.berry[k]<P.dayT){delete 
 const ptree=new Map(),MODS=new Map();
 G.dirtyTile=(tx,ty)=>{for(const r of [G.R2D,G.R3D])if(r&&r.dirtyTile)try{r.dirtyTile(tx,ty);}catch(e){}};
 const setTileMod=(tx,ty,t)=>{const k=ty*W+tx;if(!MODS.has(k))MODS.set(k,map[k]);map[k]=t;G.dirtyTile(tx,ty);};
+// Bestände im Winterwald: weiches Rauschen über etwa 9 Felder, 0..1
+G.hain=(tx,ty)=>{const x=tx/9,y=ty/9,a=Math.floor(x),b=Math.floor(y),w=t=>t*t*(3-2*t),u=w(x-a),v=w(y-b),q=(i,j)=>G.h2(a+i,b+j,913+WSO);return (q(0,0)*(1-u)+q(1,0)*u)*(1-v)+(q(0,1)*(1-u)+q(1,1)*u)*v;};
 G.treeKind=(tx,ty)=>{const k=ptree.get(fk(tx,ty));if(k)return k;const b=biome(tx,ty),r=G.h2(tx,ty,11+WSO),r2=G.h2(tx,ty,77+WSO);if(b==='dune'||b==='desert'){let nw=false;for(let dy=-3;dy<=3&&!nw;dy++)for(let dx=-3;dx<=3;dx++)if(map[(ty+dy)*W+tx+dx]===T.WATER){nw=true;break;}if(nw||(SAH&&r2<.35))return 'palm';return 'acacia';}if(SAH&&b==='village')return 'palm';
- if(b==='winter'||b==='peaks')return r2<.35?'spruce':'pine';if(b==='swamp')return r2<.18?'birch':r2<.42?'alder':'willow';if(b==='heath'||(MOR&&b==='village'))return r2<.22?'birch':r2<.55?'alder':'willow';if(b==='dark')return r>.45?(r2<.5?'spruce':'pine'):'dark';if(b==='ash'||b==='waste')return 'dry';
+ if(b==='peaks')return r2<.35?'spruce':'pine';if(b==='winter'){const n=G.hain(tx,ty);return n>.56?(r2<.72?'beech':r2<.86?'birch':'spruce'):n<.38?(r2<.70?'spruce':r2<.94?'pine':'beech'):r2<.46?'pine':r2<.70?'spruce':r2<.92?'beech':'birch';}if(b==='swamp')return r2<.18?'birch':r2<.42?'alder':'willow';if(b==='heath'||(MOR&&b==='village'))return r2<.22?'birch':r2<.55?'alder':'willow';if(b==='dark')return r>.45?(r2<.5?'spruce':'pine'):'dark';if(b==='ash'||b==='waste')return 'dry';
  if(b==='forest')return r>.4?(r2<.45?'spruce':'pine'):r2<.16?'birch':r2<.26?'maple':r2<.32?'giant':r2<.5?'beech':r2<.6?'linden':'oak';
  return r2<.13?'birch':r2<.19?'cherry':r2<.25?'maple':r2<.29?'giant':r2<.44?'beech':r2<.54?'linden':'oak';};
 const TREEFROM={beech:'eiche',linden:'eiche',spruce:'kiefer',alder:'birke',oak:'eiche',giant:'eiche',birch:'birke',pine:'kiefer',willow:'weide',maple:'ahorn',cherry:'kirsche',dark:'kiefer',dry:'eiche'};
