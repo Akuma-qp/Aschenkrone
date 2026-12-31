@@ -2597,7 +2597,7 @@ function schau(n,hx,hy){let ax=0,ay=0,br=1,nd=1e9;const seit=(m,weit)=>{const rx
  const pruef=(o,ox,oy,held)=>{const dx=ox-n.x,dy=oy-n.y,vor=dx*hx+dy*hy,quer=-dx*hy+dy*hx,d=Math.hypot(dx,dy);if(d>74||vor<-8||Math.abs(quer)>27||d>=nd)return;const geht=!held&&o.moving&&o.path&&o.path.length,gl=geht?(o._rx||0)*hx+(o._ry||0)*hy:0;
   if(geht&&gl>.5){if(vor>2&&d<30){br=Math.min(br,.45);}return;} // jemand geht voraus: nicht auflaufen
   if(geht&&gl>-.5){if(d<46&&vor>0&&!((o._wart||0)>0)&&n._saatW>o._saatW&&(n._wart||0)<1.4)br=Math.min(br,.12);return;} // Wege kreuzen sich
-  nd=d;if(geht)seit(1,0);else{const m=quer>1?-1:quer<-1?1:1;if(!seit(m,23))seit(-m,23);}};
+  nd=d;if(geht)seit(1,17);else{const m=quer>1?-1:quer<-1?1:1;if(!seit(m,23))seit(-m,23);}};
  for(const o of G.nah('NPCS'))if(o!==n&&!o.dead&&!o.lie&&(o.loc||null)===(n.loc||null)&&Math.abs(o.x-n.x)<74&&Math.abs(o.y-n.y)<74&&G.npcVisible(o))pruef(o,o.x,o.y,false);
  if((G.room||null)===(n.loc||null)&&Math.abs(P.x-n.x)<74)pruef(null,P.x,P.y,true);
  n._ax=ax;n._ay=ay;n._br=br;if(ax||ay)n._halt=.5;}
