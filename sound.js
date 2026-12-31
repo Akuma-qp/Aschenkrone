@@ -82,6 +82,7 @@ const S={
  eat(o,t,v){for(let i=0;i<3;i++)noise(.06,.18*v,t+i*.12,'bandpass',1200,2);},
  horn(o,t,v){tone('sawtooth',196,196,1.1,.1*v,t,null,{lp:900,a:.15});tone('sawtooth',294,294,1,.07*v,t+.25,null,{lp:900,a:.15});},
  chest(o,t,v){tone('sawtooth',140,260,.35,.05*v,t,null,{lp:700});S.coin(o,t+.32,v);S.coin(o,t+.42,v*.7);},
+ klopfen(o,t,v){for(const d of [0,.19,.4]){tone('sine',190,120,.09,.34*v,t+d);noise(.05,.3*v,t+d,'bandpass',520,2.2);noise(.09,.1*v,t+d+.01,'lowpass',300);}},
  door(o,t,v){tone('sine',105,68,.25,.38*v,t);noise(.15,.18*v,t,'lowpass',500);noise(.35,.07*v,t+.05,'bandpass',260,5);},
  plant(o,t,v){noise(.12,.14*v,t,'lowpass',700);},
  click(o,t,v){tone('square',1200,null,.025,.03*v,t);},
