@@ -1,16 +1,16 @@
 // aussen3d.js: Dinge im Freien aus modelle/aussen.bin (Zelte, Feuerstellen, Felder, Ruinen, Höhlen, Schreine, Pyramide), gebaut mit werkzeuge/blender/aussen_tex.py und aussen.py.
-// Nutzt den Baukasten aus bau3d.js ein zweites Mal mit eigenem Bild. Hängt sich an M.bauNew/bauEnd/bauDraw/bauFree, r3d.js muss dafür nichts extra tun.
+// Nutzt den Baukasten aus bau3d.js ein zweites Mal mit eigenem Bild. Hängt sich an M.bauNew/bauStueck/bauDraw/bauFree, r3d.js muss dafür nichts extra tun.
 // Teil setzen: M.aus(mb.bau,name,x,y,z,{r,s,f,moos}); false = Modelle fehlen oder "Niedrig", dann die alte Form zeichnen.
 // Flamme zeigen: M.flamme(x,y,z,Größe) in jedem Bild neu.
 'use strict';
 window.AKAUS=function(M,api){const {G}=api;let gl=null,FL=[],P=null,bf=null;
 const A={ok:{},tri:0,calls:0,initGL(){},load:()=>Promise.resolve(),flush(){}};window.AKBAU(A,Object.assign({},api,{datei:'aussen'}));
-const {initGL,load,flush,bauNew,bauEnd,bauDraw,bauFree,flushGh}=M;
+const {initGL,load,flush,bauNew,bauStueck,bauDraw,bauFree,flushGh}=M;
 M.initGL=g=>{gl=g;P=bf=null;initGL(g);A.initGL(g);};A.schneeig=(x,z)=>!!M.schneeig&&M.schneeig(x,z);
 M.load=()=>Promise.all([load(),A.load()]);
 M.flush=(sh,cut)=>{A.flush(sh,cut);M.tri+=A.tri;M.calls+=A.calls;A.tri=A.calls=0;flush(sh,cut);};
 M.bauNew=nah=>{const o=bauNew(nah);if(o)o.aus=A.bauNew(nah);return o;};
-M.bauEnd=o=>{const l=bauEnd(o),a=o&&o.aus?A.bauEnd(o.aus):null;return a?{b:l,a}:l;};
+M.bauStueck=function*(o){const l=yield*bauStueck(o),a=o&&o.aus?yield*A.bauStueck(o.aus):null;return a?{b:l,a}:l;};
 M.bauDraw=(l,mat,fern)=>{if(l&&l.a){bauDraw(l.b,mat,fern);A.bauDraw(l.a,mat,fern);}else bauDraw(l,mat,fern);};
 M.bauFree=l=>{if(l&&l.a){bauFree(l.b);A.bauFree(l.a);}else bauFree(l);};
 M.ausDa=()=>!!A.ok.bau;

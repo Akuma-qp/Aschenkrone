@@ -18,10 +18,13 @@ M.bau=(o,k,x,y,z,e)=>{const g=D.h.r[k+'_1'],r=!o.nah&&g||D.h.r[k];if(!r){console
 // Farbe je Stoff an die Grundhelligkeit der Texturen angleichen (0 matt,1 Holz,2 Glas,3 Metall,4 Licht,5 Dach,6 glasiert,7 Stein)
 const HELL=[1.10,1.85,1.4,1.2,1,1.62,1.25,1.12];
 // Feine Stücke bekommen zusätzlich ein sparsames Netz (l.grob) für Ferne und Schatten
-M.bauEnd=o=>{if(!o||!o.length)return null;const l=netz(o);if(o.nah&&!o.eins)l.grob=netz(o.map(e=>[e[5],e[1],e[2],e[3],e[4],0,e[6]]));return l;};
-const netz=o=>{const out=[];let a=0;while(a<o.length){let n=0,m=0,b=a;while(b<o.length&&n+o[b][0][3]<65535){n+=o[b][0][3];m+=o[b][0][1];b++;}
+// bauStueck rechnet mit Pausen (yield), damit ein Dorf mit vielen Teilen kein Bild aufhält, bauEnd in einem Zug. aussen3d.js und land3d.js hängen sich an beide
+M.bauStueck=function*(o){if(!o||!o.length)return null;const l=yield*netz(o);if(o.nah&&!o.eins)l.grob=yield*netz(o.map(e=>[e[5],e[1],e[2],e[3],e[4],0,e[6]]));return l;};
+const DAT=()=>D,zuEnde=g=>{for(;;){const s=g.next();if(s.done)return s.value;}};
+M.bauEnd=o=>zuEnde(M.bauStueck(o));
+const netz=function*(o){const out=[],D=DAT();let a=0,pz=0;while(a<o.length){let n=0,m=0,b=a;while(b<o.length&&n+o[b][0][3]<65535){n+=o[b][0][3];m+=o[b][0][1];b++;}
   const buf=new ArrayBuffer(n*SZ),f=new Float32Array(buf),i8=new Int8Array(buf),u8=new Uint8Array(buf),u16=new Uint16Array(buf),ix=new Uint16Array(m);let v=0,q=0;const sc=D.h.s/32767;
-  for(let i=a;i<b;i++){const [r,x,y,z,e,,sn]=o[i],c=Math.cos(e.r||0),s=Math.sin(e.r||0),S=e.s==null?1:e.s,sx=S.length?S[0]:S,sy=S.length?S[1]:S,sz=S.length?S[2]:S,sh=e.sch||0,F=e.f||[],mo=e.moos;
+  for(let i=a;i<b;i++){const [r,x,y,z,e,,sn]=o[i];if((pz+=r[3])>1500){pz=0;yield;}const c=Math.cos(e.r||0),s=Math.sin(e.r||0),S=e.s==null?1:e.s,sx=S.length?S[0]:S,sy=S.length?S[1]:S,sz=S.length?S[2]:S,sh=e.sch||0,F=e.f||[],mo=e.moos;
    for(let j=0;j<r[1];j++)ix[q++]=D.ib[r[0]+j]+v;
    for(let j=r[2],J=r[2]+r[3];j<J;j++,v++){const p=j*10,p8=j*20,w=v*7,w8=v*SZ,X=D.i16[p]*sc*sx,Y=D.i16[p+1]*sc*sy+X*sh,Z=D.i16[p+2]*sc*sz,g=D.u16[p+3],st=g>>2,pl=g&3;
     f[w]=x+c*X+s*Z;f[w+1]=y+Y;f[w+2]=z+c*Z-s*X;let nx=D.i8[p8+8]/sx,ny=D.i8[p8+9]/sy,nz=D.i8[p8+10]/sz;nx-=ny*sh;const l=127/Math.hypot(nx,ny,nz);nx*=l;ny*=l;nz*=l;
