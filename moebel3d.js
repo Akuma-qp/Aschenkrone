@@ -16,30 +16,31 @@ const FM='uniform sampler2D uMF;void main(){vec3 V=normalize(uCam-vW),gem=vec3(0
 async function load(){const v=api.ver||'';const [b,im]=await Promise.all([fetch('./modelle/'+datei+'.bin'+v).then(r=>{if(!r.ok)throw new Error(datei);return r.arrayBuffer();}),new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error(datei+'_f'));i.src='./modelle/'+datei+'_f.webp'+v;})]);
  const hl=new DataView(b).getUint32(4,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,8,hl)));const neu={h,vb:new Uint8Array(b,8+hl,h.v*16),ib:new Uint8Array(b,8+hl+h.v*16,h.i*2),im};if(gl&&R.hochladen){const g0=gl;let v=null;if(await R.hochladen([im],x=>{v=textur(x);})&&gl===g0)vor=v;}nd=neu;if(R.erneuern)R.erneuern();}
 F.load=()=>lp||(lp=load().catch(e=>console.warn('Modell fehlt: '+datei,e&&e.message)));
-F.initGL=g=>{gl=g;ng=vor=null;np={};Q=[];ix=g.getExtension('ANGLE_instanced_arrays');};
+F.initGL=g=>{gl=g;ng=vor=null;np=R.geteilt('moebel');Q=[];ix=g.getExtension('ANGLE_instanced_arrays');};
 F.on=()=>!!(nd&&gl&&ix&&api.q()>0);
 // Ein Stück einsammeln; in großen Räumen (mb.gross) feldweise, damit Unsichtbares wegfällt; s = Größe, negativ = um 180 Grad gedreht. false = kein Modell da, alte Form benutzen
 F.put=(mb,n,x,y,z,s,a,b)=>{if(!nd.h.r[n])return false;const o=mb[key]||(mb[key]={});a=a||W1;b=b||W1;const k=mb.gross?n+'|'+Math.floor(x/9)+'|'+Math.floor(z/9):n;(o[k]||(o[k]=[])).push(x,y,z,s||1,a[0],a[1],a[2],b[0],b[1],b[2]);return true;};
 // Möbel aus dem Katalog; x/z = linke obere Ecke des Felds
 F.add=(mb,id,x,y,z)=>{const d=G.FDECO[id];if(!d||!F.on())return false;const v=d.sh+'_'+id.split('_').pop(),n=nd.h.r[v]?v:d.sh,r=nd.h.r[n];if(!r)return false;const S=G.SHP[d.sh];return F.put(mb,n,x+S.w/2,y,r[4]?z+.03:z+S.h/2,1,C(d.c1),C(d.c2));};
 F.end=mb=>{if(!mb[key])return null;const l=[];for(const k in mb[key]){const a=new Float32Array(mb[key][k]),b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,a,gl.STATIC_DRAW);const [n,X,Z]=k.split('|');l.push({g:nd.h.r[n],b,n:a.length/10,m:X?[X*9+4.5,Z*9+4.5]:null});}return l;};
-F.free=l=>{if(l&&gl)for(const e of l)gl.deleteBuffer(e.b);};
+F.free=l=>{if(l&&gl)for(const e of l){R.feldWeg(e);gl.deleteBuffer(e.b);}};
 F.draw=l=>{if(l)for(const e of l)Q.push(e);};
 // Liegt ein 9x9-Feld (mit Rand, bis Höhe 3) ganz außerhalb des Bilds? M = Kameramatrix
 const weg=(M,m)=>{let a=1,b=1,c=1,d=1;for(let i=0;i<8;i++){const x=m[0]+(i&1?6:-6),y=i&2?3:0,z=m[1]+(i&4?6:-6),X=M[0]*x+M[4]*y+M[8]*z+M[12],Y=M[1]*x+M[5]*y+M[9]*z+M[13],W=M[3]*x+M[7]*y+M[11]*z+M[15];if(X<=W)a=0;if(X>=-W)b=0;if(Y<=W)c=0;if(Y>=-W)d=0;}return a||b||c||d;};
 let vor=null;
 function textur(i){const t=gl.createTexture();gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,i);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);const an=gl.getExtension('EXT_texture_filter_anisotropic');if(an)gl.texParameterf(gl.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,4);gl.activeTexture(gl.TEXTURE0);return t;}
 function gpu(){if(ng)return ng;ng={vb:gl.createBuffer(),ib:gl.createBuffer(),t:vor||textur(nd.im)};vor=null;gl.bindBuffer(gl.ARRAY_BUFFER,ng.vb);gl.bufferData(gl.ARRAY_BUFFER,nd.vb,gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ng.ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,nd.ib,gl.STATIC_DRAW);return ng;}
-function prog(q,sh){const k=(sh?'s':'m')+q;if(np[k]!==undefined)return np[k];try{let f=api.sfs;if(!sh){const FS=api.fs(q),i=FS.indexOf('void main()'),j=FS.indexOf('  float ndl=max(');if(i<0||j<0)throw new Error('Shader');f=FS.slice(0,i)+FM+FS.slice(j);}
+function prog(q,sh){const k=(sh?'s':'m')+q;if(np[k]===null&&nd){nd=null;if(R.erneuern)R.erneuern();}if(np[k]!==undefined)return np[k];try{let f=api.sfs;if(!sh){const FS=api.fs(q),i=FS.indexOf('void main()'),j=FS.indexOf('  float ndl=max(');if(i<0||j<0)throw new Error('Shader');f=FS.slice(0,i)+FM+FS.slice(j);}
  const mk=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o;},p=gl.createProgram();gl.attachShader(p,mk(gl.VERTEX_SHADER,sh?VD:VM));gl.attachShader(p,mk(gl.FRAGMENT_SHADER,f));['aP','aN','aU',0,'iP','iA','iB'].forEach((a,i)=>a&&gl.bindAttribLocation(p,i,a));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));
  const l={};for(let i=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS)-1;i>=0;i--){const a=gl.getActiveUniform(p,i).name;l[a]=gl.getUniformLocation(p,a);}gl.useProgram(p);for(const [u,t] of [['uSh',1],['uD0',5],['uD1',6],['uMF',7]])if(l[u])gl.uniform1i(l[u],t);return np[k]={p,l};}catch(e){console.error('Möbel-Shader',e);nd=null;if(R.erneuern)R.erneuern();return np[k]=null;}}
+F.waermen=()=>{prog(0,true);prog(api.q(),false);};
 F.flush=(sh,cut)=>{const L=Q;Q=[];if(!L.length||!nd)return;const P=prog(sh?0:api.q(),sh);if(!P)return;const l=P.l,g=gpu(),uv=api.uv;gl.useProgram(P.p);
- if(sh)gl.uniformMatrix4fv(l.uSVP,false,uv.uSVPs);else{for(const k in uv){const x=uv[k],u=l[k];if(!u)continue;if(x.length===16)gl.uniformMatrix4fv(u,false,x);else if(x.length===1)gl.uniform1f(u,x[0]);else if(x.length===2)gl.uniform2fv(u,x);else if(x.length===3)gl.uniform3fv(u,x);else gl.uniform4fv(u,x);}
+ R.setU(l,sh);if(!sh){
   gl.uniform1f(l.uStat,1);gl.uniform1f(l.uE,0);gl.uniform1f(l.uFl,0);gl.uniform4fv(l.uCut,cut?cut.c:[0,0,0,0]);if(cut)gl.uniform1f(l.uCutY,cut.y);gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,g.t);gl.activeTexture(gl.TEXTURE0);}
- gl.disable(gl.CULL_FACE);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,g.ib);for(let i=0;i<7;i++)if(i!==3)gl.enableVertexAttribArray(i);for(let i=4;i<7;i++)ix.vertexAttribDivisorANGLE(i,1);
- const VP=sh?uv.uSVPs:uv.uVP;for(const e of L){if(e.m&&VP&&weg(VP,e.m))continue;const b=e.g[2]*16;gl.bindBuffer(gl.ARRAY_BUFFER,g.vb);gl.vertexAttribPointer(0,4,gl.SHORT,true,16,b);gl.vertexAttribPointer(1,4,gl.BYTE,true,16,b+8);gl.vertexAttribPointer(2,2,gl.UNSIGNED_SHORT,true,16,b+12);gl.uniform1f(l.uSc,e.g[3]);
-  gl.bindBuffer(gl.ARRAY_BUFFER,e.b);gl.vertexAttribPointer(4,4,gl.FLOAT,false,40,0);gl.vertexAttribPointer(5,3,gl.FLOAT,false,40,16);gl.vertexAttribPointer(6,3,gl.FLOAT,false,40,28);ix.drawElementsInstancedANGLE(gl.TRIANGLES,e.g[1],gl.UNSIGNED_SHORT,e.g[0]*2,e.n);F.tri+=e.g[1]/3*e.n;F.calls++;}
- for(let i=4;i<7;i++){ix.vertexAttribDivisorANGLE(i,0);gl.disableVertexAttribArray(i);}gl.useProgram(sh?api.progS():api.progM());};
+ gl.disable(gl.CULL_FACE);const va=R.feldAn();if(!va){gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,g.ib);for(let i=0;i<7;i++)if(i!==3)gl.enableVertexAttribArray(i);for(let i=4;i<7;i++)ix.vertexAttribDivisorANGLE(i,1);}
+ const VP=sh?uv.uSVPs:uv.uVP;for(const e of L){if(e.m&&VP&&weg(VP,e.m))continue;const b=e.g[2]*16;gl.uniform1f(l.uSc,e.g[3]);R.feld(e,'n',F=>{gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,g.ib);gl.bindBuffer(gl.ARRAY_BUFFER,g.vb);F(0,4,gl.SHORT,true,16,b);F(1,4,gl.BYTE,true,16,b+8);F(2,2,gl.UNSIGNED_SHORT,true,16,b+12);
+   gl.bindBuffer(gl.ARRAY_BUFFER,e.b);F(4,4,gl.FLOAT,false,40,0,1);F(5,3,gl.FLOAT,false,40,16,1);F(6,3,gl.FLOAT,false,40,28,1);});ix.drawElementsInstancedANGLE(gl.TRIANGLES,e.g[1],gl.UNSIGNED_SHORT,e.g[0]*2,e.n);F.tri+=e.g[1]/3*e.n;F.calls++;}
+ R.feldAus();if(!va)for(let i=4;i<7;i++){ix.vertexAttribDivisorANGLE(i,0);gl.disableVertexAttribArray(i);}gl.useProgram(sh?api.progS():api.progM());};
 return F;};
 
 // ---------- Einrichtung der Häuser ----------
