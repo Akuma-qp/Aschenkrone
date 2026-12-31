@@ -380,7 +380,7 @@ R.init=function(canvas){cv=canvas;if(!R._lh){R._lh=1;canvas.addEventListener('we
   const s=SUN;su3f('uSun',s[0],s[1],s[2]);
   unitMeshes();buildHV();matTex=null;buildMatTex();
   STP=stB=stE=null;stP={};if(MD)MD.initGL(gl);if(FD){FD.initGL(gl);HD.initGL(gl);BD.initGL(gl);}R.laden();
- progPf=progFu=progLu=null;progSky=mk(SKVS,SKFS);LK={};for(const u of ['uF','uR','uU','uSun','uHor','uZen','uSC','uTime','uNight','uHalo'])LK[u]=gl.getUniformLocation(progSky,u);{const mb=new MB();const z=[0,0,1];mb.triV([-1,-1,0],[3,-1,0],[-1,3,0],z,z,z,[1,1,1]);skyMesh=upload(mb);}
+ progPf=progFu=progLu=progVo=null;progSky=mk(SKVS,SKFS);LK={};for(const u of ['uF','uR','uU','uSun','uHor','uZen','uSC','uTime','uNight','uHalo'])LK[u]=gl.getUniformLocation(progSky,u);{const mb=new MB();const z=[0,0,1];mb.triV([-1,-1,0],[3,-1,0],[-1,3,0],z,z,z,[1,1,1]);skyMesh=upload(mb);}
   R.ok=true;return true;}catch(e){console.error(e);if(!R._safe&&G.settings.quality!=='low'){R._safe=1;G.settings.quality='low';try{G.saveSettings();}catch(_){}R._progs={};return R.init(canvas);}gl=null;return false;}};
 R.resize=function(vw,vh,pr){VW=vw;VH=vh;PR=pr;if(!gl)return;cv.width=Math.round(vw*pr);cv.height=Math.round(vh*pr);cv.style.width=vw+'px';cv.style.height=vh+'px';gl.viewport(0,0,cv.width,cv.height);};
 // ---------- Höhen & Gelände ----------
@@ -1774,7 +1774,7 @@ function inView(cx,cy){const v=VP,x0=cx*CH,z0=cy*CH,x1=Math.min(x0+CH,W),z1=Math
 R.grafik=()=>{if(!gl)return'';const e=gl.getExtension('WEBGL_debug_renderer_info');return gl.getParameter(e?e.UNMASKED_RENDERER_WEBGL:gl.RENDERER)+', gezeichnet '+cv.width+' x '+cv.height;};
 // Im ersten Bild (noch hinter dem Ladebildschirm) und nach einem Wechsel der Grafikstufe alles übersetzen, was später gebraucht wird
 function waermen(){const k=vxNr+G.settings.quality;if(R._warm===k)return;R._warm=k;const mit=f=>{try{f();}catch(e){console.warn('Vorbereiten',e);}};
- mit(()=>{SP=true;try{stapelProg();}finally{SP=false;}stapelProg();});mit(puffProg);mit(luftProg);mit(fussProg);if(G.settings.quality==='low')return;if(R.shadows!==false)mit(()=>ensureShadow(G.settings.quality==='high'?2048:1536));if(MD)mit(MD.waermen);if(FD)mit(FD.waermen);}
+ mit(()=>{SP=true;try{stapelProg();}finally{SP=false;}stapelProg();});mit(puffProg);mit(luftProg);mit(vogelProg);mit(fussProg);if(G.settings.quality==='low')return;if(R.shadows!==false)mit(()=>ensureShadow(G.settings.quality==='high'?2048:1536));if(MD)mit(MD.waermen);if(FD)mit(FD.waermen);}
 R.render=function(){if(!gl||R.lost)return;waermen();if(MD){MD.backen();if(MD.vorab&&!bau&&!G.laedt&&G.settings.quality!=='low')MD.vorab(1.5);}const P=G.P;if(++bildNr%600===0)haltungen.clear();{const np=getProg();if(np!==progM){progM=np;for(const u of UN)L[u]=gl.getUniformLocation(np,u);}gl.useProgram(progM);lastMO=-1;gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,nzTex);}
  const q=G.settings.quality;fogFar={low:24,mid:34,high:46}[q]||34;const RDs=G.settings.rd,RDv=RDs&&RDs!=='auto'?(RDs==='0'?160:+RDs):0;if(RDv)fogFar=RDv;
  const asp=VW/VH,zm={near:.78,normal:1,far:1.3}[G.settings.zoom]||1,k=zm*(asp<1?1+(1-asp)*.85:1),fov=asp<1?Math.min(1.3,2*Math.atan(Math.tan(.45)/asp)):.8;
@@ -1987,11 +1987,68 @@ function luftProg(){if(progLu)return;progLu=R._mk(LUVS.replace('uniform float uT
 function drawLuft(){if(G.room||R.keineLuft){luft.f=0;return;}const x=camT[0],z=camT[2],S=luft,dt=Math.max(0,Math.min(.1,G.time-S.t));S.t=G.time;
  const k=LUFTB[G.biome(Math.floor(G.P.x/TILE),Math.floor(G.P.y/TILE))]||'wiese';if(!S.k||S.f<=0)S.k=k;S.f=clamp01(S.f+(S.k===k?dt:-dt)*.7);
  const o=LUFT[S.k],b=windAt(x,z),v=(.35+2.1*b)*o.w;S.x+=dt*v*.85;S.z+=dt*v*.53;S.y0=(S.y0||0)+dt*o.f[0]*(1-.7*b);S.y1=(S.y1||0)+dt*o.f[1];
- const q=G.settings.quality,n=Math.round((q==='low'?260:q==='mid'?650:1100)*o.n*Math.min(1,+G.settings.parts||1));if(S.f<=0||n<1)return;luftProg();
+ const q=G.settings.quality,n=Math.round((q==='low'?260:q==='mid'?650:1100)*o.n*Math.min(1,+G.settings.parts||1));if(S.f<=0||n<1)return;try{luftProg();}catch(e){console.error('Luft',e);R.keineLuft=1;return;}
  const fp=R.fp,fx=camT[0]-camE[0],fy=camT[1]-camE[1],fz=camT[2]-camE[2],l=Math.hypot(fx,fz)||1,R3=[-fz/l,0,fx/l],F=norm([fx,fy,fz]),U3=[R3[1]*F[2]-R3[2]*F[1],R3[2]*F[0]-R3[0]*F[2],R3[0]*F[1]-R3[1]*F[0]],LT=.12+.88*G.dayInfo().light,g=fp?.8:1.45;
  gl.useProgram(progLu);gl.uniformMatrix4fv(LU.uVP,false,VP);if(fp){gl.uniform3f(LU.uC,camE[0]+F[0]*6,camE[1]+1.2,camE[2]+F[2]*6);gl.uniform3f(LU.uK,20,8,20);}else{gl.uniform3f(LU.uC,x,camT[1]+2.6,z-1);gl.uniform3f(LU.uK,28,7,24);}
  gl.uniform4f(LU.uWeg,S.x,S.z,S.y0,S.y1);gl.uniform4f(LU.uG,o.bl,o.g[0]*g,o.g[1]*g,(o.gl?1:0)+(o.st?2:0));gl.uniform3f(LU.uR,R3[0],R3[1],R3[2]);gl.uniform3f(LU.uU,U3[0],U3[1],U3[2]);gl.uniform3fv(LU.uFa,o.a);gl.uniform3fv(LU.uFb,o.b);gl.uniform3fv(LU.uFc,o.c);gl.uniform1f(LU.uT,G.time);gl.uniform1f(LU.uL,LT);gl.uniform1f(LU.uAl,o.al*S.f*(o.st?.35+.65*b:1));
  luN.n=n*6;maleNetz(luN);gl.useProgram(progM);}
+// ---------- Bodennebel ----------
+// Weiche Schwaden auf einem festen Raster, die langsam hin und her ziehen: im Moor, im Nebelland und im Schattenwald immer, sonst nur früh am Morgen
+const NEBL={swamp:[.62,[.80,.86,.78]],mist:[.70,[.80,.84,.94]],dark:[.36,[.66,.74,.74]]},NEBM={meadow:1,village:1,forest:1,heath:1};let nebK=[0,[.86,.89,.94]];
+function nebel(PF){if(G.settings.quality==='low'||R.keinNebel)return;const di=G.dayInfo(),t=di.t,bi=G.biome(Math.floor(G.P.x/TILE),Math.floor(G.P.y/TILE)),fr=t>660?clamp01((t-660)/40):t<70?clamp01((70-t)/45):0,z=NEBL[bi]||[NEBM[bi]?.50*fr:0,[.90,.90,.92]];
+ const kk=Math.min(1,Math.max(0,G.time-(nebK[2]||0))*.8);nebK[2]=G.time;nebK[0]+=(z[0]-nebK[0])*kk;if(z[0]>0)nebK[1]=nebK[1].map((v,i)=>v+(z[1][i]-v)*kk);if(nebK[0]<.012)return;
+ const W=6,fp=R.fp,cx=fp?camE[0]+FPF[0]*9:camT[0],cz=fp?camE[2]+FPF[2]*9:camT[2],gx=Math.round(cx/W),gz=Math.round(cz/W),T0=G.time;
+ for(let j=-2;j<3;j++)for(let i=-3;i<4;i++){const a=gx+i,b=gz+j,h=h2(a,b,77);if(h>.72)continue;const q=h*83,x=(a+h2(a,b,78)-.5)*W+Math.sin(T0*.11+q)*2.2,y=(b+h2(a,b,79)-.5)*W+Math.cos(T0*.09+q*1.7)*1.6,d=Math.hypot((x-cx)/17,(y-cz)/12);if(d>=1)continue;
+  const n=fp?1.25*clamp01((Math.hypot(x-camE[0],y-camE[2])-2.2)/2.5):.9,al=nebK[0]*(1-d*d)*n*(.75+.25*Math.sin(T0*.23+q*3));if(al<.01)continue;const rr=1.7+h*2.4;PF.push({x,y:groundH(x,y)+rr*(fp?.30:.42),z:y,r:rr,c:nebK[1],a:al,s:Math.floor(h*60)});}}
+// ---------- Vögel ----------
+// Kleine Schwärme ziehen über das Land, andere sitzen am Boden, picken und fliegen auf, wenn man ihnen zu nahe kommt. Reine Zier, ohne Einfluss auf das Spiel.
+// Ein Netz mit VMAX Vögeln, Lage und Flügelschlag je Vogel stehen in uB und uS. Art: 0 dunkel (Krähe, Geier), 1 braun (Spatz), 2 hell (Möwe, Taube)
+const VMAX=30,VOART={meadow:[1,2],village:[1,2],forest:[1,0],heath:[0,1],winter:[0,2],peaks:[0,2],swamp:[0,0],dark:[0,0],mist:[0,0],waste:[0,0],desert:[-1,3],dune:[-1,3]};
+let progVo=null,VL={},voN=null,voB=null,voS=null,voegel=[],voT=0,voW=[3,1];
+// aN = Teil (0 Körper, 1 Flügel, 2 Schnabel, 3 Schwanz) und Lage auf der Feder, aC = Richtung der Fläche
+const VOVS='attribute vec3 aP;attribute vec3 aN;attribute vec3 aC;attribute float aM;uniform mat4 uVP;uniform vec4 uB[30];uniform vec4 uS[30];uniform mediump float uSch;uniform vec3 uCam;uniform vec3 uSun;uniform vec2 uFR;varying vec4 vC;varying vec3 vU;varying float vF;varying float vK;'+
+ 'void main(){int i=int(aM+0.5);vec4 b=uB[i],s=uS[i];vec3 p=aP,m=aC;float d=abs(p.x),f=s.y;if(aN.x>0.5&&aN.x<1.5){float a=s.x*(1.0-f),e=sin(a),g=sin(a-0.75*(1.0-f)),o=max(d-0.45,0.0);p.y+=min(d,0.45)*e*0.95+o*g*1.05;p.x=sign(p.x)*mix(min(d,0.45)*cos(a*0.9)+o*cos(g),0.10+0.05*d,f);p.z=mix(p.z,p.z*0.75-d*0.52+0.05,f);p.y+=f*(0.06-0.10*aN.z);m=normalize(vec3(-sign(aP.x)*(d<0.45?e:g)*(1.0-f)+sign(aP.x)*f*0.8,1.0,0.0));}'+
+ 'p*=s.z;if(uSch>0.0)p.y=0.0;float c=cos(b.w),n=sin(b.w);vec3 w=b.xyz+vec3(c*p.x+n*p.z,p.y,c*p.z-n*p.x);m=vec3(c*m.x+n*m.z,m.y,c*m.z-n*m.x);if(aN.x>0.5&&aN.x<1.5&&dot(m,uCam-w)<0.0)m=-m;gl_Position=uVP*vec4(w,1.0);'+
+ 'vU=aN;vK=s.w;vC=vec4(vec3(0.52+0.22*m.y+0.55*max(dot(m,uSun),0.0)),aC.y);vF=smoothstep(uFR.x,uFR.y,distance(w,uCam));}';
+// Federn: gezackte Hinterkante, Kiele, dunklere Handschwingen; bei Krähen und Geiern spreizen sich die Fingerfedern
+const VOFS='precision mediump float;varying vec4 vC;varying vec3 vU;varying float vF;varying float vK;uniform vec3 uFog;uniform float uSch;uniform float uL;void main(){float T=floor(vU.x+0.5),u=vU.y,v=vU.z,q=1.0;bool dk=vK<0.5,br=vK>0.5&&vK<1.5;vec3 c=dk?vec3(0.105,0.105,0.135):br?vec3(0.47,0.37,0.27):vec3(0.60,0.62,0.66);'+
+ 'if(T==0.0){float bu=smoothstep(0.25,-0.55,vC.a);c=mix(c,dk?vec3(0.13,0.12,0.125):br?vec3(0.68,0.62,0.53):vec3(0.76,0.76,0.75),bu);if(br)c*=0.80+0.35*step(0.5,fract(u*9.0+v*2.0));else c*=0.94+0.10*sin(u*46.0)*sin(v*19.0);if(br&&u>0.78)c=mix(c,vec3(0.30,0.15,0.08),1.0-bu);float ey=length(vec2((u-0.885)*2.4,abs(v-0.5)<0.5?min(abs(v-0.10),abs(v-0.40))*1.2:1.0));c=mix(c,vec3(0.01),smoothstep(0.075,0.045,ey));}'+
+ 'else if(T==1.0){float k=u*13.0+v*0.8,x=fract(k)-0.5,hand=smoothstep(0.55,0.75,u);if(v>1.0-0.30*x*x*4.0*(0.35+hand)||dk&&hand>0.3&&abs(x)>0.43-0.16*v&&v>0.42)discard;float dt=smoothstep(0.40,0.46,v);q=mix(0.90+0.12*sin(v*40.0+u*9.0)*step(v,0.40),0.72+0.42*smoothstep(0.5,0.05,abs(x)),dt)*(1.0-0.30*smoothstep(0.05,0.0,abs(v-0.43)));if(!dk)c=mix(c,br?vec3(0.22,0.17,0.13):vec3(0.12,0.13,0.15),max(hand*smoothstep(0.76,0.90,u+v*0.10),br?dt*0.6:0.0));if(!dk&&!br)c=mix(c,vec3(0.47,0.50,0.56),0.75*(1.0-hand*0.4));if(br)c=mix(c,vec3(0.72,0.62,0.48),0.7*smoothstep(0.035,0.0,abs(v-0.43)));}'+
+ 'else if(T==2.0)c=dk?vec3(0.09,0.085,0.09):br?vec3(0.30,0.24,0.18):vec3(0.85,0.52,0.08);else{float x=fract(u*7.0)-0.5;if(v>1.0-0.10*x*x*4.0)discard;q=0.74+0.36*smoothstep(0.5,0.05,abs(x));}'+
+ 'if(uSch>0.0){gl_FragColor=vec4(0.02,0.03,0.05,uSch*(1.0-vF));return;}c*=c*q*vC.r*uL*1.9;gl_FragColor=vec4(mix(sqrt(c),uFog,vF),1.0);}';
+function vogelProg(){if(progVo)return;progVo=R._mk(VOVS,VOFS);VL={};for(const u of ['uVP','uB','uS','uSch','uCam','uSun','uFR','uL','uFog'])VL[u]=gl.getUniformLocation(progVo,u);const E=[];
+ // Netz(f, nu, nv): f(u,v) = [Ort, Richtung]
+ const netz=(T,nu,nv,f)=>{const g=(i,j)=>{const u=i/nu,v=j/nv,[P,M]=f(u,v);return[...P,T,u,v,...M];};for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){const a=g(i,j),b=g(i+1,j),c=g(i+1,j+1),d=g(i,j+1);E.push(a,b,c,a,c,d);}};
+ // Körper aus Ringen vom Schwanz zum Kopf: [z, Höhe der Mitte, Breite, halbe Höhe]
+ const K=[[-.46,.05,.015,.012],[-.34,.035,.07,.055],[-.16,.01,.125,.115],[.04,0,.15,.145],[.20,.02,.135,.135],[.32,.07,.088,.095],[.41,.115,.082,.085],[.50,.125,.066,.068],[.565,.115,.02,.022]],kr=u=>{const x=u*(K.length-1),i=Math.min(K.length-2,Math.floor(x)),t=x-i;return K[i].map((q,n)=>q+(K[i+1][n]-q)*t);};
+ netz(0,8,8,(u,v)=>{const [z,y,w,h]=kr(u),a=v*6.283,c=Math.cos(a),s=Math.sin(a),n=norm([c*h,s*w,u>.75?.35*w:u<.3?-.3*w:.001]);return[[c*w,y+s*h,z],n];});
+ netz(2,2,4,(u,v)=>{const a=v*6.283,k=.024*(1-u);return[[Math.cos(a)*k,.112-.02*u*u+Math.sin(a)*k,.55+u*.13],norm([Math.cos(a),Math.sin(a),.3])];});
+ netz(3,3,2,(u,v)=>[[(u-.5)*(.10+v*.26),.045-.02*Math.abs(u-.5),-.36-v*(.36-.10*Math.abs(u-.5))],[0,1,0]]);
+ for(const s of [-1,1])netz(1,9,2,(u,v)=>{const vo=u<.42?.20+.16*Math.sin(u*3.4):.355-.62*Math.pow(u-.42,1.35),hi=-.24-.03*Math.sin(u*3)-.10*Math.max(0,u-.5),t=Math.sqrt(Math.max(0,1-Math.pow(u,7))),mi=vo*.55+hi*.45;return[[s*(.06+u*.94),.055+.02*Math.sin(v*3.1416)*(1-u),mi+(vo-mi)*t*(1-v)+(hi-mi)*(.35+.65*t)*v],[0,1,0]];});
+ const a=[];for(let n=0;n<VMAX;n++)for(const e of E)a.push(...e,n);
+ voN={buf:gl.createBuffer(),n:0,je:E.length};gl.bindBuffer(gl.ARRAY_BUFFER,voN.buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(a),gl.STATIC_DRAW);voB=new Float32Array(VMAX*4);voS=new Float32Array(VMAX*4);}
+// voW = Wartezeit bis zum nächsten Schwarm [in der Luft, am Boden]
+R._voegel=()=>voegel;
+function voegelLeben(dt){const P=G.P,px=P.x/TILE,pz=P.y/TILE,bi=G.biome(Math.floor(px),Math.floor(pz)),A=VOART[bi],di=G.dayInfo(),z=Math.random,frei=VMAX-voegel.length;voW[0]-=dt;voW[1]-=dt;
+ if(A&&!di.night){
+  if(voW[0]<=0&&frei>=5){voW[0]=16+z()*22;const geier=A[1]===3,w=z()*6.283,n=geier?2+(z()*2|0):Math.min(frei,5+(z()*6|0)),q=(z()-.5)*(R.fp?9:4),sx=px-Math.sin(w)*24+Math.cos(w)*q,oz=R.fp?0:4.6,sz=pz+oz-Math.cos(w)*24-Math.sin(w)*q,h=geier?7:(R.fp?6:4.6)+z()*1.1,art=A[1]===3?0:A[1];
+   for(let i=0;i<n;i++){const r=Math.ceil(i/2),s=i%2?1:-1;voegel.push({m:geier?'kreis':'zug',x:geier?px:sx+Math.cos(w)*s*r*.85-Math.sin(w)*r*.8+z()*.5,z:geier?pz-3:sz-Math.sin(w)*s*r*.85-Math.cos(w)*r*.8+z()*.5,h:h+z()*.7,w,v:geier?1.6:3.4,p:z()*6,f:0,g:(geier?.95:.42)+z()*.08,k:art,t:0,a:i*6.283/n+z(),r:5+z()*2,hy:groundH(px,pz)});}}
+  if(voW[1]<=0&&A[0]>=0&&frei>=3){voW[1]=5+z()*9;for(let v=0;v<8;v++){const w=z()*6.283,d=8+z()*9,x=px+Math.sin(w)*d,y=pz+Math.cos(w)*d;if(!G.walkTile(Math.floor(x),Math.floor(y))||G.biome(Math.floor(x),Math.floor(y))!==bi)continue;const n=Math.min(frei,3+(z()*4|0));for(let i=0;i<n;i++){const a=x+(z()-.5)*2.4,b=y+(z()-.5)*2.4;if(G.walkTile(Math.floor(a),Math.floor(b)))voegel.push({m:'sitz',x:a,z:b,h:0,w:z()*6.283,v:0,p:0,f:1,g:A[0]===0?.40:.27,k:A[0],t:z()*3,sch:1.8+z()*1.3,hu:0});}break;}}}
+ const feind=G.mons;
+ for(let i=voegel.length-1;i>=0;i--){const e=voegel[i],d=Math.hypot(e.x-px,e.z-pz);e.t-=dt;
+  if(e.m==='sitz'){let auf=d<e.sch+1.2||di.night;if(!auf&&e.t<0)for(const m of feind)if(!m.dead&&Math.hypot(m.x/TILE-e.x,m.y/TILE-e.z)<1.6){auf=1;break;}
+   if(auf){const x=e.x,y=e.z,w=Math.atan2(x-px,y-pz);for(const o of voegel)if(o.m==='sitz'&&Math.hypot(o.x-x,o.z-y)<3.5){o.m='auf';o.w=w+(z()-.5)*1.1;o.v=1.2;o.t=-z()*.25;o.hy=groundH(o.x,o.z);}}
+   else if(e.hu>0){e.hu-=dt;const nx=e.x+Math.sin(e.w)*dt*.9,nz=e.z+Math.cos(e.w)*dt*.9;if(G.walkTile(Math.floor(nx),Math.floor(nz))){e.x=nx;e.z=nz;}e.h=Math.abs(Math.sin(e.hu*15.7))*.07;}
+   else{e.h=0;if(e.t<0){e.t=.5+z()*2.2;if(z()<.6){e.hu=.4;e.w+=(z()-.5)*2;}}}}
+  else if(e.m==='auf'){e.f=Math.max(0,e.f-dt*7);e.v=Math.min(4.2,e.v+dt*4);e.h+=dt*Math.min(3,1.2+e.h*1.2);e.p+=dt*24;e.x+=Math.sin(e.w)*e.v*dt;e.z+=Math.cos(e.w)*e.v*dt;}
+  else if(e.m==='zug'){const gl_=Math.sin(G.time*.7+e.p*.05+e.g*60)>.55;e.p+=gl_?0:dt*11;e.x+=Math.sin(e.w)*e.v*dt;e.z+=Math.cos(e.w)*e.v*dt;e.w+=Math.sin(G.time*.5)*dt*.12;}
+  else{e.a+=dt*e.v/e.r;e.x+=(px+Math.sin(e.a)*e.r-e.x)*Math.min(1,dt*.9);e.z+=(pz-3+Math.cos(e.a)*e.r-e.z)*Math.min(1,dt*.9);e.w=e.a+1.571;e.p=.35+Math.sin(G.time*.8+e.g*50)*.12;e.lt=(e.lt||0)+dt;if(e.lt>26||di.night||!A||A[1]!==3)e.h+=dt*2;}
+  if(d>30||e.h>15)voegel.splice(i,1);}}
+function drawVoegel(){if(G.room||R.keineVoegel){voegel.length=0;voT=G.time;return;}const dt=G.time-voT;voT=G.time;if(dt<0||dt>2)voegel.length=0;voegelLeben(Math.max(0,Math.min(.1,dt)));if(!voegel.length)return;try{vogelProg();}catch(e){console.error('Vögel',e);R.keineVoegel=1;return;}const LT=.16+.84*G.dayInfo().light,setz=sch=>{let i=0;for(const e of voegel){const j=i*4,gy=groundH(e.x,e.z);
+   // im Flug ruhige Höhe: der Boden darunter zählt nur langsam mit
+   if(e.m==='sitz')e.hy=gy;else e.hy+=(gy-e.hy)*.02;voB[j]=e.x;voB[j+1]=sch?gy+.05:e.hy+e.h+(e.f>.5?.17*e.g+(e.t>0&&e.t<.35&&!e.hu?-.03:0):0);voB[j+2]=e.z;voB[j+3]=e.w;voS[j]=e.m==='kreis'?e.p*.5:Math.sin(e.p)*.8+.15;voS[j+1]=e.f;voS[j+2]=e.g;voS[j+3]=e.k;i++;}gl.uniform4fv(VL.uB,voB);gl.uniform4fv(VL.uS,voS);};
+ gl.useProgram(progVo);gl.uniformMatrix4fv(VL.uVP,false,VP);gl.uniform3fv(VL.uCam,camE);gl.uniform3fv(VL.uSun,SUN);gl.uniform2f(VL.uFR,R.fp?fogFar*.45:fogFar*.85,fogFar+12);gl.uniform3fv(VL.uFog,fogCol);gl.uniform1f(VL.uL,LT);voN.n=voN.je*voegel.length;
+ setz(1);gl.uniform1f(VL.uSch,.30*LT);maleNetz(voN);setz(0);gl.uniform1f(VL.uSch,0);gl.depthMask(true);maleNetz(voN);gl.depthMask(false);gl.useProgram(progM);}
 // ---------- Fallen und Beute aus dem Baukasten ----------
 const PFEIL=[[.62,.46,.30],[.62,.62,.64],[.82,.80,.74]],lngTon=r=>{const t=r&&r.tint||[1,1,1];return [t.map(v=>.62*(v*.5+.5))];};
 // Zaumzeug und Zügel: Riemen am Kopf des Reittiers, die Zügel hängen leicht durch und laufen zur Faust
@@ -2072,7 +2129,7 @@ function drawHaz(vis){const now=G.haz||[],PF=SCHZ.splice(0);for(const [h,e] of h
  for(const p of prQ)for(const f of G.prFx(p)||[])fxPrim(f,PF);prQ.length=0;
  for(const m of G.mons)if(m.glz>0&&vis(m.x/TILE,m.y/TILE,2))for(const f of G.glanzFx(m))fxPrim(f,PF);
  for(const p of G.puffs||[])if(vis(p.x/TILE,p.y/TILE,3))for(const f of G.puffFx(p))fxPrim(f,PF);
- drawPuffs(PF,G.room?.75:Math.max(.25,G.dayInfo().light));drawLuft();}
+ if(!G.room)nebel(PF);drawVoegel();drawPuffs(PF,G.room?.75:Math.max(.25,G.dayInfo().light));drawLuft();}
 function drawSky(di,LT){const nk=clamp01(1-(LT-.22)/.78),nt=clamp01((nk-.25)/.6);gl.useProgram(progSky);const t=Math.tan(R._fov/2),asp=VW/VH;const F=FPF,rl=Math.hypot(F[2],F[0])||1,Rv=[-F[2]/rl,0,F[0]/rl],Uv=[Rv[1]*F[2]-Rv[2]*F[1],Rv[2]*F[0]-Rv[0]*F[2],Rv[0]*F[1]-Rv[1]*F[0]];
  gl.uniform3f(LK.uF,F[0],F[1],F[2]);gl.uniform3f(LK.uR,Rv[0]*t*asp,Rv[1]*t*asp,Rv[2]*t*asp);gl.uniform3f(LK.uU,Uv[0]*t,Uv[1]*t,Uv[2]*t);gl.uniform3f(LK.uSun,SUN[0],SUN[1],SUN[2]);
  const bi=G.biome(Math.floor(G.P.x/TILE),Math.floor(G.P.y/TILE));let zen=bi==='ash'?[.36,.2,.16]:bi==='desert'?[.3,.5,.82]:bi==='winter'||bi==='peaks'?[.28,.46,.78]:[.2,.42,.8];if(di.dusk&&!di.night){const dk=clamp01(1-Math.abs(di.t-505)/60);zen=[zen[0]+.15*dk,zen[1]*(1-.3*dk),zen[2]*(1-.35*dk)];}
