@@ -380,7 +380,7 @@ R.init=function(canvas){cv=canvas;if(!R._lh){R._lh=1;canvas.addEventListener('we
   const s=SUN;su3f('uSun',s[0],s[1],s[2]);
   unitMeshes();buildHV();matTex=null;buildMatTex();
   STP=stB=stE=null;stP={};if(MD)MD.initGL(gl);if(FD){FD.initGL(gl);HD.initGL(gl);BD.initGL(gl);}R.laden();
- progPf=progFu=null;progSky=mk(SKVS,SKFS);LK={};for(const u of ['uF','uR','uU','uSun','uHor','uZen','uSC','uTime','uNight','uHalo'])LK[u]=gl.getUniformLocation(progSky,u);{const mb=new MB();const z=[0,0,1];mb.triV([-1,-1,0],[3,-1,0],[-1,3,0],z,z,z,[1,1,1]);skyMesh=upload(mb);}
+ progPf=progFu=progLu=null;progSky=mk(SKVS,SKFS);LK={};for(const u of ['uF','uR','uU','uSun','uHor','uZen','uSC','uTime','uNight','uHalo'])LK[u]=gl.getUniformLocation(progSky,u);{const mb=new MB();const z=[0,0,1];mb.triV([-1,-1,0],[3,-1,0],[-1,3,0],z,z,z,[1,1,1]);skyMesh=upload(mb);}
   R.ok=true;return true;}catch(e){console.error(e);if(!R._safe&&G.settings.quality!=='low'){R._safe=1;G.settings.quality='low';try{G.saveSettings();}catch(_){}R._progs={};return R.init(canvas);}gl=null;return false;}};
 R.resize=function(vw,vh,pr){VW=vw;VH=vh;PR=pr;if(!gl)return;cv.width=Math.round(vw*pr);cv.height=Math.round(vh*pr);cv.style.width=vw+'px';cv.style.height=vh+'px';gl.viewport(0,0,cv.width,cv.height);};
 // ---------- Höhen & Gelände ----------
@@ -1774,7 +1774,7 @@ function inView(cx,cy){const v=VP,x0=cx*CH,z0=cy*CH,x1=Math.min(x0+CH,W),z1=Math
 R.grafik=()=>{if(!gl)return'';const e=gl.getExtension('WEBGL_debug_renderer_info');return gl.getParameter(e?e.UNMASKED_RENDERER_WEBGL:gl.RENDERER)+', gezeichnet '+cv.width+' x '+cv.height;};
 // Im ersten Bild (noch hinter dem Ladebildschirm) und nach einem Wechsel der Grafikstufe alles übersetzen, was später gebraucht wird
 function waermen(){const k=vxNr+G.settings.quality;if(R._warm===k)return;R._warm=k;const mit=f=>{try{f();}catch(e){console.warn('Vorbereiten',e);}};
- mit(()=>{SP=true;try{stapelProg();}finally{SP=false;}stapelProg();});mit(puffProg);mit(fussProg);if(G.settings.quality==='low')return;if(R.shadows!==false)mit(()=>ensureShadow(G.settings.quality==='high'?2048:1536));if(MD)mit(MD.waermen);if(FD)mit(FD.waermen);}
+ mit(()=>{SP=true;try{stapelProg();}finally{SP=false;}stapelProg();});mit(puffProg);mit(luftProg);mit(fussProg);if(G.settings.quality==='low')return;if(R.shadows!==false)mit(()=>ensureShadow(G.settings.quality==='high'?2048:1536));if(MD)mit(MD.waermen);if(FD)mit(FD.waermen);}
 R.render=function(){if(!gl||R.lost)return;waermen();if(MD){MD.backen();if(MD.vorab&&!bau&&!G.laedt&&G.settings.quality!=='low')MD.vorab(1.5);}const P=G.P;if(++bildNr%600===0)haltungen.clear();{const np=getProg();if(np!==progM){progM=np;for(const u of UN)L[u]=gl.getUniformLocation(np,u);}gl.useProgram(progM);lastMO=-1;gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,nzTex);}
  const q=G.settings.quality;fogFar={low:24,mid:34,high:46}[q]||34;const RDs=G.settings.rd,RDv=RDs&&RDs!=='auto'?(RDs==='0'?160:+RDs):0;if(RDv)fogFar=RDv;
  const asp=VW/VH,zm={near:.78,normal:1,far:1.3}[G.settings.zoom]||1,k=zm*(asp<1?1+(1-asp)*.85:1),fov=asp<1?Math.min(1.3,2*Math.atan(Math.tan(.45)/asp)):.8;
@@ -1962,6 +1962,36 @@ function drawPuffs(L0,LT){if(!L0.length)return;puffProg();
  const a=new Float32Array(L0.length*60),C6=[[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]];let k=0;for(const p of L0){const sd=p.s*2+Math.min(.99,p.a);for(const [u,v] of C6){a[k++]=p.x;a[k++]=p.y;a[k++]=p.z;a[k++]=u;a[k++]=v;a[k++]=p.r;a[k++]=p.c[0];a[k++]=p.c[1];a[k++]=p.c[2];a[k++]=sd;}}
  gl.bindBuffer(gl.ARRAY_BUFFER,pfB.buf);gl.bufferData(gl.ARRAY_BUFFER,a,gl.DYNAMIC_DRAW);pfB.n=L0.length*6;gl.useProgram(progPf);gl.uniformMatrix4fv(LP.uVP,false,VP);gl.uniform3f(LP.uR,R3[0],R3[1],R3[2]);gl.uniform3f(LP.uU,U3[0],U3[1],U3[2]);gl.uniform1f(LP.uT,G.time%100);gl.uniform1f(LP.uL,LT);
  gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);maleNetz(pfB);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.useProgram(progM);}
+// ---------- Was in der Luft schwebt: Blätter, Pollen, Schnee, Sand, Asche ----------
+// Ein Netz, ein Zeichenaufruf: Alle Teilchen liegen in einem Kasten um die Kamera und werden nur im Shader bewegt. Wer am einen Rand hinausweht, kommt am anderen wieder herein.
+// Je Landschaft: n = Anteil der Teilchen, bl = Anteil Blätter (Rest: runde Flocken), f = Steigen/Sinken [Blatt, Flocke], w = wie stark der Wind sie trägt,
+// g = Größe [Blatt, Flocke], a/b = Blattfarben, c = Flockenfarbe, al = Deckkraft der Flocken, gl = leuchtet selbst, st = Schlieren statt Flocken
+const LUFT={wiese:{n:.34,bl:.45,f:[-.34,-.10],w:1,g:[.075,.026],a:[.42,.55,.16],b:[.80,.66,.20],c:[1.05,1.02,.90],al:.75},wald:{n:.55,bl:.72,f:[-.42,-.06],w:.75,g:[.085,.020],a:[.45,.42,.12],b:[.78,.36,.10],c:[1.1,1.0,.62],al:.6},
+ dunkel:{n:.5,bl:.5,f:[-.30,.05],w:.5,g:[.080,.024],a:[.24,.20,.14],b:[.36,.18,.22],c:[.62,.80,.72],al:.5},moor:{n:.42,bl:.22,f:[-.22,.04],w:.4,g:[.070,.026],a:[.30,.32,.14],b:[.45,.38,.18],c:[.86,.92,.66],al:.5},
+ schnee:{n:1,bl:0,f:[0,-.85],w:.9,g:[.03,.036],a:[1,1,1],b:[1,1,1],c:[1.12,1.16,1.24],al:.9},sand:{n:.6,bl:0,f:[0,-.04],w:3.2,g:[.03,.026],a:[1,1,1],b:[1,1,1],c:[1.12,.95,.68],al:.5,st:1},
+ asche:{n:.75,bl:.5,f:[-.28,.42],w:.7,g:[.034,.022],a:[.20,.18,.18],b:[.36,.33,.32],c:[1.7,.62,.14],al:.95,gl:1},staub:{n:.3,bl:.15,f:[-.3,-.05],w:1.3,g:[.070,.020],a:[.45,.38,.20],b:[.55,.42,.22],c:[.95,.88,.74],al:.45}};
+const LUFTB={winter:'schnee',peaks:'schnee',forest:'wald',dark:'dunkel',swamp:'moor',mist:'moor',desert:'sand',dune:'sand',ash:'asche',waste:'staub',heath:'staub'};
+// Böe an einem Ort, 0 bis 1. Dieselbe Formel wie BOE in r3m.js, damit Blätter dann losfliegen, wenn sich auch die Bäume biegen
+const windAt=(x,z)=>{const h=x*.85+z*.53,t=G.time,k=clamp01((Math.sin(h*.16-t*.8)+.6*Math.sin(h*.09+z*.13-t*.47+1.7)-.1)/1.35);return k*k*(3-2*k);};
+let progLu=null,LU={},luN=null,luft={k:'',f:0,t:0,x:0,z:0,s:0};
+const LUVS='attribute vec3 aP;attribute vec3 aN;attribute vec3 aC;attribute float aM;uniform mat4 uVP;uniform vec3 uC;uniform vec3 uK;uniform vec4 uWeg;uniform vec4 uG;uniform vec3 uR;uniform vec3 uU;uniform vec3 uFa;uniform vec3 uFb;uniform vec3 uFc;uniform float uT;uniform float uL;varying vec2 vU;varying vec4 vC;varying float vB;'+
+ 'void main(){float bl=step(aC.y,uG.x-0.001),e=0.7+0.6*aC.x,ph=aM*6.283;vec3 q=aN*uK+vec3(uWeg.x*e,(bl>0.5?uWeg.z:uWeg.w)*e,uWeg.y*e);vec3 r=mod(q-uC+0.5*uK,uK)-0.5*uK;'+
+ 'vec3 w=uC+r+vec3(sin(uT*0.9*e+ph),0.35*sin(uT*1.7*e+ph*2.0),cos(uT*0.7*e+ph))*(bl>0.5?0.42:0.20);vec3 A=uR,B=uU;float s=uG.z*(0.7+0.6*aC.z);'+
+ 'if(bl>0.5){float a=ph+uT*(0.8+aC.x),b=ph*3.0+uT*(1.3+1.6*aC.z);A=vec3(cos(a),0.45*sin(b),sin(a));B=vec3(-sin(a)*cos(b),sin(b),cos(a)*cos(b))*0.55;s=uG.y*(0.7+0.6*aC.z);}else if(uG.w>1.5){A=vec3(0.85,0.0,0.53)*(9.0+9.0*aC.z);B=uU*0.8;}'+
+ 'w+=(A*aP.x+B*aP.y)*s;gl_Position=uVP*vec4(w,1.0);vec3 k=abs(r)/(0.5*uK);float al=(1.0-smoothstep(0.7,0.98,max(k.x,max(k.y,k.z))))*smoothstep(0.7,2.2,gl_Position.w);vU=aP.xy;vB=bl;'+
+ 'vC=bl>0.5?vec4(mix(uFa,uFb,aC.z)*uL*(0.75+0.35*abs(A.y+B.y)),al):vec4(uFc*(mod(uG.w,2.0)>0.5?0.65+0.35*sin(uT*5.0+ph*4.0):uL),al*uWegA(aM));}';
+const LUFS='precision mediump float;varying vec2 vU;varying vec4 vC;varying float vB;void main(){float a;vec3 c=vC.rgb;if(vB>0.5){float x=abs(vU.x),h=(1.0-x*x)*(0.85-0.25*vU.x);a=smoothstep(0.0,0.18,h-abs(vU.y));c*=0.78+0.22*smoothstep(0.0,0.14,abs(vU.y));}else a=smoothstep(1.0,0.25,length(vU));a*=vC.a;if(a<0.01)discard;gl_FragColor=vec4(c,a);}';
+function luftProg(){if(progLu)return;progLu=R._mk(LUVS.replace('uniform float uT;','uniform float uT;uniform float uAl;').replace('uWegA(aM)','uAl'),LUFS);LU={};for(const u of ['uVP','uC','uK','uWeg','uG','uR','uU','uFa','uFb','uFc','uT','uL','uAl'])LU[u]=gl.getUniformLocation(progLu,u);
+ let s=977;const z=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;},a=[];for(let i=0;i<1100;i++){const q=[z(),z(),z(),z(),z(),z(),z()];for(const [u,v] of [[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]])a.push(u,v,0,...q);}
+ luN={buf:gl.createBuffer(),n:0};gl.bindBuffer(gl.ARRAY_BUFFER,luN.buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(a),gl.STATIC_DRAW);}
+function drawLuft(){if(G.room||R.keineLuft){luft.f=0;return;}const x=camT[0],z=camT[2],S=luft,dt=Math.max(0,Math.min(.1,G.time-S.t));S.t=G.time;
+ const k=LUFTB[G.biome(Math.floor(G.P.x/TILE),Math.floor(G.P.y/TILE))]||'wiese';if(!S.k||S.f<=0)S.k=k;S.f=clamp01(S.f+(S.k===k?dt:-dt)*.7);
+ const o=LUFT[S.k],b=windAt(x,z),v=(.35+2.1*b)*o.w;S.x+=dt*v*.85;S.z+=dt*v*.53;S.y0=(S.y0||0)+dt*o.f[0]*(1-.7*b);S.y1=(S.y1||0)+dt*o.f[1];
+ const q=G.settings.quality,n=Math.round((q==='low'?260:q==='mid'?650:1100)*o.n*Math.min(1,+G.settings.parts||1));if(S.f<=0||n<1)return;luftProg();
+ const fp=R.fp,fx=camT[0]-camE[0],fy=camT[1]-camE[1],fz=camT[2]-camE[2],l=Math.hypot(fx,fz)||1,R3=[-fz/l,0,fx/l],F=norm([fx,fy,fz]),U3=[R3[1]*F[2]-R3[2]*F[1],R3[2]*F[0]-R3[0]*F[2],R3[0]*F[1]-R3[1]*F[0]],LT=.12+.88*G.dayInfo().light,g=fp?.8:1.45;
+ gl.useProgram(progLu);gl.uniformMatrix4fv(LU.uVP,false,VP);if(fp){gl.uniform3f(LU.uC,camE[0]+F[0]*6,camE[1]+1.2,camE[2]+F[2]*6);gl.uniform3f(LU.uK,20,8,20);}else{gl.uniform3f(LU.uC,x,camT[1]+2.6,z-1);gl.uniform3f(LU.uK,28,7,24);}
+ gl.uniform4f(LU.uWeg,S.x,S.z,S.y0,S.y1);gl.uniform4f(LU.uG,o.bl,o.g[0]*g,o.g[1]*g,(o.gl?1:0)+(o.st?2:0));gl.uniform3f(LU.uR,R3[0],R3[1],R3[2]);gl.uniform3f(LU.uU,U3[0],U3[1],U3[2]);gl.uniform3fv(LU.uFa,o.a);gl.uniform3fv(LU.uFb,o.b);gl.uniform3fv(LU.uFc,o.c);gl.uniform1f(LU.uT,G.time);gl.uniform1f(LU.uL,LT);gl.uniform1f(LU.uAl,o.al*S.f*(o.st?.35+.65*b:1));
+ luN.n=n*6;maleNetz(luN);gl.useProgram(progM);}
 // ---------- Fallen und Beute aus dem Baukasten ----------
 const PFEIL=[[.62,.46,.30],[.62,.62,.64],[.82,.80,.74]],lngTon=r=>{const t=r&&r.tint||[1,1,1];return [t.map(v=>.62*(v*.5+.5))];};
 // Zaumzeug und Zügel: Riemen am Kopf des Reittiers, die Zügel hängen leicht durch und laufen zur Faust
@@ -2042,7 +2072,7 @@ function drawHaz(vis){const now=G.haz||[],PF=SCHZ.splice(0);for(const [h,e] of h
  for(const p of prQ)for(const f of G.prFx(p)||[])fxPrim(f,PF);prQ.length=0;
  for(const m of G.mons)if(m.glz>0&&vis(m.x/TILE,m.y/TILE,2))for(const f of G.glanzFx(m))fxPrim(f,PF);
  for(const p of G.puffs||[])if(vis(p.x/TILE,p.y/TILE,3))for(const f of G.puffFx(p))fxPrim(f,PF);
- drawPuffs(PF,G.room?.75:Math.max(.25,G.dayInfo().light));}
+ drawPuffs(PF,G.room?.75:Math.max(.25,G.dayInfo().light));drawLuft();}
 function drawSky(di,LT){const nk=clamp01(1-(LT-.22)/.78),nt=clamp01((nk-.25)/.6);gl.useProgram(progSky);const t=Math.tan(R._fov/2),asp=VW/VH;const F=FPF,rl=Math.hypot(F[2],F[0])||1,Rv=[-F[2]/rl,0,F[0]/rl],Uv=[Rv[1]*F[2]-Rv[2]*F[1],Rv[2]*F[0]-Rv[0]*F[2],Rv[0]*F[1]-Rv[1]*F[0]];
  gl.uniform3f(LK.uF,F[0],F[1],F[2]);gl.uniform3f(LK.uR,Rv[0]*t*asp,Rv[1]*t*asp,Rv[2]*t*asp);gl.uniform3f(LK.uU,Uv[0]*t,Uv[1]*t,Uv[2]*t);gl.uniform3f(LK.uSun,SUN[0],SUN[1],SUN[2]);
  const bi=G.biome(Math.floor(G.P.x/TILE),Math.floor(G.P.y/TILE));let zen=bi==='ash'?[.36,.2,.16]:bi==='desert'?[.3,.5,.82]:bi==='winter'||bi==='peaks'?[.28,.46,.78]:[.2,.42,.8];if(di.dusk&&!di.night){const dk=clamp01(1-Math.abs(di.t-505)/60);zen=[zen[0]+.15*dk,zen[1]*(1-.3*dk),zen[2]*(1-.35*dk)];}
