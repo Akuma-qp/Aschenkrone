@@ -19,6 +19,7 @@ const FILES = [
   './physik.js', './puppe.js',
   './sound.js',
   './r2d.js',
+  './bewegung.js',
   './r3m.js',
   './moebel3d.js',
   './haare3d.js',
