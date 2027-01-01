@@ -2,7 +2,7 @@
 // Mit Internet: holt immer die neueste Version (Updates kommen sofort an).
 // Ohne Internet: startet das Spiel aus dem Speicher.
 // Bei jedem Spiel-Update die Versionsnummer hier um 1 erhöhen.
-const CACHE = 'aschenkrone-v166';
+const CACHE = 'aschenkrone-v169';
 
 const FILES = [
   './karten/aldmark.bin', './karten/saharim.bin', './karten/morhaven.bin',
@@ -217,7 +217,7 @@ const FILES = [
   './modelle/haare_f.bin', './modelle/haare2_m.bin', './modelle/haare2_f.bin',
   './modelle/haar_f.webp',
   './modelle/haar_n.webp',
-  './modelle/kleid_m.bin', './modelle/kleid_m_f.webp', './modelle/kleid_m_n.webp', './modelle/brust.json','./modelle/haende.bin', './modelle/gesicht.webp',
+  './modelle/kleid_m.bin', './modelle/kleid_m_f.webp', './modelle/kleid_m_n.webp', './modelle/brust.json','./modelle/haende.bin', './modelle/gesicht.webp', './modelle/bart_m.bin', './modelle/bart_f.bin', './modelle/gesichtf.webp', './modelle/gesichtr.webp',
   './modelle/drache.bin',
   './modelle/drache_f.webp',
   './modelle/drache_n.webp',
@@ -326,6 +326,8 @@ const FILES = [
   './modelle/mensch_n.webp',
   './modelle/stuben.bin',
   './modelle/stuben_f.webp',
+  './modelle/orte.bin',
+  './modelle/orte_f.webp',
   './modelle/hausrat.bin',
   './modelle/hausrat_f.webp',
   './modelle/moebel.bin',

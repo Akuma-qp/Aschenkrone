@@ -1,5 +1,6 @@
 # Frisuren und Bärte in drei Längen: python3 haare.py m|f ZIEL.bin [stil …]. Anime-Frisuren: haare_anime.py
 # KOERPER = Ordner mit mensch/frau .blend und .pkl (siehe grafik/koerper). Texturen: haartextur.py. Gelesen von haare3d.js.
+# Bärte liegen in eigenen Dateien und wachsen auf dem neuen Gesicht: GESICHT=modelle/mensch.bin python3 haare.py m modelle/bart_m.bin (f: frau.bin, bart_f.bin)
 # Jede Strähne ist ein Gitter aus Reihen und Spalten, gewachsen in voller Länge. Kürzere Längen schneiden sie am selben Verlauf ab (Tabelle K).
 import sys,os,json,struct,pickle,zlib,numpy as np,bpy
 from mathutils import Vector
@@ -13,7 +14,12 @@ SS=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((np.asarray(x,float)-a)/(b-a),0,1
 vs=lambda o:(np.array([v.co[:] for v in o.data.vertices]),np.array([v.normal[:] for v in o.data.vertices]))
 hd=bpy.data.objects['head'];co,nm=vs(hd);tc,tn=vs(bpy.data.objects['tunika']);C=np.array([0,-.045,.80])
 q=(co[:,2]<.735)&(co[:,2]>.5);SP=np.r_[co[q],tc];SN=np.r_[nm[q],tn];bt=cKDTree(SP);wt=cKDTree(B)
-me=hd.data;me.calc_loop_triangles();TR=np.array([x.vertices[:] for x in me.loop_triangles]);bvh=BVHTree.FromPolygons(co.tolist(),TR.tolist())
+me=hd.data;me.calc_loop_triangles();TR=np.array([x.vertices[:] for x in me.loop_triangles])
+GES=os.environ.get('GESICHT')
+if GES:   # Kopf aus der fertigen Spieldatei (gesicht2.py), Nahtpunkte zusammengelegt
+    b_=open(GES,'rb').read();k_=struct.unpack_from('<I',b_,4)[0];h_=json.loads(b_[8:8+k_]);a_=np.frombuffer(b_,np.dtype([('p','<i2',3),('r','<i2'),('n','i1',4),('x','u1',16)]),h_['v'],8+k_);I_=np.frombuffer(b_,'<u2',h_['i'],8+k_+28*h_['v']).astype(int);r_=h_['r']['head'];I_=I_[r_[0]:r_[0]+r_[1]];ids_,inv_=np.unique(a_['p'][I_],axis=0,return_inverse=True);inv_=inv_.ravel();zb=lambda v:np.stack([v[:,0],-v[:,2],v[:,1]],-1).astype(float)
+    nm=np.zeros((len(ids_),3));np.add.at(nm,inv_,a_['n'][I_][:,:3]);nm=zb(nm);nm=nm/(np.linalg.norm(nm,axis=1,keepdims=True)+1e-9);co=zb(ids_)*h_['s']/32767;TR=inv_.reshape(-1,3);TR=TR[(TR[:,0]!=TR[:,1])&(TR[:,1]!=TR[:,2])&(TR[:,0]!=TR[:,2])]
+bvh=BVHTree.FromPolygons(co.tolist(),TR.tolist())
 # Schädel als Höhenkarte über Richtung (Azimut 0 = Gesicht, Höhe): einmal mit Ohren, einmal ohne
 NA,NE=180,90;AZ=np.linspace(-180,180,NA+1);EL=np.linspace(-90,90,NE+1)
 def dirs(a,e):a,e=np.radians(a),np.radians(e);return np.stack([np.sin(a)*np.cos(e),-np.cos(a)*np.cos(e),np.sin(e)],-1)
@@ -556,28 +562,33 @@ def _():
     offen([.67,.55,.40],px=.0,seg=9,n=330,vol=.012,hint=.8);g=schaedel([0,.86,.50]);P=RT(150,(TC[:,2]>.868));straff(P,g,.024,off=.012);dutt(g-U(g-C)*.004,g-C,.021,2.,.0095)
 # ---- Bärte: Bereiche wie bisher
 AA,EE=ang(TC);AA=np.abs(AA);Z,X,Y=TC[:,2],np.abs(TC[:,0]),TC[:,1]
-FULL=(Z<np.interp(AA,[0,20,35,60,85],[.737,.737,.752,.785,.835]))&(Z>np.interp(AA,[0,40,90],[.700,.708,.75]))&(Y<-.045)&(AA<92);MU=(np.abs(Z-(.7645-X*.25))<.0060)&(X<.036)&(Y<-.10);CH=FULL&(X<.026);JAW=FULL&(Z<np.interp(AA,[0,30,60,85],[.722,.728,.765,.835]))
+
+# Oberkante der Oberlippe und Unterkante der Unterlippe über |x|
+OL=lambda x:np.interp(x,[0,.004,.009,.017,.024,.032],[.7600,.7612,.7603,.7572,.7535,.7475]);UL=lambda x:np.interp(x,[0,.008,.016,.024,.034],[.7420,.7425,.7455,.7500,.7500])
+FULL=(Z<np.interp(AA,[0,20,35,60,85],[.7385,.740,.754,.785,.835]))&(Z>np.interp(AA,[0,40,90],[.700,.708,.75]))&(Y<-.045)&(AA<92)&~((X<.034)&(Z>UL(X)-.0015));MU=(Z>OL(X)+.0002)&(Z<OL(X)+np.interp(X,[0,.012,.024,.034],[.0088,.0100,.0110,.0100]))&(X<.033)&(Y<-.10)&(Z>.749);CH=FULL&(X<.026);JAW=FULL&(Z<np.interp(AA,[0,30,60,85],[.722,.728,.765,.835]))
 SN_=cKDTree(co)
 def bart(m,n,L,wd,seg=3,lift=.16,grav=.4,lay=(0,1),neig=1.1,sp=(3,1,0),dicht=1.):
-    t=np.where(m)[0];k=rng.choice(t,n*4,p=AR[t]/AR[t].sum());u=rng.random((n*4,2));s=u.sum(1)>1;u[s]=1-u[s];w=np.c_[1-u.sum(1),u];P=(co[TR[k]]*w[...,None]).sum(1);N=U((nm[TR[k]]*w[...,None]).sum(1));l=streu(P,n,np.sqrt(AR[t].sum()/n)*.9)
-    P,N=P[l],N[l];n=len(P);La=np.linspace(*lay,n)[rng.permutation(n)];Le=(L(P) if callable(L) else np.full(n,L))*(.92+.16*rng.random(n))*(1-.5*SS(.755,.80,P[:,2]));lift=lift*(1-.75*SS(.755,.80,P[:,2]))[:,None]
-    F=np.stack([np.sign(P[:,0])*neig*(P[:,2]>.755)-P[:,0]*4*(P[:,2]<.74),np.full(n,.04),np.full(n,-1.)],-1)+rng.normal(0,.07,(n,3));d=U(F-N*(F*N).sum(1)[:,None]);d=U(d*(1-lift)+N*lift);q=P-N*.0015;Q=[q]
+    """Haarbüschel, die aus der Haut wachsen: viele schmale Karten, am Ansatz flach, unten über dem Kinn nach vorn und unten. neig = wie weit der Schnurrbart zur Seite fällt"""
+    n=int(n*1.9);wd=wd*.62;seg=seg+1;t=np.where(m)[0];k=rng.choice(t,n*4,p=AR[t]/AR[t].sum());u=rng.random((n*4,2));s=u.sum(1)>1;u[s]=1-u[s];w=np.c_[1-u.sum(1),u];P=(co[TR[k]]*w[...,None]).sum(1);N=U((nm[TR[k]]*w[...,None]).sum(1));l=streu(P,n,np.sqrt(AR[t].sum()/n)*.9)
+    P,N=P[l],N[l];n=len(P);La=np.linspace(*lay,n)[rng.permutation(n)];ob=(P[:,2]>OL(np.abs(P[:,0]))-.001)&(np.abs(P[:,0])<.035)&(P[:,1]<-.10);wange=SS(.752,.80,P[:,2])*~ob;Le=(L(P) if callable(L) else np.full(n,L))*(.80+.34*rng.random(n))*(1-.55*wange);lf_=(lift*(.7+.6*rng.random(n))*(1-.75*wange))[:,None];sx=np.where(np.abs(P[:,0])>.0008,np.sign(P[:,0]),np.where(rng.random(n)<.5,1,-1))
+    # Kämmrichtung: Schnurrbart zur Seite und über die Lippe, Wangen nach unten, Kinn leicht zur Mitte
+    F=np.stack([np.where(ob,sx*neig*(.16+26*np.minimum(np.abs(P[:,0]),.022)),-P[:,0]*4*(P[:,2]<.74)),np.full(n,.04),np.full(n,-1.)],-1)+rng.normal(0,.13,(n,3));d=U(F-N*(F*N).sum(1)[:,None]);d=U(d*(1-lf_)+N*lf_);q=P-N*.0009;Q=[q]
     for s in range(seg):
-        d=U(d+U(F)*.3+np.array([0,0,-grav*.3]));q=q+d*(Le/seg)[:,None];_,ix=SN_.query(q,k=3);nb=U(nm[ix].mean(1));h=((q-co[ix].mean(1))*nb).sum(1);nd=.0016+La*.0035;q=q+nb*np.where(h<nd,np.minimum(nd-h,.012),0)[:,None];Q.append(q)
-    karten(np.stack(Q,1),wd,La,sp=sp,tilt=.2,taper=.7,ao=(.5,1.),nach=np.array([0,-.075,.775]),rund=.35)
-def stoppel(off=.0040,ton=.8):
-    a=np.linspace(-92,92,41);e=np.linspace(-62,8,27);A,E=np.meshgrid(a,e);d=dirs(A,E);P=np.zeros(d.shape);N=np.zeros(d.shape);F=np.ones(A.shape)
+        d=U(d+U(F)*.3+np.array([0,0,-grav*.3]));q=q+d*(Le/seg)[:,None];_,ix=SN_.query(q,k=3);nb=U(nm[ix].mean(1));h=((q-co[ix].mean(1))*nb).sum(1);nd=.0009+La*.0032*min(1,(s+1)/2);q=q+nb*np.where(h<nd,np.minimum(nd-h,.012),0)[:,None];Q.append(q)
+    karten(np.stack(Q,1),wd,La,sp=sp,tilt=.28,taper=.45,ao=(.55,1.),nach=np.array([0,-.075,.775]),rund=.30,ans=.75)
+def stoppel(off=.0011,ton=.8,voll=.72):
+    na,ne=65,49;a=np.linspace(-92,92,na);e=np.linspace(-62,8,ne);A,E=np.meshgrid(a,e);d=dirs(A,E);P=np.zeros(d.shape);N=np.zeros(d.shape);F=np.ones(A.shape)
     for i in np.ndindex(A.shape):
-        h=bvh.ray_cast(Vector(C+d[i]*.4),Vector(-d[i]),.4);p=np.array(h[0]) if h[0] else C+d[i]*.08;P[i]=p+np.array(h[1] or d[i])*off;N[i]=np.array(h[1] or d[i]);z,x=p[2],abs(p[0]);aa=abs(A[i])
-        o=min(z-np.interp(aa,[0,40,90],[.698,.706,.75]),np.interp(aa,[0,20,35,60,85],[.739,.739,.754,.787,.837])-z);m=.0062-abs(z-(.765-x*.25)) if x<.038 and p[1]<-.10 else -1;f=max(SS(-.002,.013,o),SS(-.001,.004,m))
-        if abs(z-.7505)<.0055 and x<.024 and p[1]<-.12:f=0
-        f*=1-SS(76,84,aa);F[i]=1-.72*f
-    gitter(P,N,np.stack([np.broadcast_to((7+np.where(np.arange(41)%2,.98,.02))/8,A.shape),np.broadcast_to(np.where(np.arange(27)%2,.16,0)[:,None],A.shape)],-1),ton,F)
+        h=bvh.ray_cast(Vector(C+d[i]*.4),Vector(-d[i]),.4);p=np.array(h[0]) if h[0] else C+d[i]*.08;_,ix=SN_.query(p);nn=nm[ix];P[i]=p+nn*off;N[i]=nn;z,x=p[2],abs(p[0]);aa=abs(A[i])
+        o=min(z-np.interp(aa,[0,40,90],[.698,.706,.75]),np.interp(aa,[0,20,35,60,85],[.7405,.742,.756,.787,.837])-z);m=min(z-OL(x),OL(x)+np.interp(x,[0,.012,.024,.036],[.0085,.0100,.0120,.0120])-z) if x<.038 and p[1]<-.10 and z>.747 else -1
+        if x<.030 and p[1]<-.11:o=min(o,UL(x)-z)
+        f=max(SS(-.001,.011,o),SS(-.0004,.0042,m))*(1-SS(76,84,aa));F[i]=1-voll*f
+    gitter(P,N,np.stack([np.broadcast_to((7+np.where(np.arange(na)%2,.92,.08))/8,A.shape),np.broadcast_to(np.where(np.arange(ne)%2,.17,.02)[:,None],A.shape)],-1),ton,F)
 lf=lambda a_,b_:(lambda p:np.where((p[:,2]<.75)&(np.abs(p[:,0])<.045),a_,b_))
 BA={}
 def bt_(f):BA[f.__name__]=f
 @bt_
-def b_stubble():stoppel()
+def b_stubble():stoppel(ton=.30,voll=.46)
 @bt_
 def b_mustache():bart(MU,130,.020,.0110,3,.14,.3)
 @bt_
@@ -606,9 +617,11 @@ def b_braided():stoppel();bart(FULL,340,.026,.0130);bart(MU,95,.022,.0115,3,.14,
 if NUR[:1]==['anime']:NUR=NUR[1:];S.clear();BA.clear();exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'haare_anime.py')).read(),'haare_anime.py','exec'))
 # ---- Bauen
 for n in S:
+    if GES:break
     if NUR and n not in NUR:continue
     rng=np.random.default_rng(zlib.crc32(n.encode()));start(n);S[n]()
 for n in BA:
+    if not GES:break   # seit 01.01.2027 eigene Dateien
     if NUR and n not in NUR:continue
     rng=np.random.default_rng(zlib.crc32(n.encode()));start(n);BA[n]()
 yup=lambda v:np.stack([v[:,0],v[:,2],-v[:,1]],-1)
