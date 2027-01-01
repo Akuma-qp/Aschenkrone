@@ -1,6 +1,6 @@
 'use strict';
 // ---------- Möbel und Deko aus Blender ----------
-// Lädt modelle/<datei>.bin + _f.webp (gebaut mit werkzeuge/blender/moebel3d.py; moebel = Katalog und Dorf, hausrat = feste Einrichtung) und zeichnet gleiche Möbel gesammelt, mit Licht, Schatten und Nebel aus r3d.js.
+// Lädt modelle/<datei>.bin + _f.webp (gebaut mit werkzeuge/blender/moebel3d.py; moebel = Katalog und Dorf, hausrat = feste Einrichtung, stuben = eigene Möbel in Eichenhain, orte = eigene Möbel der anderen Orte) und zeichnet gleiche Möbel gesammelt, mit Licht, Schatten und Nebel aus r3d.js.
 // Fehlt eine Datei oder steht die Qualität auf „Niedrig“, zeichnet furnGeo in r3d.js wie bisher die alte Form.
 window.AKF=function(api,datei){const key='f_'+datei;
 const F={tri:0,calls:0},{G,R,C}=api;let gl=null,ix=null,nd=null,ng=null,np={},Q=[],lp=null;const W1=[1,1,1];
@@ -15,6 +15,7 @@ const FM='uniform vec4 uWR;uniform vec4 uWH;uniform sampler2D uMF;void main(){ve
  'if(g>1.5){gem+=l*0.5;l*=0.1;}else if(g>0.5){gs=0.28;gx=42.0;float e=0.5+0.5*reflect(-V,n).y;l*=0.72+0.75*smoothstep(0.35,0.95,e);}';
 async function load(){const v=api.ver||'';const [b,im]=await Promise.all([fetch('./modelle/'+datei+'.bin'+v).then(r=>{if(!r.ok)throw new Error(datei);return r.arrayBuffer();}),new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error(datei+'_f'));i.src='./modelle/'+datei+'_f.webp'+v;})]);
  const hl=new DataView(b).getUint32(4,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,8,hl)));const neu={h,vb:new Uint8Array(b,8+hl,h.v*16),ib:new Uint8Array(b,8+hl+h.v*16,h.i*2),im};if(gl&&R.hochladen){const g0=gl;let v=null;if(await R.hochladen([im],x=>{v=textur(x);})&&gl===g0)vor=v;}nd=neu;if(R.erneuern)R.erneuern();}
+F.hat=n=>!!(nd&&nd.h.r[n]);
 F.load=()=>lp||(lp=load().catch(e=>console.warn('Modell fehlt: '+datei,e&&e.message)));
 F.initGL=g=>{gl=g;ng=vor=null;np=R.geteilt('moebel');Q=[];ix=g.getExtension('ANGLE_instanced_arrays');};
 F.on=()=>!!(nd&&gl&&ix&&api.q()>0);
@@ -48,13 +49,15 @@ return F;};
 // ---------- Einrichtung der Häuser ----------
 // Setzt für jedes Feld und jede Wand die passenden Modelle; false = alte Form aus r3d.js zeichnen.
 window.AKH=function(api){
-const {G,T,h2,FD,HD,ED}=api,A={},EI=[.45,.31,.17],DK=[.34,.22,.13],GOLD=[.92,.70,.24],STEIN=[.66,.63,.58],STAHL=[.78,.80,.84];
+const {G,T,h2,FD,HD,ED,OD}=api,A={},EI=[.45,.31,.17],DK=[.34,.22,.13],GOLD=[.92,.70,.24],STEIN=[.66,.63,.58],STAHL=[.78,.80,.84];
 const DECKE=[[.62,.15,.14],[.22,.32,.58],[.26,.46,.28],[.60,.47,.24]],ROT=[.60,.12,.10],WEB=[[.46,.08,.08],[.42,.10,.12],[.14,.20,.38],[.16,.28,.18]];
 A.on=()=>!!(FD&&HD&&FD.on()&&HD.on());
 const at=(x,y)=>G.tileAt(x,y),lauf=(tx,ty,dx,dy,t)=>{let n=0;while(at(tx+dx*(n+1),ty+dy*(n+1))===t)n++;return n;};
 // Eigene Pläne je Haus (einrichtung.js): Kennung am Anfang sagt, aus welcher Datei das Modell kommt
-const stueck=(mb,n,x,y,z,s,r,c1,c2)=>{const d=n[0]==='e'?ED:n[0]==='h'?HD:FD;return d.put(mb,n[0]==='m'?n.slice(2):n,x,y,z,FD.dreh(s||1,r||0),c1,c2);};
-const eigen=r=>r&&r.einr&&ED&&ED.on()?r.einr:null;
+const stueck=(mb,n,x,y,z,s,r,c1,c2)=>{const d=n[0]==='e'?(ED.hat(n)?ED:OD):n[0]==='h'?HD:FD;return d.put(mb,n[0]==='m'?n.slice(2):n,x,y,z,FD.dreh(s||1,r||0),c1,c2);};
+// Möbel der Orte außerhalb von Eichenhain liegen in orte.bin. Braucht ein Haus sie und fehlen sie noch, werden sie geholt, so lange gilt die alte Form
+const braucht=E=>E._ort!==undefined?E._ort:E._ort=[...Object.values(E.f).map(q=>q[1]),...E.deko.map(q=>q[0])].some(n=>n&&n[0]==='e'&&!ED.hat(n));
+const eigen=r=>{if(!r||!r.einr||!ED||!ED.on())return null;if(braucht(r.einr)&&!OD.on()){OD.load();return null;}return r.einr;};
 const RK={h8:'healer',m2:'healer',gbarr:'healer',cbarr:'guard',gkeep:'guard',gforge:'smith',sven:'goods',s2:'goods',farm:'goods',f1:'goods'};
 const RM={healer:'trank',tavern:'wein',jarl:'wein',bakery:'brot',barn:'zeug',stable:'zeug',cstab:'zeug',goods:'waren',smith:'eisen',guard:'eisen'};
 A.tile=(mb,tx,ty,t,room)=>{const X=tx+.5,Z=ty+.5,r=h2(tx,ty,11),b=room&&room.b,rid=b?b.id:'';
