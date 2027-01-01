@@ -7,3 +7,11 @@ R._x={cap(f){const Q=MD.queue(),i=Q.length;f();return Q.splice(i);},dc:drawChar,
 2) bau3d.js, in bauEnd() am Anfang der Schleife über die Teilpuffer:
 
 if(M._cap){M._cap.push([buf,ix,n]);a=b;continue;}
+
+3) r3m.js, in M.dragon (nur für Filme, damit der Flügelschlag weich endet): fl über go('fq', ...) überblenden, wie in filmszene.py beschrieben.
+
+Film einer Szene: platte.py NAME 1440 36, dann filmfolge.js folge_NAME.js (FIG=/tmp/w/folge), dann filmszene.py NAME 0 168, zuletzt ffmpeg nach bilder/film_NAME.mp4.
+
+Galopp für den Film (nur Arbeitskopie): r3d.js drawHorse0 nach m.anim=…: m.gal=h.gal;
+r3m.js M.huf: a1=m.gal?ph-2.5-(q>0?0:.75):… ; a2=m.gal?ph-(q>0?0:.6):… ; st mal 1.5 ; vor b.hips: b.body.R=mm(Ry(0),Rx(.085*Math.cos(ph-5.9))) und b.body.t[1]+=.085*Math.cos(ph-7.4)
+Rennen: werkzeuge/bewegung/renn.py schreibt die Schleifen r1 bis r4 nach alle.json, rutsch.py misst das Tempo der Standfüße für LL in schlacht.py

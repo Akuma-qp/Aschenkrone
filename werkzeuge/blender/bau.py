@@ -2137,6 +2137,38 @@ for _i in range(2):
     T['dielen%d' % _i] = lambda i=_i: dielen(i)
 
 
+def altdielen(i, j):
+    """Alte Dielen in x-Richtung: drei ungleich breite, drei Kacheln lange Bretter je Kachel, leicht verzogen, mit Fugen und Nägeln.
+    Das Muster wiederholt sich nach 6 Kacheln in x und 2 in z, i und j sind die Kachel darin. 1, 2, 3 drei Holztöne, abgetreten und dunkler im Wechsel"""
+    t = Teil(); br = ((.37, .29, .34), (.31, .38, .31))[j]; z = -.5; n = 4 if FEIN else 1
+    for b, w in enumerate(br):
+        off = (0, 2, 1)[(b + j) % 3]; L = (i + off) % 3; seg = ((i + off) // 3) % 2; r = np.random.default_rng(100 * j + 10 * b + seg)
+        pl, v0, h0 = 1 + (b + 2 * j + 2 * seg + (b * seg)) % 3, r.uniform(0, .58), r.uniform(-.012, .004) if FEIN else 0
+        ph, am = r.uniform(0, 6), .009 if FEIN else 0
+        rand = lambda x, q: am * math.sin((x + i) * TAU / 3 * (2 + q) + ph + q * 2)     # wellige Kanten, laufen über die Kacheln weiter
+        x0, x1 = -.5 + (.012 if L == 0 and FEIN else 0), .5 - (.012 if L == 2 and FEIN else 0); X = np.linspace(x0, x1, n + 1); f = .011 if FEIN else 0
+        h = lambda x: h0 + (.006 * math.sin((x + .5 + L) / 3 * PI + ph) if FEIN else 0)
+        va = [(x, h(x), z + f + rand(x, 0)) for x in X]; vb = [(x, h(x), z + w - f + rand(x, 1)) for x in X]
+        uv = lambda P: uvc('balken', [(x + .5) for x, _, _ in P], [v0 + (c - z) * 1.0 for _, _, c in P])
+        for k in range(n):
+            E = [va[k], vb[k], vb[k + 1], va[k + 1]]; t.add(E, uv(E), [(0, 1, 2), (0, 2, 3)], HOLZ, pl)
+            if FEIN:
+                for A, B_, s in ((vb[k], vb[k + 1], 1), (va[k + 1], va[k], -1)):
+                    G = [A, (A[0], -.035, A[2] + s * f), (B_[0], -.035, B_[2] + s * f), B_]; t.add(G, uvc('balken', [.1, .1, .6, .6], [v0, v0 + .02, v0 + .02, v0]), [(0, 1, 2), (0, 2, 3)], HOLZ, pl)
+        if FEIN:
+            for x, s, an in ((x0, -1, L == 0), (x1, 1, L == 2)):
+                if an:
+                    for q in (.28, .72):                                        # zwei Nägel je Brettende
+                        t.block((x - s * .07, h(x) + .001, z + w * q), (.022, .006, .022), 'misc', 0, sicht='Y')
+        z += w
+    return t
+
+
+for _i in range(6):
+    for _j in range(2):
+        T['altdielen%d%d' % (_i, _j)] = lambda i=_i, j=_j: altdielen(i, j)
+
+
 def platte(feld, n=1):
     def bau():
         t = Teil(); t.fl(lambda u, v: (-.5 + u, 0, -.5 + v), n, n, feld, platz=1)

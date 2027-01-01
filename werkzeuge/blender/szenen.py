@@ -135,7 +135,7 @@ def battle():
     for x,y,s in ((-11,10,1),(14,14,2),(-3,26,3)): rauch((x-4,y-3,-1),(x+4,y+3,16),1.1,sc=.4,seed=s)
     sonne((.5,.8,.5),(1,.45,.22),2.4,.03);flaeche((-6,-10,7),(0,2,1),7,(.45,.55,.9),420);nebel((-44,-9,-3),(44,70,18),.010,(.9,.8,.75),.5,.13,5)
     kamera((-.6,-7.4,1.35),(.9,6,2.75),27);rechne('battle',80)
-def maul(id,pos,dreh,gr,vor=.42,tief=.30):
+def maul(id,pos,dreh,gr,vor=.42,tief=.92):
     """Punkt vor dem Drachenmaul, aus der Lage der Augen gerechnet"""
     T=json.load(open(f'{FM.FIG}/{id}.json'))[0];d=open(f'{FM.FIG}/{id}.bin','rb').read();a=lambda k:np.frombuffer(d,np.float32,T[k][1],T[k][0]);P=FM._um(a('P').reshape(-1,3))[a('K')==5].mean(0)+np.array([0,-vor,-tief]);c,s=math.cos(dreh),math.sin(dreh);return (pos[0]+gr*(c*P[0]-s*P[1]),pos[1]+gr*(s*P[0]+c*P[1]),pos[2]+gr*P[2])
 MAUL=(.45,7.5,5.25);REIT=.86

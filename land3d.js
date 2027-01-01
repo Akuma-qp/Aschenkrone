@@ -44,7 +44,7 @@ function*netz(o,n){const L=o.fl,H=M.landH;let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(
   let s=0;for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const ii=cl(i+1+a*(n>2?2:1),0,W-1),jj=cl(j+1+b*(n>2?2:1),0,d+1);s+=cl(h[jj*W+ii]-y,-.5,1.6);}
   const ao=cl(.92-s*.17,.30,1)*(.66+.34*ss(0,.7,y));const bi=G.biome(Math.floor(x),Math.floor(z)),F=G.MOR&&bi!=='peaks'&&bi!=='winter'?(FARBE[bi]||NORM).map(c=>c*.82):FARBE[bi]||NORM,O=OBEN[bi]||GRUEN,t=.90+.2*vn(x*.4,z*.4,13);
   for(let c=0;c<3;c++){u8[o4+16+c]=cl(F[c]*t*220,0,255);u8[o4+20+c]=cl(O[c]*200,0,255);}u8[o4+19]=ao*255;u8[o4+23]=O[3]*255;u8[o4+24]=bi==='peaks'||bi==='winter'?255:0;}
- const ix=v<65536?new Uint16Array(I):null;if(!ix)return null;const e={v:gl.createBuffer(),i:gl.createBuffer(),n:I.length};gl.bindBuffer(gl.ARRAY_BUFFER,e.v);gl.bufferData(gl.ARRAY_BUFFER,buf,gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,e.i);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,ix,gl.STATIC_DRAW);return e;}
+ const ix=v<65536?new Uint16Array(I):null;if(!ix)return null;const e={v:gl.createBuffer(),i:gl.createBuffer(),n:I.length,k:api.R.kasten(f,v*7,7)};gl.bindBuffer(gl.ARRAY_BUFFER,e.v);gl.bufferData(gl.ARRAY_BUFFER,buf,gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,e.i);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,ix,gl.STATIC_DRAW);return e;}
 const weg=e=>{if(e&&gl){api.R.feldWeg(e);gl.deleteBuffer(e.v);gl.deleteBuffer(e.i);}};
 M.bauNew=nah=>{const o=bauNew(nah);if(o){o.fl=[];o.fnah=nah;}return o;};
 // Zu Beginn eines Geländestücks (16x16 Felder ab x,y): auch Felsen des Nachbarstücks beachten, deren Fuß herüberragt
