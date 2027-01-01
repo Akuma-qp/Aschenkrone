@@ -281,7 +281,10 @@ let SP=false,LS={},progM=null,progS=null,shFB=null,shTex=null,shSize=0,progSky=n
 // Kugel ganz außerhalb des Ausschnitts der Matrix V? (ohneTiefe für die Schattenkarte)
 // Kasten [x0,y0,z0,x1,y1,z1], der ein festes Netz umschließt. kastenAus: liegt er ganz neben dem Bild (oder mit sh neben der Schattenkarte), muss das Netz nicht gezeichnet werden
 function kasten(a,n,schritt){const k=[1e9,1e9,1e9,-1e9,-1e9,-1e9];for(let i=0;i<n;i+=schritt)for(let j=0;j<3;j++){const v=a[i+j];if(v<k[j])k[j]=v;if(v>k[3+j])k[3+j]=v;}return k;}
-function kastenAus(k,sh){if(!k||R.keinKasten)return false;const V=sh?UVAL.uSVPs:UVAL.uVP;if(!V)return false;for(let p=0;p<(sh?4:5);p++){const i=p<4?p>>1:2,v=p&1&&p<4?-1:1,a=V[3]+v*V[i],b=V[7]+v*V[4+i],c=V[11]+v*V[8+i];if(a*(a>0?k[3]:k[0])+b*(b>0?k[4]:k[1])+c*(c>0?k[5]:k[2])+V[15]+v*V[12+i]<-.6*(Math.abs(a)+Math.abs(b)+Math.abs(c)))return true;}return false;}
+function kastenAus(k,sh){if(!k||R.keinKasten)return false;const V=sh?UVAL.uSVPs:UVAL.uVP;if(!V)return false;for(let p=0;p<(sh?4:5);p++){const i=p<4?p>>1:2,v=p&1&&p<4?-1:1,a=V[3]+v*V[i],b=V[7]+v*V[4+i],c=V[11]+v*V[8+i];if(a*(a>0?k[3]:k[0])+b*(b>0?k[4]:k[1])+c*(c>0?k[5]:k[2])+V[15]+v*V[12+i]<-.6*(Math.abs(a)+Math.abs(b)+Math.abs(c)))return true;}return!!sh&&schattenAus(k);}
+// Fällt der Schatten des Kastens ganz neben das Bild? Der Kasten wird dazu in Sonnenrichtung bis zum tiefsten sichtbaren Boden (BODT) verlängert. Reserve am Rand, weil die Schattenkarte zwei Bilder lang gilt
+let BODT=-1e3;function schattenAus(k){const V=VP,l=Math.max(0,k[4]-BODT)/Math.max(.2,SUN[1]);for(let p=0;p<5;p++){const i=p<4?p>>1:2,v=p&1&&p<4?-1:1,m=p<4?1.25:1,a=m*V[3]+v*V[i],b=m*V[7]+v*V[4+i],c=m*V[11]+v*V[8+i],s=-l*(a*SUN[0]+b*SUN[1]+c*SUN[2]);
+  if(a*(a>0?k[3]:k[0])+b*(b>0?k[4]:k[1])+c*(c>0?k[5]:k[2])+(s>0?s:0)+m*V[15]+v*V[12+i]<-2*(Math.abs(a)+Math.abs(b)+Math.abs(c)))return true;}return false;}
 R.kasten=kasten;R.kastenAus=kastenAus;
 function aussen(V,x,y,z,r,ohneTiefe){for(let k=0;k<(ohneTiefe?4:5);k++){const i=k<4?k>>1:2,v=k===0||k===2?1:-1,a=V[3]+v*V[i],b=V[7]+v*V[4+i],c=V[11]+v*V[8+i];if(a*x+b*y+c*z+V[15]+v*V[12+i]<-r*Math.sqrt(a*a+b*b+c*c))return true;}return false;}
 // Figuren kommen in einem Bild mit neuer Schattenkarte zweimal dran (Schatten, dann Bild). Die Haltung wird nur beim ersten Mal gerechnet:
@@ -1229,7 +1232,7 @@ function* blockBau(cx,cy,lod){const x0=cx*CH,y0=cy*CH;
  if(G.KRAM){for(const e of kramIn(cx,cy)){yield;if(e.st)leineGeo(mb,e);else if(!e.weg)kramGeo(mb,e);}}
  yield;if(mb.nat){grs.sort((a,b)=>h2(a[0]*97|0,a[2]*89|0,5)-h2(b[0]*97|0,b[2]*89|0,5));for(const g of grs)NT(mb,'gras',...g);}
  if(!lod){FISHM.set(cx+','+cy,FISHM.get(FISHK));FISHM.delete(FISHK);}FISHK=null;
- yield;const o={main:upload(mb),water:upload(wm)};if(o.main)o.main.k=kasten(mb.a,mb.n,10);mb.zurueck();yield;o.nat=mb.nat?MD.natEnd(mb.nat):null;yield;o.bau=mb.bau?yield*MD.bauStueck(mb.bau):null;if(mb.bau&&mb.bau.oben){o.oben=[];for(const [z,l] of mb.bau.oben){yield;o.oben.push([z,yield*MD.bauStueck(l)]);}}yield;o.furn=fEnd(mb);o.K=netzKasten(o);return o;}
+ yield;const o={main:upload(mb),water:upload(wm)};if(o.main)o.main.k=kasten(mb.a,mb.n,10);mb.zurueck();yield;o.nat=mb.nat?MD.natEnd(mb.nat):null;yield;o.bau=mb.bau?yield*MD.bauStueck(mb.bau):null;if(mb.bau&&mb.bau.oben){o.oben=[];for(const [z,l] of mb.bau.oben){yield;o.oben.push([z,yield*MD.bauStueck(l)]);}}yield;o.furn=fEnd(mb);o.K=netzKasten(o);o.tief=1e3;for(let y=y0;y<=y0+CH;y++)for(let x=x0;x<=x0+CH;x++)o.tief=Math.min(o.tief,ht(Math.min(x,W-1),Math.min(y,H-1))-1);return o;}
 // ---------- Gelände vorausschauend laden ----------
 // Je Bild wird höchstens ein paar Millisekunden gebaut (bau = angefangener Block), der nächste Block zuerst. Danach folgt der Ring außerhalb des Bildes, damit beim Laufen und Umdrehen alles schon da ist.
 // Geänderte Blöcke (alt) bleiben sichtbar, bis ihr Ersatz fertig ist. Weggeräumt wird nach Entfernung, nicht nach Blickrichtung.
@@ -1885,7 +1888,7 @@ function drawGhost(m){const vr=m.var||(m.t&&m.t.var);if(vr==='dust'||vr==='ember
 let HBL=null;const hausKasten=()=>{if(HBL)return HBL;HBL=new Map();for(const b of G.BUILD){if(b.x>=WW)continue;const cx=Math.floor(b.x/CH),cy=Math.floor(b.y/CH),k=cx+','+cy,y=ht(Math.floor(b.x+b.w/2),Math.floor(b.y+b.h/2)),h=b.kind==='keep'?30:b.kind==='chapel'&&b.gross?24:b.gross||b.hoch?4+(b.hoch||3)*3:8,K=HBL.get(k)||[cx*CH,y-2,cy*CH,(cx+1)*CH,y+5,(cy+1)*CH,cx,cy];
   K[0]=Math.min(K[0],b.x-2);K[1]=Math.min(K[1],y-2);K[2]=Math.min(K[2],b.y-2);K[3]=Math.max(K[3],b.x+b.w+2);K[4]=Math.max(K[4],y+h);K[5]=Math.max(K[5],b.y+b.h+2);HBL.set(k,K);}return HBL;};
 const blockKasten=(cx,cy)=>{const k=cx+','+cy,ch=chunks.get(k)||chunks.get('f'+k);return ch&&ch.K||hausKasten().get(k)||null;};
-const netzKasten=o=>{const K=[1e9,1e9,1e9,-1e9,-1e9,-1e9],zu=k=>{if(k)for(let j=0;j<3;j++){if(k[j]<K[j])K[j]=k[j];if(k[3+j]>K[3+j])K[3+j]=k[3+j];}},netze=l=>{if(!l)return;if(l.a||l.b){netze(l.a);netze(l.b);}else for(const e of l)zu(e.k);};if(o.main)zu(o.main.k);netze(o.bau);if(o.oben)for(const u of o.oben)netze(u[1]);if(o.nat)for(const e of o.nat)zu(e.kb);return K[0]<1e8?K:null;};
+const netzKasten=o=>{const K=[1e9,1e9,1e9,-1e9,-1e9,-1e9],zu=k=>{if(k)for(let j=0;j<3;j++){if(k[j]<K[j])K[j]=k[j];if(k[3+j]>K[3+j])K[3+j]=k[3+j];}},netze=l=>{if(!l)return;if(l.land)zu(l.land.k);if(l.land||l.a||l.b){netze(l.a);netze(l.b);}else for(const e of l)zu(e.k);};if(o.main)zu(o.main.k);netze(o.bau);if(o.oben)for(const u of o.oben)netze(u[1]);if(o.nat)for(const e of o.nat)zu(e.kb);return K[0]<1e8?K:null;};
 // Abstand in der Ebene vom Punkt zum Kasten
 const kastenWeit=(K,x,z)=>Math.hypot(Math.max(K[0]-x,0,x-K[3]),Math.max(K[2]-z,0,z-K[5]));
 function inView(cx,cy){if(R.keinKasten)return true;const v=VP,K=blockKasten(cx,cy),x0=Math.min(cx*CH,K?K[0]:1e9),z0=Math.min(cy*CH,K?K[2]:1e9),x1=Math.max(Math.min(cx*CH+CH,W),K?K[3]:0),z1=Math.max(Math.min(cy*CH+CH,H),K?K[5]:0),y0=Math.min(-2,K?K[1]:0),y1=Math.max(5,K?K[4]:0);let l=0,r=0,b=0,t=0,n=0,cnt=0;
@@ -1941,6 +1944,7 @@ R.render=function(){if(!gl||R.lost)return;waermen();if(MD){MD.backen();if(MD.vor
   if(!tuer)for(const K of hausKasten().values()){const dd=Math.hypot((K[6]+.5)*CH-mx,(K[7]+.5)*CH-mz);if(dd>weit&&dd<weit+50&&kastenWeit(K,mx,mz)<fogFar)(inView(K[6],K[7])?cand:rund).push([K[6],K[7],dd,fp]);}
   const nah=(a,b)=>a[2]-b[2];cand.sort(nah);rund.sort(nah);const neu=gelaende(cand,rund,G.laedt?6:chunks.size<4?8:fp?2:1);if(!tuer)R._built=neu;
   if(!tuer)for(const [k,ch] of chunks)if(jetzt-ch.used>3000&&(Math.hypot((ch.cx+.5)*CH-mx,(ch.cy+.5)*CH-mz)>fern&&!(ch.K&&kastenWeit(ch.K,mx,mz)<fogFar+CH)||k[0]==='f'&&chunks.has(k.slice(1)))){blockFrei(ch);chunks.delete(k);}}
+ BODT=1e3;for(const e of cand){const k=e[0]+','+e[1],ch=chunks.get(k)||chunks.get('f'+k);if(ch)BODT=Math.min(BODT,ch.tief);}
  let CUTV=null;const scene=()=>{
  // Chunks
  const nowMs=performance.now();let builtG=0;const waters=[],boden=[];let cutA=null;if(inRoom){if(!SP)gl.uniform1f(L.uStat,1);if(G.room.long)drawLong(G.room,fp?camE[0]:camT[0],fp?camE[2]:camT[2],Math.min(22,fogFar+2)*(1+((G.hallK||1)-1)*1.4));else{raumMal(roomMesh(G.room),0);}waters.push(...RWAS.splice(0));if(!SP){R._built=0;R._offen=0;}if(!SP)gl.uniform1f(L.uStat,0);}
