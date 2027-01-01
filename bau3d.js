@@ -175,6 +175,48 @@ M.lehmhaus=(o,b,base,fm,e)=>{const x=b.x,z=b.y,w=b.w,d=b.h,cx=x+w/2,cz=z+d/2,H=e
  if(e.kuppel)M.bau(o,'kuppel',cx,base+H+.04,cz,{s:e.kuppel[0],f:[e.wand,e.trim,e.kuppel[1]]});
  if(e.segel){const n2=Math.max(1,w-1);for(let i=0;i<n2;i++)M.bau(o,'markise',cx+(i-(n2-1)/2),base+2.02,z+d-.03,{s:[1,.8,1.15],f:[i%2?[.93,.88,.76]:e.trim,i%2?e.trim:[.93,.88,.76]]});for(const q of [1,-1])M.bau(o,'pfosten',cx+q*n2/2,base-.5,z+d+.78,{s:[.6,2.2/2.25,.6],f:[W1,[.42,.30,.18]]});}
  if(e.krug)for(let i=0;i<3;i++)M.bau(o,'krug',x+w-.45-i*.5,base+H+.02,z+.55,{s:.8+.15*(i%2),r:i,f:[[.74,.46,.30]]});};
+// ---- Sandfeste ----
+const LH=[.42,.30,.18];
+// Lehmhaus mit mehreren Stockwerken, jedes kleiner als das darunter, davor Dachterrassen. e.oben nimmt alles über dem Erdgeschoss auf
+M.oasenhaus=(o0,b,base,fm,e)=>{const H1=2.35,H2=2.15,r=k=>{const q=Math.sin((b.x*13.7+b.y*7.3+k)*12.9898)*43758.5453;return q-Math.floor(q);},n=e.n||1,f=[e.wand,e.trim];
+ M.lehmhaus(o0,b,base,fm,{h:H1,wand:e.wand,trim:e.trim,zinnen:0,segel:0,krug:0});let x=b.x,z=b.y,w=b.w,d=b.h,y=base+H1;const o=e.oben;
+ for(let i=1;i<(b.w>6?3:2);i++)for(const q of b.w>6?[-1,1]:[]){const m=b.w/2+q*(b.w/2-.8-i*1.35+1.35);if(Math.abs(m-b.w/2)>1.3)M.bau(o0,'gitterfenster',b.x+m,base+1.42,b.y+b.h+.02,{f});}
+ for(let g=1;g<n;g++){const ox=x,oz=z,ow=w,od=d,v=Math.max(2,Math.round(d*.34)),s=w>5?1+(w>8?1:0):0,li=r(g)<.5;d-=v;w-=s;if(!li)x+=s;z+=0;
+  seiten(x,z,w,d,(s2,L,p,ro)=>{for(let i=0;i<L;i++){const [a,c]=p(i+.5,-.05);M.bau(o,'lehmwand',a,y,c,{r:ro,s:[1,H2/2.25,1],f});M.bau(o,'brustwehr',a,y+H2,c,{r:ro,f});if(s2===0)M.bau(o,'sparren',a,y+H2-.22,c,{r:ro,f:[e.wand,LH]});}
+   const k=Math.max(1,Math.round(L/2.4));for(let i=0;i<k;i++){const m=(i+.5)*L/k;if(s2===0&&Math.abs(m-L/2)<.9)continue;const [a,c]=p(m,-.02);M.bau(o,'gitterfenster',a,y+1.3,c,{r:ro,f});}});
+  for(let i=0;i<w;i++)for(let k=0;k<d;k++)M.bau(o,'lehmboden',x+i+.5,y+H2+.02,z+k+.5,{f:[mul(e.wand,.9)]});
+  M.bau(o,'bogentuer',x+w/2,y+.02,z+d+.05,{f,s:[.9,.9,1]});
+  const t=oz+od;if(r(g+9)<.62){const m=Math.max(2,Math.min(4,ow-2)),cx=ox+ow/2+(li?1:-1)*(ow-m)/4;for(let i=0;i<m;i++)M.bau(o,'markise',cx+i-(m-1)/2,y+1.95,z+d-.03,{s:[1,.7,1.2],f:[i%2?[.93,.88,.76]:e.tuch,i%2?e.tuch:[.93,.88,.76]]});for(const q of [1,-1])M.bau(o,'pfosten',cx+q*m/2,y,z+d+.84,{s:[.6,1.45/2.25,.6],f:[W1,LH]});}
+  else for(let i=0;i<3;i++)M.bau(o,'krug',ox+ow-.5-i*.5,y+.02,t-.55,{s:.8+.15*(i%2),r:i,f:[[.74,.46,.30]]});
+  if(s&&r(g+5)<.5)M.bau(o,'kiste',li?ox+ow-.6:ox+.6,y+.02,z+.8,{s:.8,f:[LH]});y+=H2;}
+ const q=e.auf,cx=x+w/2,cz=z+d/2,u=n>1?o:e.dach||o;
+ if(q==='kuppel')M.bau(u,'kuppel',cx,y+.04,cz,{s:Math.min(2.4,Math.min(w,d)*.36),f:[e.wand,e.trim,e.kuppel]});
+ else if(q==='wind'){const wx=x+(r(3)<.5?1:w-1),wz=z+1;seiten(wx-.6,wz-.6,1.2,1.2,(s2,L,p,ro)=>{const [a,c]=p(.6,0);M.bau(u,'lehmwand',a,y,c,{r:ro,s:[1.2,2.6/2.25,1],f});M.bau(u,'gitterfenster',a,y+1.9,c,{r:ro,f,s:[.9,1,1]});M.bau(u,'brustwehr',a,y+2.6,c,{r:ro,f,s:[1.25,1,1]});});M.bau(u,'lehmboden',wx,y+2.62,wz,{s:[1.2,1,1.2],f});}
+ else if(q==='segel'){const m=Math.max(2,w-2);for(let i=0;i<m;i++)M.bau(u,'markise',x+1.5+i,y+1.5,z+.3,{s:[1,.45,1.9],f:[i%2?[.93,.88,.76]:e.tuch,i%2?e.tuch:[.93,.88,.76]]});for(const a of [x+1,x+1+m])for(const c of [z+.3,z+1.9])M.bau(u,'pfosten',a,y,c,{s:[.6,1.3/2.25,.6],f:[W1,LH]});}
+ else if(q==='zinnen')seiten(x,z,w,d,(s2,L,p,ro)=>{for(let i=0;i<L*2;i++){const [a,c]=p(i*.5+.25,-.05);M.bau(u,'zinne',a,y+.28,c,{r:ro,f});}});
+ return y;};
+// Stadtmauer aus hellem Lehm: Fuß in o, alles über 2,3 in o2
+M.lehmmauer=(o,o2,x,z,y,ry,L,n,e)=>{const f=[e.stein,e.trim],c=Math.cos(ry),s=Math.sin(ry),D=.95;for(const q of [0,PI]){const k=q?-1:1,a=x+s*D*k,b=z+c*D*k,r=ry+q;M.bau(o,'lehmwand',a,y-.5,b,{r,s:[L*1.04,(MH+.5)/2.25,1],f});M.bau(o2,'lehmwand',a,y+MH-.02,b,{r,s:[L*1.04,1.95/2.25,1],f});M.bau(o2,'brustwehr',a,y+4.2,b,{r,s:[L*1.04,1.1,1],f});
+  for(const m of [-.25,.25])M.bau(o2,'zinne',a+c*m*L,y+4.5,b-s*m*L,{r,f,s:1.35});if(n%4===1){M.bau(o,'lehmwand',a+s*.22*k,y-.5,b+c*.22*k,{r,s:[.8,(MH+.5)/2.25,1.3],f:[mul(e.stein,.95),e.trim]});M.bau(o2,'lehmwand',a+s*.16*k,y+MH-.02,b+c*.16*k,{r,s:[.7,1.3/2.25,1.2],f:[mul(e.stein,.95),e.trim]});}}
+ for(const [u,h] of [[o,MH],[o2,4.22]])M.bau(u,'lehmboden',x,y+h,z,{r:ry,s:[L*1.04,1,D*2],f:[mul(e.stein,.9)]});};
+M.lehmrund=(o,o2,x,z,y,R,h,e)=>{const f=[e.stein,LH,e.trim];M.bau(o,'lehmturm',x,y,z,{s:[R*1.01,(MH+.3)/4,R*1.01],f});M.bau(o,'lehmboden',x,y+MH+.2,z,{s:[R*1.3,1,R*1.3],f:[mul(e.stein,.9)]});M.bau(o2,'lehmturm',x,y+.02,z,{s:[R,h/4,R],f});M.bau(o2,'lehmkranz',x,y+h,z,{s:R,f});if(e.kuppel)M.bau(o2,'kuppel',x,y+h+.2*R,z,{s:R*.9,f:[e.stein,e.trim,e.kuppel]});else M.bau(o2,'lehmboden',x,y+h+.1,z,{s:[R*1.3,1,R*1.3],f:[mul(e.stein,.9)]});};
+M.lehmtor=(o1,o,x,z,y,ry,e)=>{const f=[e.stein,LH],ft=[e.stein,e.trim],c=Math.cos(ry),s=Math.sin(ry),P=(t,n)=>[x+c*t+s*n,z-s*t+c*n];for(const n of [-.7,.7]){const [a,b]=P(0,n);M.bau(o,'torbogen',a,y,b,{r:ry,f});}
+ for(const q of [1,-1]){const r=q>0?ry:ry+PI;for(let i=-2;i<=2;i++){const [a,b]=P(i,q*1.3);M.bau(o,'lehmwand',a,y+4.05,b,{r,f:ft,s:[1.03,1,1]});M.bau(o,'brustwehr',a,y+6.3,b,{r,f:ft});for(const m of [-.25,.25]){const [u,v]=P(i+m,q*1.3);M.bau(o,'zinne',u,y+6.58,v,{r,f:ft,s:1.2});}if(i&1){const [u,v]=P(i*1.1,q*1.34);M.bau(o,'gitterfenster',u,y+5.2,v,{r,f:ft,s:1.2});}}
+  const [a,b]=P(0,q*1.42);M.bau(o,'banner',a,y+6.1,b,{r,s:1.05,f:[e.trim,LH,[.95,.72,.25]]});for(const t of [-2.1,2.1]){const [u,v]=P(t,q*1.4);M.bau(o,'wandlaterne',u,y+2.95,v,{r,s:1.3});}}
+ for(let i=-2;i<=2;i++){const [a,b]=P(i,0);M.bau(o,'lehmboden',a,y+6.32,b,{r:ry,f:[mul(e.stein,.9)],s:[1.02,1,2.6]});}
+ for(const t of [-4.55,4.55]){const [a,b]=P(t,0);M.lehmrund(o1,o,a,b,y-.3,2.3,8.6,{stein:e.stein,trim:e.trim,kuppel:e.trim});}};
+// Palast der Fürstin: breiter Sockel mit Säulengang, darüber ein zweiter Bau, vier Kuppeltürme und die goldene Kuppel
+M.wuestenpalast=(o,o2,b,y,e)=>{const x=b.x,z=b.y,w=b.w,d=b.h,cx=x+w/2,f=[e.stein,e.trim],H=3.9,G2=[.95,.70,.22],R=(u,X,Z,W_,D_,Y,h,zi)=>{seiten(X,Z,W_,D_,(s,L,p,r)=>{for(let i=0;i<L;i++){const [a,c]=p(i+.5,-.05);M.bau(u,'lehmwand',a,Y,c,{r,s:[1,h/2.25,1],f});M.bau(u,'brustwehr',a,Y+h,c,{r,f});if(zi)for(const m of [-.25,.25]){const [a2,c2]=p(i+.5+m,-.05);M.bau(u,'zinne',a2,Y+h+.28,c2,{r,f,s:1.15});}}});for(let i=0;i<W_;i+=2)for(let k=0;k<D_;k+=2){const a=Math.min(2,W_-i),c=Math.min(2,D_-k);M.bau(u,'lehmboden',X+i+a/2,Y+h+.02,Z+k+c/2,{s:[a,1,c],f:[mul(e.stein,.9)]});}},
+  fe=(u,X,Z,W_,D_,Y,ab,k0)=>seiten(X,Z,W_,D_,(s,L,p,r)=>{const n=Math.round(L/ab);for(let i=0;i<n;i++){const m=(i+.5)*L/n;if(k0&&s===0&&Math.abs(m-L/2)<1.9)continue;const [a,c]=p(m,-.01);M.bau(u,'gitterfenster',a,Y,c,{r,f,s:1.35});}});
+ seiten(x,z,w,d,(s,L,p,r)=>{for(let i=0;i<L;i++){const [a,c]=p(i+.5,.02);M.bau(o,'lehmwand',a,y-.9,c,{r,s:[1,1.2/2.25,1],f:[mul(e.stein,.86),e.trim]});}});
+ R(o,x,z,w,d,y,H,1);fe(o,x,z,w,d,y+1.6,2.6,1);M.bau(o,'bogentuer',cx,y,z+d+.06,{f:[e.stein,G2],s:[1.9,1.75,1]});
+ const n=10;for(let i=0;i<n;i++){const a=x+.9+i*(w-1.8)/(n-1);if(Math.abs(a-cx)<1.2)continue;M.bau(o,'saeule',a,y-.02,z+d+1.5,{f,s:[1.2,1.15,1.2]});}
+ for(let i=0;i<w;i++){const a=x+i+.5,t=i%2?e.trim:[.94,.88,.74];if(Math.abs(a-cx)>1.6)M.bau(o,'markise',a,y+3.25,z+d-.03,{s:[1,.4,2.15],f:[t,i%2?[.94,.88,.74]:e.trim]});}
+ for(const q of [-1,1]){M.bau(o,'banner',cx+q*2.2,y+3.7,z+d+.04,{s:[.9,.9,1],f:[e.trim,LH,G2]});M.bau(o,'wandlaterne',cx+q*1.5,y+2.1,z+d+.02,{s:1.4});}
+ const X2=x+5,W2=w-10,Z2=z+1,D2=d-5,Y2=y+H;R(o2,X2,Z2,W2,D2,Y2,3.1,1);fe(o2,X2,Z2,W2,D2,Y2+1.6,2.3,0);M.bau(o2,'bogentuer',cx,Y2+.02,Z2+D2+.05,{f:[e.stein,G2],s:[1.3,1.2,1]});
+ M.bau(o2,'lehmturm',cx,Y2+3.1,Z2+D2/2,{s:[3.3,1.7/4,3.3],f:[e.stein,LH,e.trim]});for(let i=0;i<10;i++){const a=i*PI/5+.3;M.bau(o2,'gitterfenster',cx+Math.sin(a)*3.22,Y2+4,Z2+D2/2+Math.cos(a)*3.22,{r:a,f});}M.bau(o2,'lehmkranz',cx,Y2+4.8,Z2+D2/2,{s:3.3,f:[e.stein,LH,e.trim]});M.bau(o2,'kuppel',cx,Y2+5.2,Z2+D2/2,{s:3.2,f:[e.stein,G2,G2]});
+ for(const q of [-1,1]){M.bau(o2,'kuppel',cx+q*6,Y2+3.14,Z2+D2/2,{s:1.5,f:[e.stein,e.trim,G2]});M.bau(o2,'kuppel',cx+q*9.6,Y2+.04,z+d-2.4,{s:1.3,f:[e.stein,e.trim,e.trim]});}
+ for(const [a,c] of [[x+.7,z+.7],[x+w-.7,z+.7],[x+.7,z+d-.7],[x+w-.7,z+d-.7]])M.lehmrund(o,o2,a,c,y-.4,1.55,8.2,{stein:e.stein,trim:e.trim,kuppel:e.trim});};
 // ---- Burg. f = [Stein, Holz, ..]
 const krone=(o,p,L,r,y,f,moos)=>{for(let i=0;i<L;i++){const [a,c]=p(i+.5,.02);M.bau(o,'mauerkrone',a,y,c,{r,f,moos});}};
 // Mauerstück auf Kachel (x,z); frei = [vorn, rechts, hinten, links] offene Seiten
