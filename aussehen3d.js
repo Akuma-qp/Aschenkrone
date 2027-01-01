@@ -126,10 +126,12 @@ function*feinerBau(n,d){if(!d.ib||Object.values(d.h.r).some(q=>q.length>2))retur
  const um=([a,c])=>[ab[a/3]*3,(ab[(a+c)/3]-ab[a/3])*3],r={};for(const q in d.h.r)r[q]=um(d.h.r[q]);const sp=M.spar&&M.spar(n);
  return d.fein={h:Object.assign({},d.h,{v:nv,i:ib.length,r}),vb,ib:new Uint8Array(ib.buffer),um,sp:sp?new Map([...sp.values()].map(z=>{const u=um(z);return[u[0],[...u,...z.slice(2)]];})):undefined};}
 // Eigene Fassung eines Netzes: gleiche Dreiecke und Texturen, andere Punkte
-function koerper(n,b,br,gf,g,kf){const d=(b!=null||kf)&&feiner(n)||D[n],vb=d.vb.slice(),h=d.h;if(b!=null)form(vb,h.s,0,h.v,mischung(FIG[n]||(/_f$/.test(n)?'f':'m'),b));
+// Tiermenschen haben oben Tierohren, die Menschenohren werden an den Kopf gelegt (unter dem Haar)
+function ohrweg(vb,s,e){const S=new Int16Array(vb.buffer),C=new Int8Array(vb.buffer),k=s/32767;for(let i=0;i<e;i++){const p=i*14,q=i*28,x=S[p]*k,y=S[p+1]*k,z=S[p+2]*k;if(y<.742||y>.872||z>.088||z<-.03)continue;const sg=x<0?-1:1,l=(z>.045?.069:.069-(.045-z)*(.045-z)*3.4)-Math.max(0,.80-y)*.16;if(x*sg<=l)continue;S[p]=(l+(x*sg-l)*.03)*sg/k;const c=(z-.045)*2.2,m=127/Math.hypot(1,c);C[q+8]=sg*m;C[q+9]=0;C[q+10]=c*m;}}
+function koerper(n,b,br,gf,g,kf,ow){const d=(b!=null||kf)&&feiner(n)||D[n],vb=d.vb.slice(),h=d.h;if(b!=null)form(vb,h.s,0,h.v,mischung(FIG[n]||(/_f$/.test(n)?'f':'m'),b));
  if(br!==1&&h.r.braue){const S=new Int16Array(vb.buffer),ix=new Uint16Array(d.ib.buffer,d.ib.byteOffset,h.i),[a,c]=h.r.braue;let lo=65535,hi=0;for(let i=a;i<a+c;i++){lo=Math.min(lo,ix[i]);hi=Math.max(hi,ix[i]);}
   for(let i=lo;i+1<=hi;i+=2)for(let j=0;j<3;j++){const p=i*14+j,m=(S[p]+S[p+14])/2;S[p]=m+(S[p]-m)*br;S[p+14]=m+(S[p+14]-m)*br;}}
- if(kf)rumpf(vb,h.s,h.v,kf);if(gf)gesicht(vb,h.s,h.v,gf,g);
+ if(kf)rumpf(vb,h.s,h.v,kf);if(gf)gesicht(vb,h.s,h.v,gf,g);if(ow)ohrweg(vb,h.s,h.v);
  const o={h,vb,ib:d.ib,von:n};if(d.um){o.um=d.um;if(d.sp)o.sp=d.sp;}return o;}
 // Haare, die über die Brust fallen, als kleines eigenes Netz
 function haar(n,teile,b,g,gf,kf){const d=D[n],R=d.h.r,grob=[],ix=new Uint16Array(d.ib.buffer,d.ib.byteOffset,d.ib.byteLength/2),r={};let nv=0,ni=0;const L=teile.map(k=>{const [a,c,f]=R[k];let m=0;for(let i=a;i<a+c;i++)if(ix[i]>m)m=ix[i];const q=[k,a,c,f||0,m+1,ni,nv];ni+=c;nv+=m+1;return q;});
@@ -181,7 +183,7 @@ M.char=function(o,W,s,px){const Q=M.queue(),i0=Q.length,ws=char0(o,W,s,px),g=FIG
  if(o.unter&&M.want('haut_'+g))ausziehen(e,g,Q,o);
  if(o.km){const h=D[e.n].h;dehne(e.B,o,h.j,e.n,h.boden,ws);}
  const b=feld&&o.brust!=null?Math.round(Math.max(0,Math.min(1,o.brust))*40)/40:null,br=o.brows==='thin'?.55:o.brows==='thick'?1.65:1,form1=b!=null&&!(g==='m'&&b===0),gf=unterHelm(o,o.gf||null),gk=gf?'|'+JSON.stringify(gf):'',kf=rumpfwerte(o.km&&o.km.nacken&&o.rs&&o.rs.chest?Object.assign({},o.km,{nacken:0}):o.km,b>0),kk=kf?'|k'+JSON.stringify(kf):'',kh=o.rs&&o.rs.chest&&o.rs.chest[0]==='heiler'?Object.assign({kragen:g==='f'?2:1},kf):kf,khk=kh?'|k'+JSON.stringify(kh):'';
- for(let i=i0;i<Q.length;i++){const x=Q[i],n=x.n;if(x===e){if(form1||br!==1||gf||kh)x.n=merke(n+'|'+(form1?b:'')+'|'+br+gk+khk,()=>koerper(n,form1?b:null,br,gf,g,kh));if(D[x.n].um)x.rg=x.rg.map(D[x.n].um);}else{const w=form1&&(WEICH.test(n)||n.startsWith('haut_')),k=kf&&/^(rs_|umhang|haut_)/.test(n);if(w||k)x.n=merke(n+'|'+(w?b:'')+kk,()=>koerper(n,w?b:null,1,null,g,kf));if(D[x.n].um)x.rg=x.rg.map(D[x.n].um);}
+ for(let i=i0;i<Q.length;i++){const x=Q[i],n=x.n;if(x===e){if(form1||br!==1||gf||kh||o.ohrweg)x.n=merke(n+'|'+(form1?b:'')+'|'+br+gk+khk+(o.ohrweg?'|ow':''),()=>koerper(n,form1?b:null,br,gf,g,kh,o.ohrweg));if(D[x.n].um)x.rg=x.rg.map(D[x.n].um);}else{const w=form1&&(WEICH.test(n)||n.startsWith('haut_')),k=kf&&/^(rs_|umhang|haut_)/.test(n);if(w||k)x.n=merke(n+'|'+(w?b:'')+kk,()=>koerper(n,w?b:null,1,null,g,kf));if(D[x.n].um)x.rg=x.rg.map(D[x.n].um);}
   if((form1||gf||kf)&&x.hr){const [hn,hp]=x.hr,key=merke(hn+'|'+hp.join()+'|'+(form1?b:'')+gk+kk,()=>haar(hn,hp,form1?b:null,g,gf,kf));if(key&&!D[key].leer&&hp.every(k=>D[key].h.r[k]))x.hr=[key,hp];}}
  const mk=o.marks||(o.mark?[o.mark]:[]),hat=k=>mk.indexOf(k)>=0?1:0,lp=o.lipC?api.C(o.lipC):null;
  if(e.rg.length&&bild){const hc=api.C(o.skin||'#f1c27d'),hk=Math.min(1,.58+.5*(hc[0]+hc[1]+hc[2])/3);const rb=D[e.n].h.r.braue;e.rg=e.rg.filter(a=>a[0]!==rb[0]||a[1]!==rb[1]);const bc=api.C(o.browC||(o.hair&&o.hair[0]==='#'?o.hair:'#3a2a1a'));e.ge={br:[bc[0]*.54,bc[1]*.54,bc[2]*.54,o.brows==='thin'?.70:o.brows==='thick'?.30:.50],ls:o.lidC?api.C(o.lidC).concat(.55):[0,0,0,0],y:g==='f'?1:0,li:lp?[lp[0]*hk,lp[1]*hk,lp[2]*hk,.8]:[0,0,0,0],mk:[hat('freckles'),hat('mole'),hat('scar'),hat('paint')],pc:o.paintC?api.C(o.paintC):[.12,.18,.55],ha:AKHT&&(o.falten||o.tat)?{f:o.falten||0,t:o.tat||[],c:api.C(o.tatC||'#1d2a33')}:null};}
