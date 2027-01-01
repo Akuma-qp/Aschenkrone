@@ -3,11 +3,11 @@
 // Nur nachsehen, ob die Dateien noch passen: node werkzeuge/karten.mjs pruefen
 // Veraltete Dateien machen nichts kaputt, betroffene Abschnitte werden dann beim Start wieder berechnet (nur langsamer).
 import fs from 'fs';import path from 'path';import vm from 'vm';import {fileURLToPath} from 'url';
-const W=path.join(path.dirname(fileURLToPath(import.meta.url)),'..'),core=fs.readFileSync(path.join(W,'core.js'),'utf8'),nur=process.argv[2]==='pruefen';
+const W=path.join(path.dirname(fileURLToPath(import.meta.url)),'..'),core=fs.readFileSync(path.join(W,'core.js'),'utf8'),einr=fs.readFileSync(path.join(W,'einrichtung.js'),'utf8'),nur=process.argv[2]==='pruefen';
 // core.js braucht zum Berechnen nur wenig vom Browser
 function lauf(welt,karte){const nix=()=>{},el=new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=>'':el,set:()=>true,apply:()=>el,construct:()=>el});
  const w={console:{log:nix,warn:nix,info:nix,error:console.error},location:{search:'?world='+welt},localStorage:{getItem:()=>null,setItem:nix,removeItem:nix},document:el,navigator:{userAgent:''},performance,setTimeout:nix,setInterval:nix,clearTimeout:nix,clearInterval:nix,addEventListener:nix,URLSearchParams,TextDecoder,AKKarte:karte,AKKarteBau:{}};
- w.window=w;w.self=w;vm.createContext(w);const t=performance.now();vm.runInContext(core,w,{filename:'core.js'});return{w,ms:performance.now()-t};}
+ w.window=w;w.self=w;vm.createContext(w);const t=performance.now();vm.runInContext(einr,w,{filename:'einrichtung.js'});vm.runInContext(core,w,{filename:'core.js'});return{w,ms:performance.now()-t};}
 function rle(a){const o=[];for(let i=0;i<a.length;){let j=i+1;while(j<a.length&&a[j]===a[i])j++;o.push(a[i]);let n=j-i;while(n>127){o.push(n&127|128);n>>=7;}o.push(n);i=j;}return Uint8Array.from(o);}
 const gleich=(a,b)=>a.length===b.length&&Buffer.compare(Buffer.from(a),Buffer.from(b))===0;let alt=0;
 fs.mkdirSync(path.join(W,'karten'),{recursive:true});

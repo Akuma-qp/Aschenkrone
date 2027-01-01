@@ -4,13 +4,13 @@
 // Fehlt eine Datei oder steht die Qualität auf „Niedrig“, zeichnet furnGeo in r3d.js wie bisher die alte Form.
 window.AKF=function(api,datei){const key='f_'+datei;
 const F={tri:0,calls:0},{G,R,C}=api;let gl=null,ix=null,nd=null,ng=null,np={},Q=[],lp=null;const W1=[1,1,1];
-const VS='attribute vec4 aP;attribute vec4 aN;attribute vec2 aU;attribute vec4 iP;attribute vec3 iA;attribute vec3 iB;uniform mat4 uSVP;uniform float uSc;vec3 wp(){return vec3(sign(iP.w),1.0,sign(iP.w))*abs(iP.w)*aP.xyz*uSc+iP.xyz;}';
+const VS='attribute vec4 aP;attribute vec4 aN;attribute vec2 aU;attribute vec4 iP;attribute vec3 iA;attribute vec3 iB;uniform mat4 uSVP;uniform float uSc;vec3 dr(vec3 p){p*=vec3(sign(iP.w),1.0,sign(iP.w));return abs(iP.w)>8.0?vec3(p.z,p.y,-p.x):p;}vec3 wp(){float s=abs(iP.w);return dr(aP.xyz)*(s>8.0?s-16.0:s)*uSc+iP.xyz;}';
 const VM=VS+'uniform mat4 uVP;varying vec3 vC;varying vec3 vN;varying vec3 vW;varying float vM;varying vec4 vS;varying vec3 vL;varying vec3 vLN;'+
  // Klasse je Punkt: +0 feste Farbe, +1 Hauptfarbe, +2 Akzentfarbe; +3 glänzend (Metall, Glasur), +6 leuchtet
- 'void main(){float k=floor(aP.w*32767.0+0.5),g=floor(k/3.0+0.01),f=k-g*3.0;vec4 w=vec4(wp(),1.0);vW=w.xyz;vN=aN.xyz*vec3(sign(iP.w),1.0,sign(iP.w));vLN=vec3(0.0);vL=vec3(aU,0.0);vM=g;vC=f<0.5?vec3(1.0):f<1.5?iA:iB;vS=uSVP*w;gl_Position=uVP*w;}';
+ 'void main(){float k=floor(aP.w*32767.0+0.5),g=floor(k/3.0+0.01),f=k-g*3.0;vec4 w=vec4(wp(),1.0);vW=w.xyz;vN=dr(aN.xyz);vLN=vec3(0.0);vL=vec3(aU,0.0);vM=g;vC=f<0.5?vec3(1.0):f<1.5?iA:iB;vS=uSVP*w;gl_Position=uVP*w;}';
 const VD=VS+'void main(){gl_Position=uSVP*vec4(wp(),1.0);}';
-const FM='uniform sampler2D uMF;void main(){vec3 V=normalize(uCam-vW),gem=vec3(0.0);float m=7.0,a=1.0,wrap=0.08,gs=0.05,gx=16.0,g=floor(vM+0.5);vec3 col;float d=distance(vW,uCam);'+
- 'if(uCut.z>0.0&&vW.y>uCutY&&dot(vW.xz-uHP.xy,uHP.zw)>0.12){vec2 cq=(gl_FragCoord.xy-uCut.xy)/vec2(uCut.z*1.1,uCut.z*1.4);float cr=dot(cq,cq);if(cr<1.0&&1.0/gl_FragCoord.w<uCut.w){float dth=hs(floor(gl_FragCoord.xy*0.5));if(cr<0.6||dth>(cr-0.6)/0.4)discard;}}'+
+const FM='uniform vec4 uWR;uniform vec4 uWH;uniform sampler2D uMF;void main(){vec3 V=normalize(uCam-vW),gem=vec3(0.0);float m=7.0,a=1.0,wrap=0.08,gs=0.05,gx=16.0,g=floor(vM+0.5);vec3 col;float d=distance(vW,uCam);'+
+ 'if(uWR.z>uWR.x&&(vW.x<uWR.x+0.17&&vW.y>uWH.x||vW.z<uWR.y+0.17&&vW.y>uWH.y||vW.x>uWR.z-0.17&&vW.y>uWH.z||vW.z>uWR.w-0.17&&vW.y>uWH.w))discard;if(uCut.z>0.0&&vW.y>uCutY&&dot(vW.xz-uHP.xy,uHP.zw)>0.12){vec2 cq=(gl_FragCoord.xy-uCut.xy)/vec2(uCut.z*1.1,uCut.z*1.4);float cr=dot(cq,cq);if(cr<1.0&&1.0/gl_FragCoord.w<uCut.w){float dth=hs(floor(gl_FragCoord.xy*0.5));if(cr<0.6||dth>(cr-0.6)/0.4)discard;}}'+
  'float sh=uSOn>0.5?shadow():1.0;vec3 n=normalize(vN);if(dot(n,V)<0.0)n=normalize(n-2.0*dot(n,V)*V);vec3 l=texture2D(uMF,vL.xy).rgb;l*=l*vC*vC;{'+
  'if(g>1.5){gem+=l*0.5;l*=0.1;}else if(g>0.5){gs=0.28;gx=42.0;float e=0.5+0.5*reflect(-V,n).y;l*=0.72+0.75*smoothstep(0.35,0.95,e);}';
 async function load(){const v=api.ver||'';const [b,im]=await Promise.all([fetch('./modelle/'+datei+'.bin'+v).then(r=>{if(!r.ok)throw new Error(datei);return r.arrayBuffer();}),new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error(datei+'_f'));i.src='./modelle/'+datei+'_f.webp'+v;})]);
@@ -18,8 +18,10 @@ async function load(){const v=api.ver||'';const [b,im]=await Promise.all([fetch(
 F.load=()=>lp||(lp=load().catch(e=>console.warn('Modell fehlt: '+datei,e&&e.message)));
 F.initGL=g=>{gl=g;ng=vor=null;np=R.geteilt('moebel');Q=[];ix=g.getExtension('ANGLE_instanced_arrays');};
 F.on=()=>!!(nd&&gl&&ix&&api.q()>0);
-// Ein Stück einsammeln; in großen Räumen (mb.gross) feldweise, damit Unsichtbares wegfällt; s = Größe, negativ = um 180 Grad gedreht. false = kein Modell da, alte Form benutzen
+// Ein Stück einsammeln; in großen Räumen (mb.gross) feldweise, damit Unsichtbares wegfällt; s = Größe, negativ = um 180 Grad gedreht, plus 16 = Vierteldrehung (Vorderseite nach rechts, negativ nach links), siehe F.dreh. false = kein Modell da, alte Form benutzen
 F.put=(mb,n,x,y,z,s,a,b)=>{if(!nd.h.r[n])return false;const o=mb[key]||(mb[key]={});a=a||W1;b=b||W1;const k=mb.gross?n+'|'+Math.floor(x/9)+'|'+Math.floor(z/9):n;(o[k]||(o[k]=[])).push(x,y,z,s||1,a[0],a[1],a[2],b[0],b[1],b[2]);return true;};
+// Größe mit Drehung: r = 0 Vorderseite nach vorn, 1 nach rechts, 2 nach hinten, 3 nach links
+F.dreh=(s,r)=>((r&1)?s+16:s)*(r>1?-1:1);
 // Möbel aus dem Katalog; x/z = linke obere Ecke des Felds
 F.add=(mb,id,x,y,z)=>{const d=G.FDECO[id];if(!d||!F.on())return false;const v=d.sh+'_'+id.split('_').pop(),n=nd.h.r[v]?v:d.sh,r=nd.h.r[n];if(!r)return false;const S=G.SHP[d.sh];return F.put(mb,n,x+S.w/2,y,r[4]?z+.03:z+S.h/2,1,C(d.c1),C(d.c2));};
 F.end=mb=>{if(!mb[key])return null;const l=[];for(const k in mb[key]){const a=new Float32Array(mb[key][k]),b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,a,gl.STATIC_DRAW);const [n,X,Z]=k.split('|');l.push({g:nd.h.r[n],b,n:a.length/10,m:X?[X*9+4.5,Z*9+4.5]:null});}return l;};
@@ -36,7 +38,7 @@ function prog(q,sh){const k=(sh?'s':'m')+q;if(np[k]===null&&nd){nd=null;if(R.ern
 F.waermen=()=>{prog(0,true);prog(api.q(),false);};
 F.flush=(sh,cut)=>{const L=Q;Q=[];if(!L.length||!nd)return;const P=prog(sh?0:api.q(),sh);if(!P)return;const l=P.l,g=gpu(),uv=api.uv;gl.useProgram(P.p);
  R.setU(l,sh);if(!sh){
-  gl.uniform1f(l.uStat,1);gl.uniform1f(l.uE,0);gl.uniform1f(l.uFl,0);gl.uniform4fv(l.uCut,cut?cut.c:[0,0,0,0]);if(cut)gl.uniform1f(l.uCutY,cut.y);gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,g.t);gl.activeTexture(gl.TEXTURE0);}
+  {const w=!sh&&R.wandWeg;if(l.uWR)gl.uniform4fv(l.uWR,w?w.r:[0,0,0,0]);if(w&&l.uWH)gl.uniform4fv(l.uWH,w.h);}gl.uniform1f(l.uStat,1);gl.uniform1f(l.uE,0);gl.uniform1f(l.uFl,0);gl.uniform4fv(l.uCut,cut?cut.c:[0,0,0,0]);if(cut)gl.uniform1f(l.uCutY,cut.y);gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,g.t);gl.activeTexture(gl.TEXTURE0);}
  gl.disable(gl.CULL_FACE);const va=R.feldAn();if(!va){gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,g.ib);for(let i=0;i<7;i++)if(i!==3)gl.enableVertexAttribArray(i);for(let i=4;i<7;i++)ix.vertexAttribDivisorANGLE(i,1);}
  const VP=sh?uv.uSVPs:uv.uVP;for(const e of L){if(e.m&&VP&&weg(VP,e.m))continue;const b=e.g[2]*16;gl.uniform1f(l.uSc,e.g[3]);R.feld(e,'n',F=>{gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,g.ib);gl.bindBuffer(gl.ARRAY_BUFFER,g.vb);F(0,4,gl.SHORT,true,16,b);F(1,4,gl.BYTE,true,16,b+8);F(2,2,gl.UNSIGNED_SHORT,true,16,b+12);
    gl.bindBuffer(gl.ARRAY_BUFFER,e.b);F(4,4,gl.FLOAT,false,40,0,1);F(5,3,gl.FLOAT,false,40,16,1);F(6,3,gl.FLOAT,false,40,28,1);});ix.drawElementsInstancedANGLE(gl.TRIANGLES,e.g[1],gl.UNSIGNED_SHORT,e.g[0]*2,e.n);F.tri+=e.g[1]/3*e.n;F.calls++;}
@@ -46,15 +48,19 @@ return F;};
 // ---------- Einrichtung der Häuser ----------
 // Setzt für jedes Feld und jede Wand die passenden Modelle; false = alte Form aus r3d.js zeichnen.
 window.AKH=function(api){
-const {G,T,h2,FD,HD}=api,A={},EI=[.45,.31,.17],DK=[.34,.22,.13],GOLD=[.92,.70,.24],STEIN=[.66,.63,.58],STAHL=[.78,.80,.84];
+const {G,T,h2,FD,HD,ED}=api,A={},EI=[.45,.31,.17],DK=[.34,.22,.13],GOLD=[.92,.70,.24],STEIN=[.66,.63,.58],STAHL=[.78,.80,.84];
 const DECKE=[[.62,.15,.14],[.22,.32,.58],[.26,.46,.28],[.60,.47,.24]],ROT=[.60,.12,.10],WEB=[[.46,.08,.08],[.42,.10,.12],[.14,.20,.38],[.16,.28,.18]];
 A.on=()=>!!(FD&&HD&&FD.on()&&HD.on());
 const at=(x,y)=>G.tileAt(x,y),lauf=(tx,ty,dx,dy,t)=>{let n=0;while(at(tx+dx*(n+1),ty+dy*(n+1))===t)n++;return n;};
+// Eigene Pläne je Haus (einrichtung.js): Kennung am Anfang sagt, aus welcher Datei das Modell kommt
+const stueck=(mb,n,x,y,z,s,r,c1,c2)=>{const d=n[0]==='e'?ED:n[0]==='h'?HD:FD;return d.put(mb,n[0]==='m'?n.slice(2):n,x,y,z,FD.dreh(s||1,r||0),c1,c2);};
+const eigen=r=>r&&r.einr&&ED&&ED.on()?r.einr:null;
 const RK={h8:'healer',m2:'healer',gbarr:'healer',cbarr:'guard',gkeep:'guard',gforge:'smith',sven:'goods',s2:'goods',farm:'goods',f1:'goods'};
 const RM={healer:'trank',tavern:'wein',jarl:'wein',bakery:'brot',barn:'zeug',stable:'zeug',cstab:'zeug',goods:'waren',smith:'eisen',guard:'eisen'};
 A.tile=(mb,tx,ty,t,room)=>{const X=tx+.5,Z=ty+.5,r=h2(tx,ty,11),b=room&&room.b,rid=b?b.id:'';
  const p=(n,x,y,z,s,c1,c2)=>HD.put(mb,'h_'+n,X+(x||0),y||0,Z+(z||0),s,c1,c2),f=(n,x,y,z,s,c1,c2)=>FD.put(mb,n,X+(x||0),y||0,Z+(z||0),s,c1,c2);
  const reihe=n=>{const l=at(tx-1,ty)===t,q=at(tx+1,ty)===t;return p(n+(l&&q?'_m':q?'_l':l?'_r':'_e'));};
+ const E=eigen(room),e=E&&E.feld(tx-room.x0,ty-room.y0);if(e&&T[e[0]]===t&&e[1]!=null)return e[1]===0||stueck(mb,e[1],X+(e[3]||0),0,Z+(e[4]||0),e[5],e[2],e[6],e[7]);
  switch(t){
  case T.TABLE:return reihe('tisch');
  case T.BED:{const o=lauf(tx,ty,0,-1,t);if(o%2)return true;if(at(tx,ty+1)!==t)return false;if(rid==='cbarr'||rid==='guard')return p('stockbett',0,0,.5,1,[.36,.40,.30]);if(rid==='gbarr')return p('krankenbett',0,0,.5,1,[.66,.16,.15]);if(rid==='spal')return p('himmel',0,0,.5,1,GOLD,[.55,.12,.34]);
@@ -97,12 +103,12 @@ const MESS=[.80,.62,.24],WAND={
  cbarr:[['wandschwerter',.2,0,.8,ROT],['wandschwerter',.8,0,.8,ROT]],gkeep:[['wandschwerter',.5,0,.8,ROT]],m2:[['wandkraeuter',.4],['wandkraeuter',.7]],h8:[['wandkraeuter',.3],['wandkraeuter',.6]],h7:[['wandwerkzeug',.35]],
  smith:[['wandwerkzeug',.62]],guard:[['wandschwerter',.5,0,.8,ROT]],bakery:[['wandkraeuter',.5]],healer:[['wandkraeuter',.5]],keep:[['m_banner',.2,0,1,ROT,MESS],['m_banner',.8,0,1,ROT,MESS]],chapel:[['m_banner',.25,0,1,[.85,.81,.70],MESS],['m_banner',.75,0,1,[.85,.81,.70],MESS]]};
 const GL={gforge:'smith',cbarr:'cbarr',gbarr:'healer'};
-A.decor=(mb,r)=>{if(r.dungeon||r.player)return;const id=r.b&&(r.b.id||r.b.kind)||'home',X0=r.x0,Z0=r.y0,Wd=r.w,hs=i=>h2(X0+i,Z0,55);
+A.decor=(mb,r)=>{if(r.dungeon||r.player)return;const E=eigen(r);if(E){for(const [n,x,y,z,s,d,c1,c2] of E.deko)stueck(mb,n,r.x0+x,y,r.y0+z,s,d,c1,c2);return;}const id=r.b&&(r.b.id||r.b.kind)||'home',X0=r.x0,Z0=r.y0,Wd=r.w,hs=i=>h2(X0+i,Z0,55);
  const kind={gforge:'smith',cbarr:'guard',gkeep:'keep',h8:'healer',m2:'healer',gbarr:'healer',spal:'keep'}[id]||id;
  const p=(n,x,y,z,s,c1,c2)=>n[1]==='_'&&n[0]==='m'?FD.put(mb,n.slice(2),x,y,z,s,c1,c2):HD.put(mb,'h_'+n,x,y,z,s,c1,c2);
  const voll=[],HOCH=new Set([T.SHELF,T.HEARTH,T.RACK,T.OVEN,T.LOOM,T.THRONE,T.PILLAR,T.ARMOR,T.SLOTM]),wand=q=>q===T.IWALL||q===T.SWALL;
  // Wandlichter, wo nichts Hohes davorsteht und kein Schmuck hängt
- const lichter=()=>{for(let ty=Z0-1;ty<Z0+r.h-1;ty++)for(let tx=X0;tx<X0+Wd;tx++){const q=at(tx,ty+1);if(wand(at(tx,ty))&&!wand(q)&&!HOCH.has(q)&&h2(tx,ty,77)<.28&&!(ty===Z0-1&&voll.some(v=>Math.abs(v[0]-tx-.5)<v[1]+.2)))p('wandlicht',tx+.5,0,ty+1,1);}};
+ const lichter=()=>{for(let ty=Z0-1;ty<Z0+r.h-1;ty++)for(let tx=X0;tx<X0+Wd;tx++){const q=at(tx,ty+1);if(wand(at(tx,ty))&&!wand(q)&&!HOCH.has(q)&&h2(tx,ty,77)<.28&&!(ty===Z0-1&&voll.some(v=>Math.abs(v[0]-tx-.5)<v[1]+.2)))p('wandlicht',tx+.5,0,ty+1-(G.teilwand?G.teilwand(tx,ty):0),1);}};
  if(r.kind==='barn'){lichter();if(id!=='barn'){for(let k=0;k<2;k++)p('sattel',X0+4.5+k*2.2,0,Z0+.02,.9);for(const x of [X0+2,X0+Wd-2])p('stalllaterne',x,1.75,Z0+r.h-.6,1);}else p('stalllaterne',X0+Wd/2,1.75,Z0+r.h-.6,1);return;}
  // Wandschmuck nur an freien Wandstücken: nicht hinter Regalen, Kaminen oder Ständern
  const frei=(x,w)=>{for(let tx=Math.floor(x-w);tx<=Math.floor(x+w);tx++){if(tx<X0||tx>=X0+Wd||HOCH.has(at(tx,Z0)))return false;if(!wand(at(tx,Z0-1)))return false;}return true;};
