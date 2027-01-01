@@ -58,7 +58,7 @@ M.bauFree=l=>{if(l&&l.land){weg(l.land);weg(l.fern);bauFree(l.b);}else bauFree(l
 const VS='attribute vec3 aP;attribute vec3 aN;attribute vec4 aC;attribute vec4 aO;attribute vec4 aX;uniform mat4 uVP;uniform mat4 uSVP;varying vec3 vC;varying vec3 vN;varying vec3 vW;varying float vM;varying vec4 vS;varying vec3 vL;varying vec3 vLN;varying float vA;varying vec4 vO;void main(){vW=aP;vN=aN;vLN=aN;vL=vec3(aX.x);vM=0.0;vC=aC.rgb*1.159;vA=aC.a;vO=vec4(aO.rgb*1.275,aO.a);vS=uSVP*vec4(aP,1.0);gl_Position=uVP*vec4(aP,1.0);}';
 const VSH='attribute vec3 aP;uniform mat4 uSVP;void main(){gl_Position=uSVP*vec4(aP,1.0);}';
 const FSB='varying float vA;varying vec4 vO;uniform sampler2D uMF;uniform sampler2D uMN;void main(){vec3 V=normalize(uCam-vW),gem=vec3(0.0);float m=7.0,a=1.0,wrap=0.0,gs=0.02,gx=12.0,rg=0.0,d=distance(vW,uCam);vec3 col,alb=vC;'+
- 'if(uCut.z>0.0&&vW.y>uCutY){vec2 cq=(gl_FragCoord.xy-uCut.xy)/vec2(uCut.z*1.1,uCut.z*1.4);float cr=dot(cq,cq);if(cr<1.0&&1.0/gl_FragCoord.w<uCut.w){float dth=hs(floor(gl_FragCoord.xy*0.5));if(cr<0.6||dth>(cr-0.6)/0.4)discard;}}'+
+ 'if(uCut.z>0.0&&vW.y>uCutY&&dot(vW.xz-uHP.xy,uHP.zw)>0.12){vec2 cq=(gl_FragCoord.xy-uCut.xy)/vec2(uCut.z*1.1,uCut.z*1.4);float cr=dot(cq,cq);if(cr<1.0&&1.0/gl_FragCoord.w<uCut.w){float dth=hs(floor(gl_FragCoord.xy*0.5));if(cr<0.6||dth>(cr-0.6)/0.4)discard;}}'+
  'float sh=uSOn>0.5?shadow():1.0;vec3 n=normalize(vN),g=n,w=pow(abs(n),vec3(5.0));w/=w.x+w.y+w.z;'+
  // drei Seiten, jeweils mit Farbe und Relief
  'vec3 kq=vW*0.31;vec2 u1=vec2(kq.z,-kq.y),u2=vec2(kq.x,-kq.y)+0.37,u3=kq.xz+0.71;vec3 c1=texture2D(uMF,u1).rgb,c2=texture2D(uMF,u2).rgb,c3=texture2D(uMF,u3).rgb,n1=texture2D(uMN,u1).rgb,n2=texture2D(uMN,u2).rgb,n3=texture2D(uMN,u3).rgb;'+

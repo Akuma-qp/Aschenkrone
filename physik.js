@@ -35,7 +35,7 @@ function rolle(){const P=G.P,r=G.phRoll();if(r){if(!rollt){rollt=true;staub(P.x,
 // ---------- Höhe der Figur: Sprung, Aufsetzen auf Felsen, Herunterfallen von Kanten ----------
 // Angaben in Kacheln. P.z aus core.js entscheidet weiter allein, was übersprungen werden kann
 let H=0,Hv=0,Hb=0,luft=false;
-const stufe=P=>{if(P.climb||P.riding)return 0;const x=Math.floor(P.x/TILE),y=Math.floor(P.y/TILE),t=G.tileAt(x,y);return t===T.LEDGE?.72:t===T.ROCK&&G.lowRock(x,y)?.4:0;};
+const stufe=P=>{if(G.balk)return G.balkH();if(P.climb||P.riding)return 0;const x=Math.floor(P.x/TILE),y=Math.floor(P.y/TILE),t=G.tileAt(x,y);return t===T.LEDGE?.72:t===T.ROCK&&G.lowRock(x,y)?.4:0;};
 function hoehe(dt){const P=G.P,s=stufe(P);
  if(P.z>0){if(!luft){luft=true;Hb=H;}const h=Math.max(s,Hb+P.z/TILE*.9);Hv=(h-H)/Math.max(dt,.004);H=h;return;}
  luft=false;if(H>s+.001){Hv=Math.min(Hv,0)-27*dt;H+=Hv*dt;if(H<=s){H=s;land(-Hv);}}

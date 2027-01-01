@@ -43,7 +43,7 @@ const fest={};M.bauTeil=(k,mat,f,far)=>{if(!an())return false;const key=k+(f?f.j
 const VS='attribute vec3 aP;attribute vec4 aN;attribute vec4 aT;attribute vec2 aU;attribute vec4 aC;uniform mat4 uM;uniform mat4 uVP;uniform mat4 uSVP;varying vec3 vC;varying vec3 vN;varying vec3 vW;varying float vM;varying vec4 vS;varying vec3 vL;varying vec3 vLN;varying float vA;void main(){vec4 w=uM*vec4(aP,1.0);vW=w.xyz;vN=mat3(uM)*aN.xyz;vLN=mat3(uM)*aT.xyz;vL=vec3(aU,aT.w);vM=floor(aN.w*127.0+0.5);vC=aC.rgb*2.0;vA=aC.a;vS=uSVP*w;gl_Position=uVP*w;}';
 const VSH='attribute vec3 aP;uniform mat4 uM;uniform mat4 uSVP;void main(){gl_Position=uSVP*uM*vec4(aP,1.0);}';
 const FSB='varying float vA;uniform float uNa;uniform sampler2D uMF;uniform sampler2D uMN;void main(){vec3 V=normalize(uCam-vW),gem=vec3(0.0);float m=7.0,a=1.0,wrap=0.0,gs=0.03,gx=14.0,rg=floor(vM+0.5),d=distance(vW,uCam);vec3 col,alb=vC;float sn=step(9.5,rg);rg-=sn*10.0;'+
- 'if(uHRY.y+uHRY.w>0.0&&hausWeg())discard;if(uCut.z>0.0&&vW.y>uCutY){vec2 cq=(gl_FragCoord.xy-uCut.xy)/vec2(uCut.z*1.1,uCut.z*1.4);float cr=dot(cq,cq);if(cr<1.0&&1.0/gl_FragCoord.w<uCut.w){float dth=hs(floor(gl_FragCoord.xy*0.5));if(cr<0.6||dth>(cr-0.6)/0.4)discard;}}'+
+ 'if(uHRY.y+uHRY.w>0.0&&hausWeg())discard;if(uCut.z>0.0&&vW.y>uCutY&&dot(vW.xz-uHP.xy,uHP.zw)>0.12){vec2 cq=(gl_FragCoord.xy-uCut.xy)/vec2(uCut.z*1.1,uCut.z*1.4);float cr=dot(cq,cq);if(cr<1.0&&1.0/gl_FragCoord.w<uCut.w){float dth=hs(floor(gl_FragCoord.xy*0.5));if(cr<0.6||dth>(cr-0.6)/0.4)discard;}}'+
  'float sh=uSOn>0.5?shadow():1.0;vec3 tx=texture2D(uMF,vL.xy).rgb,n=normalize(vN),nt=texture2D(uMN,vL.xy).xyz*2.0-1.0;vec3 T=normalize(vLN-n*dot(n,vLN)),b=cross(n,T)*(vL.z>0.0?1.0:-1.0);float ny0=n.y;n=normalize(T*nt.x*1.35+b*nt.y*1.35+n*max(0.25,nt.z));vec3 l=tx*tx*vC*vC;'+
  // große, ruhige Helligkeitsunterschiede und Schmutz, damit sich nichts sichtbar wiederholt
  'float gr=vn(vec2(vW.x+vW.z,vW.y)*1.3)*0.6+vn(vec2(vW.x-vW.z*0.7,vW.y*0.8)*4.1+7.0)*0.4;l*=0.80+0.40*gr;if(rg<0.5){float st=vn(vec2((vW.x+vW.z)*7.0,vW.y*0.9));l=mix(l,l*vec3(0.78,0.70,0.60),smoothstep(0.55,0.9,st)*0.45);}'+
@@ -102,9 +102,20 @@ M.haus=(o,b,base,fm,fr,e)=>{const x=b.x,z=b.y,w=b.w,d=b.h,cx=x+w/2,cz=z+d/2,r0=k
  return top;};
 // Teile um 90 Grad gedreht um (cx,cz) setzen: ein Dach mit Giebel zur Straße
 const quer=(cx,cz,fn)=>{const b0=M.bau;M.bau=(o,k,x,y,z,e)=>b0(o,k,cx+(z-cz),y,cz-(x-cx),Object.assign({},e,{r:((e&&e.r)||0)+PI/2}));try{fn();}finally{M.bau=b0;}};
+// Rückseite eines Stadthauses: Balkon (begehbar: 1,3 tief auf Pfosten, sonst 0,55 tief), Hintertür mit Vordach, Fässer, Blumenkästen, Gesims
+M.rueckseite=(o0,o,x,z,w,base,fm,e,q)=>{const {r0,f}=q,cx=x+w/2,P=(l,k,X,y,a,m)=>M.bau(l,k,X,y,z-a,Object.assign({r:PI,f},m)),bl=(X,y,a)=>{P(o,'blumenkasten',X,y,a);if(e.nt)for(let i=0;i<4;i++)e.nt(X-.2+i*.13,y+.03,z-a-.08,i);};
+ for(let g=1;g<e.n;g++){P(o,'bretterwand',cx,base+q.EG+(g-1)*q.OG-.11,.06,{s:[w,.20/2.25,1],f:[mul(e.holz,1.1)]});}
+ if(q.hb){const y=base+q.EG+(q.hb-1)*q.OG+.02,n=e.balk?3:2,t=e.balk?.74:0;for(let i=0;i<n;i++){const X=cx-(n-1)/2+i;P(o,'balkon',X,y,t);if(t)P(o,'bretterboden',X,y+.01,t/2,{s:[1,1,t+.04],f:[mul(e.holz,1.7)]});}
+  for(const s of [1,-1]){const X=cx+s*n/2;P(o,'balkonseite',X,y,t);if(t){P(o,'balkonseite',X,y,.16);P(o0,'pfosten',X-s*.1,fm-.1,1.2,{s:[1.2,(y-fm+.06)/2.25,1.2]});}else P(o,'deckenbalken',X-s*.18,y-.34,.24,{r:PI/2,s:[.5,1,1],f:[e.holz]});}
+  P(o,'tuer',cx,y,.045,{s:[.92,.86,1]});for(const X of e.balk?[cx-.9,cx+.9]:[cx])bl(X,y+.30,t+.56);}
+ if(q.tuer!=null){const X=q.tuer;P(o0,'tuer',X,base,.045,{s:[.95,.96,1]});if(r0(45)<.45)P(o0,'vordach',X,base,.0,{f:[mul(e.dach,.9),e.holz]});else P(o0,'wandlaterne',X+.72,base+1.6,.02);const s=X<cx?1:-1;if(base-fm<.5){P(o0,'fass',X+s*1.25,base-(base-fm),.42);if(r0(46)<.5)P(o0,'kiste',X+s*1.95,base-(base-fm),.44,{r:PI+.2});}}
+ else if(!e.balk&&w>4&&r0(47)<.5&&base-fm<.5)P(o0,'holzstoss',cx,base-(base-fm),.36);
+ if(w>4)for(const m of [.28,.72])if(r0(48+m*10)<.45&&e.n>1&&w<=6)bl(x+w*(1-m),base+q.EG+q.OG*.55-.44,.05);};
 // Hohes Fachwerkhaus für die Stadt, Wand an Wand. e wie bei M.haus, dazu n = Stockwerke, giebel = Giebel zur Straße, li/re = Höhe des Nachbarn (Stockwerke, 0 = frei).
 // Obere Stockwerke ragen zur Straße vor. Wände, die am Nachbarn anliegen, werden weggelassen.
 M.hochhaus=(o0,b,base,fm,fr,e)=>{let o=o0;const x=b.x,z=b.y,w=b.w,d=b.h,cx=x+w/2,r0=k=>h2(b.x,b.y,k),f=[e.putz,e.holz,e.laden],EG=2.3,OG=2.0,V=.24,stein=r0(3)<.45,fs=[[.80,.76,.69],e.holz];
+ // Rückseite: hb = Stockwerk mit Balkon, ht1 = Hintertür bei hx
+ const hof=!e.ohneH&&e.hof,hb=hof?e.balk?1:w>4&&r0(41)<.42?1+(r0(44)<.4&&e.n>2?1:0):0:0,ht1=hof&&!(e.balk)&&w>3&&r0(42)<.62,hx=w*(r0(43)<.5?.27:.73);
  M.sockel(o,x,z,w,d,base,fm,fr,0,e);for(let i=0;i<w;i++)for(let k=0;k<d;k++)M.bau(e.decke||o,'bretterboden',x+i+.5,base+EG+.06,z+k+.5,{f:[mul(e.holz,1.5)]});
  const fe=(p,m,r,l,y,k)=>{const [a,c]=p(m,.03);M.bau(o,l?'fenster':'fensterklein',a,y,c,{r,s:k||1,f:[e.laden,e.holz]});};
  for(let g=0;g<e.n;g++){o=g?e.oben:o0;const y=g?base+EG+(g-1)*OG:base,hh=g?OG:EG,sy=hh/2.25,D=d+g*V,st=!g&&stein;
@@ -112,15 +123,16 @@ M.hochhaus=(o0,b,base,fm,fr,e)=>{let o=o0;const x=b.x,z=b.y,w=b.w,d=b.h,cx=x+w/2
    for(let i=0;i<n;i++){const [a,c]=p((i+.5)*q,-.04),nah=!g&&!s&&!e.ohneT&&Math.abs((i+.5)*q-L/2)<1,v=Math.floor(r0(20+s*7+i+g*13)*5);M.bau(o,st?'steinwand':'fach'+(nah?0:g?1+v%4:v),a,y,c,{r,s:[q,sy,1],f:st?fs:f});
     if(!st&&!s&&i&&(g||Math.abs(i*q-L/2)>.6)){const [a2,c2]=p(i*q,-.04);M.bau(o,'pfosten',a2,y,c2,{r,s:[1,sy,1],f});}}
    if(g&&!s){const [a,c]=p(L/2,.05);M.bau(o,'bretterwand',a,y-.13,c,{r,s:[L,.24/2.25,1],f:[mul(e.holz,1.1)]});for(let i=0;i<=w;i++){const [a2,c2]=p(Math.min(w-.1,Math.max(.1,i)),-V-.02);M.bau(o,'sparren',a2,y-.12,c2+V,{r,f:[e.putz,e.holz]});}}
-   if(g){if(!s)for(let i=0;i<w;i++)fe(p,i+.5,r,e.gross&&i%2===0,y+hh*.55,.92);else if(s===2)for(const m of w>3?[.3,.7]:[.5])fe(p,L*m,r,0,y+hh*.55,.92);else fe(p,L/2,r,0,y+hh*.55,.92);}
-   else if(s===2)fe(p,L*.3,r,0,y+1.5);else if(s)fe(p,L/2,r,0,y+1.5);});
+   if(g){if(!s)for(let i=0;i<w;i++)fe(p,i+.5,r,e.gross&&i%2===0,y+hh*.55,.92);else if(s===2){const n=w>6?Math.round(w/2.3):w>3?2:1;for(let i=0;i<n;i++){const m=n===2?[.28,.72][i]:(i+.5)/n,t=(w-L*m)-w/2;if(!(g===hb&&Math.abs(t)<.95))fe(p,L*m,r,w>6&&(i+g)%2===0,y+hh*.55,.92);}}else fe(p,L/2,r,0,y+hh*.55,.92);}
+   else if(s===2){const n=w>8?Math.round(w/3):w>4?2:1;for(let i=0;i<n;i++){const m=n===1?.3:n===2?[.25,.75][i]:(i+.5)/n;if(!(ht1&&Math.abs(w-L*m-hx)<1))fe(p,L*m,r,0,y+1.5);}}else if(s)fe(p,L/2,r,0,y+1.5);});
   for(const [k,X] of [[e.li,x],[e.re,x+w]]){const q=X===x?1:-1;M.bau(o,st?'eckstein':'eckpfosten',X===x?x+(st?0:.17):X,y,z+D-.02,{s:[1,sy,1],f:st?[mul(fs[0],1.1)]:f});if(!(g<k))M.bau(o,'eckpfosten',X===x?x+.17:X,y,z+.17,{s:[1,sy,1],f});}}
+ if(hof)M.rueckseite(o0,e.oben,x,z,w,base,fm,e,{hb,tuer:ht1?x+hx:null,r0,EG,OG,f});
  o=o0;const tx=cx,vz=z+d;
  if(!e.ohneT){M.bau(o,stein?'tuerbogen':'tuer',tx,base,vz+(stein?.02:.045),{f});M.bau(o,'wandlaterne',tx+.74,base+1.6,vz+.02,{f});}
  if(!e.ohneV)for(const m of e.ohneT&&w>4?[.75,w/2,w-.75]:w>3?[.75,w-.75]:[.5]){M.bau(o,stein?'fensterklstein':'fenster',x+m,base+1.42,vz+.03,{f:[e.laden,e.holz],s:.95});if(e.blumen&&w>3){M.bau(o,'blumenkasten',x+m,base+1.0,vz+.07,{f});if(e.nt)for(let i=0;i<4;i++)e.nt(x+m-.2+i*.13,base+1.03,vz+.15,i);}}
  const T=d+(e.n-1)*V,top=base+EG+(e.n-1)*OG,cz=z+T/2;let first;o=e.oben;
- if(e.giebel){const S=1.75-.07*w;first=top+rhD(w)*S;quer(cx,cz,()=>M.dach(o,cx-T/2,cz-w/2,T,w,top,e.art,Object.assign({},e,{steil:S,ov:.2,giebel:'fach'})));const gy=top+rhD(w)*S*.36;M.bau(o,'fensterklein',cx,gy,z+T+.02,{f:[e.laden,e.holz],s:.9});M.bau(o,'deckenbalken',cx,first-.5,z+T+.1,{r:PI/2,s:[.5,1,1],f:[e.holz]});}
- else{const S=1.45;first=top+rhD(T)*S;M.dach(o,x,z,w,T,top,e.art,Object.assign({},e,{steil:S,ov:.02,giebel:'fach'}));const n=e.ohneV?0:w>4?2:1,m=rhD(T)*S/(T/2),q=.62;for(let i=0;i<n;i++)M.bau(o,'gaube',x+w*(i+1)/(n+1),first-m*(T/2-q)+.05,z+T-q,{f:[e.putz,e.holz,e.dach],s:1});}
+ if(e.giebel){const S=1.75-.07*w;first=top+rhD(w)*S;quer(cx,cz,()=>M.dach(o,cx-T/2,cz-w/2,T,w,top,e.art,Object.assign({},e,{steil:S,ov:.2,giebel:'fach'})));const gy=top+rhD(w)*S*.36;M.bau(o,'fensterklein',cx,gy,z+T+.02,{f:[e.laden,e.holz],s:.9});M.bau(o,'deckenbalken',cx,first-.5,z+T+.1,{r:PI/2,s:[.5,1,1],f:[e.holz]});if(hof)M.bau(o,'fensterklein',cx,gy,z-.02,{r:PI,f:[e.laden,e.holz],s:.9});}
+ else{const S=1.45;first=top+rhD(T)*S;M.dach(o,x,z,w,T,top,e.art,Object.assign({},e,{steil:S,ov:.02,giebel:'fach'}));const n=e.ohneV?0:w>4?2:1,m=rhD(T)*S/(T/2),q=.62;for(let i=0;i<n;i++)M.bau(o,'gaube',x+w*(i+1)/(n+1),first-m*(T/2-q)+.05,z+T-q,{f:[e.putz,e.holz,e.dach],s:1});if(hof)for(let i=0,k=w>8?Math.round(w/4):r0(49)<.7?1:0;i<k;i++)M.bau(o,'gaube',x+w*(i+1)/(k+1),first-m*(T/2-q)+.05,z+q,{r:PI,f:[e.putz,e.holz,e.dach],s:1});}
  if(r0(8)<.7){const X=x+(r0(9)<.5?.6:w-.6);M.bau(o,'schornstein',X,e.giebel?top+rhD(w)*.7:first-.55,z+T*.32,{f:[W1,[.80,.42,.30]],s:[1,1.3,1]});}
  if(b.sign&&!e.ohneT)M.bau(o0,'schild',x+w-.3,base+1.9,z+d+.1,{r:PI/2,f:[[.62,.42,.22],e.holz]});
  return first;};
