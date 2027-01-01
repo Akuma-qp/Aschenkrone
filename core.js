@@ -600,6 +600,7 @@ function dungeonMulti(b){const K=b.kind,stone=K!=='hut'||['pestgruft','zisterne'
  r.okReach=reach();return r;}
 const DVAR={hut:['ghoul','spider','skeleton','zombie'],wolfden:['wolf','wolf','fox','shadowhound'],cellar:['ghoul','zombie','shaman','skeleton'],banditcave:['bandit','archer','trapper','goblin'],wtower:['zombie','witch','skeleton','ghost'],grotto:['orc','goblin','troll','shaman'],cave:['spider','spider','wasp','slime'],mine:['golem','greydwarf','kobold','orc'],icecave:['frostslime','icewolf','draugr','icewitch'],shrine:['imp','lavaslime','salamander','knight'],pyramid:['mummy','scorpion','jackal','basilisk'],abbey:['wraith','skeleton','banshee','pilzling'],witchhut:['witch','ghoul','wisp','thornvine'],dwarf:['greydwarf','golem','kobold','troll'],mistgate:['sucher','zecke','gjall','runenwirker'],zisterne:['rat','skorpling','tarantel','rat'],schlund:['scorpion','golem','basilisk','orc'],sonnengrab:['mummy','scorpion','skeleton','skarcher'],kristall:['golem','icewitch','frostslime','griffin'],huegelgrab:['skeleton','skarcher','draugr','ghoul']};G.DVAR=DVAR;
 function furnish(b){let r;const k=b.id;
+ {const e=window.AKE&&window.AKE(STADT?'aldmark':'',k);if(e){r=makeRoom(b,e.plan[0].length,e.plan.length,T[e.boden],T[e.wand]);r.einr=e;for(let y=0;y<r.h;y++)for(let x=0;x<r.w;x++){const ch=e.plan[y][x],f=e.feld(x,y);if(ch==='C')CH_(r,x,y,e.beute);else if(f)F(r,x,y,T[f[0]]);else if(LEG[ch]!=null)F(r,x,y,LEG[ch]);}return;}}
  if(k==='keep'){bigKeep(b);return;}
  if(k==='h4'){r=makeRoom(b,24,13,T.WOOD,T.IWALL);return;}
  if(k==='casino'){r=layRoom(b,LAY22.casino,T.WOOD,T.IWALL,'tavern');r.zones=[[13,0,21,3,'Büro des Inhabers']];for(let y=8;y<=9;y++)for(let x=9;x<=11;x++)F(r,x,y,T.FELT);r.roul={x:r.x0+9,y:r.y0+8};return;}// v23: Roulette-Tisch
@@ -3387,7 +3388,7 @@ G.homeBuildTick=()=>{const h=P.home,b=h.build;if(P.dayT<b.t||P.dead)return;const
  const n=npcById('baldur'),nx=HUPG[b.l+1];postLetter({quiet:1,f:n?n.name:'Baumeister Baldur',s:`${u.n} ist fertig`,t:`Die Arbeit ist getan. ${b.l===4?'Die Treppe in den Keller findest du in der Stube, hinten rechts.':'Die Wand ist durchbrochen, der neue Raum gehört dir.'}${note?' '+note:''}\n\n${nx?'Wenn du weiterbauen willst, komm in den Handwerkshof. Als Nächstes könnte ich dir das hier bauen: '+nx.n+'.':'Mehr gibt dieses Grundstück nicht her. Mach was draus.'}`});G.save();};
 
 // ---- Neue Bewohner: Handwerkshof, Casino, Trankläden, Tavernen, Schmieden, Schlosswachen
-const inRoom=(id,rx,ry)=>{const r=ROOMS.find(q=>q.id===id);return r?{r,x:r.x0+rx,y:r.y0+ry}:null;};
+const inRoom=(id,rx,ry)=>{const r=ROOMS.find(q=>q.id===id),e=r&&r.einr&&r.einr.platz,m=e&&e[rx+','+ry];/* eigener Plan: Platz ist umgezogen */if(m)[rx,ry]=m;return r?{r,x:r.x0+rx,y:r.y0+ry}:null;};
 const homeDoor=id=>{const b=BUILD.find(q=>q.id===id);return b?{x:b.door.tx,y:b.y+b.h+1,b}:null;};
 function mkWorker(o,home,job,bed){const hd=homeDoor(home);if(!hd)return null;const n=mkN(Object.assign({abs:1,tx:hd.x,ty:hd.y},o));n._house=hd.b;if(job){const J=inRoom(job[0],job[1],job[2]);if(J)n.job22={b:J.r.b,x:J.x,y:J.y};}if(bed){const B=inRoom(bed[0],bed[1],bed[2]);if(B)n.bed22={x:B.x,y:B.y};}return n;}
 // Holger zieht in den Handwerkshof (wohnt weiter im alten Haus)
