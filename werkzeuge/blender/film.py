@@ -118,6 +118,7 @@ def _figmat(tex,art,haut=None,glut=0,ton=(1,1,1)):
     if key: _mat[key]=r
     return r
 
+WEHEN=None
 def figur(id,pos=(0,0,0),dreh=0,gr=1,neig=(0,0),glut=0,ton=(1,1,1),ohne=(),fluegel=0):
     """Figur aus figuren.js einsetzen; gibt die Liste der Objekte zurück"""
     T=json.load(open(f'{FIG}/{id}.json'));d=open(f'{FIG}/{id}.bin','rb').read();out=[]
@@ -135,6 +136,9 @@ def figur(id,pos=(0,0,0),dreh=0,gr=1,neig=(0,0),glut=0,ton=(1,1,1),ohne=(),flueg
             P=P.copy();Nn=Nn.copy();zo=P[:,2].max()
             for q in (-1,1):
                 w=P[:,0]*q>=0;px,pz=q*.10,zo-.12;u=np.clip((pz-P[w,2])/(zo-P[:,2].min()),0,1);a=-q*fluegel*(.72+.5*u);dx,dz=(P[w,0]-px)*1.55,(P[w,2]-pz)*1.55;P[w,0]=px+dx*np.cos(a)+dz*np.sin(a);P[w,2]=pz-dx*np.sin(a)+dz*np.cos(a);n=Nn[w];Nn[w]=np.stack([n[:,0]*np.cos(a)+n[:,2]*np.sin(a),n[:,1],-n[:,0]*np.sin(a)+n[:,2]*np.cos(a)],1)
+        if WEHEN and 'umhang' in t['tex']:   # Umhang im Wind: (Stärke, Zeit, Versatz); um die Schulterlinie nach hinten drehen, mit laufenden Wellen
+            sk,ze,vs=WEHEN;P=P.copy();Nn=Nn.copy();zo=P[:,2].max();oben=P[P[:,2]>zo-.12].mean(0);tf=np.clip((zo-P[:,2])/1.15,0,1);w=sk*(.55*tf**.5+.75*tf)+.16*sk*np.sin(tf*5.5-ze*15+vs+P[:,0]*2.2)*tf
+            y,z=P[:,1]-oben[1],P[:,2]-zo;c,s_=np.cos(w),np.sin(w);P[:,1]=oben[1]+y*c-z*s_;P[:,2]=zo+y*s_+z*c;P[:,0]+=.10*sk*tf*np.sin(tf*4-ze*11+vs*1.7);y,z=Nn[:,1].copy(),Nn[:,2].copy();Nn[:,1]=y*c-z*s_;Nn[:,2]=y*s_+z*c
         kf=np.rint(K[I[:,0]])
         for k in np.unique(kf):
             F=I[kf==k];v,inv=np.unique(F.ravel(),return_inverse=True);haut=None;art='haar' if t.get('haar') or k==4 else 'haut' if k==0 and t['tex'] in('mensch','frau','kleid','kleid_m') else 'metall' if k==3 else 'auge' if k==5 else 'stoff'
