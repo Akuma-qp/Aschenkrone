@@ -1878,21 +1878,23 @@ def fuerstenbett():
     show(ob)
 
 
-@modell
-def buecherwand():
-    """Hohe Bücherwand, drei Felder breit, mit Leiter, Büsten und Schriftrollen"""
-    m, q, ob = alt(0, .5), rnd(77), []
+def _buecherwand(zahl, zwei):
+    m, q, ob = alt(0, .5), rnd(zahl), []
     ob += [box('rw', (0, 2.9, -.80), (7.2, 5.5, .1), alt(1, .4), .02), box('so', (0, .2, -.35), (7.4, .4, 1.1), m, .04), box('kr', (0, 5.72, -.35), (7.6, .28, 1.15), m, .06)] + [box('sw', (x, 2.95, -.38), (.2, 5.3, .92), m, .03) for x in (-3.6, -1.2, 1.2, 3.6)]
     hoe = (.42, 1.35, 2.25, 3.10, 3.90, 4.70)
     for s in range(3):
         x0 = -3.5 + s * 2.4
+        if zwei:  # unten Schranktüren statt Büchern
+            ob += [box('tu', (x0 + .55 + d * 1.1, .87, .06), (1.04, .82, .08), alt(1, .8), .03) for d in (0, 1)] + [N.egg((x0 + 1.1 + d * .14, .9, .13), (.05, .05, .05), BRASS()) for d in (-1, 1)]
         for j, y in enumerate(hoe):
+            if zwei and j == 0:
+                continue
             ob.append(box('b', (x0 + 1.1, y, -.38), (2.2, .08, .85), m, .01))
             x, E = x0 + .05, x0 + 2.15
-            if (s, j) in ((0, 5), (2, 4)):
+            if (s, j) in (((1, 5),) if zwei else ((0, 5), (2, 4))):
                 ob += [N.egg((x0 + 1.1, y + .38, -.3), (.16, .2, .17), marmor()), an(lathe('sb', [(.001, .03), (.2, .03), (.1, .18), (.001, .2)], marmor()), (x0 + 1.1, y, -.3))]
                 E = x0 + .75
-            elif (s, j) == (1, 2):
+            elif (s, j) == ((0, 3) if zwei else (1, 2)):
                 ob += [tube('ro', [(x0 + .2 + i * .22, y + .14 + .16 * (i % 2), -.75), (x0 + .2 + i * .22, y + .14 + .16 * (i % 2), .0)], .08, PAPER()) for i in range(9)]
                 continue
             while x < E - .12:
@@ -1904,8 +1906,21 @@ def buecherwand():
                 c = ((.20, .05, .04), (.06, .10, .17), (.08, .15, .07), (.27, .18, .08), (.15, .09, .05), (.28, .22, .14))[k]
                 ob.append(box('bu', (x + w / 2, y + .04 + h / 2, -.30 + .04 * q.normal()), (w, h, .5), tri('buch%d' % k, c, .6, 1.3, rough=.7), .012, (0, 0, .12 if q.random() < .08 else 0)))
                 x += w + .008
-    ob += [tube('le', [(1.9 + d, 0, 1.0), (1.9 + d, 5.2, .15)], .06, alt(1, .9)) for d in (-.32, .32)] + [tube('sp', [(1.58, .5 + i * .6, 1.0 - .85 * (.5 + i * .6) / 5.2), (2.22, .5 + i * .6, 1.0 - .85 * (.5 + i * .6) / 5.2)], .045, alt(1, .9)) for i in range(8)]
+    if not zwei:
+        ob += [tube('le', [(1.9 + d, 0, 1.0), (1.9 + d, 5.2, .15)], .06, alt(1, .9)) for d in (-.32, .32)] + [tube('sp', [(1.58, .5 + i * .6, 1.0 - .85 * (.5 + i * .6) / 5.2), (2.22, .5 + i * .6, 1.0 - .85 * (.5 + i * .6) / 5.2)], .045, alt(1, .9)) for i in range(8)]
     show(ob)
+
+
+@modell
+def buecherwand():
+    """Hohe Bücherwand, drei Felder breit, mit Leiter, Büsten und Schriftrollen"""
+    _buecherwand(77, 0)
+
+
+@modell
+def buecherschrank():
+    """Zweite Bücherwand: unten Schranktüren, andere Bücher, Schriftrollen links"""
+    _buecherwand(31, 1)
 
 
 @modell
@@ -1933,4 +1948,22 @@ def ritterstatue():
     ob += [an(lathe('rk', [(.44, 2.25), (.34, 2.75), (.30, 2.95), (.40, 3.35), (.42, 3.65), (.20, 3.82), (.001, 3.84)], s, 14), (0, 0, 0))] + [N.egg((q * .46, 3.60, 0), (.22, .20, .22), s) for q in (-1, 1)] + [tube('ar', [(q * .50, 3.5, 0), (q * .52, 3.0, .15), (q * .06, 2.85, .48)], .11, s) for q in (-1, 1)]
     ob += [an(lathe('he', [(.19, 3.80), (.25, 3.90), (.26, 4.20), (.18, 4.42), (.001, 4.48)], s, 12), (0, 0, 0)), box('vi', (0, 4.14, .22), (.34, .05, .10), ruß(), 0), box('kl', (0, 2.0, .50), (.16, 1.65, .06), s, .01), box('pa', (0, 2.78, .50), (.62, .10, .10), s, .02), N.egg((0, 3.05, .50), (.09, .09, .09), s)]
     ob += [grid('um', lambda u, v: ((u - .5) * (.95 + .35 * v), 3.62 - v * 2.4, -.28 - .18 * v + .05 * math.sin(u * 20)), 20, 6, s)]
+    show(ob)
+
+
+@modell
+def gobelin_burg():
+    """Zweiter Wandteppich: Burg auf dem Hügel, davor ein Hirsch unter der Eiche"""
+    w = lambda n, c: tri(n, c, .8, 1.2, scale=14, rough=1)
+    t, f, g, ob = w('gobhimmel', (.30, .33, .30)), cl(1), w('gobgold', (.52, .37, .12)), []
+    P = lambda pts, m, x=0, y=0, k=1.0, z=.08: an(prism('p', [(a * k, b * k) for a, b in pts], .025, m, 0), (x, y, z))
+    st, hi, hu, ei, da = w('gobstein', (.48, .44, .36)), w('gobhirsch', (.38, .19, .07)), w('gobhuegel', (.13, .17, .08)), w('gobeiche', (.10, .20, .07)), w('gobdach', (.30, .08, .06))
+    ob += [box('st', (0, 4.55, .08), (5.9, .11, .11), alt(0, .5), .03), box('bo', (0, 3.0, .035), (5.5, 2.9, .03), f, 0), box('gr', (0, 3.0, .055), (5.0, 2.4, .02), t, 0)] + [N.egg((x * 3.0, 4.55, .08), (.12, .12, .12), BRASS()) for x in (-1, 1)]
+    ob += [P([(-2.5, 0), (2.5, 0), (2.5, .9), (1.2, 1.15), (.2, .7), (-1.0, .45), (-2.5, .6)], hu, 0, 1.8, 1, .068), N.egg((.1, 3.85, .068), (.20, .20, .01), g)]
+    for x, h, b in ((.75, 1.0, .28), (1.25, .7, .55), (1.75, 1.15, .30), (2.1, .6, .25)):
+        ob += [box('tu', (x, 2.8 + h / 2, .078), (b, h, .02), st, 0), P([(-b * .62, 0), (b * .62, 0), (0, .38)], da, x, 2.8 + h, 1, .085), box('fe', (x, 2.8 + h * .65, .095), (.06, .16, .01), ruß(), 0)]
+    ob += [P([(-.10, 0), (.12, 0), (.06, 1.0), (-.06, 1.0)], hi, -1.75, 2.2, 1, .08)] + [N.egg((-1.75 + a, 3.35 + b, .085), (.42, .32, .012), ei) for a, b in ((0, .2), (-.35, -.05), (.38, -.02))]
+    ob += [P([(-.55, 0), (-.45, 0), (-.40, .42), (.25, .40), (.30, 0), (.40, 0), (.42, .55), (.62, 1.0), (.88, .95), (.85, 1.1), (.60, 1.28), (.45, 1.15), (.30, .78), (-.50, .80), (-.62, .55)], hi, -.55, 1.98, 1.0, .09)]
+    ob += [tube('gw', [(-.02 + a, 3.22, .1), (-.02 + a * 2.2, 3.5, .1), (-.02 + a * 2, 3.72, .1)], .025, g) for a in (-.09, .09)] + [tube('ge', [(-.02 + a * 2.2, 3.5, .1), (-.02 + a * 4, 3.62, .1)], .02, g) for a in (-.09, .09)]
+    ob += [box('fr', (-2.6 + i * .2, 1.42, .05), (.05, .28, .03), g, 0) for i in range(27)]
     show(ob)

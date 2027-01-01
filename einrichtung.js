@@ -28,6 +28,51 @@ const HAUS={aldmark:{
   f:{R:['SHELF','e_regal_rollen'],M:['SHELF','e_regal_mess'],k:['SACK','e_korb_rollen'],H:['HEARTH','h_kamin'],B:['BED','h_bett',0,0,.5,1,EI,BLAU],A:['BED','h_bett',0,0,.5,1,DK,ROST],b:['BED',0],Z:['DESK','e_zeichenpult',1,.05],
    T:['TABLE','e_kartentisch',0,.5],x:['TABLE',0],G:['COUNTER','m_globe',0,0,0,1,GLOBUS,EI]},
   deko:[['e_wandkarte',2.96,0,.02],['e_schemel',1.5,0,1.5],['e_schemel',3.5,0,2.78],['e_schemel',2.5,0,4.24],['h_wandlicht',6.5,0,0],['h_wandlicht',0,0,3.55,1,1],['m_rug',3.0,0,3.5,1.55,0,ROST,SAND],['m_painting_0',7.97,.15,4.9,.85,3,DK,DK],['e_papierknaeuel',1.25,0,2.5],['e_buecherstapel',6.6,0,.55],['h_sattel',7.97,-.1,2.95,.9,3],['e_stiefel',6.6,0,5.2]]},
+ // Schloss Eichenhain: Küche mit großem Herd, Thronsaal, Waffenkammer, Festsaal, Flur mit Ahnengalerie, Gemach des Fürsten und Bibliothek. Mauern, Durchgänge, Truhen und Wachen wie in core.js (bigKeep)
+ keep:{beute:'keep',name:'Schloss Eichenhain',boden:'STONEF',wand:'SWALL',zonen:[[9,0,26,10,'Thronsaal'],[0,0,7,10,'Schlossküche'],[28,0,35,10,'Waffenkammer'],[0,12,12,23,'Festsaal'],[14,12,21,23,'Schlossflur'],[23,12,35,17,'Gemach des Fürsten'],[23,19,35,23,'Bibliothek']],
+  plan:['ABA.DA.E#CQ..............QC#b.d.e.f.',
+   '........#......__RS__......#........',
+   '.......F#........__........#.......Q',
+   'G.......#T.U.....__.....U.V#...gJ...',
+   'H..IJ...#........__........#........',
+   '..............U..__..U..............',
+   'K.......#W.......__........#...h...Q',
+   '...LJ...#X.U.....__.....U.Y#........',
+   '........#Z.......__.......a#i.......',
+   'M......N#........__........#......j.',
+   'MO.....P#........__........#kl.....m',
+   '####.############..#################',
+   'no..pq..rH..s#z..__..z#....3..4567.8',
+   '.............#...__...#...9....66...',
+   '..tuuuuuuuv..#.U.__.U...............',
+   '.............#...__...#............<',
+   '.................__...#.>X.......=+.',
+   'Q................__..a#*............',
+   '.............#...__...########.#####',
+   '.............#.U.__.U.#.H&H.%..H!H.?',
+   '...tuuuuuv...#...__.................',
+   'w............#0..__...#...:J.....;..',
+   'x..........y.#...__...#.............',
+   'w...........N#1..__..2#.~......^|..('],
+  f:{A:['OVEN',0],B:['OVEN','e_kuechenherd'],D:['OVEN','e_steinofen',0,.5],E:['TROUGH','e_waschtisch'],F:['SHELF','e_regal_vorrat',3],G:['SHELF','e_geschirrschrank',1,0,.5],H:['SHELF',0],I:['TABLE','e_kuecheninsel',0,.5],J:['TABLE',0],K:['BARREL','e_butterfass',1],L:['TABLE','e_backtrog',0,.5],M:['SACK','e_mehlsaecke'],N:['BARREL'],O:['SACK','e_korb_kraut'],P:['BARREL','e_kornkiste',3],Q:['ARMOR'],R:['THRONE','e_fuerstenthron',0,.5,0,1,[.34,.05,.07]],S:['THRONE',0],T:['COUNTER','e_ritterstatue',1],U:['PILLAR'],V:['COUNTER','e_ritterstatue',3],W:['DESK','e_skriptorium',1,0,.5],X:['DESK',0],Y:['COUNTER','e_vitrine',3],Z:['COUNTER','e_heiligenfigur',1],a:['COUNTER','e_statue',3],b:['RACK','e_waffenregal'],d:['RACK','e_speere'],e:['RACK','e_turnierlanzen'],f:['SHELF','e_regal_helm'],g:['TABLE','e_kartentisch',0,.5],h:['DUMMY'],i:['TROUGH','e_loeschtrog'],j:['COUNTER','e_sattelbock',3],k:['ANVIL'],l:['CRATE','e_kohlekiste'],m:['CRATE','e_warenstapel'],n:['COUNTER','m_harp',0,0,0,1,GOLDH,GOLDH],o:['STALL','e_notenpult'],p:['HEARTH','e_bratkamin',0,.5],q:['HEARTH',0],r:['SHELF','e_geschirrschrank',0,.5,0,1,[.38,.09,.07]],s:['SHELF','h_regal_wein'],t:['TABLE','h_tisch_l'],u:['TABLE','h_tisch_m'],v:['TABLE','h_tisch_r'],w:['BARREL',0],x:['BARREL','e_fasslager',1],y:['BARREL','e_fasstisch'],z:['COUNTER','m_vase'],'0':['BENCH','e_bank',1],'1':['COUNTER','e_zitronenbaum'],'2':['COUNTER','e_rosenstock'],'3':['HEARTH','e_kachelofen'],'4':['COUNTER','e_nachttisch'],'5':['BED','e_fuerstenbett',0,.5,.5,1,[.34,.05,.07]],'6':['BED',0],'7':['COUNTER','e_nachttisch',3],'8':['SHELF','e_garderobe',3],'9':['DIVAN','e_ohrensessel',1,0,0,1,[.30,.07,.08]],'<':['COUNTER','e_schminktisch',3],'>':['DESK','e_prunkschreibtisch',0,.5],'=':['STALL','e_paravent',1],'+':['TROUGH','e_zuber'],'*':['COUNTER','m_vase',1,0,0,.9],'&':['SHELF','e_buecherwand'],'%':['SHELF','e_regal_rollen'],'!':['SHELF','e_buecherschrank'],'?':['SHELF','e_regal_mess'],':':['TABLE','e_lesetisch',0,.5],';':['COUNTER','e_armillar'],'~':['DIVAN','h_sessel',1,0,0,1,[.10,.19,.13],GOLDH],'^':['DESK','e_lesepult',2],'|':['CRATE','e_korb_rollen',2],'(':['COUNTER','m_globe',0,0,0,1,GLOBUS,EI]},
+  deko:[// Küche
+   ['e_wildhaken',0.02,0,7.9,1,1],['e_schinken',3.5,.1,.02],['e_auf_backwaren',3.95,.8,7.5],['h_wandlicht',0,0,1.9,1,1],['h_wandlicht',6.55,0,0],['e_schemel',2.5,0,5.5],['e_schemel',5.6,0,7.6],['e_binsenmatte',4.5,0,10.3],
+   // Thronsaal
+   ['e_gobelin',13.3,0,.02,1,0,[.07,.12,.24]],['e_gobelin_burg',22.7,0,.02,1,0,[.34,.05,.07]],['m_banner',11.5,0,.02,1,0,[.34,.05,.07],GOLDH],['m_banner',24.5,0,.02,1,0,[.07,.12,.24],GOLDH],['e_kerzenbaum',16.1,0,3.4],['e_kerzenbaum',19.9,0,3.4],['e_kerzenbaum',16.3,0,9.5],['e_kerzenbaum',19.7,0,9.5],
+   ['e_kirchenbank',13.2,0,9.4,.9],['e_kirchenbank',22.8,0,9.4,.9],['e_schemel',10.4,0,6.95],['h_wandlicht',9,0,2.2,1,1],['h_wandlicht',27,0,2.2,1,3],['h_wandlicht',9,0,10,1,1],['h_wandlicht',27,0,10,1,3],['h_wandlicht',16,0,0],['h_wandlicht',20,0,0],
+   // Waffenkammer
+   ['h_wandschwerter',29.5,0,.02],['h_wandschwerter',33.6,0,.02,.9],['e_zielscheibe',35.97,0,8.3,1,3],['h_wandlicht',31.5,0,0],['h_wandlicht',35.9,0,1.5,1,3],['h_wandlicht',28.02,0,7.3,1,1],['e_trommel',35.5,0,.75],['e_stiefel',28.6,0,2.4],['e_schemel',33.6,0,4.3],['h_fell',31.5,0,7.4,1.1,0,[.34,.24,.15]],
+   // Festsaal
+   ['m_trophy_0',7.5,.15,11.66,1,0,EI,EI],['e_trophaee',8.6,.1,11.66,.8],['m_banner',3.1,0,11.66,1,0,[.34,.05,.07],GOLDH],['m_banner',11.6,0,11.66,1,0,[.07,.12,.24],GOLDH],['h_wandlicht',2.4,0,11.63],['h_wandlicht',12.3,0,11.63],['h_wandlicht',0,0,15.5,1,1],['h_wandlicht',0,0,19.4,1,1],['e_trommel',.6,0,13.6],['m_stool',1.35,0,13.2],
+   ['e_auf_bankett',4,.6,14.5],['e_auf_bankett',8.9,.6,14.5],['h_auf_essen',6.45,.6,14.5],['e_auf_gelage',5,.6,20.5],['e_auf_brotzeit',7,.6,20.5],['h_auf_krug',8.1,.6,20.5],['e_auf_wache',8.8,.6,20.5,.9],['h_auf_kerze',2.5,.6,14.4],['h_auf_kerze',10.5,.6,14.4],
+   ['m_chair',3.1,0,13.75,.95,0,DK,[.34,.05,.07]],['m_chair',4.6,0,13.75,.95,0,DK,[.34,.05,.07]],['h_sessel',6.45,0,13.6,.95,0,[.34,.05,.07],GOLDH],['m_chair',8.2,0,13.75,.95,0,DK,[.34,.05,.07]],['m_chair',9.7,0,13.75,.95,0,DK,[.34,.05,.07]],['e_bank',3.4,0,15.45,1.15,2],['e_bank',5.3,0,15.45,1.15,2],['e_bank',7.7,0,15.45,1.15,2],['e_bank',9.6,0,15.45,1.15,2],
+   ['e_bank',4.2,0,19.5,1.15],['e_bank',6.2,0,19.5,1.15],['e_schemel',8.4,0,19.55],['e_bank',5.0,0,21.45,1.15,2],['e_schemel',7.1,0,21.4],['e_schemel',8.6,0,21.5],['e_schemel',10.7,0,22.9],['m_rug',6.5,0,17.5,2.4,0,[.34,.05,.07],SAND],
+   // Flur mit Ahnengalerie
+   ['e_ahnenbild',13.66,0,13.6,1,1,[.07,.12,.24]],['e_ahnenbild',13.66,0,15.1,.9,1,[.10,.19,.13]],['e_ahnenbild',13.66,0,19.2,1,1,[.34,.05,.07]],['e_ahnenbild',22.34,0,17.3,1,3,[.24,.16,.07]],['e_ahnenbild',22.34,0,18.9,.9,3,[.07,.12,.24]],['m_mirror',22.34,.1,22.3,.9,3,GOLDH,GOLDH],['h_wandlicht',13.63,0,18.2,1,1],['h_wandlicht',22.37,0,13.1,1,3],['h_wandlicht',22.37,0,16.2,1,3],['h_wandlicht',13.63,0,22.3,1,1],['m_banner',15.7,0,11.66,1,0,[.34,.05,.07],GOLDH],['m_banner',20.3,0,11.66,1,0,[.07,.12,.24],GOLDH],
+   // Gemach
+   ['e_ahnenbild',29.0,0,11.66,.9,0,[.34,.05,.07]],['m_painting_3',24.6,.1,11.66,1,0,GOLDH,GOLDH],['h_wandlicht',25.9,0,11.63],['h_wandlicht',30.1,0,11.63],['h_wandlicht',34.5,0,11.63],['m_rug',28.9,0,15.2,1.9,0,[.34,.05,.07],SAND],['m_chair',25,0,15.45,1,0,DK,[.34,.05,.07]],['e_polstertruhe',32,0,14.55,1,0,[.34,.05,.07]],['e_buecherstapel',26.3,0,16.5],['e_stiefel',30.4,0,13.7],['h_fell',27.5,0,13.75,1,0,[.34,.24,.15]],['h_wandlicht',35.97,0,16.9,1,3],
+   // Bibliothek
+   ['e_wandkarte',35.97,0,21.9,1,3],['h_wandlicht',27.4,0,18.63],['h_wandlicht',34.8,0,18.63],['m_rugs',27,0,21.75,2.1,0,[.10,.19,.13],SAND],['m_chair',26.5,0,22.35,1,2,DK,[.10,.19,.13]],['m_chair',27.6,0,20.7,1,0,DK,[.10,.19,.13]],['e_teppich_rund',33.5,0,21.5,1.5,0,[.07,.12,.24],SAND],['e_buecherstapel',25.3,0,23.5],['e_papierknaeuel',31.0,0,22.7],['e_katze',28.6,0,22.6],['h_wandlicht',35.97,0,20.5,1,3]]},
  // Taverne: links der Ausschank mit Fasslager und Luke zum Keller, hinten der große Kamin mit Spanferkel, vorn Stammtisch und lange Tafel. Oben fünf Kammern: Barde Lukas, ein Wanderer, das Bad mit der Stiege, Wirt Bodo, das Gästezimmer
  tavern:{beute:'tavern',platz:{'6,5':[1,7]},zonen:[[16,0,19,3,'Gästezimmer']],gast:[16,0,19,3],
   plan:['B.w#A.p#Z.^#G.l#Ee.H','b..#a..#...#g..#ee..','...#...#...#...#...S','m..#..q#V..#o..#u...','#.###.###.###.###.##','...........Kk......h','F.N.................','f.n..Tt.........Q...','f.n..tt....LMR......','..................X.','.....X.......D......','y...............W.C.'],
