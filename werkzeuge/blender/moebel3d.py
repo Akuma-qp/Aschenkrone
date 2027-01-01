@@ -87,7 +87,7 @@ def lowpoly():
     M.MOEBEL['m_hedge_2'] = bluehecke
     import hausrat                                # feste Einrichtung der Häuser
     M.MOEBEL.update({'m_' + k: v for k, v in hausrat.H.items()})
-    import stuben                                 # Einzelstücke je Haus und Beruf
+    import stuben, stuben2                        # Einzelstücke je Haus und Beruf
     M.MOEBEL.update({'m_' + k: v for k, v in stuben.S.items()})
     import bergbau                                # Erzbrocken und Schmelzofen
     M.MOEBEL.update(bergbau.WELT)
