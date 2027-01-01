@@ -10,7 +10,7 @@ const VM=VS+'uniform mat4 uVP;varying vec3 vC;varying vec3 vN;varying vec3 vW;va
  'void main(){float k=floor(aP.w*32767.0+0.5),g=floor(k/3.0+0.01),f=k-g*3.0;vec4 w=vec4(wp(),1.0);vW=w.xyz;vN=aN.xyz*vec3(sign(iP.w),1.0,sign(iP.w));vLN=vec3(0.0);vL=vec3(aU,0.0);vM=g;vC=f<0.5?vec3(1.0):f<1.5?iA:iB;vS=uSVP*w;gl_Position=uVP*w;}';
 const VD=VS+'void main(){gl_Position=uSVP*vec4(wp(),1.0);}';
 const FM='uniform sampler2D uMF;void main(){vec3 V=normalize(uCam-vW),gem=vec3(0.0);float m=7.0,a=1.0,wrap=0.08,gs=0.05,gx=16.0,g=floor(vM+0.5);vec3 col;float d=distance(vW,uCam);'+
- 'if(uCut.z>0.0&&vW.y>uCutY){vec2 cq=(gl_FragCoord.xy-uCut.xy)/vec2(uCut.z*1.1,uCut.z*1.4);float cr=dot(cq,cq);if(cr<1.0&&1.0/gl_FragCoord.w<uCut.w){float dth=hs(floor(gl_FragCoord.xy*0.5));if(cr<0.6||dth>(cr-0.6)/0.4)discard;}}'+
+ 'if(uCut.z>0.0&&vW.y>uCutY&&dot(vW.xz-uHP.xy,uHP.zw)>0.12){vec2 cq=(gl_FragCoord.xy-uCut.xy)/vec2(uCut.z*1.1,uCut.z*1.4);float cr=dot(cq,cq);if(cr<1.0&&1.0/gl_FragCoord.w<uCut.w){float dth=hs(floor(gl_FragCoord.xy*0.5));if(cr<0.6||dth>(cr-0.6)/0.4)discard;}}'+
  'float sh=uSOn>0.5?shadow():1.0;vec3 n=normalize(vN);if(dot(n,V)<0.0)n=normalize(n-2.0*dot(n,V)*V);vec3 l=texture2D(uMF,vL.xy).rgb;l*=l*vC*vC;{'+
  'if(g>1.5){gem+=l*0.5;l*=0.1;}else if(g>0.5){gs=0.28;gx=42.0;float e=0.5+0.5*reflect(-V,n).y;l*=0.72+0.75*smoothstep(0.35,0.95,e);}';
 async function load(){const v=api.ver||'';const [b,im]=await Promise.all([fetch('./modelle/'+datei+'.bin'+v).then(r=>{if(!r.ok)throw new Error(datei);return r.arrayBuffer();}),new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error(datei+'_f'));i.src='./modelle/'+datei+'_f.webp'+v;})]);

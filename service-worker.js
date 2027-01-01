@@ -2,7 +2,7 @@
 // Mit Internet: holt immer die neueste Version (Updates kommen sofort an).
 // Ohne Internet: startet das Spiel aus dem Speicher.
 // Bei jedem Spiel-Update die Versionsnummer hier um 1 erhöhen.
-const CACHE = 'aschenkrone-v143';
+const CACHE = 'aschenkrone-v146';
 
 const FILES = [
   './karten/aldmark.bin', './karten/saharim.bin', './karten/morhaven.bin',
@@ -12,7 +12,7 @@ const FILES = [
   './bilder/laden_grund.webp', './bilder/laden_drache.webp', './bilder/laden_vorn.webp', './bilder/laden_licht.webp',
   './icons-art.js',
   './icons.js',
-  './core.js', './tagesablauf.js', './stadtleben.js', './bewohner.js', './hilfe.js', './tagebuch.js',
+  './core.js', './tagesablauf.js', './stadtleben.js', './seestadt.js', './anfang.js', './bewohner.js', './balkon.js', './hilfe.js', './tagebuch.js',
   './dialoge.js',
   './dungeon-themen.js', './drachenhoehle.js', './dungeon.js',
   './angriffe.js', './angriffe2.js', './angriffe3.js', './angriffe4.js', './gegner.js', './angriffe5.js', './angriffe6.js', './kampf.js', './ignarok.js',
@@ -64,6 +64,8 @@ const FILES = [
   './bilder/intro_valhalla.webp', './bilder/intro_valhalla_t.webp',
   './bilder/intro_raid.webp', './bilder/intro_raid_t.webp',
   './bilder/intro_dawn.webp', './bilder/intro_dawn_t.webp',
+  './bilder/intro_speicher.webp', './bilder/intro_speicher_t.webp', './bilder/intro_voegel.webp', './bilder/intro_voegel_t.webp', './bilder/intro_reiter.webp', './bilder/intro_reiter_t.webp',
+  './bilder/intro_fluss.webp', './bilder/intro_fluss_t.webp', './bilder/intro_morgen.webp', './bilder/intro_morgen_t.webp',
   './bilder/intro_seals.webp', './bilder/intro_seals_t.webp',
   './bilder/intro_gallows.webp', './bilder/intro_gallows_t.webp',
   './bilder/intro_ravencity.webp', './bilder/intro_ravencity_t.webp',

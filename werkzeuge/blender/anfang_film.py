@@ -112,7 +112,7 @@ def rb():
     i=min(167,58+int(round(q*FPS)));u=q/3;y=32-25*u;D=(.6+sin(q*2)*.6,y,5.2-1.6*ss(0,1,u)+.25*sin(q*5));dr=.05*sin(q*2);fig('dk',i,D,dr,1.55,glut=16,ton=(.7,.66,.66));m=maulk(i,D,dr,1.55);zy=max(3.6,m[1]-9);speie(m,(sin(q*3)*1.2,zy,hoehe(0,zy)+.2),ss(.15,.5,q),1.7,26,.8)
     renn('v2',1.5,8.5,.05,5.9,12);renn('v1',-1.15,6.2,-.05,5.3,2);renn('v3',.55,4.6,.03,3.75,20);renn('v6',-.25,10.5,.0,5.6,40);renn('v4',-2.2,11.5,.14,6.8,25)
     for x,y,z,k in ((-5.5,8.5,6,1),(7,8,5,1.2)): rauch_(x,y,z,9*k,4,1.0*k)
-    kam((.3,-4.0,.95),(.0,-3.6,.75),(.2,12,3.6),(.2,12,5.6),ss(0,1,u),19,.03+.06*ss(.3,2.6,q));glut(mi=(0,2,0))
+    kam((.3,-4.0,.95),(.0,-3.6,.80),(.2,12,4.65),(.2,12,5.6),ss(0,1,u),19,.03+.06*ss(.3,2.6,q));glut(mi=(0,2,0))
 def umhang(p,dr,g):
     """weiter Mantel über Schultern, Armen und Sattel: nur Umhang und Krone sind zu erkennen"""
     R=[(1.06,.10,.10),(.99,.17,.15),(.91,.33,.23),(.78,.41,.30),(.55,.46,.36),(.25,.53,.43),(-.05,.60,.50),(-.28,.66,.56)];n=96;w=np.linspace(0,2*PI,n,endpoint=False);P=[]
@@ -129,7 +129,7 @@ def re():
     kam((-4.6,-1.0,4.7),(-2.0,7.6,7.0),(-1.6,15,3.3),(rx,ry,rz+.92*g),cu,26+10*cu,.012+.03*(1-cu));glut(mi=(-2,4,0))
 def fl():
     for j,(x,y,l,d) in enumerate(((-1.8,4.2,1.1,.5),(1.4,6.6,1.4,-.4),(.3,2.7,.6,1.2),(-3.2,9.5,1.5,.2))): F.brocken((x+.26*q,y-.10*q,-.73+.03*sin(t*1.7+j*2)),(l,.11,.06),SA,60+j,4,.3,dreh=d+.08*q)
-    for j in range(5): rauch_(-13+j*8,46,5,17,5,1.7,(.016,.010,.009))
+    for j in range(5): rauch_(-7.3+j*3.1+.9*sin(j*4),21+j%2,3.0,11+2*(j%3),14,1.5+.3*(j%2),(.026,.014,.011),.8,.35)
     si=ss(3.9,5.0,q);b=lambda w,p:sin(t*w+p);kam((-.35+.05*b(1.3,0),-3.9,-.22+.07*b(1.9,1)-.42*si),(.35+.05*b(1.3,0),-3.3,-.22+.07*b(1.9,1)-.42*si),(-.2,20,2.1+.35*b(1.1,2)+2.5*si),(.7,20,2.1+.35*b(1.1,2)+2.5*si),q/5,26,.006,1);glut(120,24,.02,(0,6,0))
 def mo():
     a=.35;vor=set(bpy.data.objects);fig('li',0,(-.25,a+.9,hoehe(-.25,a+.9)-.07),1.35,1.,neig=(.14,.04));c=np.array([-.25,a+.9,0])+dreh_(1.35,(0,-.15,0))
@@ -151,10 +151,14 @@ def glatt_(e):
         zk[~fest]=66;g=np.repeat(np.repeat(zk,4,0),4,1)[:H,:W];z=np.where(z>1e8,g,z)
     # Nebelschleier im Himmel wegnehmen, sonst zeigt sich an Dachkanten ein heller Saum
     c=d['c'].astype(np.float32);a=d['a'].astype(np.float32);g=dict(sp=.12,vo=.12,ra=.26,rb=.26,mo=.14,fl=.05,re=0)[e];a2=np.where(d['z']>1e8,np.clip((a-g)/(1-g),0,1),a);c=c*(a2/np.maximum(a,1e-3))[...,None]
+    if e in('fl','ra','rb'):   # fester Rauch endet an Kastenrändern: im Himmel je Zeile nur den gleichmäßigen Dunst behalten, Rauch kommt bewegt dazu
+        h=d['z']>1e8
+        for y in range(len(a2)):
+            if h[y].sum()>20: m=np.percentile(a2[y][h[y]&(a[y]<.9)],12) if (h[y]&(a[y]<.9)).sum()>20 else 1;k=np.where(h[y],np.minimum(1,m/np.maximum(a2[y],1e-3)),1);w=np.clip((a[y]-.6)/.35,0,1);k=(k+(1-k)*w).astype(np.float32);a2[y]*=k;c[y]*=k[:,None]
     np.savez(f'/tmp/w/film/{n}_platte.npz',c=c,a=a2,z=z);import shutil;shutil.copy(f'/tmp/w/film/{PLA}/s_{e}_kam.json',f'/tmp/w/film/{n}_kam.json');return n
 F.neu();S.neu=lambda:None;akt=None;FW._him=_h1
 for f in range(von,min(N,bis),sch):
     t0=time.time();t=f/FPS;e=next(k for k,v in SCH.items() if v[0]<=t<v[1])
     if e!=akt:
         e_=e;F.neu();_sm[0]=None;_st.clear();FW._hz.clear();licht();po=platte(glatt_(e));po.visible_glossy=e=='fl';po.matrix_world=Matrix.Translation(SCH[e][3])@Matrix.Scale(FERN,4)@Matrix.Translation([-a for a in SCH[e][3]]) if e=='re' else Matrix();WI=wind(po);os.remove(f'/tmp/w/film/{PLA}/g{os.getpid()}_{e}_platte.npz');akt=e;BLICK.clear();v_=set(bpy.data.objects);tt,ff=t,f;f=math.ceil(SCH[e][0]*FPS-1e-6);t=f/FPS;q=t-SCH[e][0];globals()[e]();blick();raeume(v_);t,f=tt,ff
-    unscharf();bpy.context.scene.view_layers[0].pass_alpha_threshold=.95;vor=set(bpy.data.objects);f0=f;df=1 if (f0+1)/FPS<SCH[e][1]-1e-6 and f0+1<N else -1;f=f0+df;t=f/FPS;q=t-SCH[e][0];globals()[e]();dann=merke(vor);raeume(vor);f=f0;t=f/FPS;q=t-SCH[e][0];puls();globals()[e]();wege(vor,dann,df);zurkamera([o for o in bpy.data.objects if o not in vor]);t1=time.time();rechne(f'anfang_{f:03d}',SKY[e]);raeume(vor);print('BILD',f,e,round(t1-t0,1),round(time.time()-t0,1),flush=True)
+    unscharf();bpy.context.scene.view_layers[0].pass_alpha_threshold=.998 if e in('fl','mo','ra','rb') else .95;vor=set(bpy.data.objects);f0=f;df=1 if (f0+1)/FPS<SCH[e][1]-1e-6 and f0+1<N else -1;f=f0+df;t=f/FPS;q=t-SCH[e][0];globals()[e]();dann=merke(vor);raeume(vor);f=f0;t=f/FPS;q=t-SCH[e][0];puls();globals()[e]();wege(vor,dann,df);zurkamera([o for o in bpy.data.objects if o not in vor]);t1=time.time();rechne(f'anfang_{f:03d}',SKY[e]);raeume(vor);print('BILD',f,e,round(t1-t0,1),round(time.time()-t0,1),flush=True)

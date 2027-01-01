@@ -47,7 +47,8 @@ def _kam(): c=bpy.context.scene.camera;return np.array(Matrix.Translation(c.loca
 def merke(vor): bpy.context.view_layer.update();return _kam(),{o['nr']:_ort(o) for o in _num(vor)}
 def _num(vor):
     """Figuren in der Reihenfolge des Aufbaus nummerieren"""
-    L=sorted(_figs(vor),key=lambda o:o['bau'])
+    # Staub und Rauch (zur) bleiben außen vor: sie springen beim Neustart und sind ohnehin weich
+    L=sorted((o for o in _figs(vor) if 'zur' not in o.keys()),key=lambda o:o['bau'])
     for i,o in enumerate(L): o['nr']=i
     return L
 def wege(vor,dann,df):
