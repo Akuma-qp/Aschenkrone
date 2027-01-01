@@ -1,4 +1,4 @@
-# Frisuren und Bärte in drei Längen: python3 haare.py m|f ZIEL.bin [stil …]
+# Frisuren und Bärte in drei Längen: python3 haare.py m|f ZIEL.bin [stil …]. Anime-Frisuren: haare_anime.py
 # KOERPER = Ordner mit mensch/frau .blend und .pkl (siehe grafik/koerper). Texturen: haartextur.py. Gelesen von haare3d.js.
 # Jede Strähne ist ein Gitter aus Reihen und Spalten, gewachsen in voller Länge. Kürzere Längen schneiden sie am selben Verlauf ab (Tabelle K).
 import sys,os,json,struct,pickle,zlib,numpy as np,bpy
@@ -348,7 +348,7 @@ def vorn3(x,z,off):
 def seite3(y,z,off,s):
     """dasselbe für die Ansicht von der Seite"""
     b=(np.interp(z,HZ,HB) if z>.735 else np.interp(z,[.62,.70,.735],[.085,.055,.060]))+off;f=np.interp(z,HZ,HF) if z>.735 else -.10;h=np.interp(z,[.66,.72,.78,.84,.90,.95],[.045,.02,.022,.045,.030,-.01]);m=(f+h)/2;t=(y-m)/((h-f)/2+off);return[s*b*np.sqrt(max(.02,1-min(1,abs(t))**2)),y,z]
-def locke(pts,n=12,wd=.0165,hb=.012,dick=.007,seg=9,spitz=.16,welle=0.,wl=.07,lay=(.45,1.),sp=(0,1,2,3),kurz=.84,nd=.006,frei=False,ab=.45):
+def locke(pts,n=12,wd=.0165,hb=.012,dick=.007,seg=9,spitz=.16,welle=0.,wl=.07,lay=(.45,1.),sp=(0,1,2,3),kurz=.84,nd=.006,frei=False,ab=.45,taper=.40):
     c,l=pfad(pts,seg*3+1);t0=np.linspace(0,1,len(c))
     for _ in range(3):
         _,i=bt.query(c,k=4);nb=U(SN[i].mean(1));h=((c-SP[i].mean(1))*nb).sum(1);c=c+nb*(np.clip(nd-h,0,.04)*(c[:,2]<.735))[:,None]
@@ -358,7 +358,7 @@ def locke(pts,n=12,wd=.0165,hb=.012,dick=.007,seg=9,spitz=.16,welle=0.,wl=.07,la
     if welle:w=np.sin(t0*l/wl*6.283+ph)*np.minimum(1,t0*3);c=c+sd*(w*welle)[:,None]+o*((1+np.cos(t0*l/wl*6.283+ph))*welle*.5*np.minimum(1,t0*3))[:,None]
     u=np.linspace(-1,1,n)[rng.permutation(n)]+rng.normal(0,.12,n);v=rng.random(n);Q=c[None]+sd[None]*(u[:,None]*prof[None]*hb)[...,None]+o[None]*(v[:,None]*(prof*np.minimum(1,t0*5))[None]*dick)[...,None]
     e=rng.uniform(kurz,1.,n)*(1-.10*np.abs(u));e[0]=1;a=rng.random(n)*.05;t=a[:,None]+(e-a)[:,None]*np.linspace(0,1,seg+1)[None];Q=np.stack([np.stack([np.interp(t[i],t0,Q[i,:,j]) for j in range(3)],-1) for i in range(n)])
-    karten(Q,wd,lay[0]+(lay[1]-lay[0])*v,nach=Q-np.stack([np.stack([np.interp(t[i],t0,o[:,j]) for j in range(3)],-1) for i in range(n)])*.05,sp=sp,taper=.40,tilt=.22,ton=.30,ao=(.46,1.),ans=.6)
+    karten(Q,wd,lay[0]+(lay[1]-lay[0])*v,nach=Q-np.stack([np.stack([np.interp(t[i],t0,o[:,j]) for j in range(3)],-1) for i in range(n)])*.05,sp=sp,taper=taper,tilt=.22,ton=.30,ao=(.46,1.),ans=.6)
 def vonvorn(L,wackel=.0035,beide=True,**kw):
     for g in L:
         off,n,hb,pts=g[:4];kk=dict(kw,**(g[4] if len(g)>4 else {}))
@@ -602,6 +602,8 @@ def b_forked():
         c,_=pfad([KN+[s*.016,.004,-.006],KN+[s*.024,-.006,-.036],KN+[s*.034,-.008,-.090]],6);t=np.linspace(0,1,6);o=rng.normal(0,1,(26,3))*.0052;karten(c[None]+o[:,None]*(1.1-.7*t)[None,:,None],.0145,rng.random(26),nach=c[0]+np.array([0,.05,0]),tilt=.4,taper=.6)
 @bt_
 def b_braided():stoppel();bart(FULL,340,.026,.0130);bart(MU,95,.022,.0115,3,.14,.3);b=KN+[0,.002,-.008];zopf([b,b+[0,-.012,-.03],b+[0,-.012,-.10]],.0105,.02,.7,False,n=20)
+# ---- Anime-Frisuren liegen in einer eigenen Datei: python3 haare.py m|f modelle/haare2_m|f.bin anime [stil …]
+if NUR[:1]==['anime']:NUR=NUR[1:];S.clear();BA.clear();exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'haare_anime.py')).read(),'haare_anime.py','exec'))
 # ---- Bauen
 for n in S:
     if NUR and n not in NUR:continue
