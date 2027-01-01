@@ -268,6 +268,49 @@ const HAUS={aldmark:{
  sand_potion:{beute:'healer',boden:'STONEF',wand:'SWALL',platz:{'4,1':[4,2],'0,4':[9,0]},plan:['M.A.X..R.N','.........n','s.........','v..cTc....','..........','q.........','C.......P.'],
   f:{M:['SHELF','e_regal_mineral'],A:['OVEN','e_athanor'],X:['CAULDRON','e_destille_gross'],R:['SHELF','e_regal_mess'],N:['BED','e_schleierbett',0,0,.5,1,[.16,.30,.20]],n:['BED',0],s:['STALL','e_schlangenglas',1,0,.5],v:['STALL',0],T:['COUNTER','e_lehmtresen'],c:['COUNTER',0],q:['COUNTER','e_kugeltisch'],P:['STALL','e_kaktustopf']},
   deko:[['e_auf_ware',3.6,.98,3.5],['h_auf_traenke',4.6,.98,3.5],['h_auf_waage',5.5,.98,3.5,.9],['e_sternfenster',6.1,0,.02],['m_rug',7.6,0,4.2,1.6,0,[.16,.30,.20],[.60,.42,.16]],['e_lederhocker',7.6,0,4.0,1,0,[.16,.30,.20]],['h_wandkraeuter',.02,0,4.6,1,1],['h_wandlicht',3.5,0,0],['h_wandlicht',8.5,0,0],['h_wandlicht',0,0,1.6,1,1],['h_wandlicht',10,0,3.8,1,3],['e_korb_kraut',9.4,0,5.3]]},
+ // ---- Frosthafen: Kiefer, Runen, Felle und Met
+ // Jarlshalle: Hochsitz mit Drachenköpfen, Langfeuer, zwei Mettafeln, Schildwand
+ jarl:{beute:'keep',name:'Jarlshalle',
+  plan:['B..p.x.H.x.Mm.R','b..............','...............','S...t..f..t....','....T..F..T...W','....t..f..t....','...............','A.............K','..g.........h..'],
+  f:{B:['BED','e_drachenbett',0,0,.5,1,[.34,.06,.05]],b:['BED',0],p:['TROUGH','e_waschtisch'],x:['STALL','e_tranlampe'],H:['THRONE','e_hochsitz'],M:['BARREL','e_metlager',0,.5],m:['BARREL',0],R:['RACK','e_waffenregal'],T:['TABLE','e_mettafel',1],t:['TABLE',0],F:['HEARTH','e_langfeuer',1],f:['HEARTH',0],S:['COUNTER','e_schiffsmodell',1],W:['RACK','e_speere',3],A:['ARMOR','e_ritterecke',1],K:['COUNTER','e_geschirrschrank',3],g:['CRATE','e_reisegepaeck'],h:['CRATE','e_holzlager',2]},
+  deko:[['e_schildwand',5.2,0,.02,.8],['e_trophaee',9.7,0,.02],['e_frostfenster',2.2,0,.02],['e_sagatuch',.02,0,5.5,.95,1],['e_frostfenster',14.98,0,2.4,1,3],['e_frostfenster',14.98,0,6.0,1,3],['h_fell',7.5,0,2.0,1.3],['h_wandlicht',0,0,2.4,1,1],['h_wandlicht',15,0,3.6,1,3],['h_wandlicht',15,0,7.0,1,3],['h_wandlicht',0,0,7.0,1,1],
+   ['e_schemel',3.3,0,3.5],['e_schemel',3.3,0,4.5],['m_stool',5.7,0,4.0,1,0,DK,[.34,.06,.05]],['m_stool',5.7,0,5.2,1,0,DK,[.10,.16,.34]],['m_stool',9.3,0,3.7,1,0,DK,[.10,.16,.34]],['e_schemel',9.3,0,5.0],['e_schemel',11.7,0,3.6],['e_schemel',11.7,0,4.7],['e_trommel',2.0,0,7.6]]},
+ // Fischerhütte am Hafen: halb geflicktes Boot, Netz und Harpunen
+ f1:{beute:'home',plan:['O.R....H.B','.........b','..........','..aAa.....','..........','D........t','C.......k.'],
+  f:{O:['HEARTH','e_specksteinofen'],R:['SHELF','h_regal_zeug'],H:['RACK','e_harpunen'],B:['BED','e_kojenbett',0,0,.5,1,[.12,.20,.30],[.34,.28,.18]],b:['BED',0],A:['STALL','e_bootsbau'],a:['STALL',0],D:['COUNTER','e_drechselbank',1],t:['TABLE','h_tisch_e'],k:['BARREL']},
+  deko:[['e_netzwand',4.7,0,.02],['e_frostfenster',.02,0,3.4,1,1],['h_auf_krug',9.5,.6,5.5,1,1],['e_schemel',8.5,0,5.5],['e_binsenmatte',8.1,0,1.3,.9],['h_wandlicht',6.5,0,0],['h_wandlicht',10,0,3.6,1,3],['h_wandlicht',0,0,2.1,1,1]]},
+ // Fischerkate, der alte Olaf: Stockfisch, Schaukelstuhl am Feuer, hungrige Katze
+ frost_h0:{beute:'home',plan:['Gg.K.V..B','........b','.........','.....T..f','z........','C.....w..'],
+  f:{B:['BED','e_kojenbett',0,0,.5,1,[.16,.24,.20],[.28,.12,.08]],b:['BED',0],V:['SHELF','e_regal_ton'],K:['HEARTH','e_kochstelle'],G:['STALL','e_fischgestell',0,.5],g:['STALL',0],f:['CRATE','e_holzlager',3],T:['TABLE','e_fasstisch'],z:['TROUGH','e_zuber',1],w:['BARREL']},
+  deko:[['e_frostfenster',7.0,0,.02,.9],['e_schaukelstuhl',3.0,0,2.3,1,2],['e_katze',1.1,0,1.5,1,1],['e_flickenteppich',3.1,0,2.6,1.1],['e_schemel',4.7,0,4.2],['e_stiefel',8.5,0,2.4],['h_wandlicht',4.5,0,0],['h_wandlicht',0,0,4.3,1,1],['h_wandlicht',9,0,3.6,1,3]]},
+ // Jägerhaus: Bogenbank, Gerbrahmen, Schneeschuhe und Trophäen
+ f2:{beute:'home',plan:['F..Jj..G.B','.........b','..........','s...t.....','..........','Z........h','C.......w.'],
+  f:{F:['HEARTH','h_kamin'],J:['COUNTER','e_bogenbank',0,.5],j:['COUNTER',0],G:['LOOM','e_gerbrahmen'],B:['BED','h_bett',0,0,.5,1,[.16,.24,.12]],b:['BED',0],s:['RACK','e_speere',1],t:['TABLE','h_rund'],Z:['DUMMY','e_zielscheibe',1],h:['STALL','e_wildhaken',3],w:['CRATE','e_wollkoerbe']},
+  deko:[['e_schneeschuhe',6.0,0,.02,.9],['h_fell',4.6,0,3.6,1.9],['h_auf_essen',4.5,.6,3.5],['m_chair',3.5,0,3.6,1,1,DK,[.16,.24,.12]],['m_chair',5.6,0,3.6,1,3,DK,[.16,.24,.12]],['e_frostfenster',9.98,0,3.4,1,3],['h_wandlicht',1.9,0,0],['h_wandlicht',0,0,2.5,1,1],['h_wandlicht',10,0,4.6,1,3]]},
+ // Skaldenhaus, Ylva: Harfe, Runenhölzer und die Sage vom Drachen
+ f3:{beute:'home',plan:['R..Pp..O.B','.........b','L.........','..........','.....t....','S........l','C.......q.'],
+  f:{R:['STALL','e_runenstein'],P:['DESK','e_runenpult',0,.5],p:['DESK',0],O:['HEARTH','e_specksteinofen'],B:['BED','e_kojenbett',0,0,.5,1,[.24,.12,.32],[.44,.38,.26]],b:['BED',0],L:['STALL','e_leier',1],t:['TABLE','h_rund'],S:['SHELF','e_regal_rollen',1],l:['COUNTER','e_lesepult',3],q:['CRATE','e_buecherstapel']},
+  deko:[['e_sagatuch',4.0,.35,.02,.8],['e_stammbank',5.5,0,2.9,.9,2],['e_teppich_rund',5.5,0,4.5,1.6],['h_auf_kerze',5.5,.6,4.5],['e_schemel',4.3,0,4.9],['m_stool',6.7,0,4.8,1,0,DK,[.24,.12,.32]],['e_frostfenster',9.98,0,3.1,1,3],['h_wandlicht',6.4,0,0],['h_wandlicht',0,0,4.0,1,1],['h_wandlicht',10,0,4.6,1,3]]},
+ // Svens Handelshaus: langer Ladentisch, Pelze, Heiltränke und der Pinguin
+ sven:{beute:'home',plan:['W.Pp..V.K..B','...........b','............','...hHh......','............','Z.........t.','z..........g','C.......w...'],
+  f:{W:['SHELF','h_regal_waren'],P:['STALL','e_pelzstaender',0,.5],p:['STALL',0],V:['SHELF','e_regal_salbe'],K:['HEARTH','e_kachelofen'],B:['BED','e_kojenbett',0,0,.5,1,[.40,.18,.05],[.10,.22,.24]],b:['BED',0],H:['COUNTER','e_handelstisch'],h:['COUNTER',0],Z:['STALL','e_schlitten',0,0,.5],z:['STALL',0],t:['TABLE','h_tisch_e'],g:['CRATE','e_warenstapel',3],w:['STALL','e_pinguin',0]},
+  deko:[['e_auf_brotzeit',10.5,.6,5.5],['m_chair',9.5,0,5.6,1,1,DK,[.40,.18,.05]],['h_fell',4.5,0,5.3,1.5],['e_frostfenster',4.95,0,.02,.9],['e_frostfenster',11.98,0,3.8,1,3],['e_schneeschuhe',.02,0,3.0,.8,1],['h_wandlicht',7.5,0,0],['h_wandlicht',9.9,0,0],['h_wandlicht',0,0,4.3,1,1],['h_wandlicht',12,0,5.2,1,3]]},
+ // Holzhauerhütte, Knut: Hackklotz, Sägebock, viel Holz und noch mehr Met
+ frost_h1:{beute:'home',plan:['F.L.Mm..B','........b','.........','.K...t...','.........','S.......s','C......h.'],
+  f:{F:['HEARTH','h_kamin'],L:['CRATE','e_holzlager'],M:['BARREL','e_metlager',0,.5],m:['BARREL',0],B:['BED','h_bett',0,0,.5,1,[.40,.08,.05]],b:['BED',0],K:['STALL','e_hackklotz'],t:['TABLE','e_baumtisch'],S:['STALL','e_saegebock',1],s:['CRATE','h_brettstapel',3],h:['BARREL']},
+  deko:[['h_wandwerkzeug',3.6,.1,.02],['h_auf_krug',5.5,.6,3.5],['e_stammbank',5.5,0,4.6,.9,2],['e_fellkissen',6.9,0,3.4],['e_frostfenster',.02,0,3.2,1,1],['h_fell',5.5,0,2.3,1.1],['h_wandlicht',1.6,0,0],['h_wandlicht',9,0,3.0,1,3],['h_wandlicht',0,0,4.5,1,1]]},
+ // Webstube, Freya: ein ganzes Segel für ihr Langschiff
+ frost_h2:{beute:'home',plan:['sSs..G.K.B','.........b','..........','k.....t...','..........','w........r','C.......l.'],
+  f:{S:['LOOM','e_segelnaehen'],s:['LOOM',0],G:['LOOM','e_gewichtswebstuhl',0,0,0,.85,[.10,.18,.34],[.40,.10,.06]],K:['HEARTH','e_kamin_lehm'],B:['BED','e_kojenbett',0,0,.5,1,[.10,.18,.34],[.36,.05,.04]],b:['BED',0],k:['COUNTER','e_kardierbank',1],t:['TABLE','h_rund'],w:['CRATE','e_wollkoerbe',1],r:['SHELF','e_regal_stoff',3],l:['STALL','e_kleiderpuppe',2]},
+  deko:[['h_auf_teller',6.5,.6,3.5],['m_chair',5.5,0,3.6,1,1,DK,[.10,.18,.34]],['m_chair',7.6,0,3.6,1,3,DK,[.36,.05,.04]],['e_flickenteppich',6.5,0,3.7,1.5],['e_schemel',1.5,0,1.7],['e_frostfenster',9.98,0,3.2,1,3],['e_wandkarte',.02,0,4.4,.8,1],['h_wandlicht',4.0,0,0],['h_wandlicht',0,0,2.5,1,1],['h_wandlicht',10,0,4.5,1,3]]},
+ // Sigruns Haus: Bernstein und Silber, Geldschrank, Waren aus drei Ländern
+ frost_h3:{beute:'home',plan:['T.V..O.G.B','.........b','..........','..Aa......','..........','n.....t..d','C.......g.'],
+  f:{T:['CRATE','e_tresor'],V:['SHELF','e_vitrine'],O:['HEARTH','e_specksteinofen'],G:['STALL','e_garderobe'],B:['BED','e_drachenbett',0,0,.5,1,[.07,.24,.26]],b:['BED',0],A:['COUNTER','e_bernsteinkasten',0,.5,0,1,[.08,.14,.34]],a:['COUNTER',0],n:['SHELF','h_regal_waren',1],t:['TABLE','h_rund'],d:['COUNTER','e_schiffsmodell',3],g:['CRATE','e_warenstapel']},
+  deko:[['e_auf_handel',6.5,.6,5.5],['m_chair',7.6,0,5.4,1,3,DK,[.07,.24,.26]],['m_rug',3.0,0,4.9,1.3,0,[.07,.24,.26],[.50,.44,.30]],['e_frostfenster',4.0,0,.02],['e_schildwand',9.98,0,3.3,.7,3],['h_wandlicht',6.6,0,0],['h_wandlicht',0,0,3.0,1,1],['h_wandlicht',10,0,4.7,1,3]]},
+ // Bauernhof, Eirik: schlafendes Lamm, Gerste, Rüben, Käse
+ frost_farm:{beute:'home',plan:['K.V..G..B','........b','.........','...T.....','l........','C.....f..'],
+  f:{K:['HEARTH','e_kochstelle'],V:['SHELF','e_kaeseregal'],G:['HAY','e_garben'],B:['BED','h_bett',0,0,.5,1,[.34,.26,.10]],b:['BED',0],T:['TABLE','h_tisch_e'],l:['STALL','e_lammpferch',1,0,-.5],f:['BARREL','e_butterfass']},
+  deko:[['e_auf_brotzeit',3.5,.6,3.5],['e_schemel',2.6,0,3.9],['m_chair',4.6,0,3.5,1,3,DK,[.34,.26,.10]],['e_binsenmatte',3.6,0,3.7,1.2],['e_frostfenster',4.0,0,.02,.9],['e_gartengeraet',8.6,0,3.4],['h_wandlicht',6.7,0,0],['h_wandlicht',0,0,1.9,1,1],['h_wandlicht',9,0,2.7,1,3]]},
 }};
 window.AKE=(welt,id)=>{const e=HAUS[welt]&&HAUS[welt][id];if(!e)return null;if(!e.feld){e.boden=e.boden||'WOOD';e.wand=e.wand||'IWALL';e.feld=(x,y)=>{const z=e.plan[y];return z&&e.f[z[x]]||null;};}return e;};
 })();
