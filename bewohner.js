@@ -179,7 +179,7 @@ function platz(N,n,ort,act,nr){const {X,Y,ORTE,reden}=N,o=ort==='heim'?[n.haus.d
  let best=null,bw=1e9;const R=act==='rede'?reden[ort]||(reden[ort]=[]):null;
  for(const q of L){let w=h2(q[0]*7+nr,q[1]*13+n.nr,n.nr*31+nr);if(R&&R.length){let d=1e9;for(const r of R){const e=Math.hypot(q[0]-r[0],q[1]-r[1]);if(e<d)d=e;}w=d<1.1?w*.3+.9:d<2.3?w*.3:1+d;}else if(act==='posten')w=Math.hypot(q[0]-X-o[0],q[1]-Y-o[1]);if(w<bw){bw=w;best=q;}}
  vergeben.add(k2(best[0],best[1]));if(R)R.push(best);return best;}
-const HAEUSER=G.BUILD.filter(b=>b.kulisse&&b.kind!=='stall'&&b.door),NEU=[];
+const HAEUSER=G.BUILD.filter(b=>b.kulisse&&!b.haus&&b.kind!=='stall'&&b.door),NEU=[];
 const ziehenEin=(N,LEUTE,nr0,ort,volk)=>LEUTE.forEach((e,i0)=>{const nr=nr0+i0,{X,Y}=N;const [id,name,short,g,beruf,wo,A,B,body,haar,mehr,wer,satz]=e,kind=g==='k'||g==='j',w=g==='w'||g==='k',wache=/wache/.test(beruf);
  let haus=null,bd=1e9;for(const b of HAEUSER){const d=Math.hypot(b.x-X-wo[0],b.y-Y-wo[1]);if(d<bd){bd=d;haus=b;}}
  const c=volk?F[haar]:H[haar],n={id,name,short,haus,nr,bw:wache?'wache':beruf==='nachtgang'?'nacht':beruf,hidden:1,abs:1,drin:1,child:kind?1:0,tx:haus.door.tx,ty:haus.y+haus.h,guard:wache?1:undefined,
@@ -232,7 +232,7 @@ const GRUSSF={kind:['Ein Mensch!','Darf ich deinen Helm anfassen?','Du riechst n
 const REDENF=['Riechst du das auch?','Da war wieder eine Fährte.','Der Mensch guckt her.','Leise, der Wald hört mit.','Mein Schweif friert.','Sirka weiß Bescheid.','Es wird Regen geben.','Die Jungen schlafen endlich.'];
 const GRUSS={kind:['Hallo!','Ein Ritter!','Fang mich!'],wache:['Alles ruhig hier.','Bürger.','Weitergehen, bitte.'],edel:['Seid gegrüßt.','Welch ein Tag.'],bettler:['Eine Münze, edler Herr?','Habt Erbarmen.'],haendler:['Frische Ware!','Schau ruhig, kostet nichts!','Beste Preise heute!'],acker:['Schwere Erde heute.'],werk:['Vorsicht, Späne!','Viel zu tun heute.']};
 const REDEN=['Hast du das gehört?','Nein, wirklich?','Das glaubt mir keiner.','Teurer als letzte Woche!','Und dann sagt sie …','Morgen vielleicht.','Ach was!','Genau mein Reden.','Der schon wieder.','So ein Wetter.','Grüß deine Mutter.','Das wird schon.'];
-let gz=0,rz=4;const sag=(n,t,c)=>G.floats.push({x:n.x,y:n.y-46,t,c,life:1.7});
+let gz=0,rz=4;const sag=(n,t,c)=>G.floats.push({x:n.x,y:n.y-46,t:G.tierTx?G.tierTx(t):t,c,life:1.7});
 const altU=G.update;G.update=function(dt){altU(dt);const P=G.P;if(!P||P.dead||G.room||P.bounty>0||G.ui&&G.ui.dlgNpc)return;gz-=dt;rz-=dt;if(gz>0&&rz>0)return;const t=G.dayInfo().t;
  if(gz<=0){gz=.5;for(const n of G.nah('NPCS')){if(!n.bw||n.drin||n._gr>G.time)continue;if(Math.abs(n.x-P.x)>90||Math.abs(n.y-P.y)>90)continue;const e=n._e||{},L=n.volk?GRUSSF[n.volk]&&h2(n.nr,G.time|0,3)<.7?GRUSSF[n.volk]:GRUSSV:GRUSS[n.bw]&&h2(n.nr,G.time|0,3)<.6?GRUSS[n.bw]:n._da&&GRUSS[e.act]||[t<120?'Guten Morgen!':t<360?'Guten Tag!':t<500?'Guten Abend!':'So spät noch wach?','Grüß dich!'];sag(n,L[Math.floor(h2(n.nr,G.time|0,8)*L.length)],'#f0e2c0');n._gr=G.time+90;gz=5;break;}}
  if(rz<=0){rz=1;const L=G.nah('NPCS').filter(n=>n.bw&&!n.drin&&n._da&&n._e&&n._e.act==='rede'&&Math.hypot(n.x-P.x,n.y-P.y)<T*9);if(L.length>1){const n=G.pick(L);sag(n,G.pick(n.volk?REDENF:REDEN),'#d8d2c4');rz=4+Math.random()*4;}}};
