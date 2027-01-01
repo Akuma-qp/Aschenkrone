@@ -30,7 +30,7 @@ const MAIN='varying float vF;uniform sampler2D uMF;uniform sampler2D uMN;uniform
  // Auge: Regenbogenhaut mit Fasern, dunkler Rand, Pupille, rosige Winkel, Schatten des Lids, Spiegelung
  'vec2 e=(vL.xy-vec2(0.8125,0.0625))*16.0;float er=length(e),ew=atan(e.y,e.x),R0=0.345,k=er/R0,px=clamp(d*0.035,0.05,0.5);'+
  'float fa=vn(vec2(ew*9.0+20.0,k*2.2))*0.55+vn(vec2(ew*23.0+70.0,k*3.1))*0.45,kra=smoothstep(0.62,0.42,k+0.10*(fa-0.5));'+
- 'vec3 ic=pow(vC,vec3(1.7))*1.1,ig=vec3(dot(ic,vec3(0.3,0.59,0.11)));ic=mix(ig,ic,ic.r>ic.b?1.15:0.80)*0.9;vec3 ir=ic*(0.42+1.25*fa*fa+0.35*smoothstep(-0.2,0.9,e.y/R0))+0.012;ir=mix(ir,ir*vec3(1.35,1.05,0.70)+vec3(0.018,0.010,0.003),kra*0.55);ir*=1.0-0.80*smoothstep(0.70,1.02,k);ir*=smoothstep(0.36-px*0.5,0.44+px*0.5,k);'+
+ 'vec3 ic=pow(vC,vec3(1.7))*1.1,ig=vec3(dot(ic,vec3(0.3,0.59,0.11)));ic=mix(ig,ic,ic.r>ic.b?1.15:0.80)*0.9;vec3 ir=ic*(0.42+1.25*fa*fa+0.35*smoothstep(-0.2,0.9,e.y/R0))+0.012;ir=mix(ir,ir*vec3(1.35,1.05,0.70)+vec3(0.018,0.010,0.003),kra*0.55);ir*=1.0-0.80*smoothstep(0.70,1.02,k);if(uGa.z>0.5){vec2 i=e/R0;ir*=smoothstep(0.17-px*0.3,0.27+px*0.5,abs(i.x)+0.34*i.y*i.y);}else ir*=smoothstep(0.36-px*0.5,0.44+px*0.5,k);'+
  'float ad=smoothstep(0.55,0.95,vn(e*vec2(7.0,16.0)+3.0))*smoothstep(0.45,1.0,abs(e.x));vec3 sk=vec3(0.47,0.41,0.38)*mix(vec3(1.0),vec3(0.95,0.55,0.50),0.55*smoothstep(0.50,0.95,abs(e.x))+0.30*ad);'+
  'l=mix(ir,sk,smoothstep(0.93-px*0.6,1.07+px*0.6,k));l*=mix(0.26,1.0,smoothstep(-0.48,0.02,e.y))*mix(0.70,1.0,smoothstep(1.0,0.55,abs(e.x)));'+
  'float gp=exp(-dot((e-vec2(-0.115,-0.135))*vec2(1.0,1.25),(e-vec2(-0.115,-0.135))*vec2(1.0,1.25))*260.0)+0.30*exp(-dot(e-vec2(0.12,0.15),e-vec2(0.12,0.15))*190.0);gem+=gp*(uAmbS*0.30+uSunC*0.34*sh);}'+

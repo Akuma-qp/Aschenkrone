@@ -4,7 +4,7 @@
 (()=>{'use strict';
 if(G.WORLD!=='aldmark'||!G.STADT)return;
 const T=G.TILE,X=G.VCX,Y=G.VCY,W=G.W,ORT=[-6.5,105],heim=()=>G.P&&G.P.home||{},zelt=()=>G.hausTyp()==='zelt',st=()=>zelt()?heim().zelt||0:-1,pt={x:(X+ORT[0])*T,y:(Y+ORT[1])*T};
-const dz=(x,y)=>Math.hypot(x-G.P.x,y-G.P.y),geld=n=>n.toLocaleString('de-DE'),B=(l,f,c)=>({l,f,c,q:1});
+const dz=(x,y)=>Math.hypot(x-G.P.x,y-G.P.y),geld=n=>n.toLocaleString('de-DE'),B=(l,f,c)=>({l,f,c,q:1}),unterwegs=()=>!!(G.P.anf&&G.P.anf.s<2||G.P.rof&&G.P.rof.s<4);
 G.zeltPlatz=()=>heim().zelt===2?{x:pt.x,y:pt.y+T*1.6}:null;
 // ---- Zelt und Bündel in der Welt ----
 const F=[[-8,104],[-7,104],[-6,104]].map(([a,b])=>[X+a,Y+b]),Z={k:'zelt',x:X+ORT[0],y:Y+ORT[1],r:0,felder:F,weg:true},BU={k:'zeltbuendel',x:X+ORT[0],y:Y+ORT[1],r:0,felder:[],weg:true};G.KRAM.push(Z,BU);
@@ -18,18 +18,18 @@ const ld=G.load;G.load=function(){const ok=ld();if(ok)zeig();return ok;};
 // ---- Gespräche: Wache Otto am Südtor gibt das Zelt, Fürst Aldric die Bude ----
 let gefragt=0;
 const dr=G.npcDialog;G.npcDialog=function(n){const P=G.P;
- if(n.id==='otto'&&st()===0&&!(P.anf&&P.anf.s<2)){
-  if(!gefragt)return{t:'Halt. Dich kenne ich nicht. Wer bist du, und was willst du in Eichenhain?',b:[B('Ich komme von den Feldern. Mein Zuhause ist verbrannt.',()=>{gefragt=1;}),B('Ich suche einen Platz zum Schlafen.',()=>{gefragt=1;})],kurz:1};
+ if(n.id==='otto'&&st()===0&&!unterwegs()){
+  if(!gefragt)return{t:'Halt. Dich kenne ich nicht. Wer bist du, und was willst du in Eichenhain?',b:[B(P.rof?'Ich komme aus Roffelheim, mit einer Botschaft für den Fürsten.':'Ich komme von den Feldern. Mein Zuhause ist verbrannt.',()=>{gefragt=1;}),B('Ich suche einen Platz zum Schlafen.',()=>{gefragt=1;})],kurz:1};
   return{t:'Seit der Nacht klopfen hier viele an. In der Stadt wohnt nur, wem der Fürst vertraut, und dich kennt hier keiner. Aber ich lasse niemanden im Gras liegen. Nimm das Zelt von meinem Bruder. Gleich vor dem Tor, links neben der Brücke, ist Platz. Da habe ich dich im Blick.',b:[B('Danke, Otto.',()=>{P.home.zelt=1;raeumen();zeig();G.sfx('quest');G.toast('⛺ Zeltbündel bekommen. Bau es vor dem Südtor auf.','#ffd54a',true);G.save();},1)],kurz:1};}
  if(n.id==='otto'&&st()===1)return{t:'Vor dem Tor, links neben der Brücke. Erst die Heringe fest in den Boden, dann die Plane darüber. Sonst liegt alles beim ersten Wind im Graben.',b:[],kurz:1};
- if(n.id==='aldric'&&zelt()&&P.main>=3&&!(P.main===2))return{t:'Noch etwas. Otto sagt, du schläfst in einem Zelt vor meiner Mauer. Wer für diese Stadt blutet, soll auch in ihr wohnen. Neben der Wache am Südtor steht eine Hütte leer. Drei Schritte lang, drei Schritte breit, und das Dach ist fast dicht. Sie gehört dir.',b:[B('Ich danke Euch, Fürst Aldric.',()=>{umzug('bude');G.toast('🏠 Du hast jetzt eine eigene Bude, gleich neben der Wache am Südtor!','#ffd54a',true);},1)],kurz:1};
+ if(n.id==='aldric'&&st()===2&&P.main>=3&&!unterwegs())return{t:'Noch etwas. Otto sagt, du schläfst in einem Zelt vor meiner Mauer. Wer für diese Stadt blutet, soll auch in ihr wohnen. Neben der Wache am Südtor steht eine Hütte leer. Drei Schritte lang, drei Schritte breit, und das Dach ist fast dicht. Sie gehört dir.',b:[B('Ich danke Euch, Fürst Aldric.',()=>{umzug('bude');G.toast('🏠 Du hast jetzt eine eigene Bude, gleich neben der Wache am Südtor!','#ffd54a',true);},1)],kurz:1};
  return dr(n);};
-const nm=G.npcMark;G.npcMark=function(n){if(G.P&&zelt()){if(n.id==='otto'&&st()===0&&!(G.P.anf&&G.P.anf.s<2))return '!';if(n.id==='aldric'&&G.P.main>=3)return '!';}return nm(n);};
+const nm=G.npcMark;G.npcMark=function(n){if(G.P&&zelt()){if(n.id==='otto'&&st()===0&&!unterwegs())return '!';if(n.id==='aldric'&&st()===2&&G.P.main>=3)return '!';}return nm(n);};
 // Ziel oben, nur ganz am Anfang. Danach zählt wieder die Hauptquest.
-const ob=G.objective;G.objective=function(){const P=G.P;if(P&&zelt()&&P.main===0&&!(P.anf&&P.anf.s<2)){if(st()===0){const o=G.npcById('otto');return{t:'Sprich mit Wache Otto am Südtor, wo du schlafen kannst',to:o?{x:o.x,y:o.y}:null};}if(st()===1)return{t:'Bau dein Zelt vor dem Südtor auf',to:pt};}return ob();};
+const ob=G.objective;G.objective=function(){const P=G.P;if(P&&zelt()&&P.main===0&&!unterwegs()){if(st()===0){const o=G.npcById('otto');return{t:'Sprich mit Wache Otto am Südtor, wo du schlafen kannst',to:o?{x:o.x,y:o.y}:null};}if(st()===1)return{t:'Bau dein Zelt vor dem Südtor auf',to:pt};}return ob();};
 // ---- Umziehen ----
 function umzug(typ){const h=G.P.home;h.typ=typ;h.lvl=0;delete h.build;const l=G.einpassen();G.rebuildVillage();G.sfx('quest');G.invDirty=true;G.save();return l;}
-G.hausGrund=typ=>{const H=G.HTYP[typ],P=G.P;return zelt()?'In der Stadt darf nur wohnen, wem der Fürst vertraut. Hilf ihm zuerst.':P.home.build?'Baldur baut gerade noch an deinem jetzigen Haus. Warte, bis er fertig ist.':P.level<H.lv?`Dieses Haus verkauft die Stadt erst ab Stufe ${H.lv}.`:P.gold<H.p?`Dir fehlen noch ${geld(H.p-P.gold)} Gold.`:'';};
+G.hausGrund=typ=>{const H=G.HTYP[typ],P=G.P;return zelt()?st()===0?'Die Stadt kennt dich noch nicht. Sprich zuerst mit Wache Otto am Südtor.':'In der Stadt darf nur wohnen, wem der Fürst vertraut. Hilf ihm zuerst.':P.home.build?'Baldur baut gerade noch an deinem jetzigen Haus. Warte, bis er fertig ist.':P.level<H.lv?`Dieses Haus verkauft die Stadt erst ab Stufe ${H.lv}.`:P.gold<H.p?`Dir fehlen noch ${geld(H.p-P.gold)} Gold.`:'';};
 G.hausKauf=typ=>{const H=G.HTYP[typ],P=G.P;if(!H||!H.p||H.r<=G.HTYP[G.hausTyp()].r||G.hausGrund(typ))return false;P.gold-=H.p;const l=umzug(typ);G.sfx('coin');G.toast(`🏠 ${H.n} gekauft! Deine Möbel sind schon drin.${l?' Was nicht passte, liegt im Möbellager.':''}`,'#ffd54a',true);return true;};
 // ---- Fenster ----
 const css=document.createElement('style');css.textContent='.zhF{position:fixed;inset:0;z-index:70;background:rgba(8,6,4,.72);display:flex;align-items:center;justify-content:center;touch-action:none}.zhK{width:min(560px,96vw);max-height:96vh;overflow:auto;background:#eadbb8;color:#2e1d0e;border:3px solid #6b4a26;border-radius:10px;padding:12px 16px;font-family:Georgia,serif;box-sizing:border-box;text-align:center}.zhK h3{margin:2px 0 6px;font-size:20px}.zhK p{margin:6px 0;font-size:15px;line-height:1.4}.zhK canvas{width:100%;max-height:58vh;object-fit:contain;display:block;border-radius:6px;background:#6f8f4a}.zhK .btn{margin:8px 4px 2px;min-width:130px;min-height:44px;font-size:16px}.zhK ul{text-align:left;margin:6px auto;max-width:420px;font-size:14px;line-height:1.5}';document.head.appendChild(css);
@@ -75,5 +75,5 @@ const nachts=()=>{const t=G.dayInfo().t;return t>=450||t<20;},post=()=>!nachts()
  const _l=G.extraLabel;G.extraLabel=t=>t.k==='zeltbau'?['⛺','Zelt aufbauen']:t.k==='zelt'?post()?['✉','Post lesen']:['⛺','Im Zelt schlafen']:t.k==='hauskauf'?['🏠','Haus ansehen']:_l(t);
  const _a=G.extraAct;G.extraAct=t=>{if(t.k==='zeltbau'){aufbau();return true;}if(t.k==='zelt'){if(post()&&G.ui&&G.ui.openMail)G.ui.openMail();else G.sleepNow();return true;}if(t.k==='hauskauf'){schild(t.b.haus);return true;}return _a(t);};}
 // Solange das Fenster offen ist, steht das Spiel still. Am Zelt halten die Wachen Kreaturen fern.
-const u0=G.update;G.update=function(dt){if(offen)return;u0(dt);if(heim().zelt>0&&!G.room&&dz(pt.x,pt.y)<T*16)G.mons=G.mons.filter(q=>q.boss||q.passive||q.room||Math.hypot(q.x-pt.x,q.y-pt.y)>T*9);};
+const u0=G.update;G.update=function(dt){if(offen)return;u0(dt);{const P=G.P;if(P.rof&&st()===0&&!P.home.tipp&&!unterwegs()&&!G.room){P.home.tipp=1;G.toast('⛺ Wache Otto am Südtor weiß, wo Neue schlafen können.','#ffe9b0',true);}}if(heim().zelt>0&&!G.room&&dz(pt.x,pt.y)<T*16)G.mons=G.mons.filter(q=>q.boss||q.passive||q.room||Math.hypot(q.x-pt.x,q.y-pt.y)>T*9);};
 })();

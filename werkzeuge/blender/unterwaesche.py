@@ -1,15 +1,17 @@
 # Körper in schlichter Unterwäsche für die Ansicht im Editor: modelle/haut_m, haut_f (.bin, _f.webp, _n.webp).
 # Kopf und Hände kommen weiter aus mensch/frau, hier sind Rumpf, Arme, Beine, Füße, kurze Hose und Oberteil.
 # Unter dem Stoff gibt es keine Haut. Teile: haut, brusthaut (nur beim Mann, wenn kein Oberteil), hose, top
-# Aufruf: python3 unterwaesche.py MODELLORDNER ZIEL   (nach gesicht2.py)
+# Aufruf: python3 unterwaesche.py MODELLORDNER ZIEL   (nach JEDEM Lauf von gesicht2.py: hellt auch den Kragen- und Ärmelschatten auf der Haut von Kopf und Händen auf)
 import sys, json, struct, pickle
 import numpy as np
 from PIL import Image
 from scipy.ndimage import gaussian_filter, distance_transform_edt
 from scipy.spatial import cKDTree
 import gesicht2 as g2
-from gesicht2 import maske, F, FT, G, VT, NB, KOERPER, MUND, TYP, glatt, normalen, tangenten, satz, yup, gl, gs, rauschen
+from gesicht2 import maske, F, FT, G, VT, NB, KOERPER, MUND, TYP, glatt, normalen, tangenten, satz, yup, gl, gs
 VT = np.array(VT)
+def rauschen(N, k, rng):
+    q = gaussian_filter(rng.normal(size=(N, N)), k, mode='wrap'); return q / q.std()
 def lies(p):
     r = open(p, 'rb').read(); k = struct.unpack_from('<I', r, 4)[0]; h = json.loads(r[8:8 + k]); a = np.frombuffer(r, TYP, h['v'], 8 + k); return h, a, np.frombuffer(r, '<u2', h['i'], 8 + k + 28 * h['v']).astype(int)
 def schnitt(A, T, f):   # Dreiecke an f = 0 abschneiden, f > 0 bleibt. A = alle Werte je Punkt
@@ -29,7 +31,7 @@ def schnitt(A, T, f):   # Dreiecke an f = 0 abschneiden, f > 0 bleibt. A = alle 
 def unterhose(p): return np.minimum(.178 - p[:, 1], p[:, 1] + .125 + .0 * p[:, 0]) * (np.abs(p[:, 0]) < .30) - (np.abs(p[:, 0]) >= .30)
 def oberteil(p):
     x, y, z = np.abs(p[:, 0]), p[:, 1], p[:, 2]; v = np.maximum(.61 - y, 0)
-    hals = (((x / .080) ** 4 + (v / np.where(z > 0, .100, .060)) ** 4) ** .25 - 1) * .07; arm = (((np.maximum(.215 - x, 0) / .075) ** 3 + (v / .155) ** 3) ** (1 / 3) - 1) * .07; return np.minimum.reduce([y - .285, hals, arm, .215 - x])
+    hals = (((x / .080) ** 4 + (v / np.where(z > 0, .100, .060)) ** 4) ** .25 - 1) * .07; arm = (((np.maximum(.215 - x, 0) / .075) ** 3 + (v / .155) ** 3) ** (1 / 3) - 1) * .07; return np.minimum.reduce([y - .285, .70 - y, hals, arm, .215 - x])   # über .70 beginnt der Kopf (sonst bekommen die Ohren Stoff)
 def locker(P, N, Q, W):   # lockere kurze Hose: Raumgitter um die Hüfte, Vertiefungen bis 5 cm werden überspannt (schließen), dann weiche Oberfläche
     from skimage.measure import marching_cubes
     from scipy.ndimage import distance_transform_edt as edt
@@ -129,4 +131,10 @@ if __name__ == '__main__':
                 A, B, C = U[q]; lo = np.floor(U[q].min(0)).astype(int).clip(0, M - 1); hi = np.ceil(U[q].max(0)).astype(int).clip(0, M - 1); dd = (B[0] - A[0]) * (C[1] - A[1]) - (C[0] - A[0]) * (B[1] - A[1])
                 if abs(dd) < 1e-9: continue
                 gx, gy = np.meshgrid(np.arange(lo[0], hi[0] + 1), np.arange(lo[1], hi[1] + 1)); w1 = ((gx - A[0]) * (C[1] - A[1]) - (C[0] - A[0]) * (gy - A[1])) / dd; w2 = ((B[0] - A[0]) * (gy - A[1]) - (gx - A[0]) * (B[1] - A[1])) / dd; m = (w1 > -.6) & (w2 > -.6) & (w1 + w2 < 1.6); w_[gy[m], gx[m]] = np.maximum(w_[gy[m], gx[m]], (w[q[0]] * (1 - w1 - w2) + w[q[1]] * w1 + w[q[2]] * w2)[m].clip(0, 1))
-        w_ = gaussian_filter(w_, 1.5)[..., None]; bild = bild * (1 - w_) + mitte * w_; Image.fromarray(np.round(bild * 255).astype('u1')).save(f'{Z}/{n}_f.webp', quality=93, method=6)
+        w_ = gaussian_filter(w_, 1.5)[..., None]; bild = bild * (1 - w_) + mitte * w_
+        # Leere Stellen neben der Haut mit der nächsten Hautfarbe füllen: sonst zieht das Schwarz von Weitem als dunkler Strich in Hals und Handgelenke
+        from PIL import ImageDraw
+        def deckt(teile): k = Image.new('L', (M, M)); z = ImageDraw.Draw(k); [z.polygon([tuple(v) for v in a['u'][q] / 65535 * M - .5], fill=1) for r in teile for q in I[slice(*np.cumsum(h['r'][r]))].reshape(-1, 3)]; return np.asarray(k) > 0
+        haut = deckt(('head', 'hands')); rest = deckt([r for r in h['r'] if r not in ('head', 'hands')]); leer = ~haut & ~rest; d, i = distance_transform_edt(~haut, return_indices=True); m = leer & (d < 40) & (d < distance_transform_edt(~rest))   # nur wo Haut näher liegt als Stoff oder Leder
+        bild[m] = bild[tuple(i)][m]
+        Image.fromarray(np.round(bild * 255).astype('u1')).save(f'{Z}/{n}_f.webp', quality=93, method=6)

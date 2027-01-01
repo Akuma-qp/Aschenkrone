@@ -26,8 +26,8 @@ const LEDER={legs:'waldlaeufer_legs',boots:'waldlaeufer_boots'},SATZ={
  krone:{helm:'hut_krone'},
  stroh:{helm:'dorf_stroh'},wache:{helm:'dorf_eisenhut',chest:'dorf_waffenrock',legs:'waldlaeufer_legs',boots:'waldlaeufer_boots'},filz:{helm:'dorf_filz'},baecker:{helm:'dorf_baecker'},barett:{helm:'dorf_barett'},eisenhut:{helm:'dorf_eisenhut'},walkuere:{helm:'dorf_walkuere'}};
 // Merkmale ohne Ausrüstungsplatz: Brille, Tierohren, Schwanz, Flügel
-const OHR={fox:'tier_ohrfuchs',wolf:'tier_ohrfuchs',cat:'tier_ohrkatze',dog:'tier_ohrhund'},SCHW={fox:'tier_schwfuchs',wolf:'tier_schwwolf',cat:'tier_schwkatze',dog:'tier_schwhund'};
-function merkmale(o,helm){const L=[],f=o.fur||o.hair||'#8a6a4a',zu=(n,c)=>L.push([n,c,'zu',DATEI(n.split('_')[0],o)]);if(o.glasses&&!(helm&&OHNE_HAAR[helm]))zu('brille_helm');if(o.ears&&OHR[o.ears]&&!helm)zu(OHR[o.ears],f);if(o.tail&&SCHW[o.tail])zu(SCHW[o.tail],f);if(o.wings)zu('tier_fluegel',o.wings);return L;}
+const OHR={fox:'tier_ohrfuchs',wolf:'tier_ohrwolf',cat:'tier_ohrkatze',dog:'tier_ohrhund'},SCHW={fox:'tier_schwfuchs',wolf:'tier_schwwolf',cat:'tier_schwkatze',dog:'tier_schwhund'};
+function merkmale(o,helm){const L=[],f=o.fur||o.hair||'#8a6a4a',zu=(n,c)=>L.push([n,c,'zu',DATEI(n.split('_')[0],o)]);if(o.glasses&&!(helm&&OHNE_HAAR[helm]))zu('brille_helm');if(o.ears&&OHR[o.ears]){o.ohrweg=1;if(!helm||/krone|diadem/.test(helm))zu(OHR[o.ears],f);}if(o.tail&&SCHW[o.tail])zu(SCHW[o.tail],f);if(!(helm&&OHNE_HAAR[helm])){if(o.tnase)zu('tier_nase'+o.tnase,o.tnasC||(o.tnase==='katze'?'#c98880':'#3a2a26'));if(o.schnurr)zu('tier_schnurr',o.schnurC||'#f4f0e8');}if(o.wings)zu('tier_fluegel',o.wings);return L;}
 
 // Welche alten Merkmale ein Teil ersetzt und welche Körperteile darunter verschwinden
 const ERSATZ={helm:['crown','helm','hood','hat','witch','turban','beak','beakHat','diadem','boneCrown','nemes'],chest:['plate','coat','feath','robe','dress','skirt','collar'],legs:['dress','skirt'],boots:[],cape:['cape'],zu:['glasses','ears','tail','wings']};
@@ -55,7 +55,7 @@ const altK=[],altV=[];function ohne(o,L,f,W,s,px){const n=altK.length;for(const 
  try{return f(o,W,s,px);}finally{while(altK.length>n)o[altK.pop()]=altV.pop();}}
 // Farben eines Teils: je Modell und Farbe einmal gerechnet. Die Felder werden nur gelesen
 let FT=new Map();function farbe(mn,c,s2,n){const z=mn+'|'+c+'|'+s2+'|'+n;let T=FT.get(z);if(T)return T;const f=c?api.C(c):W1,g=(f[0]+f[1]+f[2])/3;T=new Float32Array(30).fill(1);
- T.set(n[3]==='d'||n[3]==='t'&&mn[0]==='t'?f.map(v=>.03+v*1.12):f.map(v=>s2==='cape'?.05+v*1.05:.05+(v*.55+g*.45)*.86),3);T.set(mn==='waldlaeufer_helm'?[.80,.72,.50]:[.70,.54,.43],6);T.set(f.map(v=>.06+v*.64),9);if(FT.size>800)FT.clear();FT.set(z,T);return T;}
+ T.set(n[3]==='d'||n[3]==='t'&&mn[0]==='t'?f.map(v=>.03+v*1.12):f.map(v=>s2==='cape'?.05+v*1.05:.05+(v*.55+g*.45)*.86),3);const fell=/^tier_(ohr|schw)/.test(mn);/* Tierohren und Schweif wie das Haar einfärben (toene in r3m.js), innen heller und etwas rosig */if(fell){const l=f[0]*.3+f[1]*.6+f[2]*.1;T.set(f.map(v=>.05+(v+(l-v)*.32)*.95),3);}T.set(mn==='waldlaeufer_helm'?[.80,.72,.50]:fell?[.30+f[0]*.64,.21+f[1]*.68,.19+f[2]*.68]:[.70,.54,.43],6);T.set(f.map(v=>.06+v*.64),9);if(FT.size>800)FT.clear();FT.set(z,T);return T;}
 M.can=o=>{const L=teile(o);return L?ohne(o,L,can0):can0(o);};
 M.char=function(o,W,s,px){const L=teile(o);if(!L)return char0(o,W,s,px);const ws=ohne(o,L,char0,W,s,px),Q=M.queue(),e=Q[Q.length-1],r=M.data[e.n].h.r,weg={};
  for(const t of L){for(const k of WEG[t[0]]||[])weg[k]=1;if(HUT[t[0]]&&e.hr){e.hr=[hutHaar(e.hr[0],t[0]),e.hr[1]];}if(OHNE_HAAR[t[0]]){e.hr=null;e.rg=e.rg.slice(0,1);}}
