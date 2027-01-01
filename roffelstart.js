@@ -17,7 +17,7 @@ G.tierTx=t=>{if(typeof t!=='string'||!tier())return t;for(const [a,b] of TX)if(t
 {const ns=G.nameStellen;G.nameStellen=t=>ns(G.tierTx(t));}
 if(G.WORLD!=='aldmark'||!G.WO)return;
 const st=()=>G.P&&G.P.rof,vor=()=>{const a=st();return a&&a.s<4?a:null;},m=(x,y)=>({x:x*T,y:y*T}),F=G.TOWNS.find(t=>t.id==='fell');
-const LAGER=m(1009.5,652.9),NALA=m(1010.5,652.6),KREIS=230,ARTN={fox:'Fuchs',cat:'Katze',dog:'Hund',wolf:'Wolf'};
+const LAGER=m(1005.5,653.4),NALA=m(1006.5,653.2),KREIS=230,ARTN={fox:'Fuchs',cat:'Katze',dog:'Hund',wolf:'Wolf'};
 const B=(l,f,c)=>({l,f,c,q:1}),npc=id=>G.npcById(id),zu=id=>{const n=npc(id);return n?G.npcPt(n):null;};
 // ---- Gegner um Roffelheim: Wer hier anfängt, trifft erst schwache, sie wachsen mit der eigenen Stufe und mit der Entfernung bis zu ihrer normalen Stärke ----
 G.rofStufe=(x,y,l)=>{const P=G.P;if(!P||!P.rof||l<2)return l;const d=Math.hypot(x-F.x,y-F.y);return d>KREIS?l:Math.min(l,Math.max(P.level,Math.round(1+(d-115)/10),1));};
@@ -49,7 +49,7 @@ G.npcDialog=function(n){const a=vor(),P=G.P;if(!a)return dr(n);
   return{t:'Der Wegschrein am Markt bringt dich nach Eichenhain. Zu Fuß sind es mehrere Tage, und der Wald ist gerade kein guter Ort zum Schlafen. Frag nach Fürst Aldric, er wohnt in der Burg auf dem Hügel.',b:[]};}
  if(n.id==='aldric'){if(a.s<3)return{t:'Ich empfange heute niemanden. Wer hat dich überhaupt hereingelassen?',b:[]};
   const art=ARTN[P.look&&P.look.art];
-  return{t:`${art?'Die Wache hat mir etwas von '+(art==='Katze'?'Katzenohren':art==='Hund'?'Hundeohren':art==='Wolf'?'Wolfsohren':'Fuchsohren')+' erzählt, und ich habe sie ausgelacht. Setz dich. ':''}Rote Augen, auch bei euch im Wald? Dann ist es nicht nur unser Land. Ignarok war hier, vor drei Nächten. Die Speicher sind verbrannt, und er hat meine Tochter mitgenommen. Ich habe zu viel Mauer und zu wenig Leute. Wenn du bleibst und hilfst, schreibe ich deiner Häuptlingin selbst. Unten am Markt steht ein kleines Haus leer, das kannst du haben.`,b:[B('Ich bleibe',()=>{a.s=4;P.main=3;P.ms=0;P.macc=false;P.mflag=0;G.gainXP(150);if(P.rep)P.rep.aldmark=Math.max(P.rep.aldmark||0,40);G.give(G.genItem('chest',Math.max(2,P.level),1,{set:'ritter'}));G.sfx('quest');G.toast('🏠 Du hast jetzt ein Haus in Eichenhain','#ffd54a',true);G.save();},1)]};}
+  return{t:`${art?'Die Wache hat mir etwas von '+(art==='Katze'?'Katzenohren':art==='Hund'?'Hundeohren':art==='Wolf'?'Wolfsohren':'Fuchsohren')+' erzählt, und ich habe sie ausgelacht. Setz dich. ':''}Rote Augen, auch bei euch im Wald? Dann ist es nicht nur unser Land. Ignarok war hier, vor drei Nächten. Die Speicher sind verbrannt, und er hat meine Tochter mitgenommen. Ich habe zu viel Mauer und zu wenig Leute. Wenn du bleibst und hilfst, schreibe ich deiner Häuptlingin selbst.`,b:[B('Ich bleibe',()=>{a.s=4;P.main=3;P.ms=0;P.macc=false;P.mflag=0;G.gainXP(150);if(P.rep)P.rep.aldmark=Math.max(P.rep.aldmark||0,40);G.give(G.genItem('chest',Math.max(2,P.level),1,{set:'ritter'}));G.sfx('quest');G.save();},1)]};}
  if(n.id==='mara')return{t:'Der Verband ist gut gemacht, da muss ich nichts ändern. Wer hat den genäht?',b:[B('Eine Weberin',()=>{},1)]};
  return dr(n);};
 // ---- Ziel, Zeichen über den Köpfen, Kapitel ----
