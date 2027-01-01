@@ -1368,7 +1368,7 @@ function gelaende(c,rund,lim){const fehlt=e=>{const v=chunks.get((e[3]?'f':'')+e
 // Bilder mit Durchsicht (nr in alfa) bleiben normale Bilder, weil manche Browser die Farben sonst mit der Durchsicht verrechnen. false = Grafik inzwischen neu gestartet, dann lädt der Zeichner selbst nach
 // Ausgepackt wird immer schon das nächste Modell, damit bei langsamer Grafik nicht jeder Schritt auf das nächste Bild warten muss
 let reihe=Promise.resolve(),davor=Promise.resolve();
-const auspacken=async(b,alfa)=>{try{if(alfa||!window.createImageBitmap)await b.decode();else return await createImageBitmap(await(await fetch(b.src)).blob(),{premultiplyAlpha:'none',colorSpaceConversion:'none'});}catch(e){}return b;};
+const auspacken=async(b,alfa)=>{if(!b.src)return b;try{if(alfa||!window.createImageBitmap)await b.decode();else return await createImageBitmap(await(await fetch(b.src)).blob(),{premultiplyAlpha:'none',colorSpaceConversion:'none'});}catch(e){}return b;};
 R.hochladen=(bilder,setze,alfa)=>{const zuvor=reihe,L=davor.then(()=>!gl||R.lost?null:bilder.map((b,k)=>auspacken(b,alfa&&alfa(k))));davor=zuvor;
  const lauf=zuvor.then(async()=>{const l=await L,g0=gl;let gut=!!l;for(let k=0;l&&k<l.length;k++){const b=await l[k];if(gut)await new Promise(r=>setTimeout(r,G.laedt?0:16));if(!gl||gl!==g0||R.lost)gut=false;if(gut)setze(b,k);if(b.close)b.close();}return gut;});reihe=lauf.catch(()=>{});return lauf;};
 // Auf „Niedrig“ kommen überall die einfachen Formen: Modelle erst laden, wenn die Qualität höher steht
