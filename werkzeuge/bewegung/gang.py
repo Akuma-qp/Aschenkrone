@@ -13,7 +13,7 @@ def bau(q,y,k,knie,arm):
 def um(q,y,N):
     n=len(q);f=np.arange(N)*n/N;i=f.astype(int);u=(f-i)[:,None,None];a=q[i%n];b=q[(i+1)%n];b=b*np.sign((a*b).sum(-1,keepdims=True)+1e-9);return nz(a*(1-u)+b*u),y[i%n]*(1-u[:,0])+y[(i+1)%n]*u[:,0]
 neu=[]
-N,T,v,d=C['zuegig'];q=nz(d[:,:60].reshape(N,15,4)/32767.);y=d[:,60:]/1e4;kg=float(sys.argv[1]) if len(sys.argv)>1 else .06
+N,T,v,d=C['zuegig'];q=nz(d[:,:60].reshape(N,15,4)/32767.);y=d[:,60:]/1e4;kg=float(sys.argv[1]) if len(sys.argv)>1 else .10
 th=lambda q:np.degrees(np.ptp(vor(q[:,9]))).round(1)
 g,yg=bau(q,y,kg,.04,.05);neu.append(('gang',N,T,round(v*(1+kg*.95),3),g,yg));print('gang Winkel',th(q),th(g),'v',v,neu[-1][3])
 A=json.load(open('alle.json'))['r1'];q=np.array(A['q']);y=np.array(A['w']);q,y=um(q,y,28)
