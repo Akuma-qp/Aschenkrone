@@ -19,7 +19,7 @@ S('karren',4.5,142.6,feld(3,142,3,2),{last:1,schief:1});S('saecke',2.6,144.4,[[X
 const mr=G.markRunes;G.markRunes=()=>{mr();stock.weg=!(neu()&&!an().ast);};G.markRunes();
 const zeig=(nur)=>{const a=an(),n=!!(a&&!a.kleid&&a.s<2),w=!(neu()&&!a.ast);if(puppe.zieh!==n){puppe.zieh=n;G.dirtyTile(Math.floor(puppe.x),Math.floor(puppe.y));}if(stock.weg!==w){stock.weg=w;G.dirtyTile(Math.floor(stock.x),Math.floor(stock.y));}};
 // ---- Neues Spiel ----
-const ng=G.newGame;G.newGame=function(d){ng(d);const P=G.P;if(P.realm!=='aldmark'||G.keinAnfang)return;P.anf={s:0,t:0};G.room=null;P.inv.fill(null);P.eq.chest=null;P.gold=0;const p=m(...ORT.ufer);P.x=p.x;P.y=p.y;P.fx=0;P.fy=1;P.dayT=25;G.S=G.calc();P.hp=Math.round(G.S.maxhp*.6);mara=null;lichten();zeig();const M=G.R3D&&G.R3D.MD;if(M&&M.want)for(const g of['m','f'])M.want('haut_'+g);};
+const ng=G.newGame;G.newGame=function(d){ng(d);const P=G.P;if(P.realm!=='aldmark'||G.keinAnfang)return;P.anf={s:0,t:0};G.room=null;P.inv.fill(null);P.eq.chest=null;P.gold=0;const p=m(...ORT.ufer);P.x=p.x;P.y=p.y;P.fx=0;P.fy=1;P.dayT=25;G.S=G.calc();P.hp=Math.round(G.S.maxhp*.6);G.camYaw=1.15;G.camPitch=-.55;mara=null;lichten();zeig();const M=G.R3D&&G.R3D.MD;if(M&&M.want)for(const g of['m','f'])M.want('haut_'+g);};
 // ---- Mara am Fluss: kniet neben dir, geht danach flussabwärts zu anderen Verletzten und lebt dann ihren normalen Tag ----
 let mara=null,offen=0,warte=0;
 const stelle=()=>{const n=G.npcById('mara'),p=m(...ORT.mara);if(!n)return;if(n.loc)n.loc=null;n.lie=n.posed=0;n.x=p.x;n.y=p.y;n.fx=-1;n.fy=.35;n.sit=1;n.path=[];n.moving=false;n.act=n.ract=null;mara={n,geht:0};};
