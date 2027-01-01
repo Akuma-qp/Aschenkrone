@@ -80,7 +80,7 @@ const P={vor:'<circle cx="8" cy="8" r="3"/><path d="M3 19c0-4 2-6 5-6s5 2 5 6M16
  wur:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.500 8.500h.01M15.500 8.500h.01M12 12h.01M8.500 15.500h.01M15.500 15.500h.01" stroke-width="2.400"/>',und:'<path d="M8 6L4 10l4 4M4 10h10a5 5 0 010 10h-3"/>',l:'<path d="M15 5l-7 7 7 7"/>',r:'<path d="M9 5l7 7-7 7"/>',sav:'<path d="M6 4h12v16l-6-4-6 4z"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',plus:'<path d="M12 6v12M6 12h12"/>'};
 const ic=(k,s)=>`<svg aria-hidden="true" width="${s||22}" height="${s||22}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round">${P[k]}</svg>`;
 const SLOTS='aschenkrone_aussehen';
-let L=null,edit=false,ber='vor',sub={},view='ganz',rot=0,gear=false,unter=false,undo=[],t=0,mode='',tried=false,drag=null,jobs=[],kach=[],qual=1,ema=0,skip=0,root=null,cv=null;
+let L=null,edit=false,ber='vor',sub={},view='ganz',rot=0,gear=false,unter=true,undo=[],t=0,mode='',tried=false,drag=null,jobs=[],kach=[],qual=1,ema=0,skip=0,root=null,cv=null;
 const $=s=>root.querySelector(s);
 const mk=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;if(tag==='button')e.type='button';return e;};
 const btn=(txt,on,fn,cls)=>{const b=mk('button','hb'+(on?' on':'')+(cls?' '+cls:''));b.textContent=txt;b.setAttribute('aria-pressed',!!on);b.addEventListener('click',fn);return b;};
@@ -163,7 +163,7 @@ function panel(p){const s=cur(),A=(...e)=>p.append(...e);
 // ---------- Aufbau ----------
 // Zu manchen Stellen dreht sich die Figur passend (Po von hinten, Ohren von der Seite), danach wieder nach vorn
 const DREH={po:2.05,ohren:1.0,kinn:.55,nase:.6,tats:.3};let gedreht=false;
-function gehe(b,s){const neu=b!==ber||(s&&s!==cur());ber=b;if(s)sub[b]=s;const c=cur();if(neu){if(DREH[c]!=null){rot=DREH[c];gedreht=true;}else if(gedreht){rot=.3;gedreht=false;}}view=b==='koe'&&c==='po'?'huefte':b==='koe'&&(c==='khals'||c==='oben')?'brust':b==='koe'||b==='kle'||b==='vor'?'ganz':'kopf';if(b!=='kle')gear=false;else unter=false;build();if(neu)$('#charOpts').scrollTop=0;}
+function gehe(b,s){const wechsel=(b==='kle')!==(ber==='kle'),neu=b!==ber||(s&&s!==cur());ber=b;if(s)sub[b]=s;const c=cur();if(neu){if(DREH[c]!=null){rot=DREH[c];gedreht=true;}else if(gedreht){rot=.3;gedreht=false;}}view=b==='koe'&&c==='po'?'huefte':b==='koe'&&(c==='khals'||c==='oben')?'brust':b==='koe'||b==='kle'||b==='vor'?'ganz':'kopf';if(b!=='kle')gear=false;if(wechsel)unter=b!=='kle';build();if(neu)$('#charOpts').scrollTop=0;}
 function knoepfe(){$('.und').disabled=!undo.length;}
 function build(){if(!root)return;jobs=[];kach=[];const s=cur(),ss=subs();
  const nav=$('.nav');nav.innerHTML='<h1>Dein Held</h1>';for(const [k,n] of BER){const b=mk('button','hn'+(k===ber?' on':''),ic(k,25));b.append(n);if(k===ber)b.setAttribute('aria-current','true');b.addEventListener('click',()=>gehe(k));nav.append(b);
@@ -199,7 +199,7 @@ function anordnung(){const w=el.clientWidth,h=el.clientHeight;const m=w<h?'m-hoc
 // Kamera je Ansicht: Höhe des Blickpunkts, Nähe, Höhe der Kamera darüber
 const CAM={ganz:[.8,.82,.25],huefte:[.88,1.55,.1],brust:[1.24,1.65,.12],kopf:[1.5,3.3,.05],gesicht:[1.525,4.7,.04],kachel:[1.5,3.6,.05],hals:[1.45,5.2,.05]};
 function zeichne(c,look,v,r,an){const ld=G.lookDraw(look),k=CAM[v],ht=v==='ganz'?1:ld.ht,M=G.R3D&&G.R3D.MD,hoch=ld.km&&M&&M.hoeher?M.hoeher(ld.km,ld.fem)*ld.ht*.95:0,fern=v==='ganz'?1+Math.max(0,hoch)*.5:1;let o;
- if(gear&&c===cv&&G.P){const old=G.P.look;G.P.look=look;try{o=G.playerLook();}finally{G.P.look=old;}}else o=Object.assign({},ld,{body:look.tunic,legs:ld.legsC,cape:unter&&c===cv?null:ld.lcape,lcape:unter&&c===cv?null:ld.lcape,unter:unter&&c===cv?1:0,wkind:'none'});
+ if(gear&&c===cv&&G.P){const old=G.P.look;G.P.look=look;try{o=G.playerLook();}finally{G.P.look=old;}}else o=Object.assign({},ld,{body:look.tunic,legs:ld.legsC,cape:unter&&c===cv?null:ld.lcape,lcape:unter&&c===cv?null:ld.lcape,unter:unter&&c===cv?1:0,wkind:'none'},unter&&c===cv?{body:'#cfc6b4',arm:ld.skin,legs:ld.skin,boots:ld.skin,skirt:false}:null);
  Object.assign(o,{fx:Math.sin(r),fy:Math.cos(r),moving:false,anim:an,swing:0,scale:1,zoom:k[1]/fern,ty:k[0]*ht+hoch*(v==='ganz'?.5:1)-.62,pvCy:k[2]});
  if(G.R3D.ok&&G.R3D.preview&&G.R3D.preview(c,o))return;G.R2D.preview(c,o,v);}
 function tick(dt){if(!L)return;t+=dt;anordnung();
@@ -211,5 +211,5 @@ function tick(dt){if(!L)return;t+=dt;anordnung();
  const a=performance.now();zeichne(cv,L,view,rot,t);const d=performance.now()-a;ema=ema?ema*.9+d*.1:d;if(ema>16&&qual>.55){qual=Math.max(.55,qual*.85);ema=0;}
  // Kacheln nach und nach zeichnen, damit das Umschalten nicht ruckelt
  const e=performance.now()+8;while(jobs.length&&performance.now()<e){const j=jobs.splice(Math.max(0,jobs.findIndex(sichtbar)),1)[0];zeichne(j[0],j[1],j[2],j[3]||.35,1);}}
-return{open(look,ed){edit=!!ed;L=norm(look);undo=[];rot=.3;gear=false;unter=false;view='ganz';mode='';sub={};ber=edit?'koe':'vor';qual=1;ema=0;if(!root)dom();anordnung();build();$('#charOpts').scrollTop=0;},tick,setLook:l=>set(l),get look(){return L;},norm};
+return{open(look,ed){edit=!!ed;L=norm(look);undo=[];rot=.3;gear=false;unter=true;{const M=G.R3D&&G.R3D.MD;if(M&&M.want){M.want('haut_m');M.want('haut_f');}}view='ganz';mode='';sub={};ber=edit?'koe':'vor';qual=1;ema=0;if(!root)dom();anordnung();build();$('#charOpts').scrollTop=0;},tick,setLook:l=>set(l),get look(){return L;},norm};
 };

@@ -181,9 +181,9 @@ function dehne(B,o,J,n,boden,ws){const key=n+JSON.stringify(o.km);if(zN!==key){z
  if(ws)for(let r=0;r<3;r++)ws.m[12+r]+=punkt(B,hand,palm,r)-punkt(alt,hand,palm,r);}
 // Um wie viel der Kopf durch die Regler höher sitzt (für die Kamera im Editor)
 M.hoeher=(km,fem)=>{const d=D[fem?'frau':'mensch'];if(!km||!d)return 0;const J=d.h.j,z=masse(km);return(J.thigh.l[1]-J.foot.l[1])*(z.glied[4][1]-1)+(J.foot.l[1]-d.h.boden)*(z.glied[6][0]-1)+(J.neck[1]-J.spine[1])*(z.bauch[1]-1)+(J.head[1]-J.neck[1])*(z.hals[1]-1);};
-// Ansicht in Unterwäsche (o.unter, vom Editor gesetzt): Kopf und Hände bleiben, statt der Kleidung kommt der Körper aus haut_m oder haut_f (werkzeuge/blender/unterwaesche.py)
+// Ansicht in Unterwäsche (o.unter, gesetzt vom Editor und von ausgezogen in r2d.js, 2 = Hose bleibt an): Kopf und Hände bleiben, statt der Kleidung kommt der Körper aus haut_m oder haut_f (werkzeuge/blender/unterwaesche.py)
 const STOFFU=[.80,.77,.70];
-function ausziehen(e,g,Q,o){const r=D[e.n].h.r,h=D['haut_'+g].h.r,n='haut_'+g,oben=g==='f'||o.brust>0,rg=[];for(const [a,c] of e.rg)for(const k of ['head','hands','eyes','braue','bart','haar']){const q=r[k];if(q&&q[0]>=a&&q[0]+q[1]<=a+c)rg.push(q.slice());}
+function ausziehen(e,g,Q,o){const r=D[e.n].h.r,h=D['haut_'+g].h.r,n='haut_'+g,oben=g==='f'||o.brust>0,rg=[];for(const [a,c] of e.rg)for(const k of ['head','hands','eyes','braue','bart','haar'].concat(o.unter===2?['hose','guertel','schnalle']:[])){const q=r[k];if(q&&q[0]>=a&&q[0]+q[1]<=a+c)rg.push(q.slice());}
  e.rg=rg;const T=e.T.slice();T.set(STOFFU,3);Q.push({n,M:e.M,B:e.B,T,fl:e.fl,rg:[h.haut,h.hose,oben?h.top:h.brusthaut].map(q=>q.slice()),hr:null,T2:null});}
 // Unter Helm und Kapuze bleiben Ohren und Stirn in der Grundform, sonst stechen sie durch
 const HELMZU=['ohrab','ohrs','stirn','schlaefe','gbreit'];
