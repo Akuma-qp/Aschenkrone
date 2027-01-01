@@ -6,7 +6,7 @@
 window.AKHA=function(M,api){
 const D=M.data,Q={},MAX=64,merk=new Map(),LEN={kurz:0,mittel:1,lang:2},KM=['.k','.m','.l'];let bild=null;
 const img=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error(u));i.src=u;});
-async function lade(g){const r=await fetch('./modelle/haare_'+g+'.bin'+(api.ver||''));if(!r.ok)throw new Error('haare_'+g);const b=await r.arrayBuffer(),hl=new DataView(b).getUint32(4,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,8,hl)));if(new Uint8Array(b,0,4)[3]!==51)throw new Error('haare_'+g+': alte Fassung');Q[g]={h,d:new Uint8Array(b,8+hl)};await bart(g);}
+async function lade(g,n='haare_'){const r=await fetch('./modelle/'+n+g[0]+'.bin'+(api.ver||''));if(!r.ok)throw new Error('haare_'+g);const b=await r.arrayBuffer(),hl=new DataView(b).getUint32(4,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,8,hl)));if(new Uint8Array(b,0,4)[3]!==51)throw new Error('haare_'+g+': alte Fassung');Q[g]={h,d:new Uint8Array(b,8+hl)};if(n==='haare_')await bart(g);}
 // Bärte liegen in eigenen Dateien (bart_m|f.bin), weil sie genau auf dem Gesicht wachsen. Fehlt eine, gelten die alten aus haare_m|f.bin
 async function bart(g){try{const r=await fetch('./modelle/bart_'+g+'.bin'+(api.ver||''));if(!r.ok)return;const b=await r.arrayBuffer(),hl=new DataView(b).getUint32(4,true),q={h:JSON.parse(new TextDecoder().decode(new Uint8Array(b,8,hl))),d:new Uint8Array(b,8+hl)};Q[g].b=q;for(const k in q.h.r)Q[g].h.r[k]=q.h.r[k];}catch(e){}}
 // Eine Frisur auspacken (gepackt in haare.py, packe/strom): gespeichert ist je Punkt nur die Abweichung vom erwarteten Verlauf der Strähne
@@ -19,7 +19,10 @@ function auf(q,name){const [von,nv,L]=q.h.r[name],d=q.d;let o=von,rest=0,ng=0;fo
    a[p]=w*mal;}}}}return a;};
  const reihe=[],schritt=[0],qp=q.h.qp,qn=q.h.qn;
  return{L,P:plan(Int16Array,nv,3,L,qp),N:plan(Int8Array,nv,3,L,qn),U:plan(Uint8Array,nv,2,L,1),J:plan(Uint8Array,nv,2,L,1),W:plan(Uint8Array,nv,1,L,1),A:plan(Uint8Array,nv,1,L,1),F:plan(Uint8Array,nv,1,L,1),K:plan(Uint8Array,ng,3,[[1,1,ng]],1)};}
-M.haarLaden=()=>{const v=api.ver||'';return[Promise.all([img('./modelle/haar_f.webp'+v),img('./modelle/haar_n.webp'+v)]).then(([f,r])=>{bild=1;D.haar={h:{s:2,v:0,i:0,r:{}},vb:new Uint8Array(0),ib:new Uint8Array(0),f,r};return M.vorab&&M.vorab('haar');})].concat(['m','f'].map(lade)).map(p=>p.catch(e=>console.warn('Haare fehlen:',e&&e.message)));};
+// Die Anime-Frisuren (haare_anime.py) stehen in eigenen Dateien haare2_m|f.bin. Sie werden erst geholt, wenn jemand so eine Frisur trägt, bis dahin zeigt die Figur die ähnlichste andere.
+const ANIME=/^an[a-z]{4,}$/,holt={};
+function anime(g,st){const q=Q[g+2];if(q)return q.h.r[st]||q.h.r[st+'.m']?q:null;const n=holt[g]=holt[g]||{t:0};if(performance.now()>n.t){n.t=performance.now()+2e4;lade(g+2,'haare2_').then(()=>window.G.haarNeu&&window.G.haarNeu()).catch(e=>console.warn('Haare fehlen:',e&&e.message));}return null;}
+M.haarLaden=()=>{const v=api.ver||'';return[Promise.all([img('./modelle/haar_f.webp'+v),img('./modelle/haar_n.webp'+v)]).then(([f,r])=>{bild=1;D.haar={h:{s:2,v:0,i:0,r:{}},vb:new Uint8Array(0),ib:new Uint8Array(0),f,r};return M.vorab&&M.vorab('haar');})].concat(['m','f'].map(g=>lade(g))).map(p=>p.catch(e=>console.warn('Haare fehlen:',e&&e.message)));};
 // Übergang (F) steckt in der Länge der Normalen: Umkehrung von smoothstep(.02,.14) im Shader
 const FW=new Uint8Array(256);for(let i=0;i<256;i++){let a=0,b=1;for(let k=0;k<12;k++){const t=(a+b)/2;if(t*t*(3-2*t)<i/255)a=t;else b=t;}FW[i]=i?Math.round((.02+.12*a)*127):0;}
 // Gefärbte Strähnen: je Muster eine Funktion, die für einen Punkt den Anteil der zweiten Farbe liefert (0 bis 1).
@@ -33,8 +36,8 @@ const MUSTER={fein:(a,p,t,h,z,k)=>k||z>.34?0:weich(0,.22,t)*(.35+z*1.5),breit:(a
 const reihen=(n,k)=>{const o=[],z=Math.max(1,Math.round((n-1)/k));for(let i=0;i<=z;i++)o.push(Math.round(i*(n-1)/z));return o;};
 function grob(ib,r,name,F,v0){for(const [st,lang,quer] of [[1,2,1],[2,4,2]]){const a=ib.length;for(const [v,z,c] of F){const Y=reihen(z,lang),X=reihen(c,quer);for(let y=1;y<Y.length;y++)for(let x=1;x<X.length;x++){const p=v+Y[y-1]*c+X[x-1],q=v+Y[y-1]*c+X[x],s=v+Y[y]*c+X[x],t=v+Y[y]*c+X[x-1];ib.push(p,q,s,p,s,t);}}r[name+'#'+st]=[a,ib.length-a,v0];}}
 // Teile (Namen) in Länge l zu einem Netz zusammensetzen
-function netz(g,teile,l,mu){const q=Q[g],R=q.h.r,G=[];let nv=0;const gr=api.q()<2?.7:1;
- for(const [name,n] of teile){const st=G.length;for(const k of [n,n+KM[l]]){if(!R[k])continue;const T=auf(q.b&&q.b.h.r[k]?q.b:q,k);let gi=0,vi=0;for(const [r,c,m] of T.L)for(let i=0;i<m;i++,gi++,vi+=r*c){const f=T.K[gi*3+l]/255;if(f<.03)continue;const z=c>4&&r>12&&f>.99?r:Math.max(2,Math.min(r,Math.ceil((r-1)*Math.pow(f,.6)*(c===2?gr:1))+1));G.push([vi,r,c,f,z,T]);nv+=z*c;}}G.push([name,st]);}
+function netz(g,teile,l,mu){const q=Q[g],G=[];let nv=0;const gr=api.q()<2?.7:1;
+ for(const [name,n] of teile){const st=G.length,qn=ANIME.test(n)?Q[g+2]:q,R=qn.h.r;for(const k of [n,n+KM[l]]){if(!R[k])continue;const T=auf(qn.b&&qn.b.h.r[k]?qn.b:qn,k);let gi=0,vi=0;for(const [r,c,m] of T.L)for(let i=0;i<m;i++,gi++,vi+=r*c){const f=T.K[gi*3+l]/255;if(f<.03)continue;const z=c>4&&r>12&&f>.99?r:Math.max(2,Math.min(r,Math.ceil((r-1)*Math.pow(f,.6)*(c===2?gr:1))+1));G.push([vi,r,c,f,z,T]);nv+=z*c;}}G.push([name,st]);}
  const vb=new Uint8Array(nv*28),S=new Int16Array(vb.buffer),C=new Int8Array(vb.buffer),U=new Uint16Array(vb.buffer),ib=[],r={},ms=q.h.s/32767;let F=[],v=0,v0=0,i0=0,mf=null,top=-9,tief=9;
  if(mu){for(const e of G){if(e.length===2)break;const [a,rr,c,f,,{P}]=e,o=(a+Math.round(f*(rr-1))*c)*3+1;top=Math.max(top,P[a*3+1]*ms);tief=Math.min(tief,P[o]*ms);}mf=MUSTER[mu];}
  for(const e of G){if(e.length===2){mf=null;r[e[0]]=[i0,ib.length-i0,v0];grob(ib,r,e[0],F,v0);F=[];i0=ib.length;v0=v;continue;}const [a,rr,c,f,z,T]=e,{P,N}=T,wz=mf&&[P[a*3]*ms,P[a*3+1]*ms,P[a*3+2]*ms,P[(a+Math.round(f*(rr-1)*.5)*c)*3]*ms],zz=mf&&zufall(a);F.push([v-v0,z,c]);
@@ -46,8 +49,8 @@ function netz(g,teile,l,mu){const q=Q[g],R=q.h.r,G=[];let nv=0;const gr=api.q()<
     if(y<z-1&&k<c-1){const g0=v-v0;ib.push(g0,g0+1,g0+c+1,g0,g0+c+1,g0+c);}}}}
  return{h:{s:q.h.s,v:nv,i:ib.length,r},vb,ib:new Uint8Array(Uint16Array.from(ib).buffer),von:'haar'};}
 // Für M.char: [Modell, Teile] oder null. rg = Bereiche der Figur; fehlen die Dateien, kommen dort die alten Haare hinein
-M.haar=function(o,fem,r,rg){const g=fem?'f':'m',st=(o.hairStyle==='wild'?'messy':o.hairStyle)||(fem?'long':'short'),kopf=o.hair&&st!=='bald',bart=o.beard&&(o.fem!=null||!o.dress);
+M.haar=function(o,fem,r,rg){const g=fem?'f':'m',st0=(o.hairStyle==='wild'?'messy':o.hairStyle)||(fem?'long':'short'),an=o.hair&&ANIME.test(st0),st=an&&Q[g]&&!anime(g,st0)?window.G.haarForm(st0,o.hairL,1):st0,kopf=o.hair&&st!=='bald',bart=o.beard&&(o.fem!=null||!o.dress);
  if(!Q[g]||!bild){if(kopf)rg.push(r.haar);if(bart&&r.bart)rg.push(r.bart);return null;}
- const R=Q[g].h.r,L=[],l=LEN[o.hairL]??1;if(kopf)L.push(['haar',R[st]||R[st+'.m']?st:'short']);if(bart){const b='b_'+(o.beardS||'short');L.push([R[b]?b:'b_short',R[b]?b:'b_short']);}if(!L.length)return null;
+ const R=Q[g].h.r,L=[],l=LEN[o.hairL]??1;if(kopf)L.push(['haar',an&&st===st0||R[st]||R[st+'.m']?st:'short']);if(bart){const b='b_'+(o.beardS||'short');L.push([R[b]?b:'b_short',R[b]?b:'b_short']);}if(!L.length)return null;
  const mu=kopf&&o.hair2&&MUSTER[o.hairP]?o.hairP:'',key='haar|'+g+(api.q()<2?1:2)+'|'+l+mu+'|'+L.map(x=>x[1]).join();if(merk.has(key)){merk.delete(key);}else{D[key]=netz(g,L,l,mu);if(merk.size>=MAX){const a=merk.keys().next().value;merk.delete(a);M.weg(a);delete D[a];}}merk.set(key,1);return[key,L.map(x=>x[0])];};
 };
