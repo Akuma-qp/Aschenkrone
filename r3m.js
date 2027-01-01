@@ -16,7 +16,8 @@ const MAIN='varying float vF;uniform sampler2D uMF;uniform sampler2D uMN;uniform
  'vec3 tx=texture2D(uMF,vL.xy).rgb,nt=texture2D(uMN,vL.xy).rgb;vec3 n=normalize(vN);if(!gl_FrontFacing&&rg>3.5&&rg<4.5)n=-n;{'+
  'bool hair=rg>3.5&&rg<4.5;if(hair&&((vL.x>0.875&&vL.y<0.25&&vF>0.90)||nt.b<mix(0.42,0.26,clamp(d*0.08,0.0,1.0))+0.10*hs(gl_FragCoord.xy)+vF*(vL.x>0.875&&vL.y<0.25?0.38:0.8)))discard;'+
  'vec3 l=tx*tx*vC*vC;float occ=1.0;'+
- 'if(rg>4.5){float q=distance(vL.xy,vec2(0.8125,0.0625)),g=dot(tx,vec3(0.34));if(q<0.0235)l=g<0.85?g*g*vC*vC*3.4:tx*tx;else if(q<0.09)l=tx*tx;}'+
+ 'if(rg>4.5){float q=distance(vL.xy,vec2(0.8125,0.0625)),g=dot(tx,vec3(0.34));if(q<0.0235)l=g<0.85?g*g*vC*vC*3.4:tx*tx;else if(q<0.09)l=tx*tx;if(uGa.z>0.5&&q<0.0235){vec2 e=(vL.xy-vec2(0.8125,0.0625))/0.0235;float er=length(e),w=abs(e.x)+0.34*e.y*e.y;l=vC*vC*(0.34+0.50*er)*mix(1.0,0.35,smoothstep(0.78,1.0,er));l=mix(vec3(0.006),l,smoothstep(0.16,0.30,w));if(g>=0.85)l=tx*tx;}}'+ // uGa.z: Schlitzpupillen der Tiermenschen
+
  'if(uShl.y>0.0){'+   // Fell-Schalen: feine Haare als Muster, unten dunkler
  ' vec2 q=vL.xy*uShl.z;float h=vn(q*0.42)*0.4+vn(q)*0.6;h=smoothstep(0.18,0.82,h);if(uShl.x>0.0&&(vF<0.01||h<uShl.x*(0.92+0.1*uShl.x)))discard;occ=mix(1.0,mix(0.42,1.12,uShl.x),vF);l*=mix(1.0,occ*(0.8+0.4*h),vF);wrap=0.35;gs=0.05;gx=10.0;}'+
  'else if(!hair){vec3 T=normalize(vLN-n*dot(n,vLN)),b=cross(n,T)*(vL.z>0.0?1.0:-1.0);vec2 nm=nt.xy*2.0-1.0;'+
