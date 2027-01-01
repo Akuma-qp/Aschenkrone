@@ -29,7 +29,35 @@ def feuer(a,b,r,st,t,seed=2):
     for q in o.data.materials[0].node_tree.nodes:
         if q.type=='MAPPING': q.inputs['Location'].default_value=(seed+t*.25,seed*2,-seed-t*3.4)
     return o
-def fig(id,f,pos,dreh,gr=1,**k): F.FIG=FOL;return F.figur(f'{id}_{f:03d}',pos,dreh,gr,**k)
+_nr=[0]
+def fig(id,f,pos,dreh,gr=1,**k):
+    F.FIG=FOL;L=F.figur(f'{id}_{f:03d}',pos,dreh,gr,**k)
+    for o in L: _nr[0]+=1;o['fig']=1;o['bau']=_nr[0]
+    return L
+_ti={}
+def tief(id,f):
+    """tiefster Punkt der Figur: negativ, wenn ein Fuß im Boden steckt"""
+    if (id,f) not in _ti:
+        d=open(f'{FOL}/{id}_{f:03d}.bin','rb').read();_ti[id,f]=min(float(np.frombuffer(d,np.float32,q['P'][1],q['P'][0])[1::3].min()) for q in json.load(open(f'{FOL}/{id}_{f:03d}.json')))
+    return _ti[id,f]
+def unscharf(): r=bpy.context.scene.render;r.fps=FPS;r.use_motion_blur=True;r.motion_blur_shutter=.5;r.motion_blur_position='CENTER'
+def _ort(o): n=len(o.data.vertices);a=np.empty(n*3,np.float32);o.data.vertices.foreach_get('co',a);M=np.array(o.matrix_world);return a.reshape(-1,3)@M[:3,:3].T+M[:3,3]
+def _figs(vor): return [o for o in bpy.data.objects if o not in vor and 'fig' in o.keys() and o.type=='MESH']
+def _kam(): c=bpy.context.scene.camera;return np.array(Matrix.Translation(c.location)@c.rotation_euler.to_matrix().to_4x4())
+def merke(vor): bpy.context.view_layer.update();return _kam(),{o['nr']:_ort(o) for o in _num(vor)}
+def _num(vor):
+    """Figuren in der Reihenfolge des Aufbaus nummerieren"""
+    L=sorted(_figs(vor),key=lambda o:o['bau'])
+    for i,o in enumerate(L): o['nr']=i
+    return L
+def wege(vor,dann,df):
+    """Geschwindigkeit je Punkt, so wie die Kamera sie sieht: Mitgehende Körper bleiben scharf, Beine und Klingen verwischen"""
+    K1,D=dann;bpy.context.view_layer.update();K0=_kam();R=K0@np.linalg.inv(K1)
+    for o in _num(vor):
+        q=D.get(o['nr']);p=_ort(o)
+        if q is None or len(q)!=len(p): continue
+        v=(q@R[:3,:3].T+R[:3,3]-p)*FPS*df;n=np.linalg.norm(v,axis=1,keepdims=True);v=v*np.minimum(1,14/(n+1e-6));v=v@np.linalg.inv(np.array(o.matrix_world)[:3,:3]).T
+        a=o.data.attributes.new('velocity','FLOAT_VECTOR','POINT');a.data.foreach_set('vector',v.astype(np.float32).ravel())
 def maul(f,pos,dreh,gr): FM=F;FM.FIG=FOL;return S.maul(f'drache_{f:03d}',pos,dreh,gr)
 
 def funken(P,V,t,gr=.03,farbe=(1,.38,.08),st=60,fall=4.):

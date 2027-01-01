@@ -16,13 +16,13 @@ def steh(id,x,y,dreh,off=0,gr=1.03,r=.55,hoch=0,neig=(0,0),bild=None,**k):
     z=hoehe(x,y)
     if r: schatten(x,y,z,r)
     fig(id,(f+off)%N if bild is None else bild,(x,y,z+hoch),dreh,gr,neig=neig,**k);return z
-LL={'s1':(3.532*1.6*.96,0),'s2':(4.707*1.45*.96,0),'s3':(3.644*1.3*.96,0),'s4':(3.49*1.4*.96,0),'pf':(9.2,0)}   # Tempo der Läufe in m/s, damit kein Fuß rutscht
+LL={'s1':(6.35,0),'s2':(6.6,0),'s3':(5.65,0),'s4':(5.2,0),'pf':(8.7,0)}   # Tempo der Läufe in m/s, an den Standfüßen gemessen (rutsch.py), damit kein Fuß rutscht
 def weh(s,o=0): F.WEHEN=(s*.62,t,o*1.3)
 def renn(id,x1,y1,dreh,te,off=0,ta=0,st=True):
     """läuft geradeaus und ist zur Zeit te bei (x1,y1); dreh=0 heißt auf den Betrachter zu, pi zum Drachen"""
-    v=LL[id][0];pf=id=='pf';ex,ey=sin(dreh),-math.cos(dreh);q=(t-te)*v;x,y=x1+ex*q,y1+ey*q;i=int(round((t-ta)*FPS))+off;w=1.4 if pf else .8;weh(1.05,off)
-    z=steh('pferd' if pf else id,x,y,dreh,0,1. if pf else 1.03,1.2 if pf else .55,bild=i%(72 if pf else 96))
-    if pf: fig('reiter',i%72,(x,y,z+S.REIT),dreh,1.)
+    v=LL[id][0];pf=id=='pf';ex,ey=sin(dreh),-math.cos(dreh);q=(t-te)*v;x,y=x1+ex*q,y1+ey*q;i=int(round((t-ta)*FPS))+off;m_=72 if pf else 96;w=1.4 if pf else .8;weh(1.05,off)
+    z=steh('pferd' if pf else id,x,y,dreh,0,1. if pf else 1.03,1.2 if pf else .55,bild=i%m_,hoch=.1 if pf else max(0,-tief(id,i%m_)))
+    if pf: p_=i%72/FPS*12.6;fig('reiter',i%72,(x,y,z+.1+S.REIT+.085*math.cos(p_-7.4)),dreh,1.,neig=(.10+.07*math.cos(p_-5.9),0))
     F.WEHEN=None
     if st:
         for i in range(3):
@@ -60,8 +60,8 @@ PI=math.pi
 def a():
     # Sturmlauf: die Kamera rast zwischen den Rittern mit, der Drache brüllt
     drache(*D,-.62);z=1.9
-    for id,x,y,dr,o in (('s2',-2.35,1.9,PI+.05,0),('s1',.55,.9,PI-.04,9),('s3',2.0,2.6,PI-.1,4),('s4',3.6,.6,PI,15),('s1',-4.3,3.2,PI-.12,21),('s2',.0,4.6,PI-.1,12),('s3',5.2,3.4,PI+.1,30),('s4',-1.1,6.0,PI-.2,27),('s1',2.6,5.6,PI-.05,35)): renn(id,x,y,dr,z,o)
-    renn('pf',6.8,4.6,PI+.05,z,2);renn('pf',-5.4,6.4,PI-.15,z,20)
+    for id,x,y,dr,o in (('s2',-2.35,1.9,PI+.05,0),('s1',.55,.9,PI-.04,9),('s3',2.0,2.6,PI-.1,4),('s4',3.6,.6,PI,15),('s1',-4.3,3.2,PI-.12,21),('s2',.0,4.6,PI-.1,12),('s3',6.4,4.6,PI+.05,30),('s4',-1.1,6.0,PI-.2,27),('s1',2.6,5.6,PI-.05,35)): renn(id,x,y,dr,z,o)
+    renn('pf',4.7,6.6,PI,z,2);renn('pf',-3.35,7.4,PI-.02,z,20)
     u=t/1.9;kam((-1.0,-10.2,1.0),(-.75,-1.7,.85),(1.6,8,3.3),(1.9,9,3.9),u,19,.05)
 def b():
     # Ganz nah: das Maul geht auf, das Feuer bricht heraus
@@ -109,7 +109,9 @@ def e():
     kam((-1.3,-7.0,1.2),(-1.0,-5.8,.95),(2.0,9,3.7),(1.0,8,6.2),ss(0,.75,w),18-2.6*ss(.05,.6,w),.03+.09*ss(1.25,1.6,q))
 F.neu();S.neu=lambda:None;akt=None
 for f in range(von,bis,sch):
-    t0=time.time();t=f/FPS;e_=next(k for k,v in SCH.items() if v[0]<=t<v[1])
+    t0=time.time();unscharf();t=f/FPS;e_=next(k for k,v in SCH.items() if v[0]<=t<v[1])
     if e_!=akt:
-        F.neu();_sm[0]=None;_st.clear();licht();platte('s_'+e_);akt=e_;BLICK.clear()
-    vor=set(bpy.data.objects);globals()['f_' if e_=='f' else e_]();nah=np.linalg.norm(GP+GV*(t%6)-np.array(bpy.context.scene.camera.location),axis=1)>3.;funken(GP[nah],GV[nah],(t*1.)%6,.02,st=30,fall=-.05);zurkamera([o for o in bpy.data.objects if o not in vor]);rechne(f'schlacht_{f:03d}','battle');raeume(vor);print('BILD',f,e_,round(time.time()-t0,1),flush=True)
+        F.neu();_sm[0]=None;_st.clear();unscharf();licht();platte('s_'+e_);akt=e_;BLICK.clear()
+    vor=set(bpy.data.objects);bau=globals()['f_' if e_=='f' else e_]
+    # Bewegungsunschärfe: dieselbe Szene ein Bild später aufbauen (am Ende der Einstellung ein Bild früher) und den Weg jedes Punktes merken
+    f0=f;df=1 if (f0+1)/FPS<SCH[e_][1] and f0+1<N else -1;f=f0+df;t=f/FPS;bau();dann=merke(vor);raeume(vor);f=f0;t=f/FPS;bau();wege(vor,dann,df);nah=np.linalg.norm(GP+GV*(t%6)-np.array(bpy.context.scene.camera.location),axis=1)>3.;funken(GP[nah],GV[nah],(t*1.)%6,.02,st=30,fall=-.05);zurkamera([o for o in bpy.data.objects if o not in vor]);rechne(f'schlacht_{f:03d}','battle');raeume(vor);print('BILD',f,e_,round(time.time()-t0,1),flush=True)
