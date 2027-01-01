@@ -18,7 +18,7 @@ M.bauNew=nah=>{if(!an())return null;const o=[];o.nah=nah&&api.q()>1;return o;};
 const W1=[1,1,1],HZ=[.80,.66,.52];
 // Oberkanten aller gebauten Schornsteine, für den Rauch
 const SCHORN=M.schorn=new Map();
-M.bau=(o,k,x,y,z,e)=>{const g=D.h.r[k+'_1'],r=!o.nah&&g||D.h.r[k];if(!r){console.warn('Bauteil fehlt:',k);return;}if(k==='schornstein')SCHORN.set(Math.round(x*4)+','+Math.round(z*4),{x,y:z,h:y+1.15*((e&&e.s&&e.s[1])||1)});o.push([r,x,y,z,e||{},g||r,!o.eins&&M.schneeig&&M.schneeig(x,z)?10:0]);};
+M.bau=(o,k,x,y,z,e)=>{const g=D.h.r[k+'_1'],r=(!o.nah||e&&e.grob)&&g||D.h.r[k];if(!r){console.warn('Bauteil fehlt:',k);return;}if(k==='schornstein')SCHORN.set(Math.round(x*4)+','+Math.round(z*4),{x,y:z,h:y+1.15*((e&&e.s&&e.s[1])||1)});o.push([r,x,y,z,e||{},g||r,!o.eins&&M.schneeig&&M.schneeig(x,z)?10:0]);};
 // Farbe je Stoff an die Grundhelligkeit der Texturen angleichen (0 matt,1 Holz,2 Glas,3 Metall,4 Licht,5 Dach,6 glasiert,7 Stein)
 const HELL=[1.10,1.85,1.4,1.2,1,1.62,1.25,1.12];
 // Feine Stücke bekommen zusätzlich ein sparsames Netz (l.grob) für Ferne und Schatten
@@ -34,7 +34,7 @@ const netz=function*(o){const out=[],D=DAT();let a=0,pz=0;while(a<o.length){let 
     f[w]=x+c*X+s*Z;f[w+1]=y+Y;f[w+2]=z+c*Z-s*X;let nx=D.i8[p8+8]/sx,ny=D.i8[p8+9]/sy,nz=D.i8[p8+10]/sz;nx-=ny*sh;const l=127/Math.hypot(nx,ny,nz);nx*=l;ny*=l;nz*=l;
     i8[w8+12]=c*nx+s*nz;i8[w8+13]=ny;i8[w8+14]=c*nz-s*nx;i8[w8+15]=sn&&st!==2&&st!==4?st+sn:mo&&(st===5||st===7)?st===5?8:9:st;const tx=D.i8[p8+12],tz=D.i8[p8+14];i8[w8+16]=c*tx+s*tz;i8[w8+17]=D.i8[p8+13];i8[w8+18]=c*tz-s*tx;i8[w8+19]=D.i8[p8+15];
     u16[w8/2+10]=D.u16[p+8];u16[w8/2+11]=D.u16[p+9];const cl=pl?F[pl-1]||W1:st===1||st===2?HZ:W1,hk=pl?HELL[st]:1;for(let k=0;k<3;k++)u8[w8+24+k]=Math.min(255,cl[k]*hk*127.5);u8[w8+27]=D.u8[p8+11];}}
-  const e={v:gl.createBuffer(),i:gl.createBuffer(),n:m};gl.bindBuffer(gl.ARRAY_BUFFER,e.v);gl.bufferData(gl.ARRAY_BUFFER,buf,gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,e.i);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,ix,gl.STATIC_DRAW);out.push(e);a=b;}return out;};
+  const e={v:gl.createBuffer(),i:gl.createBuffer(),n:m,k:api.R.kasten(f,n*7,7)};gl.bindBuffer(gl.ARRAY_BUFFER,e.v);gl.bufferData(gl.ARRAY_BUFFER,buf,gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,e.i);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,ix,gl.STATIC_DRAW);out.push(e);a=b;}return out;};
 M.bauFree=l=>{if(l&&gl)for(const e of l.grob?l.concat(l.grob):l){api.R.feldWeg(e);gl.deleteBuffer(e.v);gl.deleteBuffer(e.i);}};
 // fern = 1: sparsames Netz
 M.bauDraw=(l,mat,fern)=>{if(l)for(const e of fern&&l.grob||l)Q.push([e,mat||null]);};
@@ -62,7 +62,7 @@ const EINH=new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]),FMT=[[3,5126,fals
 function zeichne(sh,cut){const L=Q;Q=[];if(!L.length||!D)return;const P=prog(sh?0:api.q(),sh);if(!P)return;const l=P.l;gl.useProgram(P.p);api.R.setU(l,sh);if(!sh){const t=tex();for(let k=0;k<2;k++){gl.activeTexture(gl.TEXTURE7+k);gl.bindTexture(gl.TEXTURE_2D,t[k]);}gl.activeTexture(gl.TEXTURE0);
   gl.uniform1f(l.uStat,0);gl.uniform1f(l.uE,0);gl.uniform1f(l.uFl,0);gl.uniform4fv(l.uCut,cut?cut.c:[0,0,0,0]);if(cut)gl.uniform1f(l.uCutY,cut.y);const di=G.dayInfo();gl.uniform1f(l.uNa,Math.max(0,Math.min(1,(.72-di.light)/.3)));}
  gl.disable(gl.CULL_FACE);const na=sh?1:5,R=api.R,va=R.feldAn();if(!va)for(let i=0;i<5;i++)i<na?gl.enableVertexAttribArray(i):gl.disableVertexAttribArray(i);
- for(const [e,m] of L){gl.uniformMatrix4fv(l.uM,false,m||EINH);R.feld(e,'n',(F,neu)=>{gl.bindBuffer(gl.ARRAY_BUFFER,e.v);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,e.i);for(let i=0;i<(neu?5:na);i++){const [n,t,z,o]=FMT[i];F(i,n,t,z,SZ,o);}});gl.drawElements(gl.TRIANGLES,e.n,gl.UNSIGNED_SHORT,0);M.tri+=e.n/3;M.calls++;}
+ for(const [e,m] of L){if(!m&&R.kastenAus(e.k,sh))continue;gl.uniformMatrix4fv(l.uM,false,m||EINH);R.feld(e,'n',(F,neu)=>{gl.bindBuffer(gl.ARRAY_BUFFER,e.v);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,e.i);for(let i=0;i<(neu?5:na);i++){const [n,t,z,o]=FMT[i];F(i,n,t,z,SZ,o);}});gl.drawElements(gl.TRIANGLES,e.n,gl.UNSIGNED_SHORT,0);M.tri+=e.n/3;M.calls++;}
  R.feldAus();if(!va){for(let i=0;i<4;i++)gl.enableVertexAttribArray(i);gl.disableVertexAttribArray(4);}gl.useProgram(sh?api.progS():api.progM());}
 M.flush=(sh,cut)=>{zeichne(sh,cut);fls(sh,cut);};
 {const w0=M.waermen;M.waermen=()=>{if(w0)w0();prog(0,true);prog(api.q(),false);};}
@@ -116,7 +116,7 @@ M.rueckseite=(o0,o,x,z,w,base,fm,e,q)=>{const {r0,f}=q,cx=x+w/2,P=(l,k,X,y,a,m)=
 M.hochhaus=(o0,b,base,fm,fr,e)=>{let o=o0;const x=b.x,z=b.y,w=b.w,d=b.h,cx=x+w/2,r0=k=>h2(b.x,b.y,k),f=[e.putz,e.holz,e.laden],EG=2.3,OG=2.0,V=.24,stein=r0(3)<.45,fs=[[.80,.76,.69],e.holz];
  // Rückseite: hb = Stockwerk mit Balkon, ht1 = Hintertür bei hx
  const hof=!e.ohneH&&e.hof,hb=hof?e.balk?1:w>4&&r0(41)<.42?1+(r0(44)<.4&&e.n>2?1:0):0:0,ht1=hof&&!(e.balk)&&w>3&&r0(42)<.62,hx=w*(r0(43)<.5?.27:.73);
- M.sockel(o,x,z,w,d,base,fm,fr,0,e);for(let i=0;i<w;i++)for(let k=0;k<d;k++)M.bau(o,'bretterboden',x+i+.5,base+EG+.06,z+k+.5,{f:[mul(e.holz,1.5)]});
+ M.sockel(o,x,z,w,d,base,fm,fr,0,e);for(let i=0;i<w;i++)for(let k=0;k<d;k++)M.bau(e.decke||o,'bretterboden',x+i+.5,base+EG+.06,z+k+.5,{f:[mul(e.holz,1.5)]});
  const fe=(p,m,r,l,y,k)=>{const [a,c]=p(m,.03);M.bau(o,l?'fenster':'fensterklein',a,y,c,{r,s:k||1,f:[e.laden,e.holz]});};
  for(let g=0;g<e.n;g++){o=g?e.oben:o0;const y=g?base+EG+(g-1)*OG:base,hh=g?OG:EG,sy=hh/2.25,D=d+g*V,st=!g&&stein;
   seiten(x,z,w,D,(s,L,p,r)=>{if(s===1&&g<e.re||s===3&&g<e.li||s===2&&e.ohneH||!s&&g<(e.ohneV||0))return;const n=Math.max(1,Math.round(L)),q=L/n;
@@ -144,8 +144,8 @@ M.grosshaus=(o,b,base,fm,fr,e)=>{const w=b.w,d1=Math.floor(b.h/2),d2=b.h-d1,m=w%
 // Stadtkirche: hohes Mittelschiff, zwei Seitenschiffe mit Strebepfeilern, Turm über der Tür
 M.kirche=(o0,b,base,fm,fr,e)=>{const x=b.x,z=b.y,w=b.w,d=b.h,cx=x+w/2,sb=3,nw=w-2*sb,H1=3.1,H=7,o=e.oben,f=[e.putz,e.holz],st=[mul(e.putz,1.08)],TW=4.4,tz=z+d-TW/2+.5,zf=tz+TW/2,TH=12.5,gl=[W1,[.20,.30,.52]];
  M.sockel(o0,x,z,w,d,base,fm,base,0,e);const nst=Math.max(1,Math.min(8,Math.round((base-fr)/.22)));for(let i=0;i<nst;i++)M.bau(o0,'stufe',cx,base-i*.22,zf+.3+i*.26,{s:[1.7,1,1],f:[[.68,.655,.61]],moos:e.moos});
- const wand=(l,X,Z,W,D,y,h,nur)=>seiten(X,Z,W,D,(s,L,p,r)=>{if(nur&&!nur.includes(s))return;const n=Math.max(1,Math.round(L)),q=L/n,k=Math.max(1,Math.round(h/2.4));for(let i=0;i<n;i++)for(let j=0;j<k;j++){const [a,c]=p((i+.5)*q,-.04);M.bau(l,'steinwand',a,y+j*h/k,c,{r,s:[q,h/k/2.25,1],f,moos:e.moos});}for(let j=0;j<k;j++){const [ex,ez]=p(L,-.02);M.bau(l,'eckstein',ex,y+j*h/k,ez,{r,s:[1,h/k/2.25,1],f:st,moos:e.moos});}});
- const fe=(l,p,m,r,y,s)=>{const [a,c]=p(m,.02);M.bau(l,'schallluke',a,y,c,{r,s,f:gl});};
+ const wand=(l,X,Z,W,D,y,h,nur)=>seiten(X,Z,W,D,(s,L,p,r)=>{if(nur&&!nur.includes(s))return;const n=Math.max(1,Math.round(L)),q=L/n,k=Math.max(1,Math.round(h/2.4));for(let i=0;i<n;i++)for(let j=0;j<k;j++){const [a,c]=p((i+.5)*q,-.04);M.bau(l,'steinwand',a,y+j*h/k,c,{r,s:[q,h/k/2.25,1],f,moos:e.moos});}for(let j=0;j<k;j++){const [ex,ez]=p(L,-.02);M.bau(l,'eckstein',ex,y+j*h/k,ez,{r,s:[1,h/k/2.25,1],f:st,moos:e.moos,grob:l===o});}});
+ const fe=(l,p,m,r,y,s)=>{const [a,c]=p(m,.02);M.bau(l,'schallluke',a,y,c,{r,s,f:gl,grob:l===o});};// Fenster und Ecksteine weit oben sieht niemand aus der Nähe, dort reicht die sparsame Fassung
  wand(o0,x,z,w,d,base,H1);seiten(x,z,w,d,(s,L,p,r)=>{if(s===0){for(const m of [1.6,L-1.6])fe(o0,p,m,r,base+.8,[1.1,1.5,1]);return;}const n=s===2?3:Math.round(L/3.3);for(let i=0;i<n;i++)fe(o0,p,(i+.5)*L/n,r,base+.8,[1.2,1.6,1]);if(s!==2)for(let i=0;i<=n;i++){const [a,c]=p(Math.min(L-.25,Math.max(.25,i*L/n)),.22);M.bau(o0,'mauerwand',a,base-.3,c,{r,s:[.5,(H1+.1)/2.4,1.2],f});M.bau(o0,'mauerwand',a-(s===1?.25:-.25),base-.3,c,{r:0,s:[.5,(H1+.1)/2.4,1],f});}});
  for(const X of [x,x+w-2*sb])quer(X+sb,z+d/2,()=>M.dach(o,X+sb-d/2,z+d/2-sb,d,2*sb,base+H1,'ziegel',Object.assign({},e,{giebel:'stein',steil:1.15,ov:.16})));
  wand(o,x+sb,z+.05,nw,d,base+H1,H-H1,[0,1,2,3]);seiten(x+sb,z+.05,nw,d,(s,L,p,r)=>{if(s%2){const n=Math.round(L/3.3);for(let i=0;i<n;i++)fe(o,p,(i+.5)*L/n,r,base+H-1.75,[1.1,1.25,1]);}else if(s===2){M.bau(o,'rosette',cx,base+H-1.6,z-.0,{r:PI,s:[1.8,1.8,1],f:[[.10,.22,.62],[.62,.10,.14],[.85,.62,.16]]});}});
