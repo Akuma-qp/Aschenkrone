@@ -111,7 +111,7 @@ def brocken(t, seed, c, g, fein=120, grob=34, feld='fels', k=1.0, platz=1, kipp=
 
 
 # ---------------------------------------------------------------- Lager
-def stamm(t, P, r, feld='rinde', platz=1, n=9, k=.7, stoff=None, kappe=(1, 1), kfeld='hirn', kplatz=0, uneben=.05):
+def stamm(t, P, r, feld='rinde', platz=1, n=9, k=.7, stoff=None, kappe=(1, 1), kfeld='hirn', kplatz=0, uneben=.05, a0=None):
     """runder Stamm entlang Punkten; kappe = Schnittflächen vorn/hinten"""
     if not B.FEIN:
         n = 6
@@ -119,7 +119,8 @@ def stamm(t, P, r, feld='rinde', platz=1, n=9, k=.7, stoff=None, kappe=(1, 1), k
             P, r = [P[0], P[len(P) // 2], P[-1]], r if np.isscalar(r) else [r[0], r[len(P) // 2], r[-1]]
     P = np.array(P, float); rr = np.full(len(P), r) if np.isscalar(r) else np.array(r, float)
     d = np.gradient(P, axis=0); d /= np.linalg.norm(d, axis=1, keepdims=True)
-    a0 = np.array([0, 1, 0]) if abs(d[0][1]) < .9 else np.array([1, 0, 0])
+    if a0 is None:
+        a0 = np.array([0, 1, 0]) if abs(d[0][1]) < .9 else np.array([1, 0, 0])
     x = np.cross(d, a0); x /= np.linalg.norm(x, axis=1, keepdims=True); y = np.cross(d, x)
     w = np.linspace(0, TAU, n + 1)
     un = 1 + uneben * B.rng.normal(size=(len(P), n)); un = np.c_[un, un[:, :1]]
@@ -1274,6 +1275,80 @@ T['eiswand0'], T['eiswand1'] = (lambda: felswand(633, 'eis', 1.2)), (lambda: fel
 T['felsecke'], T['eisecke'] = felsecke, lambda: felsecke('eis')
 T['sandgrund'], T['eisgrund'] = (lambda: grundplatte('sand', 21, .02, 0)), (lambda: grundplatte('eis', 22, .02, 0))
 T['reliefwand'], T['gruftwand'] = reliefwand, quaderwand2
+
+
+# ---------------------------------------------------------------- Roffelheim: Wurzelwall, Tor und Riesenbaum
+def strang(t, P, r, n=7, platz=1, feld='rinde', uneben=.07, a0=None):
+    """Wurzel entlang vieler Punkte, sparsame Fassung mit halb so vielen Punkten statt nur dreien"""
+    P = np.array(P, float); r = np.full(len(P), r) if np.isscalar(r) else np.array(r, float); f = B.FEIN
+    if not f:
+        q = np.r_[0:len(P) - 1:2, len(P) - 1]; P, r, n = P[q], r[q], 5
+    B.FEIN = True
+    stamm(t, P, r, feld=feld, platz=platz, n=n, k=1.1, kappe=(0, 0), uneben=uneben, a0=a0)
+    B.FEIN = f
+
+
+def dorn(t, p, d, l, w):
+    """krumme Dornenspitze, drei Seiten"""
+    d = np.array(d, float) / np.linalg.norm(d); h = np.cross(d, [0, 1, .2]); h /= np.linalg.norm(h); g = np.cross(d, h); p = np.array(p, float)
+    Q = [p + w * (h * math.cos(a) + g * math.sin(a)) for a in (0, 2.1, 4.2)] + [p + d * l + np.array([0, l * .25, 0])]
+    t.add(Q, uvc('rinde', [0, .1, .2, .1], [.2, .2, .2, .4]), [(0, 1, 3), (1, 2, 3), (2, 0, 3)], MATT, 2)
+
+
+def wurzelwall(sa):
+    """Stück Wall, 4 lang entlang x, 3,2 hoch, Enden passen aneinander. 1 Rinde, 2 Dornen"""
+    def f():
+        t = Teil(); r = np.random.default_rng(sa); x = np.linspace(-2.06, 2.06, 17)
+        for i, (h, z, R, ah, az, ph) in enumerate([(.28, .62, .50, .08, .12, 0), (.30, -.62, .50, .10, .12, 2), (.98, .30, .48, .20, .30, 1), (1.05, -.32, .46, .20, .28, 4), (1.72, .16, .42, .26, .26, 2.6), (1.80, -.22, .38, .24, .24, .4), (2.42, .05, .34, .26, .22, 5.2), (2.95, 0, .22, .24, .20, .8)]):
+            q = x * TAU / 4 * (1 if i % 3 else -1) + ph; e = np.clip((2.06 - abs(x)) / .9, 0, 1); w = e * (r.uniform(-.15, .15) * np.sin(x * 2.3 + i))
+            strang(t, np.stack([x, h + ah * np.sin(q) + w, z + az * np.cos(q)], 1), R * (1 + .16 * np.sin(x * TAU / 4 + i)), 8 if R > .36 else 6)
+        for i in range(3):                                                      # Wurzeln, die aufsteigen und wieder in den Boden tauchen
+            a = -1.3 + i * 1.25 + r.uniform(-.2, .2); b = a + r.uniform(.7, 1.2) * (1 if i % 2 else -1); s = 1 if (i + sa) % 2 else -1; u = np.linspace(0, 1, 9); h = r.uniform(2.3, 3.2)
+            strang(t, np.stack([a + (b - a) * u, -.2 + h * np.sin(u * PI) ** .7, s * (1.05 - .55 * np.sin(u * PI))], 1), .17 - .06 * u, 6, a0=(0, .01, 1))
+        for i in range(16):
+            a = r.uniform(-1.9, 1.9); s = r.choice([-1, 1]); h = r.uniform(.8, 2.9); dorn(t, (a, h, s * (.62 - .12 * h)), (r.uniform(-.5, .5), r.uniform(.1, .7), s), r.uniform(.28, .5), .05)
+        return t
+    return f
+
+
+def wurzeltor():
+    """Tor: zwei verdrehte Wurzelstämme wachsen oben zusammen, 7,6 breit, 6,4 hoch. 1 Rinde, 2 Dornen"""
+    t = Teil(); u = np.linspace(0, 1, 25); w = (1 - 2 * u) * 4.15
+    for i in range(6):
+        ph = i / 6 * TAU; d = .46; q = u * TAU * 2.2 + ph; n = np.stack([np.cos(u * PI), np.sin(u * PI)], 1)
+        X = np.sign(w) * np.minimum(np.abs(w), 3.75) * 1.0; Y = -.3 + 6.0 * np.sin(u * PI) ** .62
+        strang(t, np.stack([X + n[:, 0] * d * np.cos(q), Y + n[:, 1] * d * np.cos(q), d * np.sin(q)], 1), (.34 if i < 3 else .24) * (1.25 - .5 * np.sin(u * PI)), 7, a0=(0, .01, 1))
+    for s in (-1, 1):
+        for i in range(5):
+            a = -.9 + i * .45; v = np.linspace(0, 1, 6); strang(t, np.stack([s * (3.8 + 1.5 * v * math.cos(a)), .9 * (1 - v) ** 1.6 - .12 * v, 1.9 * v * math.sin(a) * 1.3], 1), .30 - .22 * v, 6)
+    r = np.random.default_rng(5)
+    for i in range(26):
+        a = r.uniform(.12, .88); x = (1 - 2 * a) * 4.15; x = max(-3.75, min(3.75, x)); y = -.3 + 6.0 * math.sin(a * PI) ** .62; s = r.choice([-1, 1])
+        dorn(t, (x, y + .1, s * .7), (r.uniform(-.6, .6), r.uniform(.2, .8), s), r.uniform(.3, .6), .06)
+    return t
+
+
+def riesenstamm():
+    """Riesenbaum ohne Laub: Radius 1, 7 hoch (wird beim Setzen gestreckt), Brettwurzeln bis 2,3, oben fünf Äste bis 2,6. 1 Rinde"""
+    t = Teil(); nu, nv = (36, 14) if B.FEIN else (18, 7)
+    def R(a, y):
+        k = 5; z = math.exp(-y * 1.5); l = .5 + .5 * math.cos(a * k + .5 * math.sin(a * 2)); return (1.0 - .075 * y + .22 * z + .05 * math.sin(a * 9 + y * 1.3) + .06 * math.sin(a * 3 - y * .8)) * (1 + .85 * z * l ** 2)
+    def f(u, v):
+        y = 6.2 * (1 - v) ** 1.25 - .25; a = u * TAU + .10 * y; q = R(a, max(0, y)); return (math.sin(a) * q + .10 * math.sin(y * .7), y, math.cos(a) * q + .12 * math.sin(y * .5 + 1))
+    G = B.FEIN; B.FEIN = True
+    for i in range(4):
+        t.fl(lambda u, v, i=i: f((i + u) / 4, v), nu // 4, nv, 'rinde', (0, 1), (0, 1), platz=1)
+    B.FEIN = G
+    for i in range(6):                                                          # lange Wurzeln im Boden
+        a = i / 6 * TAU + .4; v = np.linspace(0, 1, 7); b = a + .35 * np.sin(v * 3 + i)
+        strang(t, np.stack([np.sin(b) * (1.0 + 1.5 * v), .42 * (1 - v) ** 1.5 - .07, np.cos(b) * (1.0 + 1.5 * v)], 1), .24 - .19 * v, 6)
+    for i, (a, h, l) in enumerate(RIESENAST):
+        v = np.linspace(0, 1, 7); strang(t, np.stack([np.sin(a + .2 * v) * l * v, 5.0 + (h - 5.0) * v ** .8, np.cos(a + .2 * v) * l * v], 1), .52 - .36 * v, 7)
+    return t
+
+
+RIESENAST = [(.3, 6.6, 1.9), (1.6, 6.3, 2.3), (2.9, 6.7, 1.8), (4.1, 6.2, 2.4), (5.3, 6.6, 2.0)]   # Richtung, Höhe, Länge: dort sitzt im Spiel das Laub (r3d.js)
+T['wurzelwall0'], T['wurzelwall1'], T['wurzeltor'], T['riesenstamm'] = wurzelwall(1), wurzelwall(2), wurzeltor, riesenstamm
 
 
 if __name__ == '__main__':
