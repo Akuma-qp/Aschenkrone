@@ -1416,6 +1416,99 @@ w Wer in der Stadt eine Waffe zieht, bekommt es mit uns zu tun. Das gilt auch f�
 k Danke. Man bekommt hier selten ein freundliches Wort.
 f Dich lasse ich auch ohne Frage durch.
 r Vorsicht. Im Kerker ist noch ein Platz frei.
+@fv_dorf
+? Mögt ihr keine Menschen?
+= Dich kenne ich nicht. Die letzten drei kamen mit Netzen. Gib uns etwas Zeit.
+= Manche von uns schon. Die anderen schauen erst, was deine Hände machen.
+? Wie baut ihr so etwas aus Wurzeln?
+= Langsam. Mein Großvater hat den Bogen am Tor angefangen zu biegen, ich habe ihn fertig gesehen.
+= Der Baum macht die Arbeit. Wir sagen ihm nur, wohin.
+n Am Markt reden sie wieder über die Häscher. Leise, wegen der Kinder.
+n In der Halle hat gestern lange Licht gebrannt.
+w Dach flicken, Moos zupfen, Kinder einfangen. Danach fängt der Tag erst an.
+w Wer hier wohnt, packt mit an. Auch die mit den kurzen Beinen.
+k Hm. Das war nett. Mein Schweif wackelt, schau nicht hin.
+f Du darfst wiederkommen. Das sage ich nicht zu vielen mit runden Ohren.
+r Genau deshalb machen wir die Läden zu, wenn ihr kommt.
+@fv_wald
+? Was hörst du im Wald?
+= Alles, was du zertrittst. Fang bei den trockenen Ästen an.
+= Heute wenig. Und wenn der Wald still ist, geht man besser nach Hause.
+? Gibt es gute Stellen zum Sammeln?
+= Ja. Und wenn ich sie dir sage, gibt es keine mehr.
+= Dort, wo das Moos nass ist. Mehr musst du selbst herausfinden.
+n Drei Stiefelspuren am Westweg, schwere Leute. Keine von uns.
+n Die Spinnen kommen näher an die Häuser als früher.
+w Man nimmt nie alles. Ein Drittel bleibt stehen, immer.
+w Gegen den Wind gehen, langsam atmen. Mehr Geheimnis ist da nicht.
+k Gut gesagt. Für einen Menschen sogar sehr gut.
+f Geh morgen mit mir mit, wenn du leise sein kannst.
+r Du bist laut, auch beim Reden.
+@fv_markt
+? Nehmt ihr Gold von Menschen?
+= Gold riecht überall gleich. Wir nehmen es.
+= Lieber Salz. Aber gut, Gold geht auch.
+? Was verkauft sich am besten?
+= Alles, was man ohne Feuer essen kann. Rauch sieht man weit, das mögen wir nicht.
+= Körbe und Räucherfisch. Nur nicht im selben Korb.
+n Liv aus Waldheim hat einen Gruß geschickt. Das hat hier manche überrascht.
+n Zwei Händler aus Rotfurt sind heute nicht gekommen. Sicher nur das Wasser.
+w Morgens früh aufbauen, abends alles wieder forttragen. Nichts bleibt draußen, wegen der Waschbären.
+k Du darfst einmal probieren. Einmal!
+f Für dich gilt der Preis, den ich meiner Schwester mache.
+r Meine Ware ist gerade ausverkauft. Für dich jedenfalls.
+@fv_fluss
+? Kann man mit dem Kahn fahren?
+= Der hier hat ein Loch. Ich arbeite daran, seit dem Frühjahr.
+= Bis zur Biegung geht es. Dahinter wird das Wasser schnell.
+? Was fängt man hier?
+= Forellen, wenn du still bist. Schnupfen, wenn nicht.
+= Heute drei. Gestern einen Stiefel. Der Stiefel war größer.
+n Weiter oben hat jemand einen Baum ins Wasser fallen lassen. Jetzt staut es sich.
+n Nachts hört man Ruder, aber am Morgen sind keine Spuren am Ufer.
+w Bretter tauschen, Pfosten prüfen, Netze trocknen. Der Fluss macht alles gern kaputt.
+k Danke. Das Wasser sagt so etwas nie.
+f Wenn du einmal schnell weg musst, klopf bei mir.
+r Vorsicht, das Brett unter dir ist das lose.
+@fv_alt
+? Warum lebt ihr so versteckt?
+= Weil man uns in den Städten an der Leine sehen wollte. Das vergisst man nicht in einem Leben.
+= Früher hatten wir Häuser am Waldrand. Die stehen nicht mehr.
+? Glaubst du, dass es besser wird?
+= Ich glaube nichts mehr, ich schaue zu. Du bist immerhin ohne Netz gekommen.
+= Die Jungen fragen das auch. Ihnen sage ich ja.
+n Meine Ohren sagen Wind aus Westen. Meine Knie sagen Regen.
+n Die Steine summen wieder, seit ein paar Nächten. Das taten sie lange nicht.
+w Ich passe auf die Kleinen auf. Oder sie auf mich, das wechselt.
+k Mit dir kann man reden. Das hätte ich nicht gedacht.
+f Komm näher ans Feuer. Ja, du.
+r Ich habe schon freundlichere Dachse getroffen.
+@fv_kind
+? Ist dein Schweif echt?
+= Ja! Nicht ziehen! Na gut, einmal streicheln.
+= Und deiner? Wo ist deiner? Ist der abgefallen?
+? Was spielst du?
+= Verstecken. Ich gewinne immer, ich rieche die anderen.
+= Mensch und Häscher. Keiner will der Häscher sein.
+n Im hohlen Baum wohnt eine Eule, die schimpft, wenn man klopft!
+n Sirka hat gelächelt. Ich habs gesehen, ganz kurz!
+w Ich muss Pilze zählen. Ich kann bis zwanzig. Dann fange ich wieder an.
+k Du bist gar nicht gruselig! Mama hat gesagt, Menschen sind gruselig.
+f Das ist mein Mensch! Den hab ich zuerst gesehen!
+r Ich beiß dich gleich! Ein bisschen!
+@fv_wache
+? Lasst ihr jeden herein?
+= Jeden, der allein kommt und die Hände zeigt. Du hast beides gemacht.
+= Nein. Aber du riechst nicht nach Ketten.
+? Kommen die Häscher oft?
+= Zu oft. Sie tragen Leder, das nach Öl stinkt. Das hilft uns.
+= Bei Neumond. Sie denken, dann sehen wir sie nicht.
+n Letzte Nacht ist etwas Großes am Wall entlanggegangen. Kein Mensch.
+w Stehen, lauschen, riechen. Für das Sehen ist die Nachtwache da.
+w Der Wall lebt. Wenn jemand daran hackt, spüren wir es im Boden.
+k Hm. Danke. Geh weiter, sonst merkt noch jemand, dass ich lächle.
+f Du brauchst nicht mehr zu rufen. Ich weiß, wann du kommst.
+r Noch so ein Satz, und du schläfst draußen bei den Spinnen.
 `;
 const SAHARIM=`
 @mara
@@ -2150,7 +2243,7 @@ const wt=s=>G.wtx?G.wtx(s):s;
 const NAMEN={Bernd:'bernd',Hedwig:'hedwig',Jorg:'jorg',Mara:'mara',Lukas:'lukas',Edmund:'wache_s1',Anselm:'anselm'};
 const NRX=new RegExp('(?<![A-Za-zÄÖÜäöüß])('+Object.keys(NAMEN).join('|')+')(?=s?(?![A-Za-zÄÖÜäöüß]))','g');
 const namen=n=>s=>{if(G.WORLD==='aldmark')return s;s=s.replace(NRX,k=>{const p=G.npcById(NAMEN[k]);return p&&p.short||k;});return n.id==='hilda'&&G.WORLD==='saharim'?s.replace('Wölfe','Hyänen'):s;};
-const satz=n=>{const k=n.id+'@'+(n.town||'');if(R[k]||R[n.id]&&!(n.id==='runa'&&n.town==='dorn'))return{d:R[k]||R[n.id],w:s=>s};const d=B[n.id]||n.bw&&B['bw_'+n.bw];return d?{d,w:namen(n)}:null;};G.talkOf=satz;
+const satz=n=>{const k=n.id+'@'+(n.town||'');if(R[k]||R[n.id]&&!(n.id==='runa'&&n.town==='dorn'))return{d:R[k]||R[n.id],w:s=>s};const d=B[n.id]||n.volk&&B['fv_'+n.volk]||n.bw&&B['bw_'+n.bw];return d?{d,w:namen(n)}:null;};G.talkOf=satz;
 // ---- Auswahl: nie zweimal hintereinander derselbe Satz ----
 const zuletzt={};
 const nimm=(key,L)=>{const m=G.P?G.P.main||0:0;let A=L.filter(e=>typeof e==='string'||(m>=e.a&&m<=e.b));if(!A.length)return null;

@@ -1,4 +1,4 @@
-// Aschenkrone – Bewohner von Eichenhain, die in den Kulissenhäusern wohnen (nur Aldmark)
+// Aschenkrone – Bewohner von Eichenhain und das Fellvolk von Roffelheim, die in den Kulissenhäusern wohnen (nur Aldmark)
 // Jede Figur hat ein Haus, einen Beruf und einen festen Tag. Nachts und bei Pausen ist sie im Haus: Dann ist sie unsichtbar (n.drin) und wird nicht gezeichnet.
 // Jeder Platz im Tagesplan gehört genau einer Figur, darum steht nie jemand in jemand anderem. Weit weg vom Helden wird nur der Platz gesetzt, gelaufen wird in der Nähe.
 // Die Sätze zum Beruf (Unterhalten) stehen in dialoge.js unter @bw_<Beruf>, der eigene Satz steht hier.
@@ -109,46 +109,101 @@ const LEUTE=[
  ['bw_wfalk','Torwache Falk','Falk','m','nachtwache',[89,13],'osttor','osttor','#4a5a7a','b','W','Wache am Osttor, nachts','Wer nach Mitternacht klopft, hat besser eine gute Geschichte.'],
  ['bw_wsiegmar','Burgwache Siegmar','Siegmar','m','tagwache',[-34,-49],'burgtor','burgtor','#3a4a6a','g','W','erfahrene Wache vor der Burg','Der Fürst ist zu sprechen. Aber wisch dir die Stiefel ab.'],
  ['bw_hanno','Nachtwächter Hanno','Hanno','m','nachtgang',[-22,59],'brunnen','brunnen','#33363f','g','bH','Nachtwächter, dreht jede Nacht seine Runde durch alle Viertel','Hört, ihr Leute! Ach so, nur du. Alles ruhig in der Stadt.']];
+// ---- Das Fellvolk in Roffelheim und den zwei Vordörfern. Plätze relativ zur Ortsmitte ----
+const FELL={tor:[-30,-50,5,3],west:[-99,36,5,4],markt1:[-27,-5,6,4],markt2:[-12,5,6,4],markt3:[-31,9,5,3],markt4:[-9,-9,5,4],brunnen:[-19,-1,7,4],halle:[62,-58,7,4],bruecke:[62,-42,5,3],klamm:[88,18,5,4],klamm2:[62,2,7,4],bau:[-70,3,5,5],bau2:[-72,-33,8,5],pilz:[-22,60,8,5],pilz2:[3,40,8,5],schenke:[-48,-4,6,3],ufer:[40,-46,8,4],feld:[-52,99,7,3,[25]],beet:[11,75,4,5,[25]],beet2:[32,45,5,3,[25]]};
+const ROTF={platz:[-7,1,6,5],furt:[1,1,5,4],ufer:[10,2,5,5],feld:[-31,8,3,2,[25]]},WURZ={platz:[-5,4,5,4],hof:[10,2,7,5],feld:[27,20,4,2,[25]],rand:[-14,0,5,4]};
+Object.assign(PLAN,{
+ jaeger:'5.8 A steh|8 gasse bummel|11.5 B rede|13.4 A bummel|18.2 B rede|21.5 drin',
+ sammler:'6.8 A bummel|10.6 heim steh|12 drin|13.2 B bummel|17.4 A rede|20.2 drin',
+ flussmann:'6 A werk|9.4 B steh|12 A rede|13.2 B steh|17 A werk|19 heim steh|20.8 drin'});
+// Arten: f Fuchs, k Katze, h Hund, w Wolf. Fell, Felder sonst wie bei LEUTE, Haarfeld = Fellfarbe
+const ARTEN={f:'fox',k:'cat',h:'dog',w:'wolf'},F={r:'#c8692a',o:'#d9883a',g:'#8a8a90',s:'#4a444a',b:'#8a6a4a',c:'#d9b27a',w:'#d8d2c6',d:'#5a3a26'};
+const VOLK=[
+ ['fv_rask','Torwächter Rask','Rask','m','tagwache',[-26,-46],'tor','tor','#4a3a2a','g','w','Wolfsmann, bewacht tagsüber das Wurzeltor','Ich rieche dich seit der Biegung. Du hast Brot dabei.'],
+ ['fv_ysra','Torwächterin Ysra','Ysra','w','nachtwache',[-37,-48],'tor','tor','#3a3a34','s','w','Wolfsfrau, bewacht nachts das Wurzeltor','Nachts brauche ich keine Fackel. Du schon.'],
+ ['fv_horn','Wache Hornfell','Hornfell','m','tagwache',[-97,26],'west','west','#4a3a2a','b','h','Hundemann, steht tagsüber am Dachstor','Das Tor ist offen. Meine Nase auch. Geh ruhig durch.'],
+ ['fv_luma','Korbflechterin Luma','Luma','w','haendler',[-23,-39],'markt1','brunnen','#6a5a34','c','k','Katzenfrau, flicht Körbe aus jungen Wurzeln','Der Korb hält dich aus, wenn du hineinsteigst. Bitte nicht ausprobieren.'],
+ ['fv_brom','Räucherer Brom','Brom','m','haendler',[-45,-39],'markt2','schenke','#5a3a2a','d','h','Hundemann, räuchert Fisch über Buchenspänen','Zwei Tage Rauch, kein Salz. Mehr verrate ich keinem mit so kleiner Nase.'],
+ ['fv_sefa','Honighändlerin Sefa','Sefa','w','haendler',[-26,-22],'markt3','brunnen','#8a6a2a','o','f','Fuchsfrau, holt Honig aus hohlen Ästen','Die Bienen und ich haben eine Abmachung. Meistens halten sie sich daran.'],
+ ['fv_torv','Pilzhändler Torv','Torv','m','haendler',[-9,-20],'markt4','schenke','#4f4a3a','g','w','Wolfsmann, verkauft Pilze und kennt jeden beim Namen','Die roten sind schön. Die braunen sind lecker. Verwechsle das nicht.'],
+ ['fv_mirl','Mirl','Mirl','w','waesche',[-41,-28],'brunnen','bau','#4a6a5a','w','k','Katzenfrau, holt Wasser und hasst es, nass zu werden','Ja, eine Katze am Brunnen. Den Witz kenne ich schon.'],
+ ['fv_alrik','Schnitzer Alrik','Alrik','m','handwerk',[22,7],'pilz2','schenke','#6a4a2e','b','h','Hundemann, schnitzt Pfosten und Türen','Totes Holz wird eine Tür. Lebendes Holz wird ein Haus. So machen wir das.'],
+ ['fv_ressa','Gerberin Ressa','Ressa','w','handwerk',[42,11],'klamm2','klamm','#5a4030','s','w','Wolfsfrau, gerbt Leder in der Wolfsklamm','Deine Stiefel wurden in Eile gemacht. Das sehe ich an der Naht.'],
+ ['fv_kelm','Jäger Kelm','Kelm','m','jaeger',[56,10],'klamm','halle','#3f4a2e','g','w','Wolfsmann, jagt allein und redet wenig','Du trittst laut auf. Der ganze Wald weiß, dass du da bist.'],
+ ['fv_isk','Jägerin Isk','Isk','w','jaeger',[64,9],'klamm2','schenke','#4a5230','r','f','Fuchsfrau, beste Fährtenleserin im Ort','Drei Rehe, ein Dachs und ein Mensch mit schiefem Absatz. Das warst du.'],
+ ['fv_hauk','Jäger Hauk','Hauk','m','jaeger',[53,-53],'bruecke','halle','#4a3e2c','d','h','Hundemann, läuft jeden Morgen die Grenze ab','Jeden Morgen einmal außen herum. Die Häscher sollen wissen, dass wir zählen.'],
+ ['fv_velka','Kräutersammlerin Velka','Velka','w','sammler',[-22,15],'pilz2','ufer','#5a6a3a','o','k','Katzenfrau, sammelt Rinde und Moos für Nala','Moos auf die Wunde, Rinde in den Tee. Andersherum wird es unangenehm.'],
+ ['fv_finja','Beerensucherin Finja','Finja','w','sammler',[-19,51],'pilz','markt3','#7a3a4a','r','f','Fuchsfrau mit ewig blauen Fingern','Ich habe einen ganzen Eimer gesammelt. Angekommen ist ein halber.'],
+ ['fv_osk','Feldhüter Osk','Osk','m','bauer',[-54,80],'feld','pilz','#5c4c34','b','h','Hundemann, hütet das große Feld im Süden','Die Häscher haben alles zertrampelt. Jetzt säen wir wieder. So oft es sein muss.'],
+ ['fv_wenna','Feldhüterin Wenna','Wenna','w','bauer',[-45,80],'feld','pilz','#7a6a3f','c','h','Hundefrau, Osks Schwester','Osk gräbt die Löcher, ich säe. Er gräbt auch, wenn keine nötig sind.'],
+ ['fv_pell','Gärtnerin Pell','Pell','w','bauer',[11,61],'beet','pilz2','#4f6a4a','g','k','Katzenfrau, zieht Rüben am Pilzgrund','Die Rüben wachsen besser, wenn keiner zuschaut. Ich drehe mich also um.'],
+ ['fv_arn','Alter Arn','Arn','m','alt',[-49,1],'bau','brunnen','#5a5a4a','w','w','ältester Wolf im Ort, war einmal in Eichenhain','Ich war einmal bei euch in der Stadt. Sie haben die Fensterläden geschlossen.'],
+ ['fv_oma','Großmutter Ilve','Ilve','w','alt',[-61,26],'bau','markt3','#584a58','w','f','alte Fuchsfrau, erzählt den Jungen Geschichten','Setz dich. Nicht dahin, da sitzt mein Schweif.'],
+ ['fv_piet','Trommler Piet','Piet','m','gaukler',[2,-2],'markt2','markt4','#7a4a2a','o','f','Fuchsmann, trommelt auf allem, was hohl ist','Der hohle Ast da hinten klingt am besten. Dein Helm kommt gleich danach.'],
+ ['fv_kip','Kip','Kip','j','kind',[-64,2],'bau','markt1','#6a5a34','r','f','Tikos bester Freund','Tiko will Ritter werden. Ich werde Drache, dann hat er was zu tun!'],
+ ['fv_mo','Mo','Mo','k','kind',[-83,-7],'bau2','bau','#8a5a6a','w','k','Katzenmädchen, klettert auf jedes Dach','Ich war schon auf jedem Dach hier. Nur auf der Burg nicht. Noch nicht.'],
+ ['fv_rulf','Rulf','Rulf','j','kind',[50,-9],'klamm2','klamm','#4a5a4a','g','w','Wolfsjunge, übt das Heulen','Auuu! War das gut? Sag ehrlich. Nein, lieber nicht.'],
+ ['fv_tess','Tess','Tess','k','kind',[-1,52],'pilz','pilz2','#7a6a4a','b','h','Hundemädchen, gräbt überall','Ich suche einen Schatz. Bisher habe ich elf Löcher.'],
+ ['fv_jorun','Trägerin Jorun','Jorun','w','traeger',[39,3],'bruecke','markt1','#5d4a30','d','h','Hundefrau, trägt Holz und Wasser zur Halle','Sirka sagt, sie braucht keine Hilfe. Das Holz vor ihrer Tür ist aber von mir.'],
+ ['fv_edda','Edda','Edda','w','magd',[-70,-19],'bau2','schenke','#6b4a3a','r','f','Fuchsfrau mit vier Kindern und gutem Gehör','Ich höre, wenn im dritten Haus jemand einen Keks nimmt. Frag meine Kinder.'],
+ ['fv_grau','Steinsammler Grauel','Grauel','m','sammler',[13,-37],'markt4','ufer','#5a5850','g','k','Katzenmann, kennt jeden Runenstein im Wald','Die Steine summen leise. Ihr Menschen hört das nicht, oder?']];
+const VOLK_R=[
+ ['fv_faehr','Fährmann Otmar','Otmar','m','flussmann',[-16,-12],'furt','ufer','#3f5a6a','b','h','Hundemann, kümmert sich um Steg und Kähne in Rotfurt','Das Wasser steht heute niedrig. Wer klug ist, nimmt trotzdem die Brücke.'],
+ ['fv_reka','Fischerin Reka','Reka','w','flussmann',[7,7],'ufer','furt','#44606a','g','k','Katzenfrau, fischt mit bloßen Händen','Netze sind für Leute ohne Geduld. Schau. Nein, leiser schauen.'],
+ ['fv_ansa','Wirtin Ansa','Ansa','w','magd',[19,9],'platz','furt','#7a4a3a','r','f','Fuchsfrau, kocht für alle, die über die Furt kommen','Wer nass ankommt, bekommt zuerst Suppe und dann Fragen.'],
+ ['fv_dolf','Dolf','Dolf','m','bauer',[-34,-9],'feld','platz','#6a5a34','d','h','Hundemann, bestellt das Feld am Fluss','Der Fluss gibt gute Erde. Und alle paar Jahre holt er sie sich zurück.'],
+ ['fv_nis','Nis','Nis','j','kind',[-13,7],'platz','furt','#4f5f4a','o','f','Fuchsjunge, baut Boote aus Rinde','Mein Boot ist bis zur Biegung gekommen! Dann hat es ein Frosch genommen.']];
+const VOLK_W=[
+ ['fv_gund','Wurzelpflegerin Gundis','Gundis','w','sammler',[-2,-23],'rand','hof','#5a6a3a','c','h','Hundefrau, schneidet und biegt die Wurzeln, aus denen gebaut wird','Man biegt jeden Tag ein kleines Stück. In zehn Jahren ist es ein Torbogen.'],
+ ['fv_holm','Holzfäller Holm','Holm','m','handwerk',[21,-15],'hof','platz','#6a4a2e','g','w','Wolfsmann, fällt nur Bäume, die schon tot sind','Ich klopfe erst an. Klingt es hohl, darf ich.'],
+ ['fv_tilse','Tilse','Tilse','w','bauer',[13,-21],'feld','platz','#6f5a52','s','k','Katzenfrau, versorgt den Garten am Waldrand','Bis zum Häscherlager ist es nicht weit. Nachts macht hier keiner Licht.'],
+ ['fv_ruk','Alter Ruk','Ruk','m','alt',[-25,5],'platz','rand','#5a5a4a','w','f','alter Fuchsmann, bewacht den Weg nach Westen','Früher kamen Händler auf diesem Weg. Heute zähle ich die Krähen.'],
+ ['fv_lin','Lin','Lin','k','kind',[2,22],'platz','hof','#7a5a7a','r','f','Fuchsmädchen, sammelt Federn','Die lange ist von einer Eule. Glaube ich. Es war dunkel.']];
 // ---- Wegenetz ----
-// Einmal vom Marktplatz aus über alle freien Felder der Stadt: Jedes Feld kennt den nächsten Schritt zum Markt. Lange Wege setzen sich daraus zusammen, ohne neu zu suchen
-const walk=G.walkTile,WB=251,WR=125,MX=X-2,MY=Y+4;let netz=null,netzT=-99;
-function netzBau(){const v=new Int32Array(WB*WB).fill(-1),Q=new Int32Array(WB*WB),i0=WR*WB+WR;let a=0,e=1;Q[0]=i0;v[i0]=i0;while(a<e){const k=Q[a++],x=k%WB,y=k/WB|0;for(let d=0;d<4;d++){const u=x+(d===0?1:d===1?-1:0),w=y+(d===2?1:d===3?-1:0);if(u<0||w<0||u>=WB||w>=WB)continue;const m=w*WB+u;if(v[m]>=0||!walk(u-WR+MX,w-WR+MY))continue;v[m]=k;Q[e++]=m;}}netz=v;}
-const nr1=(x,y)=>Math.abs(x-MX)>WR||Math.abs(y-MY)>WR?-1:(y-MY+WR)*WB+x-MX+WR,erreicht=(x,y)=>{const k=nr1(x,y);return k>=0&&netz[k]>=0;};
-function weit(a,b,c,d){const s=nr1(a,b),z=nr1(c,d);if(s<0||z<0||netz[s]<0||netz[z]<0)return null;const auf=new Map(),A=[],B=[];for(let k=s,i=0;;i++){auf.set(k,i);A.push(k);if(netz[k]===k)break;k=netz[k];}let k=z;while(!auf.has(k)){B.push(k);k=netz[k];}
+// Je Ort einmal vom Platz aus über alle freien Felder: Jedes Feld kennt den nächsten Schritt zum Platz. Lange Wege setzen sich daraus zusammen, ohne neu zu suchen
+const walk=G.walkTile,netzNeu=(X,Y,MX,MY,WR,ORTE,weg)=>({X,Y,MX,MY,WR,WB:WR*2+1,ORTE,weg,netz:null,netzT:-99,reden:{}});
+const STADTN=netzNeu(X,Y,X-2,Y+4,125,ORTE,7);
+function netzBau(N){const {WB,WR,MX,MY}=N,v=new Int32Array(WB*WB).fill(-1),Q=new Int32Array(WB*WB),i0=WR*WB+WR;let a=0,e=1;Q[0]=i0;v[i0]=i0;while(a<e){const k=Q[a++],x=k%WB,y=k/WB|0;for(let d=0;d<4;d++){const u=x+(d===0?1:d===1?-1:0),w=y+(d===2?1:d===3?-1:0);if(u<0||w<0||u>=WB||w>=WB)continue;const m=w*WB+u;if(v[m]>=0||!walk(u-WR+MX,w-WR+MY))continue;v[m]=k;Q[e++]=m;}}N.netz=v;}
+const nr1=(N,x,y)=>Math.abs(x-N.MX)>N.WR||Math.abs(y-N.MY)>N.WR?-1:(y-N.MY+N.WR)*N.WB+x-N.MX+N.WR,erreicht=(N,x,y)=>{const k=nr1(N,x,y);return k>=0&&N.netz[k]>=0;};
+function weit(N,a,b,c,d){const {WB,WR,MX,MY,netz}=N,s=nr1(N,a,b),z=nr1(N,c,d);if(s<0||z<0||netz[s]<0||netz[z]<0)return null;const auf=new Map(),A=[],B=[];for(let k=s,i=0;;i++){auf.set(k,i);A.push(k);if(netz[k]===k)break;k=netz[k];}let k=z;while(!auf.has(k)){B.push(k);k=netz[k];}
  return A.slice(1,auf.get(k)+1).concat(B.reverse()).map(k=>[k%WB-WR+MX,(k/WB|0)-WR+MY]);}
-netzBau();
+netzBau(STADTN);
 // ---- Plätze suchen ----
 const vergeben=new Set(),tuer=new Set(),k2=(x,y)=>y*4000+x;for(const b of G.BUILD)if(b.door)for(let d=0;d<2;d++)tuer.add(k2(b.door.tx,b.y+b.h+d));for(const n of G.NPCS)tuer.add(k2(Math.floor(n.hx/T),Math.floor(n.hy/T)));
-const felder=(o,x0,y0)=>{const [cx,cy,rx=6,ry=4,arten]=o,l=[];for(let y=-ry;y<=ry;y++)for(let x=-rx;x<=rx;x++){const a=x0+cx+x,b=y0+cy+y;if((x/(rx+.5))**2+(y/(ry+.5))**2>1||!erreicht(a,b)||tuer.has(k2(a,b))||arten&&!arten.includes(G.tileAt(a,b)))continue;l.push([a,b]);}return l;};
+const felder=(N,o,x0,y0)=>{const [cx,cy,rx=6,ry=4,arten]=o,l=[];for(let y=-ry;y<=ry;y++)for(let x=-rx;x<=rx;x++){const a=x0+cx+x,b=y0+cy+y;if((x/(rx+.5))**2+(y/(ry+.5))**2>1||!erreicht(N,a,b)||tuer.has(k2(a,b))||arten&&!arten.includes(G.tileAt(a,b)))continue;l.push([a,b]);}return l;};
 // Ein freier Platz an einem Ort. Wer redet, stellt sich zu jemandem, der dort auch redet
-const reden={};
-function platz(n,ort,act,nr){const o=ort==='heim'?[n.haus.door.tx,n.haus.y+n.haus.h+1,4,1]:ort==='gasse'?[n.haus.door.tx,n.haus.y+n.haus.h+2,14,5]:ORTE[ort],heim=ort==='heim'||ort==='gasse';
- let L=felder(o,heim?0:X,heim?0:Y).filter(q=>!vergeben.has(k2(q[0],q[1])));if(ort==='gasse'){const S=L.filter(q=>G.tileAt(q[0],q[1])===7);if(S.length>4)L=S;}if(!L.length)return null;
+function platz(N,n,ort,act,nr){const {X,Y,ORTE,reden}=N,o=ort==='heim'?[n.haus.door.tx,n.haus.y+n.haus.h+1,4,1]:ort==='gasse'?[n.haus.door.tx,n.haus.y+n.haus.h+2,14,5]:ORTE[ort]||ORTE.platz||ORTE.schenke,heim=ort==='heim'||ort==='gasse';
+ let L=felder(N,o,heim?0:X,heim?0:Y).filter(q=>!vergeben.has(k2(q[0],q[1])));if(ort==='gasse'){const S=L.filter(q=>G.tileAt(q[0],q[1])===N.weg);if(S.length>4)L=S;}if(!L.length)return null;
  let best=null,bw=1e9;const R=act==='rede'?reden[ort]||(reden[ort]=[]):null;
  for(const q of L){let w=h2(q[0]*7+nr,q[1]*13+n.nr,n.nr*31+nr);if(R&&R.length){let d=1e9;for(const r of R){const e=Math.hypot(q[0]-r[0],q[1]-r[1]);if(e<d)d=e;}w=d<1.1?w*.3+.9:d<2.3?w*.3:1+d;}else if(act==='posten')w=Math.hypot(q[0]-X-o[0],q[1]-Y-o[1]);if(w<bw){bw=w;best=q;}}
  vergeben.add(k2(best[0],best[1]));if(R)R.push(best);return best;}
 const HAEUSER=G.BUILD.filter(b=>b.kulisse&&b.kind!=='stall'&&b.door),NEU=[];
-LEUTE.forEach((e,nr)=>{const [id,name,short,g,beruf,wo,A,B,body,haar,mehr,wer,satz]=e,kind=g==='k'||g==='j',w=g==='w'||g==='k',wache=/wache/.test(beruf);
+const ziehenEin=(N,LEUTE,nr0,ort,volk)=>LEUTE.forEach((e,i0)=>{const nr=nr0+i0,{X,Y}=N;const [id,name,short,g,beruf,wo,A,B,body,haar,mehr,wer,satz]=e,kind=g==='k'||g==='j',w=g==='w'||g==='k',wache=/wache/.test(beruf);
  let haus=null,bd=1e9;for(const b of HAEUSER){const d=Math.hypot(b.x-X-wo[0],b.y-Y-wo[1]);if(d<bd){bd=d;haus=b;}}
- const c=H[haar],n={id,name,short,haus,nr,bw:wache?'wache':beruf==='nachtgang'?'nacht':beruf,hidden:1,abs:1,drin:1,child:kind?1:0,tx:haus.door.tx,ty:haus.y+haus.h,guard:wache?1:undefined,
-  look:{body,skin:HAUT[nr*5%HAUT.length],hair:c,dress:w&&!wache?1:0,fem:w?1:0,beard:mehr.includes('b')?c:null,hat:mehr.includes('h')?['#a08a52','#6a4a2e','#4f5340','#7a6238'][nr%4]:null,hood:mehr.includes('H')?body:null,cape:mehr.includes('c')?'#3a2434':null,helm:mehr.includes('W')?'#9aa0a6':null},
-  persona:wer+'. Lebt in Eichenhain.',greet:[satz]};
+ const c=volk?F[haar]:H[haar],n={id,name,short,haus,nr,bw:wache?'wache':beruf==='nachtgang'?'nacht':beruf,hidden:1,abs:1,drin:1,child:kind?1:0,tx:haus.door.tx,ty:haus.y+haus.h,guard:wache?1:undefined,
+  netz:N,look:{body,skin:HAUT[nr*5%HAUT.length],hair:c,dress:w&&!wache?1:0,fem:w?1:0,beard:mehr.includes('b')?c:null,hat:mehr.includes('h')?['#a08a52','#6a4a2e','#4f5340','#7a6238'][nr%4]:null,hood:mehr.includes('H')?body:null,cape:mehr.includes('c')?'#3a2434':null,helm:mehr.includes('W')?'#9aa0a6':null},
+  persona:wer+(volk?'. Gehört zum Fellvolk und lebt in ':'. Lebt in ')+ort+'.',greet:[satz]};
+ if(volk){const a=ARTEN[mehr],l=n.look;n.folk=1;l.ears=l.tail=a;l.fur=l.hair=F[haar];l.skin=a==='wolf'||a==='dog'?'#e0b890':'#f0d0b0';l.beard=l.hat=l.hood=l.cape=l.helm=null;n.volk=wache?'wache':kind?'kind':beruf==='alt'?'alt':beruf==='haendler'?'markt':beruf==='flussmann'?'fluss':beruf==='jaeger'||beruf==='sammler'?'wald':'dorf';}
  if(kind&&!w)n.look.fem=0;n.vis=()=>!n.drin&&(nr%3>0||wache||G.settings.quality!=='low'); /* bei niedriger Grafik ein Drittel weniger */ n.x=n.hx=(n.tx+.5)*T;n.y=n.hy=(n.ty+.5)*T;n.fx=0;n.fy=1;n.wt=n.vx=n.vy=n.anim=0;n._house=haus;
  // Tagesplan mit eigener kleiner Verspätung, damit nicht alle zugleich losgehen
  const s=wache?0:(h2(nr,3,77)-.5)*.8;n.plan=PLAN[beruf].split('|').map((p,i)=>{const [h,o,act]=p.split(' '),t=((+h+s-6)*30+1440)%720;if(o==='drin')return{t,drin:1};
-  const ort=o==='A'?A:o==='B'?B:o,st=[];for(let j=act==='bummel'?3:act==='spiel'||act==='acker'?4:1;j>0;j--){const q=platz(n,ort,act,i*9+j);if(q)st.push(q);}return st.length?{t,ort,act,st}:{t,drin:1};}).sort((a,b)=>a.t-b.t);
+  const ort=o==='A'?A:o==='B'?B:o,st=[];for(let j=act==='bummel'?3:act==='spiel'||act==='acker'?4:1;j>0;j--){const q=platz(N,n,ort,act,i*9+j);if(q)st.push(q);}return st.length?{t,ort,act,st}:{t,drin:1};}).sort((a,b)=>a.t-b.t);
  NEU.push(n);G.NPCS.push(n);});
+ziehenEin(STADTN,LEUTE,0,'Eichenhain',0);
+if(G.WO){let nr=LEUTE.length;for(const [id,L,O,R] of [['fell',VOLK,FELL,122],['rotf',VOLK_R,ROTF,52],['wurz',VOLK_W,WURZ,52]]){const t=G.TOWNS.find(t=>t.id===id);let m=null;const p=O.platz||O.brunnen;
+ for(let r=0;r<9&&!m;r++)for(let a=0;a<16&&!m;a++){const x=t.x+p[0]+Math.round(Math.cos(a*.3927)*r),y=t.y+p[1]+Math.round(Math.sin(a*.3927)*r);if(walk(x,y)&&G.waldArt(x,y)===2)m=[x,y];}if(!m)continue;
+ const N=netzNeu(t.x,t.y,m[0],m[1],R,O,2);netzBau(N);ziehenEin(N,L,nr,t.name,1);nr+=L.length;}}
 G.BEWOHNER=NEU;
 // Nach Laden, neuem Spiel und Schlafen gleich dort stehen, wo sie um diese Zeit sein sollen
 G.bwSetzen=()=>{for(const n of NEU){n._n0=null;n._e=null;if(G.P)G.routine(n,0,1e9);}};
 for(const k of ['load','newGame']){const a=G[k];G[k]=function(...x){const r=a.apply(this,x);if(k==='newGame'||r)G.bwSetzen();return r;};}
-G.stadtWeg=weit;
+G.stadtWeg=(a,b,c,d)=>weit(STADTN,a,b,c,d);
 // ---- Tageslauf ----
 const jetzt=(n,t)=>{let e=n.plan[n.plan.length-1];for(const p of n.plan){if(p.t<=t)e=p;else break;}return e;};
 const {npcPath,stepPath}=G.ablauf;let wegBild=-1;
 const hin=(n,q)=>{n.x=(q[0]+.5)*T;n.y=(q[1]+.5)*T;n.path=[];n.moving=false;};
 function los(n,q){const a=Math.floor(n.x/T),b=Math.floor(n.y/T),nah=Math.max(Math.abs(a-q[0]),Math.abs(b-q[1]))<=50;let p=nah?npcPath(n,q[0],q[1]):null;
- if(!p){p=weit(a,b,q[0],q[1]);if((!p||p.some(f=>!walk(f[0],f[1])))&&G.time-netzT>20){netzT=G.time;netzBau();p=weit(a,b,q[0],q[1]);}} // etwas wurde gebaut oder gefällt: Netz neu
+ if(!p){const N=n.netz;p=weit(N,a,b,q[0],q[1]);if((!p||p.some(f=>!walk(f[0],f[1])))&&G.time-N.netzT>20){N.netzT=G.time;netzBau(N);p=weit(N,a,b,q[0],q[1]);}} // etwas wurde gebaut oder gefällt: Netz neu
  n.path=p||[];return !!p;}
 function ruhig(n,dt,e,dn){n.moving=false;const a=e.act;
  if(a==='acker'||a==='werk'||a==='spielt'){n.act=a==='acker'?'hoe':a==='werk'?'hammer':'play';n.actT=(n.actT||0)+dt;if(a==='acker'&&dn>=110){n.fx=0;n.fy=1;}
@@ -171,10 +226,12 @@ G.routine=(n,dt,dn)=>{if(!n.bw)return alt(n,dt,dn);wegBild++;const e=jetzt(n,G.d
  const daneben=Math.hypot((q[0]+.5)*T-n.x,(q[1]+.5)*T-n.y);if(n.path&&n.path.length){stepPath(n,dt);return true;}if(daneben>T*2.5&&dn>=70){n._da=0;return true;}
  ruhig(n,dt,e,dn);if(e.st&&e.st.length>1&&dn>=70){n._bt+=dt;if(n._bt>(e.act==='spiel'?2.5:e.act==='acker'?22:11)+h2(n.nr,n._i,9)*(e.act==='spiel'?3:9)){n._i++;n._da=0;n._bt=0;n.act=null;}}return true;};
 // ---- Grüße im Vorbeigehen und Gemurmel ----
+const GRUSSF={kind:['Ein Mensch!','Darf ich deinen Helm anfassen?','Du riechst nach Stadt!'],wache:['Ich habe dich gerochen.','Die Nase vergisst nichts.'],markt:['Frisch aus dem Wald!','Menschengeld geht auch.'],alt:['Hm. Ein Mensch.','Früher kam keiner von euch.']},GRUSSV=['Ein Mensch. Na gut.','Waldgruß.','Tritt leise auf.','Du bist nicht von hier, oder?'];
+const REDENF=['Riechst du das auch?','Da war wieder eine Fährte.','Der Mensch guckt her.','Leise, der Wald hört mit.','Mein Schweif friert.','Sirka weiß Bescheid.','Es wird Regen geben.','Die Jungen schlafen endlich.'];
 const GRUSS={kind:['Hallo!','Ein Ritter!','Fang mich!'],wache:['Alles ruhig hier.','Bürger.','Weitergehen, bitte.'],edel:['Seid gegrüßt.','Welch ein Tag.'],bettler:['Eine Münze, edler Herr?','Habt Erbarmen.'],haendler:['Frische Ware!','Schau ruhig, kostet nichts!','Beste Preise heute!'],acker:['Schwere Erde heute.'],werk:['Vorsicht, Späne!','Viel zu tun heute.']};
 const REDEN=['Hast du das gehört?','Nein, wirklich?','Das glaubt mir keiner.','Teurer als letzte Woche!','Und dann sagt sie …','Morgen vielleicht.','Ach was!','Genau mein Reden.','Der schon wieder.','So ein Wetter.','Grüß deine Mutter.','Das wird schon.'];
 let gz=0,rz=4;const sag=(n,t,c)=>G.floats.push({x:n.x,y:n.y-46,t,c,life:1.7});
 const altU=G.update;G.update=function(dt){altU(dt);const P=G.P;if(!P||P.dead||G.room||P.bounty>0||G.ui&&G.ui.dlgNpc)return;gz-=dt;rz-=dt;if(gz>0&&rz>0)return;const t=G.dayInfo().t;
- if(gz<=0){gz=.5;for(const n of G.nah('NPCS')){if(!n.bw||n.drin||n._gr>G.time)continue;if(Math.abs(n.x-P.x)>90||Math.abs(n.y-P.y)>90)continue;const e=n._e||{},L=GRUSS[n.bw]&&h2(n.nr,G.time|0,3)<.6?GRUSS[n.bw]:n._da&&GRUSS[e.act]||[t<120?'Guten Morgen!':t<360?'Guten Tag!':t<500?'Guten Abend!':'So spät noch wach?','Grüß dich!'];sag(n,L[Math.floor(h2(n.nr,G.time|0,8)*L.length)],'#f0e2c0');n._gr=G.time+90;gz=5;break;}}
- if(rz<=0){rz=1;const L=G.nah('NPCS').filter(n=>n.bw&&!n.drin&&n._da&&n._e&&n._e.act==='rede'&&Math.hypot(n.x-P.x,n.y-P.y)<T*9);if(L.length>1){const n=G.pick(L);sag(n,G.pick(REDEN),'#d8d2c4');rz=4+Math.random()*4;}}};
+ if(gz<=0){gz=.5;for(const n of G.nah('NPCS')){if(!n.bw||n.drin||n._gr>G.time)continue;if(Math.abs(n.x-P.x)>90||Math.abs(n.y-P.y)>90)continue;const e=n._e||{},L=n.volk?GRUSSF[n.volk]&&h2(n.nr,G.time|0,3)<.7?GRUSSF[n.volk]:GRUSSV:GRUSS[n.bw]&&h2(n.nr,G.time|0,3)<.6?GRUSS[n.bw]:n._da&&GRUSS[e.act]||[t<120?'Guten Morgen!':t<360?'Guten Tag!':t<500?'Guten Abend!':'So spät noch wach?','Grüß dich!'];sag(n,L[Math.floor(h2(n.nr,G.time|0,8)*L.length)],'#f0e2c0');n._gr=G.time+90;gz=5;break;}}
+ if(rz<=0){rz=1;const L=G.nah('NPCS').filter(n=>n.bw&&!n.drin&&n._da&&n._e&&n._e.act==='rede'&&Math.hypot(n.x-P.x,n.y-P.y)<T*9);if(L.length>1){const n=G.pick(L);sag(n,G.pick(n.volk?REDENF:REDEN),'#d8d2c4');rz=4+Math.random()*4;}}};
 })();
