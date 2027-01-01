@@ -5,19 +5,21 @@
 (()=>{'use strict';
 if(G.WORLD!=='aldmark')return;
 const T=G.TILE,X=G.VCX,Y=G.VCY,W=G.W,an=()=>G.P&&G.P.anf,neu=()=>{const a=an();return a&&a.s<2?a:null;},m=(x,y)=>({x:(X+x+.5)*T,y:(Y+y+.5)*T});
-const ORT={ufer:[10,161],mara:[11.1,160.6],ast:[6,162.6],turm:[-9,132.5],scheuche:[10.5,128.5],tor:[0,97]};G.ANFORT=ORT;
+const ORT={ufer:[7,161.6],mara:[8.1,161.2],ast:[5.6,163.3],turm:[-9,132.5],scheuche:[10.5,128.5],tor:[0,97]};G.ANFORT=ORT;
+// Am Ufer eine kleine sandige Lichtung, damit beim Aufwachen weder Baum noch Schilf im Weg ist (die Bäume wachsen in jedem Spiel anders)
+let licht=null;const lichten=()=>{const P=G.P;if(licht===P)return;licht=P;const t=G.T;for(let y=157;y<=165;y++)for(let x=3;x<=11;x++){const d=Math.hypot(x-7,(y-161.6)*(y>161?.75:1)),i=(Y+y)*W+X+x,q=G.map[i];if(q===t.WATER||q===t.COBBLE||q===t.BRIDGE||q===t.PATH)continue;const n=d<1.9?t.SAND:d<4.3&&(q===t.TREE||q===t.DEAD||q===t.ROCK||q===t.STUMP)?t.GRASS:q;if(n!==q){G.map[i]=n;G.dirtyTile(X+x,Y+y);}}};
 // ---- Was hier steht ----
 const feld=(x,y,w,h,aus)=>{const f=[];for(let b=0;b<h;b++)for(let a=0;a<w;a++)if(!aus||!aus(a,b))f.push([X+x+a,Y+y+b]);return f;};
 const S=(k,x,y,felder,mehr)=>{const e=Object.assign({k,x:X+x,y:Y+y,r:0,felder},mehr);G.KRAM.push(e);return e;};
 // Der Speicher: Mauerreste rundum, vorn und rechts kommt man hinein
 S('brand',-9,132.5,feld(-12,131,7,4,(a,b)=>a>0&&a<6&&b>0&&b<3||b===3&&a>1&&a<5||a===6&&b===2),{w:7,h:4});
 S('acker',10.5,128.9,[],{w:9,h:4.4});
-const puppe=S('scheuche',10.5,128.5,[[X+10,Y+128]]),stock=S('ast',6,162.6,[],{});
+const puppe=S('scheuche',10.5,128.5,[[X+10,Y+128]]),stock=S('ast',5.6,163.3,[],{});
 S('karren',4.5,142.6,feld(3,142,3,2),{last:1,schief:1});S('saecke',2.6,144.4,[[X+2,Y+144]],{});
 const mr=G.markRunes;G.markRunes=()=>{mr();stock.weg=!(neu()&&!an().ast);};G.markRunes();
 const zeig=(nur)=>{const a=an(),n=!!(a&&!a.kleid&&a.s<2),w=!(neu()&&!a.ast);if(puppe.zieh!==n){puppe.zieh=n;G.dirtyTile(Math.floor(puppe.x),Math.floor(puppe.y));}if(stock.weg!==w){stock.weg=w;G.dirtyTile(Math.floor(stock.x),Math.floor(stock.y));}};
 // ---- Neues Spiel ----
-const ng=G.newGame;G.newGame=function(d){ng(d);const P=G.P;if(P.realm!=='aldmark'||G.keinAnfang)return;P.anf={s:0,t:0};G.room=null;P.inv.fill(null);P.eq.chest=null;P.gold=0;const p=m(...ORT.ufer);P.x=p.x;P.y=p.y;P.fx=0;P.fy=1;P.dayT=25;G.S=G.calc();P.hp=Math.round(G.S.maxhp*.6);mara=null;zeig();};
+const ng=G.newGame;G.newGame=function(d){ng(d);const P=G.P;if(P.realm!=='aldmark'||G.keinAnfang)return;P.anf={s:0,t:0};G.room=null;P.inv.fill(null);P.eq.chest=null;P.gold=0;const p=m(...ORT.ufer);P.x=p.x;P.y=p.y;P.fx=0;P.fy=1;P.dayT=25;G.S=G.calc();P.hp=Math.round(G.S.maxhp*.6);mara=null;lichten();zeig();const M=G.R3D&&G.R3D.MD;if(M&&M.want)for(const g of['m','f'])M.want('haut_'+g);};
 // ---- Mara am Fluss: kniet neben dir, geht danach flussabwärts zu anderen Verletzten und lebt dann ihren normalen Tag ----
 let mara=null,offen=0,warte=0;
 const stelle=()=>{const n=G.npcById('mara'),p=m(...ORT.mara);if(!n)return;if(n.loc)n.loc=null;n.lie=n.posed=0;n.x=p.x;n.y=p.y;n.fx=-1;n.fy=.35;n.sit=1;n.path=[];n.moving=false;n.act=n.ract=null;mara={n,geht:0};};
@@ -56,15 +58,17 @@ const ziel=a=>a.s===0?{t:'Komm zu dir',to:null}:!a.ast?{t:'Nimm dir einen Ast vo
 const ob=G.objective;G.objective=function(){const a=neu();return a?ziel(a):ob();};
 // ---- Aussehen: ohne Kleidung, der Ast in der Hand, am Anfang liegend ----
 G.anfLook=o=>{const a=an(),P=G.P;if(o.wkind==='mace'){const h=G.held();if(h&&h.name==='Ast'){o.wkind='ast';o.wc='#6b4c30';o.guard=null;}}
- if(a&&!a.kleid&&!P.eq.chest&&!P.eq.legs){o.unter=1;o.dress=o.skirt=false;o.robe=null;o.cape=null;o.plate=null;if(G.settings.mode==='2d'){o.body='#cfc6b4';o.legs=o.skin;o.boots=o.skin;}}
+ if(P.eq.chest&&P.eq.chest.name==='Leinenhemd'){o.plate=null;o.dress=false;o.body='#bfae86';o.arm='#bfae86';o.rs=o.rs&&o.rs.helm?{helm:o.rs.helm}:null;if(!P.eq.legs)o.legs='#6a5843';}
+ if(a&&!a.kleid&&!P.eq.chest&&!P.eq.legs){o.unter=1;o.body='#cfc6b4';o.arm=o.legs=o.boots=o.skin;o.dress=o.skirt=false;o.robe=null;o.cape=null;o.plate=null;}
  if(a&&a.s===0){o.pose='lie';o.flach=1;o.moving=false;}};
+G.anfLiegt=()=>{const a=an();return !!(a&&a.s===0);};
 // Mara hat am Fluss nichts Wichtiges mehr zu sagen, das Ausrufezeichen kommt erst in der Stadt
 const nm=G.npcMark;G.npcMark=function(n){return n.id==='mara'&&neu()?'':nm(n);};
 // ---- Ablauf ----
 const rs=G.respawn;G.respawn=()=>{rs();const a=neu();if(a){const P=G.P,p=m(...ORT.ufer);P.x=p.x;P.y=p.y;}};
 const inStadt=()=>{const P=G.P,x=P.x/T-X,y=P.y/T-Y;return !G.room&&y<94&&y>-100&&Math.abs(x)<104&&G.biome(Math.floor(P.x/T),Math.floor(P.y/T))==='village';};
 const u0=G.update;G.update=function(dt){const a0=neu();if(a0&&a0.s===0&&!G.P.dead){const p=m(...ORT.ufer);G.P.x=p.x;G.P.y=p.y;G.P.fx=0;G.P.fy=1;G.input.x=G.input.y=0;}
- u0(dt);const a=neu();zeig();if(mara)maraWeg(dt);if(!a){return;}const P=G.P;
+ u0(dt);const a=neu();if(G.P.anf)lichten();zeig();if(mara)maraWeg(dt);if(!a){return;}const P=G.P;
  if(a.s===0){if(!mara)stelle();const n=mara.n;if(G.ui&&G.ui.dlgNpc===n)offen=1;else if(offen)auf();else if((warte+=dt)>1.6){warte=0;frage=0;G.ui&&G.ui.openDialog&&G.ui.openDialog(n);}return;}
  a.t+=dt;
  // Bis zum Ast bleibt es ruhig, danach kommt höchstens eine Kreatur auf einmal
