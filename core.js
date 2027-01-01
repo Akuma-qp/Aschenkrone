@@ -109,9 +109,9 @@ if(SEEO)Object.assign(TOWNS.find(t=>t.id==='schwarz'),{r:118,see:1,gates:[]});
 if(SAH)TOWNS.push({id:'palm',name:'Palmengrund',x:756,y:684,ax:836,ay:604,r:19,gnd:'sand',wall:'wood',gates:[Math.PI,0],realm:'Saharim'});
 if(MOR)TOWNS.push({id:'dorn',name:'Dornhag',x:372,y:838,ax:444,ay:716,r:19,gnd:'forest',wall:'wood',gates:[-.72,Math.PI/2],realm:'Morhaven'});
 // ===== v51: Drei Reiche mit Wappen und Ruf =====
-const REALMS={aldmark:{n:'Königreich Aldmark',k:'Aldmark',cap:'Eichenhain',town:null,crest:{bg:'#2f6b34',fg:'#f2efe6',s:'stag'},d:'Grüne Wiesen, alte Eichen und eine Burg auf dem Hügel. Hier ehrt man Wort und Handschlag – doch die Asche hat auch Aldmark erreicht.'},
+const REALMS={aldmark:{n:'Königreich Aldmark',k:'Aldmark',cap:'Eichenhain',town:null,crest:{bg:'#2f6b34',fg:'#f2efe6',s:'stag'},d:'Grüne Wiesen, alte Eichen und eine Burg auf dem Hügel. Du kommst als Fremder und wachst am Fluss vor der Stadt auf, in der Nacht nach dem Feuer.'},
  saharim:{n:'Oasenreich Saharim',k:'Saharim',cap:'Sandfeste',town:'sand',crest:{bg:'#c8892c',fg:'#fff2b0',s:'sun'},d:'Weiße Mauern, kostbare Brunnen und Karawanen, die alles kennen. Wer Wasser hat, hat Macht.'},
- morhaven:{n:'Schattenreich Morhaven',k:'Morhaven',cap:'Schwarzwall',town:'schwarz',crest:{bg:'#17151a',fg:'#b3262b',s:'raven'},d:'Dunkle Wälder, Dornen und eine Königin, über die man nur flüstert. Wer hier aufwächst, lernt früh zu schweigen.'}};
+ morhaven:{n:'Schattenreich Morhaven',k:'Morhaven',cap:'Schwarzwall',town:'schwarz',crest:{bg:'#17151a',fg:'#b3262b',s:'raven'},d:'Dunkle Wälder, Dornen und eine Königin, über die man nur flüstert. Du kommst als Fremder und wachst am Galgen vor der Stadt auf.'}};
 G.REALMS=REALMS;
 const TREALM={palm:'saharim',dorn:'morhaven',sand:'saharim',schwarz:'morhaven',glut:'aldmark',moor:'aldmark'};
 // v52 Weltwechsel: in der Saharim-Welt ist die große Hauptstadt Sandfeste, das kleine Eichenhain liegt im Südosten
@@ -956,7 +956,7 @@ const ARTM=[,,,'#9adcff','#ffcf5a','#ff6450'],ARTC={unsterblich:'#d09a52',rabenj
 const artTint=(it,a)=>{if(it.stack)return ARTIT[it.id]||[];const R0=it.rarity||0;if(it.type==='weapon')return R0>2&&!/^tome/.test(it.kind)?[ARTM[R0],.7]:[];if(!it.set||!SLM[it.type]||/^(krone|nemes|brustkragen|knochenkrone|diadem|sandalen)$/.test(a))return[];
  if(it.set==='ritter')return R0>2?[ARTM[R0],.7]:[];return[ARTC[it.set]||SETS[it.set].c,SETS[it.set].mat==='metal'?.6:.8];};
 G.artTint=it=>artTint(it,artGear(it));G.artGear=artGear;
-const artOf=it=>it.type==='gold'?'muenze':it.type==='weapon'?(it.name==='Rostiges Schwert'?'schwert_rost':it.name==='Ast'?ICONS.artName('🥢'):ARTW[it.kind]):it.stack?(/^s_|^f_/.test(it.id)&&(STACK[it.id]||{}).type==='seed'?'saatbeutel':ARTID[it.id]||ICONS.artName((STACK[it.id]||{}).ic)):artGear(it);
+const artOf=it=>it.type==='gold'?'muenze':it.type==='weapon'?(it.name==='Rostiges Schwert'?'schwert_rost':it.name==='Ast'||it.name==='Zerbrochenes Ruder'?ICONS.artName('🥢'):it.name==='Scharfer Stein'?ICONS.artName('🪨'):ARTW[it.kind]):it.stack?(/^s_|^f_/.test(it.id)&&(STACK[it.id]||{}).type==='seed'?'saatbeutel':ARTID[it.id]||ICONS.artName((STACK[it.id]||{}).ic)):artGear(it);
 // Möbel: eigenes Bild je Stück (bei manchen je Ausführung, z. B. Farn oder Kaktus), eingefärbt nach Material
 G.furnArt=id=>{const d=(G.FDECO||{})[id];if(!d)return null;const i=(/_(\d+)$/.exec(id)||[])[1];return ICONS.duo('m_'+d.sh+'_'+i,d.c1,d.c2)||ICONS.duo('m_'+d.sh,d.c1,d.c2);};
 function drawIcon(g,it,s){if(it.type==='furn'||it.id==='werkbank'||it.id==='schmelzofen'){const f=G.furnArt(it.type==='furn'?it.id:'d_'+it.id);if(f){g.imageSmoothingQuality='high';g.drawImage(f,0,0,s,s);return;}}{const a=artOf(it),q=it.type==='quest',z=q?.86:/potion_s$/.test(it.id)?.72:/potion$/.test(it.id)?.88:1;

@@ -30,10 +30,10 @@ function maraWeg(dt){const n=mara.n,P=G.P,d=Math.hypot(n.x-P.x,n.y-P.y);if(!mara
 const auf=()=>{const a=an();if(!a||a.s)return;a.s=1;a.t=0;offen=0;const n=G.npcById('mara');if(mara){n.sit=0;mara.geht=.01;}G.toast('Du kommst auf die Beine. Alles tut weh, aber alles ist noch dran.','#ffe9b0',true);G.save();};
 let frage=0;
 const amFluss=()=>{const B=(l,f,c)=>({l,f,c});
- if(frage===1)return{t:'Ein Stück flussabwärts von Eichenhain. Den Speichern nach, würde ich sagen. Du riechst nach Rauch und nach Korn.',b:[B('Was ist mit der Stadt?',()=>{frage=2;}),B('Was ist mit meinen Kleidern?',()=>{frage=3;})]};
- if(frage===2)return{t:'Die Mauer steht noch. Mehr weiß ich nicht, ich bin seit der Nacht hier draußen. Es hat viele erwischt, die auf den Feldern waren.',b:[B('Und jetzt?',()=>{frage=4;}),B('Was ist mit meinen Kleidern?',()=>{frage=3;})]};
- if(frage===3)return{t:'Verbrannt. Was noch dran war, musste ich aufschneiden. Sei froh, dass es nur der Stoff war.',b:[B('Und jetzt?',()=>{frage=4;})]};
- if(frage===4)return{t:'Jetzt stehst du auf, und ich muss weiter. Weiter unten liegen noch mehr. Siehst du den Rauch über den Feldern? Halte darauf zu, dahinter führt die Straße zur Stadt. Nimm dir einen Ast mit. Die Tiere sind seit der Nacht nicht mehr, wie sie waren.',b:[B('Danke, Mara.',auf,1)]};
+ if(frage===1)return{t:'Ein Stück flussabwärts von Eichenhain. Den Speichern nach, würde ich sagen. Du bist nicht von hier, oder? Ich kenne die meisten Gesichter in der Gegend, deins nicht.',b:[B('Was ist mit der Stadt?',()=>{frage=2;}),B('Was ist mit meinen Kleidern?',()=>{frage=3;})]};
+ if(frage===2)return{t:'Ein Drache. Er hat die Speicher verbrannt, und es hat viele erwischt, die auf den Feldern waren. Vorhin kam mir ein Junge entgegen, schwarz vor Ruß. Er sagt, jemand sei zu ihm ins Feuer gelaufen und habe ihn durch die Wand geschoben. Den Namen wusste er nicht. Ich glaube, das warst du.',b:[B('Und jetzt?',()=>{frage=4;}),B('Was ist mit meinen Kleidern?',()=>{frage=3;})]};
+ if(frage===3)return{t:'Verbrannt. Was noch übrig war, musste ich aufschneiden. Sei froh, dass es nur der Stoff war.',b:[B('Und jetzt?',()=>{frage=4;})]};
+ if(frage===4)return{t:'Jetzt stehst du auf, und ich muss weiter. Weiter unten liegen noch mehr. Siehst du den Rauch über den Feldern? Halte darauf zu, dahinter führt die Straße nach Eichenhain. Dort kennt dich keiner, also sag, dass Mara dich schickt. Nimm dir einen Ast mit. Die Tiere sind seit der Nacht nicht mehr, wie sie waren.',b:[B('Danke, Mara.',auf,1)]};
  return{t:'Langsam. Bleib noch einen Moment liegen. Du hast viel Wasser geschluckt, und dein Arm ist verbrannt. Ich habe ihn verbunden. Ich bin Mara.',b:[B('Wo bin ich?',()=>{frage=1;}),B('Was ist passiert?',()=>{frage=2;})]};};
 const dr=G.npcDialog;
 G.npcDialog=function(n){const a=an(),P=G.P,B=(l,f,c)=>({l,f,c,q:1});if(!a||P.main>1)return dr(n);
@@ -42,7 +42,7 @@ G.npcDialog=function(n){const a=an(),P=G.P,B=(l,f,c)=>({l,f,c,q:1});if(!a||P.mai
   if(P.main===0){if(a.m===1)return{t:'Und da ist noch etwas. Prinzessin Elara ist seit der Nacht verschwunden. Der Drache hat sie mitgenommen, sagen die Wachen. Fürst Aldric sucht jeden, der laufen und zuschlagen kann. Geh zu ihm hinauf auf die Burg. Nimm das hier mit, es hat jemandem gehört, der es nicht mehr braucht.',b:[B('Ich gehe zur Burg',()=>{P.main=1;a.m=2;P.gold+=15;const sw=G.genItem('weapon',1,0,{kind:'sword',name:'Rostiges Schwert'});sw.dmg=4;G.give(sw);G.give(G.mkStack('bread',2));G.give(G.mkStack('potion',2));G.give(G.mkStack('seed',3));if(!a.kleid){a.kleid=1;hemd();}G.toast('📜 Hauptquest: Audienz beim Fürsten','#ffd54a',true);},1)]};
    return{t:(a.kleid?'Da bist du ja. Und du hast sogar etwas zum Anziehen gefunden.':'Da bist du ja. Und genau so bist du durch das Tor gelaufen? Warte, ich habe noch ein Hemd hier.')+' Setz dich, ich sehe nach dem Verband. Die Speicher sind weg, das Korn für den ganzen Winter. Und draußen ist etwas über die Tiere gekommen. Sie haben rote Augen und gehen auf jeden los. Hier drin halten die Runensteine das ab, und fließendes Wasser hilft auch. Warum das so ist, kann dir keiner sagen.',b:[B('Was kann ich tun?',()=>{a.m=1;})]};}}
  if(n.id==='aldric'){if(P.main===0)return{t:'Du kannst dich ja kaum auf den Beinen halten. Geh erst zu Heilerin Mara und lass dich ansehen. Danach reden wir.',b:[]};
-  return{t:`Mara schickt dich, also weißt du es schon. Ignarok war hier, und meine Tochter ist fort. Ich habe zu viel Mauer und zu wenig Leute. Ich brauche jemanden, der hinausgeht. Bevor ich dir ihr Leben anvertraue, zeig mir, dass du draußen zurechtkommst: Erschlage ${G.qd('prove')} Kreaturen vor unseren Mauern.`,b:[B('Ich werde mich beweisen',()=>{P.main=2;P.mN=0;G.toast('📜 Hauptquest: Bewährung','#ffd54a',true);},1)]};}
+  return{t:`Mara schickt dich, also weißt du es schon. Ignarok war hier, und meine Tochter ist fort. Dich habe ich hier noch nie gesehen, und Mara sagt, du bist für einen fremden Jungen ins Feuer gelaufen. Ich habe zu viel Mauer und zu wenig Leute. Ich brauche jemanden, der hinausgeht. Bevor ich dir ihr Leben anvertraue, zeig mir, dass du draußen zurechtkommst: Erschlage ${G.qd('prove')} Kreaturen vor unseren Mauern.`,b:[B('Ich werde mich beweisen',()=>{P.main=2;P.mN=0;G.toast('📜 Hauptquest: Bewährung','#ffd54a',true);},1)]};}
  return dr(n);};
 // ---- Ast und Kleidung ----
 const hemd=()=>{const P=G.P,h=G.genItem('chest',1,0,{set:'ritter',name:'Leinenhemd'});h.def=1;if(P.eq.chest)G.give(h);else P.eq.chest=h;G.S=G.calc();G.invDirty=true;};
@@ -64,6 +64,7 @@ G.anfLook=o=>{const a=an(),P=G.P;if(o.wkind==='mace'){const h=G.held();if(h&&h.n
 G.anfLiegt=()=>{const a=an();return !!(a&&a.s===0);};
 // Mara hat am Fluss nichts Wichtiges mehr zu sagen, das Ausrufezeichen kommt erst in der Stadt
 const nm=G.npcMark;G.npcMark=function(n){return n.id==='mara'&&neu()?'':nm(n);};
+const sc=G.storyContext;G.storyContext=function(){const s=sc();return G.P.anf?s+' Abweichend davon: Der Spieler ist kein Ritter, sondern ein Fremder auf der Durchreise, den in Eichenhain niemand kannte. In der Nacht des Angriffs lief er in den brennenden Speicher und holte einen Jungen heraus. Mara fand ihn morgens am Fluss.':s;};
 // ---- Ablauf ----
 const rs=G.respawn;G.respawn=()=>{rs();const a=neu();if(a){const P=G.P,p=m(...ORT.ufer);P.x=p.x;P.y=p.y;}};
 const inStadt=()=>{const P=G.P,x=P.x/T-X,y=P.y/T-Y;return !G.room&&y<94&&y>-100&&Math.abs(x)<104&&G.biome(Math.floor(P.x/T),Math.floor(P.y/T))==='village';};
@@ -73,7 +74,7 @@ const u0=G.update;G.update=function(dt){const a0=neu();if(a0&&a0.s===0&&!G.P.dea
  a.t+=dt;
  // Bis zum Ast bleibt es ruhig, danach kommt höchstens eine Kreatur auf einmal
  let k=0;const lim=a.ast?1:0;G.mons=G.mons.filter(q=>q.boss||q.passive||q.room||++k<=lim);
- if(!a.turm&&dz(X+ORT.turm[0]+.5,Y+ORT.turm[1]+.5)<T*7){a.turm=1;a.t=0;G.toast('Der Speicher. Gestern Abend standen hier noch drei Säcke.','#ffcc80',true);G.save();}
+ if(!a.turm&&dz(X+ORT.turm[0]+.5,Y+ORT.turm[1]+.5)<T*7){a.turm=1;a.t=0;G.toast('Der Speicher. Gestern Abend hast du hier noch Säcke gegen ein Nachtlager getragen.','#ffcc80',true);G.save();}
  if(inStadt()){a.s=2;G.sfx('quest');G.toast('Eichenhain. Die Mauer steht noch.','#ffd54a',true);G.save();}};
 G.anfRauch=()=>{const a=an();return a&&G.P.dayT<720*3?ORT.turm:null;};
 })();
