@@ -58,7 +58,7 @@ const ziel=a=>a.s===0?{t:'Komm zu dir',to:null}:!a.ast?{t:'Nimm dir einen Ast vo
 const ob=G.objective;G.objective=function(){const a=neu();return a?ziel(a):ob();};
 // ---- Aussehen: ohne Kleidung, der Ast in der Hand, am Anfang liegend ----
 G.anfLook=o=>{const a=an(),P=G.P;if(o.wkind==='mace'){const h=G.held();if(h&&h.name==='Ast'){o.wkind='ast';o.wc='#6b4c30';o.guard=null;}}
- if(P.eq.chest&&P.eq.chest.name==='Leinenhemd'){o.plate=null;o.dress=false;o.body='#bfae86';o.arm='#bfae86';o.rs=o.rs&&o.rs.helm?{helm:o.rs.helm}:null;if(!P.eq.legs)o.legs='#6a5843';}
+ if(P.anf&&P.eq.chest&&P.eq.chest.name==='Leinenhemd'){o.plate=null;o.dress=false;o.body='#bfae86';o.arm='#bfae86';o.rs=o.rs&&o.rs.helm?{helm:o.rs.helm}:null;if(!P.eq.legs)o.legs='#6a5843';}
  if(a&&!a.kleid&&!P.eq.chest&&!P.eq.legs){o.unter=1;o.body='#cfc6b4';o.arm=o.legs=o.boots=o.skin;o.dress=o.skirt=false;o.robe=null;o.cape=null;o.plate=null;}
  if(a&&a.s===0){o.pose='lie';o.flach=1;o.moving=false;}};
 G.anfLiegt=()=>{const a=an();return !!(a&&a.s===0);};
