@@ -373,8 +373,8 @@ function buildDetTex(){try{if(!detPix){const t0=performance.now();detPix=genDeta
 const UVAL={},UB={};const ub=(k,n)=>UB[k]||(UB[k]=UVAL[k]=new Float32Array(n));
 const su1f=(k,a)=>{ub(k,1)[0]=a;gl.uniform1f(L[k],a);},su2f=(k,a,b)=>{const o=ub(k,2);o[0]=a;o[1]=b;gl.uniform2f(L[k],a,b);},su3f=(k,a,b,c)=>{const o=ub(k,3);o[0]=a;o[1]=b;o[2]=c;gl.uniform3f(L[k],a,b,c);},su4f=(k,a,b,c,d)=>{const o=ub(k,4);o[0]=a;o[1]=b;o[2]=c;o[3]=d;gl.uniform4f(L[k],a,b,c,d);},su3fv=(k,v)=>su3f(k,v[0],v[1],v[2]),sum4=(k,m)=>{UVAL[k]=m;gl.uniformMatrix4fv(L[k],false,m);};
 const MD=window.AKM?window.AKM({G,R,C,boden:(x,z)=>groundH(x,z),fs:q=>FSQ(q),sfs:SFS,uv:UVAL,q:()=>({low:0,mid:1,high:2}[G.settings.quality]||0),progS:()=>progS,progM:()=>progM}):null;if(MD&&window.AKHA)window.AKHA(MD,{G,C,q:()=>({low:0,mid:1,high:2}[G.settings.quality]||0),ver:''});if(MD&&window.AKRS)window.AKRS(MD,{G,C});if(MD&&window.AKAU)window.AKAU(MD,{G,C});if(MD&&window.AKBAU)window.AKBAU(MD,{G,R,C,fs:q=>FSQ(q),sfs:SFS,uv:UVAL,q:()=>({low:0,mid:1,high:2}[G.settings.quality]||0),progS:()=>progS,progM:()=>progM});if(MD&&window.AKBAU&&window.AKAUS)window.AKAUS(MD,{G,R,C,fs:q=>FSQ(q),sfs:SFS,uv:UVAL,q:()=>({low:0,mid:1,high:2}[G.settings.quality]||0),progS:()=>progS,progM:()=>progM});if(MD&&window.AKBAU&&window.AKLAND)window.AKLAND(MD,{G,R,C,fs:q=>FSQ(q),sfs:SFS,uv:UVAL,q:()=>({low:0,mid:1,high:2}[G.settings.quality]||0),progS:()=>progS,progM:()=>progM});if(MD&&window.AKBAU&&window.AKAUS&&window.AKINN)window.AKINN(MD,{G});R.MD=MD;
-const FAPI={G,R,C,fs:q=>FSQ(q),sfs:SFS,uv:UVAL,q:()=>({low:0,mid:1,high:2}[G.settings.quality]||0),progS:()=>progS,progM:()=>progM},FD=window.AKF?window.AKF(FAPI,'moebel'):null,HD=window.AKF?window.AKF(FAPI,'hausrat'):null,BD=window.AKF?window.AKF(FAPI,'bergbau'):null,HM=window.AKH?window.AKH({G,T,h2,FD,HD}):null;R.FD=FD;R.HD=HD;
-const fEnd=mb=>FD&&(mb.f_moebel||mb.f_hausrat||mb.f_bergbau)?[FD.end(mb),HD.end(mb),BD.end(mb)]:null,fDraw=f=>{if(f){FD.draw(f[0]);HD.draw(f[1]);BD.draw(f[2]);}},fFree=f=>{if(f){FD.free(f[0]);HD.free(f[1]);BD.free(f[2]);}};
+const FAPI={G,R,C,fs:q=>FSQ(q),sfs:SFS,uv:UVAL,q:()=>({low:0,mid:1,high:2}[G.settings.quality]||0),progS:()=>progS,progM:()=>progM},FD=window.AKF?window.AKF(FAPI,'moebel'):null,HD=window.AKF?window.AKF(FAPI,'hausrat'):null,BD=window.AKF?window.AKF(FAPI,'bergbau'):null,ED=window.AKF?window.AKF(FAPI,'stuben'):null,HM=window.AKH?window.AKH({G,T,h2,FD,HD,ED}):null;R.FD=FD;R.HD=HD;
+const fEnd=mb=>FD&&(mb.f_moebel||mb.f_hausrat||mb.f_bergbau||mb.f_stuben)?[FD.end(mb),HD.end(mb),BD.end(mb),ED.end(mb)]:null,fDraw=f=>{if(f){FD.draw(f[0]);HD.draw(f[1]);BD.draw(f[2]);ED.draw(f[3]);}},fFree=f=>{if(f){FD.free(f[0]);HD.free(f[1]);BD.free(f[2]);ED.free(f[3]);}};
 const UN=['uMO','uVP','uM','uT','uCam','uSun','uSunC','uFog','uFogR','uA','uE','uFl','uAmbS','uAmbG','uTime','uSVP','uSh','uSOn','uSTx','uRes','uExp','uWat','uPL','uPLR','uMS','uStat','uCut','uCutY','uHR1','uHP','uHR2','uHRY','uHRD','uHX','uHF','uGn'];
 // Detailkarten nur erzeugen, wenn die Qualität sie nutzt (Niedrig spart Startzeit und Speicher)
 function getProg(){const q=G.settings.quality==='high'?2:G.settings.quality==='low'?0:1;if(q&&!detTex)buildDetTex();let p=R._progs[q];if(!p){p=R._mk(VS,FSQ(q));R._progs[q]=p;if(q&&R.ok)R.laden();gl.useProgram(p);gl.uniform1i(gl.getUniformLocation(p,'uSh'),1);gl.uniform1i(gl.getUniformLocation(p,'uMat'),2);gl.uniform1i(gl.getUniformLocation(p,'uD0'),5);gl.uniform1i(gl.getUniformLocation(p,'uD1'),6);gl.uniform1i(gl.getUniformLocation(p,'uG0'),11);gl.uniform1i(gl.getUniformLocation(p,'uG1'),12);gl.uniform2f(gl.getUniformLocation(p,'uMS'),WW,H);gl.uniform3f(gl.getUniformLocation(p,'uSun'),SUN[0],SUN[1],SUN[2]);}return p;}
@@ -390,7 +390,7 @@ R.init=function(canvas){cv=canvas;if(!R._lh){R._lh=1;canvas.addEventListener('we
   gl.enable(gl.DEPTH_TEST);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
   const s=SUN;su3f('uSun',s[0],s[1],s[2]);
   unitMeshes();buildHV();matTex=null;buildMatTex();
-  STP=stB=stE=null;stP={};if(MD)MD.initGL(gl);if(FD){FD.initGL(gl);HD.initGL(gl);BD.initGL(gl);}R.laden();
+  STP=stB=stE=null;stP={};if(MD)MD.initGL(gl);if(FD){FD.initGL(gl);HD.initGL(gl);BD.initGL(gl);ED.initGL(gl);}R.laden();
  progPf=progFu=progLu=progVo=null;progSky=mk(SKVS,SKFS);LK={};for(const u of ['uF','uR','uU','uSun','uHor','uZen','uSC','uTime','uNight','uHalo'])LK[u]=gl.getUniformLocation(progSky,u);{const mb=new MB();const z=[0,0,1];mb.triV([-1,-1,0],[3,-1,0],[-1,3,0],z,z,z,[1,1,1]);skyMesh=upload(mb);}
   R.ok=true;return true;}catch(e){console.error(e);if(!R._safe&&G.settings.quality!=='low'){R._safe=1;G.settings.quality='low';try{G.saveSettings();}catch(_){}R._progs={};return R.init(canvas);}gl=null;return false;}};
 R.resize=function(vw,vh,pr){VW=vw;VH=vh;PR=pr;if(!gl)return;cv.width=Math.round(vw*pr);cv.height=Math.round(vh*pr);cv.style.width=vw+'px';cv.style.height=vh+'px';gl.viewport(0,0,cv.width,cv.height);};
@@ -1272,7 +1272,7 @@ const auspacken=async(b,alfa)=>{try{if(alfa||!window.createImageBitmap)await b.d
 R.hochladen=(bilder,setze,alfa)=>{const zuvor=reihe,L=davor.then(()=>!gl||R.lost?null:bilder.map((b,k)=>auspacken(b,alfa&&alfa(k))));davor=zuvor;
  const lauf=zuvor.then(async()=>{const l=await L,g0=gl;let gut=!!l;for(let k=0;l&&k<l.length;k++){const b=await l[k];if(gut)await new Promise(r=>setTimeout(r,G.laedt?0:16));if(!gl||gl!==g0||R.lost)gut=false;if(gut)setze(b,k);if(b.close)b.close();}return gut;});reihe=lauf.catch(()=>{});return lauf;};
 // Auf „Niedrig“ kommen überall die einfachen Formen: Modelle erst laden, wenn die Qualität höher steht
-R.laden=()=>G.settings.quality==='low'?Promise.resolve([]):Promise.all([MD,FD,HD,BD].map(d=>d&&d.load()));if(MD)R.modelsReady=R.laden;
+R.laden=()=>G.settings.quality==='low'?Promise.resolve([]):Promise.all([MD,FD,HD,BD,ED].map(d=>d&&d.load()));if(MD)R.modelsReady=R.laden;
 // Nach dem Laden neuer Modelle: alles neu bauen, das Alte bleibt bis dahin stehen
 R.erneuern=()=>{for(const ch of chunks.values())ch.alt=true;bau=null;};
 let B=null;
@@ -2045,7 +2045,7 @@ if(!SP)hausreihen(fp);if(!SP)gl.uniform1f(L.uStat,1);if(!SP&&L.uCut){if(!fp&&G.P
   if(p.k==='dust'){const f=1-p.life/.6,r=.06+f*.13;if(q!=='low'){rauch(x,gy+.08+f*.2,z,r*2.1,C(p.c),.34*(1-f),np%31);continue;}B=mTRS(x,gy+.06+f*.15,z,0,0,0,1,1,1);part(U.sph,0,0,0,0,0,0,r,r*.6,r,C(p.c),0,.22*(1-f));continue;}
   if(q!=='low'&&p.k!=='chunk'){const c=C(p.c);if(p.smoke)rauch(x,py,z,.20,c,.40*al,np%31);else if(p.k==='blood')rauch(x,py,z,.075,[c[0]*.8,c[1]*.6,c[2]*.6],.95*al,np%31);else rauch(x,py,z,.085,[c[0]*1.25+.15,c[1]*1.25+.1,c[2]*1.25+.1],.8*al,np%31);continue;}
   B=mTRS(x,py,z,0,0,0,1,1,1);const r=p.k==='blood'?.045:p.k==='chunk'?.07:p.smoke?.09:.055;part(U.sph,0,0,0,0,0,0,r,r,r,C(p.c),p.k==='blood'||p.k==='chunk'?0:.6,al);}
- stapelAus();if(MD)MD.flush(SP,CUTV);if(FD){FD.flush(SP,CUTV);HD.flush(SP,CUTV);BD.flush(SP,CUTV);}
+ stapelAus();if(MD)MD.flush(SP,CUTV);if(FD){FD.flush(SP,CUTV);HD.flush(SP,CUTV);BD.flush(SP,CUTV);ED.flush(SP,CUTV);}
  // Das Gelände hat den teuersten Shader. Es kommt zuletzt, damit nichts gerechnet wird, was hinter Bäumen, Gras, Häusern oder Figuren liegt
  if(boden.length){gl.uniform1f(L.uStat,1);if(cutA)gl.uniform4f(L.uCut,cutA[0],cutA[1],cutA[2],cutA[3]);for(const m of boden)draw(m,I4,WHITE,1,0);gl.uniform1f(L.uStat,0);if(cutA)gl.uniform4f(L.uCut,0,0,0,0);}
  return {waters,ghosts};};
