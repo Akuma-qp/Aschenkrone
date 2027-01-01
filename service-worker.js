@@ -325,6 +325,8 @@ const FILES = [
   './modelle/mensch_n.webp',
   './modelle/stuben.bin',
   './modelle/stuben_f.webp',
+  './modelle/orte.bin',
+  './modelle/orte_f.webp',
   './modelle/hausrat.bin',
   './modelle/hausrat_f.webp',
   './modelle/moebel.bin',
