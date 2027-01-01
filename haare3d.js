@@ -6,7 +6,9 @@
 window.AKHA=function(M,api){
 const D=M.data,Q={},MAX=64,merk=new Map(),LEN={kurz:0,mittel:1,lang:2},KM=['.k','.m','.l'];let bild=null;
 const img=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error(u));i.src=u;});
-async function lade(g){const r=await fetch('./modelle/haare_'+g+'.bin'+(api.ver||''));if(!r.ok)throw new Error('haare_'+g);const b=await r.arrayBuffer(),hl=new DataView(b).getUint32(4,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,8,hl)));if(new Uint8Array(b,0,4)[3]!==51)throw new Error('haare_'+g+': alte Fassung');Q[g]={h,d:new Uint8Array(b,8+hl)};}
+async function lade(g){const r=await fetch('./modelle/haare_'+g+'.bin'+(api.ver||''));if(!r.ok)throw new Error('haare_'+g);const b=await r.arrayBuffer(),hl=new DataView(b).getUint32(4,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,8,hl)));if(new Uint8Array(b,0,4)[3]!==51)throw new Error('haare_'+g+': alte Fassung');Q[g]={h,d:new Uint8Array(b,8+hl)};await bart(g);}
+// Bärte liegen in eigenen Dateien (bart_m|f.bin), weil sie genau auf dem Gesicht wachsen. Fehlt eine, gelten die alten aus haare_m|f.bin
+async function bart(g){try{const r=await fetch('./modelle/bart_'+g+'.bin'+(api.ver||''));if(!r.ok)return;const b=await r.arrayBuffer(),hl=new DataView(b).getUint32(4,true),q={h:JSON.parse(new TextDecoder().decode(new Uint8Array(b,8,hl))),d:new Uint8Array(b,8+hl)};Q[g].b=q;for(const k in q.h.r)Q[g].h.r[k]=q.h.r[k];}catch(e){}}
 // Eine Frisur auspacken (gepackt in haare.py, packe/strom): gespeichert ist je Punkt nur die Abweichung vom erwarteten Verlauf der Strähne
 function auf(q,name){const [von,nv,L]=q.h.r[name],d=q.d;let o=von,rest=0,ng=0;for(const e of L)ng+=e[2];
  const zahl=()=>{let u=0,s=0,x;do{x=d[o++];u|=(x&127)<<s;s+=7;}while(x>127);return u;};
@@ -32,7 +34,7 @@ const reihen=(n,k)=>{const o=[],z=Math.max(1,Math.round((n-1)/k));for(let i=0;i<
 function grob(ib,r,name,F,v0){for(const [st,lang,quer] of [[1,2,1],[2,4,2]]){const a=ib.length;for(const [v,z,c] of F){const Y=reihen(z,lang),X=reihen(c,quer);for(let y=1;y<Y.length;y++)for(let x=1;x<X.length;x++){const p=v+Y[y-1]*c+X[x-1],q=v+Y[y-1]*c+X[x],s=v+Y[y]*c+X[x],t=v+Y[y]*c+X[x-1];ib.push(p,q,s,p,s,t);}}r[name+'#'+st]=[a,ib.length-a,v0];}}
 // Teile (Namen) in Länge l zu einem Netz zusammensetzen
 function netz(g,teile,l,mu){const q=Q[g],R=q.h.r,G=[];let nv=0;const gr=api.q()<2?.7:1;
- for(const [name,n] of teile){const st=G.length;for(const k of [n,n+KM[l]]){if(!R[k])continue;const T=auf(q,k);let gi=0,vi=0;for(const [r,c,m] of T.L)for(let i=0;i<m;i++,gi++,vi+=r*c){const f=T.K[gi*3+l]/255;if(f<.03)continue;const z=c>4&&r>12&&f>.99?r:Math.max(2,Math.min(r,Math.ceil((r-1)*Math.pow(f,.6)*(c===2?gr:1))+1));G.push([vi,r,c,f,z,T]);nv+=z*c;}}G.push([name,st]);}
+ for(const [name,n] of teile){const st=G.length;for(const k of [n,n+KM[l]]){if(!R[k])continue;const T=auf(q.b&&q.b.h.r[k]?q.b:q,k);let gi=0,vi=0;for(const [r,c,m] of T.L)for(let i=0;i<m;i++,gi++,vi+=r*c){const f=T.K[gi*3+l]/255;if(f<.03)continue;const z=c>4&&r>12&&f>.99?r:Math.max(2,Math.min(r,Math.ceil((r-1)*Math.pow(f,.6)*(c===2?gr:1))+1));G.push([vi,r,c,f,z,T]);nv+=z*c;}}G.push([name,st]);}
  const vb=new Uint8Array(nv*28),S=new Int16Array(vb.buffer),C=new Int8Array(vb.buffer),U=new Uint16Array(vb.buffer),ib=[],r={},ms=q.h.s/32767;let F=[],v=0,v0=0,i0=0,mf=null,top=-9,tief=9;
  if(mu){for(const e of G){if(e.length===2)break;const [a,rr,c,f,,{P}]=e,o=(a+Math.round(f*(rr-1))*c)*3+1;top=Math.max(top,P[a*3+1]*ms);tief=Math.min(tief,P[o]*ms);}mf=MUSTER[mu];}
  for(const e of G){if(e.length===2){mf=null;r[e[0]]=[i0,ib.length-i0,v0];grob(ib,r,e[0],F,v0);F=[];i0=ib.length;v0=v;continue;}const [a,rr,c,f,z,T]=e,{P,N}=T,wz=mf&&[P[a*3]*ms,P[a*3+1]*ms,P[a*3+2]*ms,P[(a+Math.round(f*(rr-1)*.5)*c)*3]*ms],zz=mf&&zufall(a);F.push([v-v0,z,c]);

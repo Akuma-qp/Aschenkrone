@@ -179,7 +179,15 @@ function ausziehen(e,g,Q,o){const r=D[e.n].h.r,h=D['haut_'+g].h.r,n='haut_'+g,ob
 // Unter Helm und Kapuze bleiben Ohren und Stirn in der Grundform, sonst stechen sie durch
 const HELMZU=['ohrab','ohrs','stirn','schlaefe','gbreit'];
 function unterHelm(o,gf){if(!gf||!(o.helm||o.hood||o.rs&&o.rs.helm&&o.rs.helm[0]!=='krone')||!HELMZU.some(k=>gf[k]))return gf;const r={};let n=0;for(const k in gf)if(!HELMZU.includes(k)){r[k]=gf[k];n++;}return n?r:null;}
-M.char=function(o,W,s,px){const Q=M.queue(),i0=Q.length,ws=char0(o,W,s,px),g=FIG[Q[i0]&&Q[i0].n];if(!g)return M.fassen?M.fassen(o,Q,i0,ws):ws;const e=Q[i0];
+// Bewohner: jeder bekommt aus seinem Namen eigene Gesichtszüge (Nase, Nasenrücken, Kiefer, Kinn, Wangen, Mund, Brauen), verschoben wird erst beim Zeichnen (gz in r3m.js).
+// Wer graue oder weiße Haare hat, bekommt Falten
+const ZUG3=new WeakMap();
+function zuege3(n,o){let z=ZUG3.get(n);if(z)return z;let h=2166136261;for(const c of String(n.id||n.name||'x'))h=Math.imul(h^c.charCodeAt(0),16777619);const w=new Float32Array(8);
+ for(let i=0;i<8;i++){h=Math.imul(h^h>>>15,2246822519);h=Math.imul(h^h>>>13,3266489917);h^=h>>>16;const t=(h>>>0)/4294967296*2-1;w[i]=Math.sign(t)*Math.pow(Math.abs(t),.7)*.95;}
+ const d=(o.fat||0)*.9-(o.thin?.7:0);w[4]=Math.max(-1,Math.min(1.3,w[4]*.7+d));w[2]=Math.max(-1,Math.min(1.2,w[2]*(o.fem||o.dress?.6:1)+d*.4));w[7]=2+w[7]; /* über 0,5 heißt: an, ab 2 gezählt die Gesichtsbreite */
+ let alt=0;const hf=o.hair&&o.hair[0]==='#'&&!o.ears?api.C(o.hair):null;if(hf&&!n.child){const a=Math.max(...hf),b=Math.min(...hf);if(a-b<.10&&a>.48)alt=.45+((h>>>8)%100)/100*.4;}ZUG3.set(n,z={w,alt});return z;}
+M.char=function(o,W,s,px){const wer=o.ent||o.wer||o.zugVon,z3=wer&&wer.look&&!o.gf?zuege3(wer,o):null;if(z3&&z3.alt&&!o.falten)o.falten=z3.alt;const r=char1(o,W,s,px,z3);return r;};
+function char1(o,W,s,px,z3){const Q=M.queue(),i0=Q.length,ws=char0(o,W,s,px),g=FIG[Q[i0]&&Q[i0].n];if(!g)return M.fassen?M.fassen(o,Q,i0,ws):ws;const e=Q[i0];
  if(o.unter&&M.want('haut_'+g))ausziehen(e,g,Q,o);
  if(o.km){const h=D[e.n].h;dehne(e.B,o,h.j,e.n,h.boden,ws);}
  const b=feld&&o.brust!=null?Math.round(Math.max(0,Math.min(1,o.brust))*40)/40:null,br=o.brows==='thin'?.55:o.brows==='thick'?1.65:1,form1=b!=null&&!(g==='m'&&b===0),gf=unterHelm(o,o.gf||null),gk=gf?'|'+JSON.stringify(gf):'',kf=rumpfwerte(o.km&&o.km.nacken&&o.rs&&o.rs.chest?Object.assign({},o.km,{nacken:0}):o.km,b>0),kk=kf?'|k'+JSON.stringify(kf):'',kh=o.rs&&o.rs.chest&&o.rs.chest[0]==='heiler'?Object.assign({kragen:g==='f'?2:1},kf):kf,khk=kh?'|k'+JSON.stringify(kh):'';
@@ -188,7 +196,8 @@ M.char=function(o,W,s,px){const Q=M.queue(),i0=Q.length,ws=char0(o,W,s,px),g=FIG
  const mk=o.marks||(o.mark?[o.mark]:[]),hat=k=>mk.indexOf(k)>=0?1:0,lp=o.lipC?api.C(o.lipC):null;
  if(e.rg.length&&bild){const hc=api.C(o.skin||'#f1c27d'),hk=Math.min(1,.58+.5*(hc[0]+hc[1]+hc[2])/3);const rb=D[e.n].h.r.braue;e.rg=e.rg.filter(a=>a[0]!==rb[0]||a[1]!==rb[1]);const bc=api.C(o.browC||(o.hair&&o.hair[0]==='#'?o.hair:'#3a2a1a'));e.ge={br:[bc[0]*.54,bc[1]*.54,bc[2]*.54,o.brows==='thin'?.70:o.brows==='thick'?.30:.50],ls:o.lidC?api.C(o.lidC).concat(.55):[0,0,0,0],y:g==='f'?1:0,li:lp?[lp[0]*hk,lp[1]*hk,lp[2]*hk,.8]:[0,0,0,0],mk:[hat('freckles'),hat('mole'),hat('scar'),hat('paint')],pc:o.paintC?api.C(o.paintC):[.12,.18,.55],ha:AKHT&&(o.falten||o.tat)?{f:o.falten||0,t:o.tat||[],c:api.C(o.tatC||'#1d2a33')}:null};}
  if(o.ear&&o.ear!=='none'&&!(o.rs&&o.rs.helm||o.helm||o.hood)){const n='ohrring_'+g;if(!D[n])D[n]=ring(g);const T=new Float32Array(30).fill(1);T.set(o.ear==='gold'?GOLD:SILBER,9);Q.push({n:gf&&gf.ohr?merke(n+gk,()=>{const d=D[n],vb=d.vb.slice();gesicht(vb,d.h.s,d.h.v,gf,g);return{h:d.h,vb,ib:d.ib,von:d.von};}):n,M:e.M,B:e.B,T,fl:e.fl,rg:[D[n].h.r.ring],hr:null,T2:null});}
- return M.fassen?M.fassen(o,Q,i0,ws):ws;};
+ if(z3&&px>70)for(let i=i0;i<Q.length;i++)if(Q[i].B===e.B)Q[i].gv=z3.w;
+ return M.fassen?M.fassen(o,Q,i0,ws):ws;}
 // Die zwei feinen Bilder in Ruhe auf die Grafikkarte bringen, bis dahin gilt die gröbere Haut. Auf „Mittel“ reicht die halbe Größe
 function feinHoch(gl){const halb=b=>{const c=document.createElement('canvas');c.width=b.width>>1;c.height=b.height>>1;c.getContext('2d').drawImage(b,0,0,c.width,c.height);return c;},L=G0.settings.quality!=='high'?fein.map(halb):fein,t=[],mein=feinL={};
  const fertig=ok=>{if(feinL!==mein)return;if(ok&&t.length===2)feinT=t;feinL=null;};if(!G0.R3D.hochladen){L.forEach(b=>t.push(M.textur(b)));fertig(true);return;}G0.R3D.hochladen(L,b=>t.push(M.textur(b))).then(fertig,()=>{});}
