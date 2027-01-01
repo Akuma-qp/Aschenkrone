@@ -127,11 +127,18 @@ function*feinerBau(n,d){if(!d.ib||Object.values(d.h.r).some(q=>q.length>2))retur
  return d.fein={h:Object.assign({},d.h,{v:nv,i:ib.length,r}),vb,ib:new Uint8Array(ib.buffer),um,sp:sp?new Map([...sp.values()].map(z=>{const u=um(z);return[u[0],[...u,...z.slice(2)]];})):undefined};}
 // Eigene Fassung eines Netzes: gleiche Dreiecke und Texturen, andere Punkte
 // Tiermenschen haben oben Tierohren, die Menschenohren werden an den Kopf gelegt (unter dem Haar)
-function ohrweg(vb,s,e){const S=new Int16Array(vb.buffer),C=new Int8Array(vb.buffer),k=s/32767;for(let i=0;i<e;i++){const p=i*14,q=i*28,x=S[p]*k,y=S[p+1]*k,z=S[p+2]*k;if(y<.742||y>.872||z>.088||z<-.03)continue;const sg=x<0?-1:1,l=(z>.045?.069:.069-(.045-z)*(.045-z)*3.4)-Math.max(0,.80-y)*.16;if(x*sg<=l)continue;S[p]=(l+(x*sg-l)*.03)*sg/k;const c=(z-.045)*2.2,m=127/Math.hypot(1,c);C[q+8]=sg*m;C[q+9]=0;C[q+10]=c*m;}}
+// Menschenohren weg (Tiermenschen): Alles, was über die Schläfe hinaussteht, auf die Kopfseite legen. SCHLAEFE = halbe Kopfbreite in mm je Höhe (Zeilen) und Tiefe (Spalten)
+const OY=[.745,.775,.79,.805,.82,.835,.88],OZ=[-.03,-.005,.015,.035,.055,.075,.09],SCHLAEFE={m:[[25,36,50,57,56,55,55],[30,40,57,60,62,63,62],[33,48,58,64,67,66,64],[36,55,63,69,69,68,66],[39,56,69,72,71,68,66],[41,57,70,72,71,67,65],[43,58,64,69,67,63,61]],f:[[20,28,37,47,53,52,52],[25,35,47,60,63,68,65],[28,42,56,63,70,72,69],[32,58,67,72,73,73,70],[34,60,69,74,75,74,70],[34,65,71,75,76,73,70],[36,58,66,71,70,69,67]]};
+const kopfB=(g,y,z)=>{const T=SCHLAEFE[g],f=(A,v)=>{let i=0;while(i<A.length-2&&v>A[i+1])i++;return[i,Math.max(0,Math.min(1,(v-A[i])/(A[i+1]-A[i])))];},[a,u]=f(OY,y),[b,w]=f(OZ,z);return((T[a][b]*(1-w)+T[a][b+1]*w)*(1-u)+(T[a+1][b]*(1-w)+T[a+1][b+1]*w)*u)/1000;};
+function ohrweg(vb,s,e,g){const S=new Int16Array(vb.buffer),C=new Int8Array(vb.buffer),k=s/32767,W=[null,null],d=[9,9],F=[];
+ for(let i=0;i<e;i++){const p=i*14,q=i*28,x=S[p]*k,y=S[p+1]*k,z=S[p+2]*k;if(y<.755||y>.85||z>.088||z<0)continue;const sg=x<0?-1:1,l=kopfB(g,y,z)+.0005;
+  const w=sg>0?1:0,a=Math.abs(y-.800)+Math.abs(z-.084)+Math.abs(x*sg-.066);if(a<d[w]){d[w]=a;W[w]=[S[p+8],S[p+9]];}
+  if(x*sg<=l+(y>.766&&y<.834&&z>.006&&z<.079?-.016:.0015))continue; /* auch die Vertiefungen der Muschel glätten */S[p]=(l+(x*sg-l)*.02)*sg/k;const ny=(kopfB(g,y-.01,z)-kopfB(g,y+.01,z))*50,nz=(kopfB(g,y,z-.012)-kopfB(g,y,z+.012))*41,m=127/Math.hypot(1,ny,nz);C[q+8]=sg*m;C[q+9]=ny*m;C[q+10]=nz*m;F.push(p,w);}
+ for(let i=0;i<F.length;i+=2){const u=W[F[i+1]];if(u){S[F[i]+8]=u[0];S[F[i]+9]=u[1];}} /* Hautbild der Wange statt der aufgemalten Ohrmuschel */}
 function koerper(n,b,br,gf,g,kf,ow){const d=(b!=null||kf)&&feiner(n)||D[n],vb=d.vb.slice(),h=d.h;if(b!=null)form(vb,h.s,0,h.v,mischung(FIG[n]||(/_f$/.test(n)?'f':'m'),b));
  if(br!==1&&h.r.braue){const S=new Int16Array(vb.buffer),ix=new Uint16Array(d.ib.buffer,d.ib.byteOffset,h.i),[a,c]=h.r.braue;let lo=65535,hi=0;for(let i=a;i<a+c;i++){lo=Math.min(lo,ix[i]);hi=Math.max(hi,ix[i]);}
   for(let i=lo;i+1<=hi;i+=2)for(let j=0;j<3;j++){const p=i*14+j,m=(S[p]+S[p+14])/2;S[p]=m+(S[p]-m)*br;S[p+14]=m+(S[p+14]-m)*br;}}
- if(kf)rumpf(vb,h.s,h.v,kf);if(gf)gesicht(vb,h.s,h.v,gf,g);if(ow)ohrweg(vb,h.s,h.v);
+ if(kf)rumpf(vb,h.s,h.v,kf);if(gf)gesicht(vb,h.s,h.v,gf,g);if(ow)ohrweg(vb,h.s,h.v,g==='f'?'f':'m');
  const o={h,vb,ib:d.ib,von:n};if(d.um){o.um=d.um;if(d.sp)o.sp=d.sp;}return o;}
 // Haare, die über die Brust fallen, als kleines eigenes Netz
 function haar(n,teile,b,g,gf,kf){const d=D[n],R=d.h.r,grob=[],ix=new Uint16Array(d.ib.buffer,d.ib.byteOffset,d.ib.byteLength/2),r={};let nv=0,ni=0;const L=teile.map(k=>{const [a,c,f]=R[k];let m=0;for(let i=a;i<a+c;i++)if(ix[i]>m)m=ix[i];const q=[k,a,c,f||0,m+1,ni,nv];ni+=c;nv+=m+1;return q;});

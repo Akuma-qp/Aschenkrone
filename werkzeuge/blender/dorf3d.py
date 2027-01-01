@@ -362,6 +362,51 @@ def teile(T, g):
             kn(solid(o, .007, 0), 'head')
     T['tier/ohrhund'] = schlappohr
 
+    # Nasenspitze und Schnurrhaare liegen auf dem Menschengesicht, das sonst unverändert bleibt
+    kopfnetz = lambda: g.K.baum(lambda P, W: P[:, 2] > .09, 'head')
+    NY = .791 if g.K.fem else .784                    # Höhe der Nasenspitze
+
+    def haut_z(b, x, y):
+        q = b.ray_cast(V((x, y, .3)), V((0, 0, -1)))[0]
+        return q.z if q else .12
+
+    def nase(oben, unten, breit, spitz, wulst):
+        """Kleine Tiernase über der Nasenspitze: oben breit, unten schmal"""
+        def bau():
+            b = kopfnetz()
+            m = R.mat('c1_nase', [(.3, (.70, .69, .68)), (.7, (.90, .89, .88))], scale=40, rough=.38, bump=.25, bscale=90, ao=.25)
+
+            def f(u, v):
+                a = u * TAU
+                si, co, r = math.sin(a), math.cos(a), v
+                y = si * (oben if si > 0 else unten) * r
+                x = co * breit * r * (1 - spitz * max(0, -si) ** 1.2) * (1 + .10 * max(0, si))
+                return x, NY + y, haut_z(b, x, NY + y) + .0016 - .0020 * r ** 6 + wulst * (1 - r * r)
+            o = grid('nase', f, 20, 7, m, wrapu=True, raw=True)
+            if sum(q.normal.z * q.area for q in o.data.polygons) < 0:
+                o.data.flip_normals()
+            kn(fest(o), 'head')
+        return bau
+    T['tier/nasefuchs'] = nase(.0070, .0075, .0105, .55, .0018)
+    T['tier/nasekatze'] = nase(.0055, .0070, .0090, .70, .0010)
+
+    def schnurr():
+        b, z = kopfnetz(), np.random.default_rng(3)
+        m = R.mat('c1_schnurr', [(.3, (.90, .89, .87)), (.7, (.97, .96, .95))], scale=9, rough=.6, bump=0, ao=0)
+        vs, fs = [], []
+        for q in (1, -1):
+            for i, (x, y, hoch, L) in enumerate([(.0225, -.0125, .20, .066), (.0265, -.0150, .07, .078), (.0240, -.0185, -.07, .080), (.0275, -.0210, -.20, .068)]):
+                c = V((q * x, NY + y, haut_z(b, q * x, NY + y) - .001))
+                P = [c + V((q * L * t * (1 - .06 * t), L * (hoch * t + .10 * t - .26 * t * t), L * (.34 * t - .42 * t * t))) for t in np.linspace(0, 1, 6)]
+                for e in (V((0, 1, 0)), V((0, 0, 1))):       # zwei gekreuzte Bänder, damit sie aus jeder Richtung sichtbar bleiben
+                    k = len(vs)
+                    for j, p_ in enumerate(P):
+                        w = .00075 * (1 - .75 * j / 5)
+                        vs += [p_ - e * w, p_ + e * w]
+                    fs += [(k + 2 * j, k + 2 * j + 2, k + 2 * j + 3, k + 2 * j + 1) for j in range(5)]
+        kn(fest(R.obj('schnurr', [tuple(v) for v in vs], fs, m)), 'head')
+    T['tier/schnurr'] = schnurr
+
     def schwanz(pts, rad, art, weiss=0, n=520, L=.045):
         def bau():
             m = pelz()
