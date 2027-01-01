@@ -4,13 +4,15 @@
 // Netze werden nur beim Ändern neu gerechnet und dann behalten, pro Bild kostet das nichts extra.
 // Zahlen und Masken stammen aus werkzeuge/blender/aussehen.py (modelle/brust.json, modelle/gesicht.webp).
 window.AKAU=function(M,api){
-const AKHT=window.AKHT,D=M.data,char0=M.char,STUFE=[0,.35,.7,1],MAX=24,FIG={mensch:'m',kleid_m:'m',frau:'f',kleid:'f'};
+const G0=api.G,AKHT=window.AKHT,D=M.data,char0=M.char,STUFE=[0,.35,.7,1],MAX=24,FIG={mensch:'m',kleid_m:'m',frau:'f',kleid:'f'};
 let feld=null,bild=null,tex=null,texGl=null;const merk=new Map();
 // Rüstung aus Stoff und Leder macht die Form mit, Metall bleibt starr
 const WEICH=/^rs_(waldlaeufer|robe|pelz|mantel|mor|sah)/;
 const v=api.ver||'';
 fetch('./modelle/brust.json'+v).then(r=>{if(!r.ok)throw new Error('brust');return r.json();}).then(j=>{for(const g of 'mf')j[g].d=j[g].d.map(s=>Int8Array.from(atob(s),c=>c.charCodeAt(0)));feld=j;}).catch(e=>console.warn('Modell fehlt:',e.message));
 {const i=new Image();i.onload=()=>{bild=i;};i.onerror=()=>console.warn('Modell fehlt: gesicht');i.src='./modelle/gesicht.webp'+v;}
+// Haut des Gesichts von nahem: Farbe und Relief (werkzeuge/blender/gesicht2.py). Fehlen sie, bleibt die gröbere Haut des Modells
+let fein=null,feinT=null,feinL=null;Promise.all(['gesichtf','gesichtr'].map(n=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error(n));i.src='./modelle/'+n+'.webp'+v;}))).then(b=>{fein=b;}).catch(e=>console.warn('Modell fehlt:',e.message));
 // Verschiebung nach vorn (in Modellmaß) an der Stelle x, y für Oberweite b von 0 bis 1
 function mischung(g,b){const F=feld[g];let k=0;while(k<2&&b>STUFE[k+1])k++;const t=(b-STUFE[k])/(STUFE[k+1]-STUFE[k]),A=F.d[k],B=F.d[k+1],n=A.length,o=new Float32Array(n);for(let i=0;i<n;i++)o[i]=(A[i]*(1-t)+B[i]*t)*F.k;
  return(x,y)=>{const u=Math.abs(x)/F.s,w=(y-F.y0)/F.s;if(u>=F.nx-1||w<0||w>=F.ny-1)return 0;const i=u|0,j=w|0,a=u-i,c=w-j,p=j*F.nx+i;return(o[p]*(1-a)+o[p+1]*a)*(1-c)+(o[p+F.nx]*(1-a)+o[p+F.nx+1]*a)*c;};}
@@ -187,15 +189,19 @@ M.char=function(o,W,s,px){const Q=M.queue(),i0=Q.length,ws=char0(o,W,s,px),g=FIG
  if(e.rg.length&&bild){const hc=api.C(o.skin||'#f1c27d'),hk=Math.min(1,.58+.5*(hc[0]+hc[1]+hc[2])/3);const rb=D[e.n].h.r.braue;e.rg=e.rg.filter(a=>a[0]!==rb[0]||a[1]!==rb[1]);const bc=api.C(o.browC||(o.hair&&o.hair[0]==='#'?o.hair:'#3a2a1a'));e.ge={br:[bc[0]*.54,bc[1]*.54,bc[2]*.54,o.brows==='thin'?.70:o.brows==='thick'?.30:.50],ls:o.lidC?api.C(o.lidC).concat(.55):[0,0,0,0],y:g==='f'?1:0,li:lp?[lp[0]*hk,lp[1]*hk,lp[2]*hk,.8]:[0,0,0,0],mk:[hat('freckles'),hat('mole'),hat('scar'),hat('paint')],pc:o.paintC?api.C(o.paintC):[.12,.18,.55],ha:AKHT&&(o.falten||o.tat)?{f:o.falten||0,t:o.tat||[],c:api.C(o.tatC||'#1d2a33')}:null};}
  if(o.ear&&o.ear!=='none'&&!(o.rs&&o.rs.helm||o.helm||o.hood)){const n='ohrring_'+g;if(!D[n])D[n]=ring(g);const T=new Float32Array(30).fill(1);T.set(o.ear==='gold'?GOLD:SILBER,9);Q.push({n:gf&&gf.ohr?merke(n+gk,()=>{const d=D[n],vb=d.vb.slice();gesicht(vb,d.h.s,d.h.v,gf,g);return{h:d.h,vb,ib:d.ib,von:d.von};}):n,M:e.M,B:e.B,T,fl:e.fl,rg:[D[n].h.r.ring],hr:null,T2:null});}
  return M.fassen?M.fassen(o,Q,i0,ws):ws;};
+// Die zwei feinen Bilder in Ruhe auf die Grafikkarte bringen, bis dahin gilt die gröbere Haut. Auf „Mittel“ reicht die halbe Größe
+function feinHoch(gl){const halb=b=>{const c=document.createElement('canvas');c.width=b.width>>1;c.height=b.height>>1;c.getContext('2d').drawImage(b,0,0,c.width,c.height);return c;},L=G0.settings.quality!=='high'?fein.map(halb):fein,t=[],mein=feinL={};
+ const fertig=ok=>{if(feinL!==mein)return;if(ok&&t.length===2)feinT=t;feinL=null;};if(!G0.R3D.hochladen){L.forEach(b=>t.push(M.textur(b)));fertig(true);return;}G0.R3D.hochladen(L,b=>t.push(M.textur(b))).then(fertig,()=>{});}
 // Von M.flush gerufen: Masken und Farben für diese Figur setzen
 M.gesicht=(gl,l,e)=>{const g=e.ge;if(!l.uGa)return;if(!g||!bild){gl.uniform4f(l.uGa,0,0,0,0);if(l.uHa)gl.uniform4f(l.uHa,0,0,0,0);return;}
  if(!tex||texGl!==gl){texGl=gl;tex=gl.createTexture();gl.activeTexture(gl.TEXTURE13);gl.bindTexture(gl.TEXTURE_2D,tex);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,bild);for(const [k,w] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,w);gl.activeTexture(gl.TEXTURE0);}
- gl.uniform4f(l.uGa,1,g.y,0,0);gl.uniform4fv(l.uGl,g.li);gl.uniform4fv(l.uGm,g.mk);gl.uniform3fv(l.uGp,g.pc);gl.uniform4fv(l.uGb,g.br);gl.uniform4fv(l.uGs,g.ls);hautschicht(gl,l,g.ha);};
+ if(fein&&!feinT&&!feinL)feinHoch(gl);if(feinT){gl.activeTexture(gl.TEXTURE15);gl.bindTexture(gl.TEXTURE_2D,feinT[0]);gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,feinT[1]);gl.activeTexture(gl.TEXTURE0);}
+ gl.uniform4f(l.uGa,1,g.y,0,feinT?1:0);gl.uniform4fv(l.uGl,g.li);gl.uniform4fv(l.uGm,g.mk);gl.uniform3fv(l.uGp,g.pc);gl.uniform4fv(l.uGb,g.br);gl.uniform4fv(l.uGs,g.ls);hautschicht(gl,l,g.ha);};
 // Falten und Tattoos: eine Hautschicht, neu gemalt nur bei anderer Auswahl (die Stärke der Falten regelt der Shader). Zwei Plätze reichen, meist ist es nur der Held
 let HT=[];
 function hautschicht(gl,l,h){if(!l.uHa)return;if(!h){gl.uniform4f(l.uHa,0,0,0,0);return;}const key=h.t.join()+(h.f?'|f':'');let e=HT.find(q=>q.key===key);
  if(!e){if(HT.length<2)HT.push(e={t:gl.createTexture()});else e=HT.shift(),HT.push(e);e.key=key;const c=AKHT.male(h.t,h.f>0);gl.activeTexture(gl.TEXTURE14);gl.bindTexture(gl.TEXTURE_2D,e.t);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D);for(const [k,w] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,w);}
  else{gl.activeTexture(gl.TEXTURE14);gl.bindTexture(gl.TEXTURE_2D,e.t);}
  gl.activeTexture(gl.TEXTURE0);gl.uniform4f(l.uHa,1,h.f,.94,0);gl.uniform3fv(l.uHc,h.c);}
-M.gesichtWeg=()=>{tex=null;HT=[];};
+M.gesichtWeg=()=>{tex=null;HT=[];feinT=feinL=null;};
 return M;};
