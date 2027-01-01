@@ -26,8 +26,8 @@ const LEDER={legs:'waldlaeufer_legs',boots:'waldlaeufer_boots'},SATZ={
  krone:{helm:'hut_krone'},
  stroh:{helm:'dorf_stroh'},wache:{helm:'dorf_eisenhut',chest:'dorf_waffenrock',legs:'waldlaeufer_legs',boots:'waldlaeufer_boots'},filz:{helm:'dorf_filz'},baecker:{helm:'dorf_baecker'},barett:{helm:'dorf_barett'},eisenhut:{helm:'dorf_eisenhut'},walkuere:{helm:'dorf_walkuere'}};
 // Merkmale ohne Ausrüstungsplatz: Brille, Tierohren, Schwanz, Flügel
-const OHR={fox:'tier_ohrfuchs',wolf:'tier_ohrfuchs',cat:'tier_ohrkatze',dog:'tier_ohrhund'},SCHW={fox:'tier_schwfuchs',wolf:'tier_schwwolf',cat:'tier_schwkatze',dog:'tier_schwhund'};
-function merkmale(o,helm){const L=[],f=o.fur||o.hair||'#8a6a4a',zu=(n,c)=>L.push([n,c,'zu',DATEI(n.split('_')[0],o)]);if(o.glasses&&!(helm&&OHNE_HAAR[helm]))zu('brille_helm');if(o.ears&&OHR[o.ears]&&!helm)zu(OHR[o.ears],f);if(o.tail&&SCHW[o.tail])zu(SCHW[o.tail],f);if(o.wings)zu('tier_fluegel',o.wings);return L;}
+const OHR={fox:'tier_ohrfuchs',wolf:'tier_ohrwolf',cat:'tier_ohrkatze',dog:'tier_ohrhund'},SCHW={fox:'tier_schwfuchs',wolf:'tier_schwwolf',cat:'tier_schwkatze',dog:'tier_schwhund'};
+function merkmale(o,helm){const L=[],f=o.fur||o.hair||'#8a6a4a',zu=(n,c)=>L.push([n,c,'zu',DATEI(n.split('_')[0],o)]);if(o.glasses&&!(helm&&OHNE_HAAR[helm]))zu('brille_helm');if(o.ears&&OHR[o.ears]&&!helm){zu(OHR[o.ears],f);o.ohrweg=1;}if(o.tail&&SCHW[o.tail])zu(SCHW[o.tail],f);if(o.wings)zu('tier_fluegel',o.wings);return L;}
 
 // Welche alten Merkmale ein Teil ersetzt und welche Körperteile darunter verschwinden
 const ERSATZ={helm:['crown','helm','hood','hat','witch','turban','beak','beakHat','diadem','boneCrown','nemes'],chest:['plate','coat','feath','robe','dress','skirt','collar'],legs:['dress','skirt'],boots:[],cape:['cape'],zu:['glasses','ears','tail','wings']};

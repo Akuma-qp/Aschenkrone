@@ -280,55 +280,70 @@ def teile(T, g):
             fs.append((k, k + 1, k + 2))
         return R.obj('haare', vs, fs, m)
 
-    def ohren(hoch, breit, wo, neig, rund=1.0, buesche=70):
+    NORM = {}
+
+    def busch(name, vs, fs, m):
+        # Büschel bekommen die Normale der Haut darunter, sonst blitzen einzelne Haare weiß auf
+        o = R.obj(name, vs, fs, m)
+        for f in o.data.polygons:
+            f.use_smooth = True
+        o.data.normals_split_custom_set_from_vertices(NORM.pop(id(vs)))
+        return o
+
+    def strich(vs, fs, P, N, dirs, L, br, z):
+        for p, n, d, l in zip(P, N, dirs, L):
+            d = V(d).normalized()
+            t = d.cross(V(n) + V(z.normal(0, .25, 3)))
+            if t.length < 1e-4:
+                continue
+            t = t.normalized() * br
+            if t.cross(d).dot(V(n)) < 0:                     # Vorderseite nach außen
+                t = -t
+            k = len(vs)
+            m = V(p) + d * l * .55 + V(n) * l * .10
+            vs += [tuple(V(p) - t), tuple(V(p) + t), tuple(m + t * .7), tuple(m - t * .7), tuple(V(p) + d * l)]
+            fs += [(k, k + 1, k + 2, k + 3), (k + 3, k + 2, k + 4)]
+            nv = (V(n).normalized() + d * .25).normalized()
+            NORM.setdefault(id(vs), []).extend([tuple(nv)] * 5)
+
+    def ohr_(c, hx, n, hoch, breit, m, inn, hell, z, spitz=1.25, knick=0):
+        hx, n = V(hx).normalized(), V(n).normalized()
+        s = hx.cross(n).normalized()
+        n = s.cross(hx).normalized()
+
+        def scha(u, v, t=0):
+            a = (u - .5) * PI * 1.30
+            w = breit * (1 - v ** spitz) ** .78 * (1 + .30 * math.sin(v * PI))
+            return V(c) + hx * (hoch * v - .014) + s * (w * math.sin(a)) - n * ((w * .62 - t) * math.cos(a) - .014 * v) + n * (knick * max(0, v - .45) ** 2)
+        o = grid('ohr', lambda u, v: tuple(scha(u, v)), 11, 9, m, raw=True)
+        o2 = grid('innen', lambda u, v: tuple(scha(1 - u, v * .97, .0035)), 9, 7, inn, raw=True)
+        for t, soll in ((o, -1), (o2, 1)):
+            if sum(f.normal.dot(n) * f.area for f in t.data.polygons) * soll < 0:
+                t.data.flip_normals()
+        vs, fs, hv, hf = [], [], [], []
+        for i in range(60):                                    # Fellrand außen
+            u, v = z.random(), z.random() * .8
+            p = scha(u, v)
+            strich(vs, fs, [p], [p - V(c)], [hx + n * z.normal(0, .15) + s * (u - .5) * .5], [.014 * z.uniform(.7, 1.3)], .0022, z)
+        for i in range(20):                                    # helle Büschel innen
+            p = scha(.12 + .76 * z.random(), .02 + .30 * z.random(), .004)
+            strich(hv, hf, [p], [n], [hx * .9 + n * .5 + s * z.normal(0, .35)], [hoch * z.uniform(.18, .34)], .0019, z)
+        kn([o, o2, busch('rand', vs, fs, m), busch('tuft', hv, hf, hell)], 'head')
+
+    # Große, aufrechte Ohren oben auf dem Kopf, sie stehen aus dem Haar heraus
+    def gross(q_, hx, n, hoch, breit, spitz, knick=0):
         def bau():
-            m, inn = pelz(), R.mat('innen', [(.3, (.62, .42, .36)), (.7, (.84, .66, .58))], scale=6, rough=.85, bump=.3, ao=.15)
-            hell = R.mat('h8_hell', [(.3, (.70, .66, .60)), (.7, (.92, .89, .84))], scale=12, stretch=(1, .3, 1), rough=.95, bump=.5, ao=.4)
+            m = pelz()
+            hell = R.mat('h8_hell', [(.3, (.60, .55, .48)), (.7, (.84, .80, .73))], scale=12, stretch=(1, .3, 1), rough=.95, bump=.5, ao=.4)
+            inn = R.mat('innen', [(.3, (.70, .50, .44)), (.7, (.90, .72, .65))], scale=6, rough=.85, bump=.3, ao=.2)
+            z = np.random.default_rng(11)
             for q in (1, -1):
-                c = V((q * wo[0], wo[1], wo[2]))
-                hx = V((q * math.sin(neig), math.cos(neig), -.10)).normalized()      # Spitze
-                n = V((q * .42, .02, .90)).normalized()                              # Öffnung nach vorn außen
-                s = hx.cross(n).normalized()
-                n = s.cross(hx).normalized()
-
-                def scha(u, v, t=0):                # Tüte, hinten rund, vorn offen
-                    a = (u - .5) * PI * 1.28
-                    w = breit * (1 - v ** (1.25 * rund)) ** .80 * (1 + .25 * math.sin(v * PI))
-                    return tuple(c + hx * (hoch * v - .012) + s * (w * math.sin(a)) - n * ((w * .62 - t) * math.cos(a) - .012 * v))
-                o = grid('ohr', lambda u, v: scha(u, v), 11, 8, m, raw=True)
-                o2 = grid('innen', lambda u, v: scha(1 - u, v * .97, .0035), 9, 7, inn, raw=True)
-                for t, soll in ((o, -1), (o2, 1)):       # außen zeigt nach hinten, innen nach vorn
-                    if sum(f.normal.dot(n) * f.area for f in t.data.polygons) * soll < 0:
-                        t.data.flip_normals()
-                kn([o, o2, haare(o, buesche, .012, m, .0022, 0, 3, lambda p: tuple(hx * .8))], 'head')
-                z, vs, fs = np.random.default_rng(5), [], []
-                for i in range(26):                  # helle Büschel aus dem Ohr
-                    p = V(scha(.12 + .76 * z.random(), .04 + .30 * z.random(), .004))
-                    d = (hx * .9 + n * .55 + s * z.normal(0, .35)).normalized()
-                    t = s * .0024
-                    k = len(vs)
-                    vs += [p - t, p + t, p + d * hoch * z.uniform(.25, .48)]
-                    fs.append((k, k + 1, k + 2))
-                kn(R.obj('tuft', vs, fs, hell), 'head')
+                ohr_((q * q_[0], q_[1], q_[2]), (q * hx[0], hx[1], hx[2]), (q * n[0], n[1], n[2]), hoch, breit, m, inn, hell, z, spitz, knick)
         return bau
-    T['tier/ohrfuchs'] = ohren(.112, .036, (.066, .896, .030), .34)
-    T['tier/ohrkatze'] = ohren(.074, .034, (.062, .902, .036), .36, .9, 50)
-
-    def schlappohr():
-        m = pelz()
-        for q in (1, -1):
-            def f(u, v):                              # oben am Kopf angesetzt, fällt über die Schläfe
-                a = (u - .5) * 2
-                w = .030 * math.sin(min(1, .35 + v) * PI * .62) * (1 - max(0, v - .75) ** 2 * 9)
-                x = ip(v, (0, .066), (.18, .092), (.35, .106), (.7, .112), (1, .106))
-                y = ip(v, (0, .902), (.18, .910), (.35, .890), (.7, .835), (1, .785))
-                return q * (x + .010 * (1 - a * a) - a * w * .62), y, .044 + a * w * .80 + .012 * v
-            o = grid('ohr', f, 7, 11, m, raw=True)
-            if q < 0:
-                o.data.flip_normals()
-            kn([haare(o, 120, .013, m, .0026, 1.1, 4)], 'head')
-            kn(solid(o, .007, 0), 'head')
-    T['tier/ohrhund'] = schlappohr
+    T['tier/ohrfuchs'] = gross((.050, .915, .056), (.32, 1, -.04), (.30, .06, .94), .152, .047, 1.35)
+    T['tier/ohrwolf'] = gross((.050, .915, .056), (.36, 1, -.05), (.30, .06, .94), .138, .049, 1.5)
+    T['tier/ohrkatze'] = gross((.051, .917, .060), (.44, 1, -.02), (.28, .06, .95), .124, .050, 1.3)
+    T['tier/ohrhund'] = gross((.052, .914, .054), (.58, 1, .02), (.36, .04, .92), .132, .047, 1.7, .22)
 
     def schwanz(pts, rad, art, weiss=0, n=520, L=.045):
         def bau():
