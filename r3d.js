@@ -1165,7 +1165,7 @@ function decorGeo0(mb,r){if(r.dungeon||r.player)return;if(HM&&HM.on()){HM.decor(
 const chunks=new Map(),roomMeshes=new Map();
 R.dirtyTile=(tx,ty)=>{if(!gl)return;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const k=Math.floor((tx+dx)/CH)+','+Math.floor((ty+dy)/CH);for(const kk of [k,'f'+k]){const ch=chunks.get(kk);if(ch)ch.alt=true;if(bau&&bau.key===kk)bau=null;}}};
 // v74: lange Dungeons in Blöcken bauen und nur die Blöcke in Sichtweite zeichnen
-const LBL=12,MVER=()=>(FD&&FD.on()?'n':'a')+(HM&&HM.on()?'n':'a')+(MD&&MD.ok.bau&&MD.ausDa&&MD.ausDa()&&MD.natOn()?G.settings.quality:'');
+const LBL=12,MVER=()=>(FD&&FD.on()?'n':'a')+(HM&&HM.on()?'n':'a')+(OD&&OD.on()?'o':'')+(MD&&MD.ok.bau&&MD.ausDa&&MD.ausDa()&&MD.natOn()?G.settings.quality:'');
 // Raum oder Dungeonblock: eigenes Netz plus Baukasten, Natur und Wasser
 const raumNeu=()=>{const mb=new MB();mb.wm=new MB();mb.wm.mat=2;mb.nat=MD?MD.natNew():null;mb.bau=MD&&MD.bauNew?MD.bauNew(1):null;return mb;};
 const raumEnd=(mb,ver)=>{const m=upload(mb)||{leer:1};m._v=ver;m.furn=fEnd(mb);m.bau=mb.bau?MD.bauEnd(mb.bau):null;m.nat=mb.nat?MD.natEnd(mb.nat):null;m.wasser=upload(mb.wm);return m;};
