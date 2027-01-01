@@ -18,13 +18,13 @@ G.tierTx=t=>{if(typeof t!=='string'||!tier())return t;for(const [a,b] of TX)if(t
 if(G.WORLD!=='aldmark'||!G.WO)return;
 const st=()=>G.P&&G.P.rof,vor=()=>{const a=st();return a&&a.s<4?a:null;},m=(x,y)=>({x:x*T,y:y*T}),F=G.TOWNS.find(t=>t.id==='fell');
 const LAGER=m(1009.5,652.9),NALA=m(1010.5,652.6),KREIS=230,ARTN={fox:'Fuchs',cat:'Katze',dog:'Hund',wolf:'Wolf'};
-const B=(l,f,c)=>({l,f,c,q:1}),npc=id=>G.npcById(id),zu=id=>{const n=npc(id);return n?{x:n.x,y:n.y}:null;};
+const B=(l,f,c)=>({l,f,c,q:1}),npc=id=>G.npcById(id),zu=id=>{const n=npc(id);return n?G.npcPt(n):null;};
 // ---- Gegner um Roffelheim: Wer hier anfängt, trifft erst schwache, sie wachsen mit der eigenen Stufe und mit der Entfernung bis zu ihrer normalen Stärke ----
 G.rofStufe=(x,y,l)=>{const P=G.P;if(!P||!P.rof||l<2)return l;const d=Math.hypot(x-F.x,y-F.y);return d>KREIS?l:Math.min(l,Math.max(P.level,Math.round(1+(d-115)/10),1));};
 const WALD=['rat','boar','fox','kobold','wolf','greydwarf','thornvine','wasp','slime'];
 G.rofArt=(x,y,l)=>{const P=G.P;if(!P||!P.rof||l>7||Math.hypot(x-F.x,y-F.y)>KREIS)return null;const L=WALD.filter(k=>G.MT[k]&&G.MT[k].lv[0]<=l+1);return L.length?G.pick(L):null;};
 // ---- Neues Spiel ----
-const ng=G.newGame;G.newGame=function(d){const r=G._pickStart==='fell'&&G._pickRealm==='aldmark',k=G.keinAnfang;if(r)G.keinAnfang=1;try{ng(d);}finally{G.keinAnfang=k;}if(!r)return;const P=G.P;P.rof={s:0,t:0};if(P.rep)P.rep.aldmark=20;G.room=null;P.ways={fell:1};P.gold=0;P.x=LAGER.x;P.y=LAGER.y;P.fx=0;P.fy=1;P.dayT=40;G.S=G.calc();P.hp=Math.round(G.S.maxhp*.6);G.camYaw=1.15;G.camPitch=-.55;offen=0;warte=0;frage=0;halt=null;};
+const ng=G.newGame;G.newGame=function(d){const r=G._pickStart==='fell'&&G._pickRealm==='aldmark',k=G.keinAnfang;if(r)G.keinAnfang=1;try{ng(d);}finally{G.keinAnfang=k;}if(!r)return;const P=G.P;P.rof={s:0,t:0};if(P.rep)P.rep.aldmark=20;G.room=null;P.ways={fell:1};P.gold=0;P.inv.fill(null);P.x=LAGER.x;P.y=LAGER.y;P.fx=0;P.fy=1;P.dayT=40;G.S=G.calc();P.hp=Math.round(G.S.maxhp*.6);G.camYaw=1.15;G.camPitch=-.55;offen=0;warte=0;frage=0;halt=null;};
 // ---- Nala kniet neben dir, bis du aufstehst ----
 let offen=0,warte=0,frage=0,halt=null;
 const stelle=()=>{const n=npc('nala');if(!n)return;if(n.loc)n.loc=null;n.lie=n.posed=0;n.x=NALA.x;n.y=NALA.y;n.fx=-1;n.fy=.25;n.sit=1;n.path=[];n.moving=false;n.act=n.ract=null;halt=n;};

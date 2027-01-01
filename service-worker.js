@@ -67,6 +67,7 @@ const FILES = [
   './bilder/intro_dawn.webp', './bilder/intro_dawn_t.webp',
   './bilder/intro_speicher.webp', './bilder/intro_speicher_t.webp', './bilder/intro_voegel.webp', './bilder/intro_voegel_t.webp', './bilder/intro_reiter.webp', './bilder/intro_reiter_t.webp',
   './bilder/intro_fluss.webp', './bilder/intro_fluss_t.webp', './bilder/intro_morgen.webp', './bilder/intro_morgen_t.webp',
+  './bilder/intro_rofnacht.webp', './bilder/intro_rofnacht_t.webp', './bilder/intro_rofwald.webp', './bilder/intro_rofwald_t.webp', './bilder/intro_rofwall.webp', './bilder/intro_rofwall_t.webp', './bilder/intro_rofstadt.webp', './bilder/intro_rofstadt_t.webp', './bilder/intro_rofmorgen.webp', './bilder/intro_rofmorgen_t.webp',
   './bilder/intro_seals.webp', './bilder/intro_seals_t.webp',
   './bilder/intro_gallows.webp', './bilder/intro_gallows_t.webp',
   './bilder/intro_ravencity.webp', './bilder/intro_ravencity_t.webp',

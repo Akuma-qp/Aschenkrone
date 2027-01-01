@@ -194,18 +194,20 @@ const punkte=(d,k)=>{const m=d.pk||(d.pk={});if(m[k])return m[k];const [a,c]=d.h
 // Nur die Punkte dieses Teils werden kopiert und verschoben, als kleines eigenes Netz
 function tierteil(n,k,t,gf,g){const d=D[n],[a,e]=punkte(d,k),[i0,c]=d.h.r[k],s=d.h.s/32767,vb=d.vb.slice(a*28,e*28),S=new Int16Array(vb.buffer),nv=e-a,I=new Uint16Array(d.ib.buffer,d.ib.byteOffset,d.h.i),ib=new Uint16Array(c);for(let i=0;i<c;i++)ib[i]=I[i0+i]-a;
  const ohr=k.startsWith('ohr'),sch=SCHWANZ[k]&&linie(k),haar=k==='schnurr',w=-t.on*.5,cw=Math.cos(w),sw=Math.sin(w),gr=1+t.og*.38,br=1+t.ob*.34,L=1+t.sl*(t.sl<0?.42:.30),B=1+t.sb*.50,r=[0,0,0],zl=haar&&gf?Object.keys(gf).filter(q=>GESICHT[q]).map(q=>[GESICHT[q],gf[q],g==='f'?HF(q):0]):null;
- let top=0;if(ohr)for(let i=0;i<nv;i++)top=Math.max(top,S[i*14+1]*s);
+ let top=0,xm=0,ym=9;if(ohr)for(let i=0;i<nv;i++){const y=S[i*14+1]*s;top=Math.max(top,y);ym=Math.min(ym,y);xm=Math.max(xm,Math.abs(S[i*14]*s)-OHRW[0]);}
  for(let i=0;i<nv;i++){const p=i*14,x0=S[p]*s,sg=x0<0?-1:1;let x=x0*sg,y=S[p+1]*s,z=S[p+2]*s;
-  if(ohr){const u=x-OHRW[0],v=y-OHRW[1],h=v/(top-OHRW[1]);if(t.ot&&h>.62)S[p+3]=0;const a=u*br*gr-Math.max(0,v)*.32*gr*(br-1),b=v*gr;x=OHRW[0]+a*cw-b*sw;y=OHRW[1]+a*sw+b*cw;z=OHRW[2]+(z-OHRW[2])*gr*(1+(br-1)*.5);}
+  if(ohr){const u=x-OHRW[0],v=y-OHRW[1],h=v/(top-OHRW[1]);if(t.ot&&(k==='ohrhund'?u>xm*.45&&y<ym+(top-ym)*.38:h>.62))S[p+3]=0;const a=u*br*gr-Math.max(0,v)*.32*gr*(br-1),b=v*gr;x=OHRW[0]+a*cw-b*sw;y=OHRW[1]+a*sw+b*cw;z=OHRW[2]+(z-OHRW[2])*gr*(1+(br-1)*.5);}
   else if(sch){let m=0,md=1e9;for(let j=0;j<49;j++){const q=sch[j],f=(x0-q[0])**2+(y-q[1])**2+(z-q[2])**2;if(f<md){md=f;m=j;}}const q=sch[m],o=sch[0],f=Math.min(1,m/5),b=1+(B-1)*f,v=[x0,y,z].map((h,j)=>o[j]+(q[j]-o[j])*L+(h-q[j])*b);
    if(t.mu==='spitze')S[p+3]=q[3]>.74?0:1;else if(t.mu==='ringel')S[p+3]=q[3]>.90||q[3]>.22&&(q[3]*7.2)%1<.42?0:1;else if(t.mu==='aus')S[p+3]=1;S[p]=v[0]/s;S[p+1]=v[1]/s;S[p+2]=v[2]/s;continue;}
   else if(haar){const wx=.030,f=Math.max(0,x-wx);if(zl){zug(zl,Math.min(x,.034),y,Math.max(z,.13),r);}x=Math.min(x,wx)+f*(1+t.sn*.55)+r[0];y+=r[1];z+=r[2];}
   S[p]=x*sg/s;S[p+1]=y/s;S[p+2]=z/s;}
+ // Die Nase des Helden ist etwas kleiner als die der Bewohner und lässt sich einstellen, die Spitze bleibt dabei an ihrer Stelle
+ if(/^nase/.test(k)&&t.ng!=null){const q=(k==='nasefuchs'?.86:.97)*(1+t.ng*(t.ng<0?.18:.26));let yl=1e6,yh=-1e6,zl=-1e6;for(let i=0;i<nv;i++){const y=S[i*14+1],z=S[i*14+2];yl=Math.min(yl,y);yh=Math.max(yh,y);zl=Math.max(zl,z);}const cy=(yl+yh)/2;for(let i=0;i<nv;i++){const p=i*14;S[p]*=q;S[p+1]=cy+(S[p+1]-cy)*q;S[p+2]=zl+(S[p+2]-zl)*q;}}
  if(!haar&&!ohr&&!sch&&gf)gesicht(vb,d.h.s,nv,gf,g);
  return{h:{s:d.h.s,v:nv,i:c,r:{[k]:[0,c]}},vb,ib:new Uint8Array(ib.buffer),von:d.von||n};}
 const TM0={og:0,ob:0,on:0,sl:0,sb:0,sn:0};
 function tierisch(o,Q,i0,gf,gk,g){const t=o.tm||TM0;for(let i=i0;i<Q.length;i++){const x=Q[i];if(!/^rs_tier_/.test(x.n))continue;const R=D[x.n].h.r,k=Object.keys(R).find(k=>R[k][0]===x.rg[0][0]);if(!k||k==='fluegel')continue;const ohr=k.startsWith('ohr'),sch=!!SCHWANZ[k],ges=!ohr&&!sch;
-  const key=ohr?[t.og,t.ob,t.on,t.ot?1:0]:sch?[t.sl,t.sb,t.mu||'']:k==='schnurr'?[t.sn]:[];if(!(key.some(q=>q)||ges&&gf))continue;const nn=merke(x.n+'|'+k+'|'+key.join()+(ges?gk:''),()=>tierteil(x.n,k,t,ges?gf:null,g));
+  const key=ohr?[t.og,t.ob,t.on,t.ot?1:0]:sch?[t.sl,t.sb,t.mu||'']:k==='schnurr'?[t.sn]:/^nase/.test(k)&&t.ng!=null?['n',t.ng]:[];if(!(key.some(q=>q)||ges&&gf))continue;const nn=merke(x.n+'|'+k+'|'+key.join()+(ges?gk:''),()=>tierteil(x.n,k,t,ges?gf:null,g));
   if(t.f2&&(ohr||sch)){const f=api.C(t.f2);x.T=x.T.slice();x.T.set(f.map(v=>.04+v*.98),0);}x.n=nn;x.rg=[D[nn].h.r[k].slice()];}}
 // Kleine Eckzähne, die über die Unterlippe schauen
 function zaehne(g,zwei){const von=g==='f'?'frau':'mensch',mt=D[von],N=8,K=4,sd=zwei?[1,-1]:[1],nv=sd.length*(N+1)*(K+1),vb=new Uint8Array(nv*28),S=new Int16Array(vb.buffer),C=new Int8Array(vb.buffer),U=new Uint16Array(vb.buffer),ib=[],mi=new Uint16Array(mt.ib.buffer,mt.ib.byteOffset,mt.h.i),mu=new Uint16Array(mt.vb.slice().buffer),t0=mt.h.r.schnalle[0],uv=[0,1].map(k=>(mu[mi[t0]*14+8+k]+mu[mi[t0+1]*14+8+k]+mu[mi[t0+2]*14+8+k])/3);let i=0;const [X,Y,Z]=ZAHN[g];

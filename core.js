@@ -1881,7 +1881,7 @@ function mainDialog(n){const st=curStep();if(!st)return null;const L=P.level,B=(
  return null;}
 G.mainDialog=mainDialog;
 function mainMark(n){const st=curStep();if(!st)return '';const gv=stepGiver(st),tn=stepTurn(st);if(!P.macc&&n.id===gv)return '!';if(P.macc&&n.id===tn&&(P.mflag||st.kind==='talk'||st.kind==='bring'&&countItem(st.item)>=st.n))return '?';return '';}
-G.mainMark=mainMark;
+G.mainMark=mainMark;G.npcPt=n=>npcPt(n);
 // Schlafende Figuren lassen sich wecken, wenn die Hauptquest gerade auf sie wartet
 const wartetHaupt=n=>{switch(P.main){case 0:return n.id==='mara';case 1:case 8:return n.id==='aldric';case 2:return n.id==='aldric'&&P.mN>=qd('prove');case 5:return n.id==='gunnar'&&(!P.macc||Object.keys(P.shards||{}).length>=3);case 7:return n.id==='elara';}return !!mainMark(n);};
 G.weckbar=n=>!!n.lie&&!n.dead&&!(n.ko>0)&&wartetHaupt(n);
