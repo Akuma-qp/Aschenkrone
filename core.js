@@ -152,6 +152,7 @@ function waldRaster(F,n){const dL=(P,x,y)=>{let m=1e9;for(let i=1;i<P.length;i++
   else if(bach)a=w?4:3;else if(w||tor&&Math.abs(d)<3)a=1;else if(o.p.some(P=>drin(P,X,Y)))a=2;else if(o.g.some(g=>x>=g[0]&&x<g[0]+g[2]&&y>=g[1]&&y<g[1]+g[3]))a=5;F[k]=a;}}}
 // Wald und Ort auf die Karte: Teiche im Ort werden trocken, zwischen den Häusern bleiben einzelne Bäume stehen
 function waldOrt(tw,get,set){const o=tw.plan,eng=new Set();for(const b of BUILD)if(Math.abs(b.x-tw.x)<tw.r+12&&Math.abs(b.y-tw.y)<tw.r+12)for(let y=b.y-2;y<b.y+b.h+4;y++)for(let x=b.x-2;x<b.x+b.w+2;x++)eng.add(y*4096+x);
+ {const b=BUILD.find(b=>b.id==='fhall');if(b&&tw.id==='fell')for(let y=b.y+b.h;y<b.y+b.h+14;y++)for(let x=b.x+2;x<b.x+b.w-2;x++)eng.add(y*4096+x);} // freier Blick auf die Rotfellhalle
  for(let j=0;j<o.H;j++)for(let i=0;i<o.B;i++){const x=i+o.x0,y=j+o.y0,a=o.art(x,y),X=tw.x+x,Y=tw.y+y;if(!a)continue;const r=h2(X,Y,8403),v=get(X,Y);let t;
   if(a===1)t=T.PATH;else if(a===2)t=T.PATH;else if(a===3)t=T.WATER;else if(a===4)t=T.BRIDGE;else if(a===5)t=T.CROP;else if(a===6||a===7)t=T.WALL;
   else if(v===T.PATH&&!o.t.length)continue;else if(a===9){if(v===T.PATH||!SOLIDS[v]&&v!==T.WATER||o.tief(x,y)<-3&&v!==T.WATER)continue;t=T.DGRASS;}
@@ -341,7 +342,7 @@ for(const tid in TEXTRA)for(const k of TEXTRA[tid]){let d=TXN[k];const fh=WO&&FH
 // Roffelheim: Dächer aus Stroh, Moos und Holz, mehrere Stockwerke, dazu die Kulisse der drei Orte
 if(WO){const DF=['#7a5a2e','#6a5a30','#8a5a30','#5a5a34','#74482a'];for(const id in FH){const b=BUILD.find(q=>q.id===id);if(!b)continue;b.fell=1;b.annex=id==='fell_h0'?'woodpile':null;if(b.kind==='stall'){b.w=3;b.h=2;continue;}if(b.kind!=='keep'){b.hoch=FH[id][4];b.giebel=b.w<b.h?1:0;b.roof=DF[id.length%5];}}
  let n=0;for(const tid in WO){const t=TOWNS.find(q=>q.id===tid);for(const h of WO[tid].h){if(FH[h[0]])continue;n++;BUILD.push({id:h[0],kind:'house',kulisse:1,x:t.x+h[1],y:t.y+h[2],w:h[3],h:h[4],hoch:h[5]>1?h[5]:0,giebel:h[3]<h[4]?1:0,roof:DF[(h[1]*7+h[2]*3&1023)%5],status:1,fell:1,name:h[6]||undefined});}}
- const t=TP('fell',0,0);[[-20,-19,'#a8541f'],[-14,9,'#3f6a3a'],[-35,8,'#7a2f3a'],[-9,-15,'#8a6a1f']].forEach((k,i)=>{const x=t.x+k[0],y=t.y+k[1];if(!BUILD.some(b=>x<b.x+b.w+1&&b.x<x+4&&y<b.y+b.h+1&&b.y<y+3))BUILD.push({id:'fstand'+i,kind:'stall',kulisse:1,fell:1,x,y,w:3,h:2,roof:k[2]});});}
+ const t=TP('fell',0,0);[[-20,-19,'#a8541f'],[-14,9,'#3f6a3a'],[-35,8,'#7a2f3a'],[-9,-15,'#8a6a1f'],[-29,-11,'#8a6a1f'],[-22,-10,'#3f6a3a'],[-30,6,'#a8541f'],[-23,8,'#5a4a2a'],[-5,-7,'#7a2f3a']].forEach((k,i)=>{const x=t.x+k[0],y=t.y+k[1];if(!BUILD.some(b=>x<b.x+b.w+1&&b.x<x+4&&y<b.y+b.h+1&&b.y<y+3))BUILD.push({id:'fstand'+i,kind:'stall',kulisse:1,fell:1,x,y,w:3,h:2,roof:k[2]});});}
 const WILD=[{id:'hut',kind:'hut',x:456,y:716,w:4,h:3,roof:'#3a2a1a',name:'Verlassene Jägerhütte',def:'boar'},
  {id:'cave',kind:'cave',x:1040,y:392,w:4,h:3,name:'Spinnenhöhle',def:'spider'},
  {id:'wtower',kind:'wtower',x:296,y:492,w:3,h:3,name:'Alter Wachturm',def:'skeleton'},

@@ -849,7 +849,7 @@ function buildingGeo0(mb,b){const x=b.x,z=b.y,w=b.w,d=b.h,cx=x+w/2,cz=z+d/2;let 
  if(ueb(x,z))b._fmin=base=DK;else if(!b.wild&&b.kind!=='keep'&&b.kind!=='mill'&&b.kind!=='stall'||b.kind==='hut'){b._fmin=base;base=bmax;}else b._fmin=base;
  const wood=[.33,.22,.12],dark=[.12,.08,.05];
  if(b.sah&&!b.wild&&b.kind!=='stall'&&!(b.kind==='mill'&&mb.bau)){sahGeo(mb,b,x,z,w,d,cx,cz,base);if(b.annex)annexGeo(mb,b,base);return;}
- if(b.kind==='keep'&&mb.bau){MD.burg(mb.bau,b,base,{stein:bstein((G.MOR||b.mor)?'ash':'village',0,1),holz:BHOLZ,trim:(G.MOR||b.mor)?[.20,.15,.24]:b.snow?[.20,.34,.56]:[.62,.07,.10],dach:(G.MOR||b.mor)?[.17,.16,.20]:[.27,.33,.46],h:(G.MOR||b.mor)?5.6:b.w>20?8.5:4.7,moos:(G.MOR||b.mor)});return;}
+ if(b.kind==='keep'&&mb.bau){MD.burg(mb.bau,b,base,{stein:bstein((G.MOR||b.mor)?'ash':'village',0,1),holz:BHOLZ,trim:(G.MOR||b.mor)?[.20,.15,.24]:b.snow?[.20,.34,.56]:[.62,.07,.10],dach:(G.MOR||b.mor)?[.17,.16,.20]:b.fell?[.40,.25,.14]:[.27,.33,.46],h:(G.MOR||b.mor)?5.6:b.w>20?8.5:4.7,moos:(G.MOR||b.mor)});return;}
  if(b.kind==='keep'){mb.mat=9.5;const st=(G.MOR||b.mor)?[.17,.16,.17]:[.6,.58,.54],h=(G.MOR||b.mor)?5.6:4.6;mb.box(cx,base+.2,cz,w+.4,.6,d+.4,mulc(st,.8));mb.box(cx,base+h/2,cz,w-.1,h+.4,d-.1,st);
   for(let i=0;i<w*2;i+=2){mb.box(x+.25+i*.5,base+h+.35,z+.15,.42,.55,.3,st);mb.box(x+.25+i*.5,base+h+.35,z+d-.15,.42,.55,.3,st);}for(let i=0;i<d*2;i+=2){mb.box(x+.15,base+h+.35,z+.25+i*.5,.3,.55,.42,st);mb.box(x+w-.15,base+h+.35,z+.25+i*.5,.3,.55,.42,st);}
   for(let i=0;i<w;i+=2)mb.box(x+1+i,base+2.6,z+d,.18,.8,.04,[.08,.07,.07]);
