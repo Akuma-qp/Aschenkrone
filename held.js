@@ -37,7 +37,7 @@ const STOFF=['#3d6fb6','#2a4a7a','#a03030','#7a1a2a','#3a7a3a','#2a5a3a','#6a4a8
 const LEDER=['#4a3a2a','#422914','#6a4a2a','#8a6a3a','#2a2a30','#17120f','#5a5a5e','#7a1a2a','#2a4a7a','#2a5a3a','#b8a888'];
 const O={
  skin:['#fbe3cc','#f6d5b0','#f3cda6','#f1c27d','#e5b088','#dca27c','#d9a066','#c68a58','#c07c50','#b07a4a','#a06a42','#8d5a36','#7a4e2d','#6a4228','#5a3822','#4e3020','#3a2418','#2c1a12'],
- style:[['edgar','Edgar'],['fade','Übergang'],['crop','Kurzer Pony'],['curtain','Mittelscheitel'],['quiff','Tolle'],['slick','Zurückgekämmt'],['undercut','Undercut'],['mullet','Mullet'],['lockmullet','Lockiger Mullet'],['wolf','Wolf Cut'],['wolfwild','Wolf Cut, strubbelig'],['short','Kurz'],['pixie','Kurz gestuft'],['side','Seitenscheitel'],['messy','Zerzaust'],['curly','Locken'],['afro','Afro'],['dreads','Dreadlocks'],['rasta','Rastazöpfe'],['wavy','Wellig'],['bob','Bob'],['bangs','Pony'],['fransen','Fransiger Pony'],['bobpony','Bob mit Pony'],['ponykurz','Kurz mit Pony'],['hime','Hime Cut'],['shoulder','Schulterlang'],['long','Lang offen'],['halfup','Halb hoch'],['tail','Pferdeschwanz'],['highpony','Hoher Zopf'],['braid','Flechtzopf'],['sidebraid','Seitenzopf'],['twin','Zwei Zöpfe'],['crown','Kranzfrisur'],['bun','Dutt'],['spacebuns','Zwei Dutts'],['topknot','Haarknoten'],['mohawk','Irokese'],['buzz','Kurzgeschoren'],['bald','Glatze']],
+ style:[['edgar','Edgar'],['fade','Übergang'],['crop','Kurzer Pony'],['curtain','Mittelscheitel'],['quiff','Tolle'],['slick','Zurückgekämmt'],['undercut','Undercut'],['mullet','Mullet'],['lockmullet','Lockiger Mullet'],['wolf','Wolf Cut'],['wolfwild','Wolf Cut, strubbelig'],['short','Kurz'],['pixie','Kurz gestuft'],['side','Seitenscheitel'],['messy','Zerzaust'],['curly','Locken'],['afro','Afro'],['dreads','Dreadlocks'],['rasta','Rastazöpfe'],['wavy','Wellig'],['bob','Bob'],['bangs','Pony'],['fransen','Fransiger Pony'],['bobpony','Bob mit Pony'],['ponykurz','Kurz mit Pony'],['hime','Hime Cut'],['shoulder','Schulterlang'],['long','Lang offen'],['halfup','Halb hoch'],['tail','Pferdeschwanz'],['highpony','Hoher Zopf'],['braid','Flechtzopf'],['sidebraid','Seitenzopf'],['twin','Zwei Zöpfe'],['crown','Kranzfrisur'],['bun','Dutt'],['spacebuns','Zwei Dutts'],['topknot','Haarknoten'],['mohawk','Irokese'],['anwind','Windzerzaust'],['anschwung','Schwungvoll'],['anigel','Stachelig'],['anzotte','Stufig und wild'],['aneinauge','Ein Auge verdeckt'],['antenne','Freche Strähne'],['anfluegel','Lange Seitensträhnen'],['antiefzopf','Lockerer Zopf'],['anschulter','Zopf über der Schulter'],['anflecht','Flechtzopf mit Pony'],['anzweizopf','Zwei Flechtzöpfe mit Pony'],['anzweischweif','Zwei lockere Zöpfe'],['anseitlocken','Lockenzopf zur Seite'],['anseitdutt','Dutt zur Seite'],['anduttpony','Zwei Dutts mit Strähnen'],['anseite','Lang mit Seitenpony'],['anpuppe','Große Locken mit Pony'],['ankorken','Korkenzieherlocken'],['buzz','Kurzgeschoren'],['bald','Glatze']],
  hairP:[[null,'Ohne'],['fein','Feine Strähnen'],['breit','Breite Strähnen'],['vorn','Vorne'],['spitzen','Spitzen'],['verlauf','Verlauf'],['unter','Unterhaar'],['halb','Halb und halb']],
  hairL:[['kurz','Kurz'],['mittel','Mittel'],['lang','Lang']],
  beard:[[null,'Ohne'],['stubble','Stoppeln'],['mustache','Schnurrbart'],['goatee','Kinnbart'],['anchor','Ankerbart'],['mutton','Koteletten'],['small','Kranzbart'],['short','Kurz'],['full','Vollbart'],['forked','Gabelbart'],['braided','Zopfbart'],['long','Langbart']],
@@ -80,7 +80,7 @@ const P={vor:'<circle cx="8" cy="8" r="3"/><path d="M3 19c0-4 2-6 5-6s5 2 5 6M16
  wur:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.500 8.500h.01M15.500 8.500h.01M12 12h.01M8.500 15.500h.01M15.500 15.500h.01" stroke-width="2.400"/>',und:'<path d="M8 6L4 10l4 4M4 10h10a5 5 0 010 10h-3"/>',l:'<path d="M15 5l-7 7 7 7"/>',r:'<path d="M9 5l7 7-7 7"/>',sav:'<path d="M6 4h12v16l-6-4-6 4z"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',plus:'<path d="M12 6v12M6 12h12"/>'};
 const ic=(k,s)=>`<svg aria-hidden="true" width="${s||22}" height="${s||22}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round">${P[k]}</svg>`;
 const SLOTS='aschenkrone_aussehen';
-let L=null,edit=false,ber='vor',sub={},view='ganz',rot=0,gear=false,unter=false,undo=[],t=0,mode='',tried=false,drag=null,jobs=[],qual=1,ema=0,skip=0,root=null,cv=null;
+let L=null,edit=false,ber='vor',sub={},view='ganz',rot=0,gear=false,unter=false,undo=[],t=0,mode='',tried=false,drag=null,jobs=[],kach=[],qual=1,ema=0,skip=0,root=null,cv=null;
 const $=s=>root.querySelector(s);
 const mk=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;if(tag==='button')e.type='button';return e;};
 const btn=(txt,on,fn,cls)=>{const b=mk('button','hb'+(on?' on':'')+(cls?' '+cls:''));b.textContent=txt;b.setAttribute('aria-pressed',!!on);b.addEventListener('click',fn);return b;};
@@ -122,7 +122,11 @@ function farben(k,liste,leer){const d=mk('div','row');let hit=false;
 let sid=0;
 function regler(k,name,lo,hi){const d=mk('div','sld'),id='hs'+(++sid),v=Math.round((L[k]||0)*100);d.innerHTML=`<div><label for="${id}">${name}</label><span>${lo} bis ${hi}</span></div><input id="${id}" type="range" min="0" max="100" value="${v}" style="--v:${v}%">`;
  const i=d.querySelector('input');let first=true;i.addEventListener('input',()=>{if(first){undo.push(L);first=false;knoepfe();}L=Object.assign({},L,{[k]:i.value/100});i.style.setProperty('--v',i.value+'%');});i.addEventListener('change',()=>{first=true;});return d;}
-function kachel(name,look,on,v,fn,dreh){const b=mk('button','ht'+(on?' on':'')),c=mk('canvas');c.width=c.height=168;b.append(c,document.createTextNode(name));b.setAttribute('aria-pressed',!!on);b.addEventListener('click',fn);jobs.push([c,look,v,dreh]);return b;}
+function kachel(name,look,on,v,fn,dreh){const b=mk('button','ht'+(on?' on':'')),c=mk('canvas');c.width=c.height=168;b.append(c,document.createTextNode(name));b.setAttribute('aria-pressed',!!on);b.addEventListener('click',fn);const j=[c,look,v,dreh];jobs.push(j);kach.push(j);return b;}
+// Kacheln, die man gerade sieht, kommen zuerst dran
+const sichtbar=j=>{const r=j[0].getBoundingClientRect();return r.bottom>0&&r.top<innerHeight&&r.height>0;};
+// Die Anime-Frisuren werden erst beim ersten Gebrauch geladen: danach ihre Kacheln neu zeichnen
+G.haarNeu=()=>{if(root)jobs.push(...kach.filter(j=>/^an/.test(j[1]&&j[1].style)));};
 const kacheln=(k,opts,v0)=>{const d=mk('div','tiles');for(const [v,n] of opts)d.append(kachel(n,Object.assign({},L,{[k]:v,cape:'none'}),L[k]===v,v0||'kachel',()=>set({[k]:v}),k==='style'?.95:.35));return d;};
 
 const geschlecht=()=>{const d=mk('div','row');for(const [v,n] of [['m','Mann'],['f','Frau']])d.append(btn(n,L.gender===v,()=>koerper(v)));return d;};
@@ -140,7 +144,7 @@ function panel(p){const s=cur(),A=(...e)=>p.append(...e);
  else if(s==='augen'){A(grp('Augenfarbe',farben('eyes',O.eyes)),grp('Linkes Auge',farben('eyes2',O.eyes,'Gleich')),grp('Lidschatten',farben('lidC',O.lid,'Ohne')));}
  else if(s==='brauen')A(grp('Form',wahl('brows',O.brows)),grp('Farbe',farben('browC',HAIR.slice(0,14),'Wie Haare')));
  else if(s==='mund')A(grp('Lippen',farben('lips',O.lips,'Natürlich')));
- else if(s==='frisur'){if(L.style!=='bald')A(grp('Länge',wahl('hairL',O.hairL)));A(kacheln('style',O.style));}
+ else if(s==='frisur'){if(L.style!=='bald')A(grp('Länge',wahl('hairL',O.hairL)));const an=s=>/^an[a-z]{4,}$/.test(s[0]);A(kacheln('style',O.style.filter(s=>!an(s))),grp('Anime-Frisuren',kacheln('style',O.style.filter(an))));}
  else if(s==='bart'){A(kacheln('beard',O.beard));if(L.beard)A(grp('Bartfarbe',farben('beardC',HAIR.slice(0,14),'Wie Haare')));}
  else if(s==='farbe'){A(grp('Haarfarbe',farben('hair',HAIR)),regler('grey','Graue Haare','keine','ganz grau'));
   if(L.style!=='bald'){A(grp('Gefärbte Strähnen',wahl('hairP',O.hairP)));if(L.hairP)A(grp('Farbe der Strähnen',farben('hair2',HAIR.concat(BUNT))));}}
@@ -161,7 +165,7 @@ function panel(p){const s=cur(),A=(...e)=>p.append(...e);
 const DREH={po:2.05,ohren:1.0,kinn:.55,nase:.6,tats:.3};let gedreht=false;
 function gehe(b,s){const neu=b!==ber||(s&&s!==cur());ber=b;if(s)sub[b]=s;const c=cur();if(neu){if(DREH[c]!=null){rot=DREH[c];gedreht=true;}else if(gedreht){rot=.3;gedreht=false;}}view=b==='koe'&&c==='po'?'huefte':b==='koe'&&(c==='khals'||c==='oben')?'brust':b==='koe'||b==='kle'||b==='vor'?'ganz':'kopf';if(b!=='kle')gear=false;else unter=false;build();if(neu)$('#charOpts').scrollTop=0;}
 function knoepfe(){$('.und').disabled=!undo.length;}
-function build(){if(!root)return;jobs=[];const s=cur(),ss=subs();
+function build(){if(!root)return;jobs=[];kach=[];const s=cur(),ss=subs();
  const nav=$('.nav');nav.innerHTML='<h1>Dein Held</h1>';for(const [k,n] of BER){const b=mk('button','hn'+(k===ber?' on':''),ic(k,25));b.append(n);if(k===ber)b.setAttribute('aria-current','true');b.addEventListener('click',()=>gehe(k));nav.append(b);
   if(k===ber&&ss.length>1){const d=mk('div','subs');for(const [sk,sn] of ss){const x=mk('button','hs'+(sk===s?' on':''));x.textContent=sn;x.addEventListener('click',()=>gehe(k,sk));d.append(x);}nav.append(d);}}
  const z=btn('Zurück',false,zurueck,'plain zur');nav.append(z);
@@ -206,6 +210,6 @@ function tick(dt){if(!L)return;t+=dt;anordnung();
  if(skip-->0&&drag==null){return;}skip=1;
  const a=performance.now();zeichne(cv,L,view,rot,t);const d=performance.now()-a;ema=ema?ema*.9+d*.1:d;if(ema>16&&qual>.55){qual=Math.max(.55,qual*.85);ema=0;}
  // Kacheln nach und nach zeichnen, damit das Umschalten nicht ruckelt
- const e=performance.now()+8;while(jobs.length&&performance.now()<e){const j=jobs.shift();zeichne(j[0],j[1],j[2],j[3]||.35,1);}}
+ const e=performance.now()+8;while(jobs.length&&performance.now()<e){const j=jobs.splice(Math.max(0,jobs.findIndex(sichtbar)),1)[0];zeichne(j[0],j[1],j[2],j[3]||.35,1);}}
 return{open(look,ed){edit=!!ed;L=norm(look);undo=[];rot=.3;gear=false;unter=false;view='ganz';mode='';sub={};ber=edit?'koe':'vor';qual=1;ema=0;if(!root)dom();anordnung();build();$('#charOpts').scrollTop=0;},tick,setLook:l=>set(l),get look(){return L;},norm};
 };
