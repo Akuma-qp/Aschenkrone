@@ -77,7 +77,8 @@ def zurkamera(objs):
     for i,o in enumerate(objs):
         if 'zur' in o.keys(): o.rotation_mode='QUATERNION';o.rotation_quaternion=q@Matrix.Rotation(i*1.3,3,'Z').to_quaternion()
 import entwickeln as E,stimmung as ST
-_hz={};_him=E.himmel;BLICK={}
+_hz={};_him=E.himmel;BLICK={};ZT=[1]   # ZT: so viel weiter weg steht der Hintergrund, für den Dunst zurückrechnen
+def blick(): d=bpy.context.scene.camera.rotation_euler.to_quaternion()@Vector((0,0,-1));BLICK['gier']=math.atan2(d.x,d.y)
 def himmel(H,W,v,horiz=.55,*a,**k):
     """einmal groß malen, dann den Ausschnitt nehmen, der zur Neigung und Drehung der Kamera passt"""
     G=1.6;h,w=int(H*G),int(W*G)
@@ -87,7 +88,7 @@ def himmel(H,W,v,horiz=.55,*a,**k):
 E.himmel=himmel;ST.himmel=himmel;E.AUS='/tmp/w/film';_alt=ST.fertig
 def rechne(nm,stimmung):
     br=int(os.environ.get('BR',960));os.environ.setdefault('GR','1');F.AUS='/tmp/w/film';F.rechne(nm,int(os.environ.get('PR',6)),br,br*9//16)
-    q=dict(np.load(f'/tmp/w/film/{nm}.npz'));q['z'][q['z']>330]=1e10;np.savez(f'/tmp/w/film/{nm}.npz',**q)
+    q=dict(np.load(f'/tmp/w/film/{nm}.npz'));z_=q['z'];q['z']=np.where((z_>45)&(z_<1e8),z_/ZT[0],z_) if ZT[0]!=1 else z_;q['z'][q['z']>330]=1e10;np.savez(f'/tmp/w/film/{nm}.npz',**q)
     ST.fertig=lambda name,sky,*a,**kw:_alt(nm,sky,*a,**kw);ST.S[stimmung]();os.replace(f'/tmp/w/film/intro_{nm}.webp',f'{AUS}/{nm}.webp');os.remove(f'/tmp/w/film/intro_{nm}_t.webp');os.remove(f'/tmp/w/film/{nm}.npz')
 def raeume(vor):
     for o in [o for o in bpy.data.objects if o not in vor]:

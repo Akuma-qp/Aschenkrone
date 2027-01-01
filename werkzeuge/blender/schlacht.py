@@ -111,7 +111,7 @@ F.neu();S.neu=lambda:None;akt=None
 for f in range(von,bis,sch):
     t0=time.time();unscharf();t=f/FPS;e_=next(k for k,v in SCH.items() if v[0]<=t<v[1])
     if e_!=akt:
-        F.neu();_sm[0]=None;_st.clear();unscharf();licht();platte('s_'+e_);akt=e_;BLICK.clear()
+        F.neu();_sm[0]=None;_st.clear();unscharf();licht();platte('s_'+e_);akt=e_;BLICK.clear();v_=set(bpy.data.objects);tt,ff=t,f;f=math.ceil(SCH[e_][0]*FPS-1e-6);t=f/FPS;globals()['f_' if e_=='f' else e_]();blick();raeume(v_);t,f=tt,ff   # Himmel richtet sich nach dem ersten Bild der Einstellung
     vor=set(bpy.data.objects);bau=globals()['f_' if e_=='f' else e_]
     # Bewegungsunschärfe: dieselbe Szene ein Bild später aufbauen (am Ende der Einstellung ein Bild früher) und den Weg jedes Punktes merken
     f0=f;df=1 if (f0+1)/FPS<SCH[e_][1] and f0+1<N else -1;f=f0+df;t=f/FPS;bau();dann=merke(vor);raeume(vor);f=f0;t=f/FPS;bau();wege(vor,dann,df);nah=np.linalg.norm(GP+GV*(t%6)-np.array(bpy.context.scene.camera.location),axis=1)>3.;funken(GP[nah],GV[nah],(t*1.)%6,.02,st=30,fall=-.05);zurkamera([o for o in bpy.data.objects if o not in vor]);rechne(f'schlacht_{f:03d}','battle');raeume(vor);print('BILD',f,e_,round(time.time()-t0,1),flush=True)
