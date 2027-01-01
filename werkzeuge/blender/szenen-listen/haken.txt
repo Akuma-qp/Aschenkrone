@@ -7,7 +7,3 @@ R._x={cap(f){const Q=MD.queue(),i=Q.length;f();return Q.splice(i);},dc:drawChar,
 2) bau3d.js, in bauEnd() am Anfang der Schleife über die Teilpuffer:
 
 if(M._cap){M._cap.push([buf,ix,n]);a=b;continue;}
-
-3) r3m.js, in M.dragon (nur für Filme, damit der Flügelschlag weich endet): fl über go('fq', ...) überblenden, wie in filmszene.py beschrieben.
-
-Film einer Szene: platte.py NAME 1440 36, dann filmfolge.js folge_NAME.js (FIG=/tmp/w/folge), dann filmszene.py NAME 0 168, zuletzt ffmpeg nach bilder/film_NAME.mp4.
