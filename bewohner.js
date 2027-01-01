@@ -118,6 +118,8 @@ Object.assign(PLAN,{
  flussmann:'6 A werk|9.4 B steh|12 A rede|13.2 B steh|17 A werk|19 heim steh|20.8 drin'});
 // Arten: f Fuchs, k Katze, h Hund, w Wolf. Fell, Felder sonst wie bei LEUTE, Haarfeld = Fellfarbe
 const ARTEN={f:'fox',k:'cat',h:'dog',w:'wolf'},F={r:'#c8692a',o:'#d9883a',g:'#8a8a90',s:'#4a444a',b:'#8a6a4a',c:'#d9b27a',w:'#d8d2c6',d:'#5a3a26'};
+// Frisuren des Fellvolks: Form, Länge, Farbe der Spitzen. Die Tierohren müssen oben frei bleiben
+const FRISUR={rask:'wolfwild,mittel,#d8d8dc',ysra:'highpony,lang,#8a8690',horn:'undercut',luma:'hime,mittel',brom:'quiff',sefa:'bobpony,mittel,#f4e6cf',torv:'shoulder',mirl:'twin,mittel',alrik:'short',ressa:'wolf,lang,#7c7680',kelm:'fransen,,#c8c8ce',isk:'halfup,lang,#f4e6cf',hauk:'messy',velka:'spacebuns,mittel,#f6e2bc',finja:'twin,lang,#f4e6cf',osk:'curly',wenna:'bun,mittel',pell:'bob',arn:'wolfwild,lang',oma:'bun,mittel',piet:'quiff,,#f6e2bc',kip:'messy,,#f4e6cf',mo:'bobpony',rulf:'wolfwild,kurz,#d8d8dc',tess:'bangs',jorun:'braid,lang',edda:'wavy,,#f4e6cf',grau:'curtain',faehr:'slick',reka:'ponykurz,mittel,#c8c8ce',ansa:'crown,mittel,#f4e6cf',dolf:'side',nis:'fransen,,#f6e2bc',gund:'halfup',holm:'messy,,#c8c8ce',tilse:'hime,,#8a8690',ruk:'slick',lin:'sidebraid,mittel,#f4e6cf'};
 const VOLK=[
  ['fv_rask','Torwächter Rask','Rask','m','tagwache',[-26,-46],'tor','tor','#4a3a2a','g','w','Wolfsmann, bewacht tagsüber das Wurzeltor','Ich rieche dich seit der Biegung. Du hast Brot dabei.'],
  ['fv_ysra','Torwächterin Ysra','Ysra','w','nachtwache',[-37,-48],'tor','tor','#3a3a34','s','w','Wolfsfrau, bewacht nachts das Wurzeltor','Nachts brauche ich keine Fackel. Du schon.'],
@@ -183,7 +185,7 @@ const ziehenEin=(N,LEUTE,nr0,ort,volk)=>LEUTE.forEach((e,i0)=>{const nr=nr0+i0,{
  const c=volk?F[haar]:H[haar],n={id,name,short,haus,nr,bw:wache?'wache':beruf==='nachtgang'?'nacht':beruf,hidden:1,abs:1,drin:1,child:kind?1:0,tx:haus.door.tx,ty:haus.y+haus.h,guard:wache?1:undefined,
   netz:N,look:{body,skin:HAUT[nr*5%HAUT.length],hair:c,dress:w&&!wache?1:0,fem:w?1:0,beard:mehr.includes('b')?c:null,hat:mehr.includes('h')?['#a08a52','#6a4a2e','#4f5340','#7a6238'][nr%4]:null,hood:mehr.includes('H')?body:null,cape:mehr.includes('c')?'#3a2434':null,helm:mehr.includes('W')?'#9aa0a6':null},
   persona:wer+(volk?'. Gehört zum Fellvolk und lebt in ':'. Lebt in ')+ort+'.',greet:[satz]};
- if(volk){const a=ARTEN[mehr],l=n.look;n.folk=1;l.ears=l.tail=a;l.fur=l.hair=F[haar];l.skin=a==='wolf'||a==='dog'?'#e0b890':'#f0d0b0';l.beard=l.hat=l.hood=l.cape=l.helm=null;n.volk=wache?'wache':kind?'kind':beruf==='alt'?'alt':beruf==='haendler'?'markt':beruf==='flussmann'?'fluss':beruf==='jaeger'||beruf==='sammler'?'wald':'dorf';}
+ if(volk){const a=ARTEN[mehr],l=n.look;n.folk=1;l.ears=l.tail=a;l.fur=l.hair=F[haar];l.skin=a==='wolf'||a==='dog'?'#e0b890':'#f0d0b0';l.beard=l.hat=l.hood=l.cape=l.helm=null;G.fellHaar(l,FRISUR[id.slice(3)]);n.volk=wache?'wache':kind?'kind':beruf==='alt'?'alt':beruf==='haendler'?'markt':beruf==='flussmann'?'fluss':beruf==='jaeger'||beruf==='sammler'?'wald':'dorf';}
  if(kind&&!w)n.look.fem=0;n.vis=()=>!n.drin&&(nr%3>0||wache||G.settings.quality!=='low'); /* bei niedriger Grafik ein Drittel weniger */ n.x=n.hx=(n.tx+.5)*T;n.y=n.hy=(n.ty+.5)*T;n.fx=0;n.fy=1;n.wt=n.vx=n.vy=n.anim=0;n._house=haus;
  // Tagesplan mit eigener kleiner Verspätung, damit nicht alle zugleich losgehen
  const s=wache?0:(h2(nr,3,77)-.5)*.8;n.plan=PLAN[beruf].split('|').map((p,i)=>{const [h,o,act]=p.split(' '),t=((+h+s-6)*30+1440)%720;if(o==='drin')return{t,drin:1};

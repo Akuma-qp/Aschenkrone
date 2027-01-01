@@ -55,7 +55,7 @@ const altK=[],altV=[];function ohne(o,L,f,W,s,px){const n=altK.length;for(const 
  try{return f(o,W,s,px);}finally{while(altK.length>n)o[altK.pop()]=altV.pop();}}
 // Farben eines Teils: je Modell und Farbe einmal gerechnet. Die Felder werden nur gelesen
 let FT=new Map();function farbe(mn,c,s2,n){const z=mn+'|'+c+'|'+s2+'|'+n;let T=FT.get(z);if(T)return T;const f=c?api.C(c):W1,g=(f[0]+f[1]+f[2])/3;T=new Float32Array(30).fill(1);
- T.set(n[3]==='d'||n[3]==='t'&&mn[0]==='t'?f.map(v=>.03+v*1.12):f.map(v=>s2==='cape'?.05+v*1.05:.05+(v*.55+g*.45)*.86),3);T.set(mn==='waldlaeufer_helm'?[.80,.72,.50]:[.70,.54,.43],6);T.set(f.map(v=>.06+v*.64),9);if(FT.size>800)FT.clear();FT.set(z,T);return T;}
+ T.set(n[3]==='d'||n[3]==='t'&&mn[0]==='t'?f.map(v=>.03+v*1.12):f.map(v=>s2==='cape'?.05+v*1.05:.05+(v*.55+g*.45)*.86),3);const fell=/^tier_(ohr|schw)/.test(mn);/* Tierohren und Schweif wie das Haar einfärben (toene in r3m.js), innen heller und etwas rosig */if(fell){const l=f[0]*.3+f[1]*.6+f[2]*.1;T.set(f.map(v=>.05+(v+(l-v)*.32)*.95),3);}T.set(mn==='waldlaeufer_helm'?[.80,.72,.50]:fell?[.30+f[0]*.64,.21+f[1]*.68,.19+f[2]*.68]:[.70,.54,.43],6);T.set(f.map(v=>.06+v*.64),9);if(FT.size>800)FT.clear();FT.set(z,T);return T;}
 M.can=o=>{const L=teile(o);return L?ohne(o,L,can0):can0(o);};
 M.char=function(o,W,s,px){const L=teile(o);if(!L)return char0(o,W,s,px);const ws=ohne(o,L,char0,W,s,px),Q=M.queue(),e=Q[Q.length-1],r=M.data[e.n].h.r,weg={};
  for(const t of L){for(const k of WEG[t[0]]||[])weg[k]=1;if(HUT[t[0]]&&e.hr){e.hr=[hutHaar(e.hr[0],t[0]),e.hr[1]];}if(OHNE_HAAR[t[0]]){e.hr=null;e.rg=e.rg.slice(0,1);}}

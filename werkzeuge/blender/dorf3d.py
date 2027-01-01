@@ -335,15 +335,32 @@ def teile(T, g):
         def bau():
             m = pelz()
             hell = R.mat('h8_hell', [(.3, (.60, .55, .48)), (.7, (.84, .80, .73))], scale=12, stretch=(1, .3, 1), rough=.95, bump=.5, ao=.4)
-            inn = R.mat('innen', [(.3, (.70, .50, .44)), (.7, (.90, .72, .65))], scale=6, rough=.85, bump=.3, ao=.2)
+            inn = R.mat('innen', [(.3, (.66, .60, .56)), (.7, (.88, .83, .78))], scale=6, rough=.85, bump=.3, ao=.2)
             z = np.random.default_rng(11)
             for q in (1, -1):
                 ohr_((q * q_[0], q_[1], q_[2]), (q * hx[0], hx[1], hx[2]), (q * n[0], n[1], n[2]), hoch, breit, m, inn, hell, z, spitz, knick)
         return bau
-    T['tier/ohrfuchs'] = gross((.050, .915, .056), (.32, 1, -.04), (.30, .06, .94), .152, .047, 1.35)
-    T['tier/ohrwolf'] = gross((.050, .915, .056), (.36, 1, -.05), (.30, .06, .94), .138, .049, 1.5)
-    T['tier/ohrkatze'] = gross((.051, .917, .060), (.44, 1, -.02), (.28, .06, .95), .124, .050, 1.3)
-    T['tier/ohrhund'] = gross((.052, .914, .054), (.58, 1, .02), (.36, .04, .92), .132, .047, 1.7, .22)
+    T['tier/ohrfuchs'] = gross((.050, .915, .056), (.32, 1, -.04), (.30, .06, .94), .126, .041, 1.35)
+    T['tier/ohrwolf'] = gross((.050, .915, .056), (.36, 1, -.05), (.30, .06, .94), .116, .043, 1.5)
+    T['tier/ohrkatze'] = gross((.051, .917, .060), (.44, 1, -.02), (.28, .06, .95), .102, .043, 1.3)
+    def schlappohr():
+        m = pelz()
+        for q in (1, -1):
+            def f(u, v):                              # sitzt oben im Haar, steigt kurz an, knickt und hängt spitz zulaufend nach außen
+                a = (u - .5) * 2
+                w = .039 * (.70 + .48 * math.sin(v * PI * .85)) * max(0, 1 - v ** 2.6) ** .60
+                X = lambda t: ip(t, (0, .046), (.18, .058), (.36, .078), (.54, .096), (.75, .108), (1, .114))
+                Y = lambda t: ip(t, (0, .898), (.18, .932), (.36, .949), (.54, .937), (.75, .900), (1, .852))
+                x, y, tx, ty = X(v), Y(v), X(min(1, v + .12)) - X(max(0, v - .12)), Y(min(1, v + .12)) - Y(max(0, v - .12))
+                l = math.hypot(tx, ty)                # schräg gestellt, damit man die Fläche auch von vorn sieht
+                b = (1 - a * a) * .013
+                return q * (x + ty / l * a * w * .66 - ty / l * b), y - tx / l * a * w * .66 + tx / l * b, .048 + a * w * .75 + .022 * v
+            o = grid('ohr', f, 7, 11, m, raw=True)
+            if q < 0:
+                o.data.flip_normals()
+            kn([haare(o, 120, .013, m, .0026, 1.1, 4)], 'head')
+            kn(solid(o, .007, 0), 'head')
+    T['tier/ohrhund'] = schlappohr
 
     def schwanz(pts, rad, art, weiss=0, n=520, L=.045):
         def bau():
