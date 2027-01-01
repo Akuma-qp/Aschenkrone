@@ -874,7 +874,7 @@ const ARTM=[,,,'#9adcff','#ffcf5a','#ff6450'],ARTC={unsterblich:'#d09a52',rabenj
 const artTint=(it,a)=>{if(it.stack)return ARTIT[it.id]||[];const R0=it.rarity||0;if(it.type==='weapon')return R0>2&&!/^tome/.test(it.kind)?[ARTM[R0],.7]:[];if(!it.set||!SLM[it.type]||/^(krone|nemes|brustkragen|knochenkrone|diadem|sandalen)$/.test(a))return[];
  if(it.set==='ritter')return R0>2?[ARTM[R0],.7]:[];return[ARTC[it.set]||SETS[it.set].c,SETS[it.set].mat==='metal'?.6:.8];};
 G.artTint=it=>artTint(it,artGear(it));G.artGear=artGear;
-const artOf=it=>it.type==='gold'?'muenze':it.type==='weapon'?(it.name==='Rostiges Schwert'?'schwert_rost':ARTW[it.kind]):it.stack?(/^s_|^f_/.test(it.id)&&(STACK[it.id]||{}).type==='seed'?'saatbeutel':ARTID[it.id]||ICONS.artName((STACK[it.id]||{}).ic)):artGear(it);
+const artOf=it=>it.type==='gold'?'muenze':it.type==='weapon'?(it.name==='Rostiges Schwert'?'schwert_rost':it.name==='Ast'?ICONS.artName('🥢'):ARTW[it.kind]):it.stack?(/^s_|^f_/.test(it.id)&&(STACK[it.id]||{}).type==='seed'?'saatbeutel':ARTID[it.id]||ICONS.artName((STACK[it.id]||{}).ic)):artGear(it);
 // Möbel: eigenes Bild je Stück (bei manchen je Ausführung, z. B. Farn oder Kaktus), eingefärbt nach Material
 G.furnArt=id=>{const d=(G.FDECO||{})[id];if(!d)return null;const i=(/_(\d+)$/.exec(id)||[])[1];return ICONS.duo('m_'+d.sh+'_'+i,d.c1,d.c2)||ICONS.duo('m_'+d.sh,d.c1,d.c2);};
 function drawIcon(g,it,s){if(it.type==='furn'||it.id==='werkbank'||it.id==='schmelzofen'){const f=G.furnArt(it.type==='furn'?it.id:'d_'+it.id);if(f){g.imageSmoothingQuality='high';g.drawImage(f,0,0,s,s);return;}}{const a=artOf(it),q=it.type==='quest',z=q?.86:/potion_s$/.test(it.id)?.72:/potion$/.test(it.id)?.88:1;
@@ -934,7 +934,7 @@ function drawIcon(g,it,s){if(it.type==='furn'||it.id==='werkbank'||it.id==='schm
  case'gold':{g.fillStyle='#b8860b';g.beginPath();g.arc(13,19,8,0,7);g.fill();g.fillStyle='#ffd54a';g.beginPath();g.arc(19,14,8,0,7);g.fill();g.strokeStyle='#8a6a00';g.lineWidth=1.5;g.stroke();g.fillStyle='#fff3b0';g.fillRect(16,11,3,3);break;}
  }g.restore();}
 const iconCache=new Map();
-G.icon=function(it){const k=it.type+'|'+(it.kind||it.id||'')+'|'+(it.set||'')+'|'+(it.rarity||0)+'|'+(it.name==='Rostiges Schwert'?1:0)+'|'+(it.type==='chest'||it.type==='ring'||it.type==='amulet'?it.name:'');let c=iconCache.get(k);if(!c){const e=document.createElement('canvas');e.width=e.height=128;drawIcon(e.getContext('2d'),it,128);c={cv:e,url:e.toDataURL()};iconCache.set(k,c);}return c;};
+G.icon=function(it){const k=it.type+'|'+(it.kind||it.id||'')+'|'+(it.set||'')+'|'+(it.rarity||0)+'|'+(it.name==='Rostiges Schwert'?1:it.name==='Ast'?2:0)+'|'+(it.type==='chest'||it.type==='ring'||it.type==='amulet'?it.name:'');let c=iconCache.get(k);if(!c){const e=document.createElement('canvas');e.width=e.height=128;drawIcon(e.getContext('2d'),it,128);c={cv:e,url:e.toDataURL()};iconCache.set(k,c);}return c;};
 G.iconsReady=()=>{iconCache.clear();G.invDirty=true;};
 G.goldIt={type:'gold',rarity:0};
 

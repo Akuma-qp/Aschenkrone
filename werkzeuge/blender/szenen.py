@@ -377,5 +377,77 @@ def menu():
     sonne((-.35,.90,.16),(1,.48,.24),4.2,.03);flaeche((-9,-6,4),(-4,2,0),4,(.55,.6,1),130);nebel((-100,8,-11),(110,190,10),.0026,(1,.85,.8),.6,.03,5)
     kamera((-.6,-6.2,1.35),(.6,30,1.5),30);rechne('menu',64)
 
+# ---------- Neuer Anfang in Eichenhain (anfang.js) ----------
+def vogel(pos,gr,dreh,schlag,mat):
+    """dunkler Vogel aus wenigen Flächen, schlag = Stellung der Flügel"""
+    a=schlag;P=np.array([[0,-.30,0],[.07,0,.03],[0,.42,0],[-.07,0,.03],[.42,-.02,a*.30],[.92,.14,a*.42],[.38,.20,a*.24],[-.42,-.02,a*.30],[-.92,.14,a*.42],[-.38,.20,a*.24]],float)
+    lage(netz('vogel',P,[[0,1,2],[0,2,3],[1,4,6],[4,5,6],[1,6,2],[3,9,7],[7,9,8],[3,2,9]],mat=mat,glatt=False),pos,dreh,gr)
+def sack(pos,gr,mat,seed=0,dreh=0):
+    V,F=_ico_(4);V=np.asarray(V,float);n=fbm(V[:,0]*1.6+seed,V[:,1]*1.6+V[:,2]*1.3,4,seed+3);V=V*(.86+.32*n)[:,None];V[:,2]=np.sign(V[:,2])*np.abs(V[:,2])**.85
+    lage(netz('sack',V*np.array(gr),F,mat=mat),pos,dreh)
+def speicher(name='speicher',hell=0):
+    # Nacht vor dem Drachen: letzte Schicht am Speicher, hinten liegt die Stadt mit Lichtern
+    neu();welt((.045,.06,.115),1.,(.012,.011,.012));weg=lambda y:.9+np.sin(y*.09)*1.8
+    b=lambda x,y:fbm(x*.06,y*.06,5,14)*1.5-.75+np.clip(np.abs(x)-24,0,60)*.05-.10*np.exp(-((x-weg(y))/1.3)**2);z=lambda x,y:float(b(x,y))
+    gelaende(b,-60,60,-9,110,520,fels((.035,.028,.018),(.09,.07,.042),oben=(.075,.062,.022),sc=.9,dist=.05,risse=0),eng=1.5)
+    bau('scheune',(-6.4,8.2,z(-6.4,8.2)+.2),.62,1.1,1.6);bau('karren',(-2.5,3.9,z(-2.5,3.9)),.9);bau('zaun',(5.8,4.6,z(5.8,4.6)),.18);bau('zaun',(-11,2.6,z(-11,2.6)),-.2)
+    st=einfach((.34,.25,.15),.95,bump=.7,flecken=.3,sc=5)
+    for i,(x,y,h,g) in enumerate(((-3.4,6.3,.22,1),(-2.9,6.6,.22,.95),(-3.2,6.5,.62,.9),(-2.5,3.9,.92,.9))): sack((x,y,z(x,y)+h),(.42*g,.30*g,.26*g),st,40+i,i*.9)
+    hx,hy=1.15,1.5;figur('held_traegt',(hx,hy,z(hx,hy)),math.pi-.35,1.05);sack((hx-.27,hy-.05,z(hx,hy)+1.60),(.20,.38,.18),st,51,.35)
+    streu(['gras_0'],4600,(-24,28,3.5,32),b,(.8,1.5),lambda x,y:abs(x-weg(y))>1.7 and not(-11<x<-1.4 and y<12.5) and (abs(x-weg(y))>3 or y>6),laub=(1.5,1.05,.42));streu(['gras_0','busch_0'],70,(-9,9,-1,5),b,(.35,.7),lambda x,y:abs(x-weg(y))>1.4,laub=(.9,.75,.4))
+    hu=lambda x,y:np.clip(7.5*np.exp(-((x-7)**2+(y-74)**2)/800)-1.2,-3,20);gelaende(hu,-50,64,46,120,120,fels((.02,.02,.016),(.05,.045,.03),oben=(.03,.035,.014),sc=.4));bau('burg',(7,72,5.3),.06,1.25,5)
+    for n,x,y,d in (('haus1',-4,56,.3),('haus3',2,54,.1),('haus5',8,55,-.1),('haus2',14,54,-.3),('kapelle',10,60,-.1),('haus4',20,57,-.3),('haus1',-10,60,.4),('haus3',26,61,-.4),('haus5',5,61,.1),('haus2',-1,63,.2)): bau(n,(x,y,float(hu(x,y))+.1),d,1.05,5)
+    streu(['laub0_0','laub1_0'],34,(-52,58,40,70),b,(1.2,2.),lambda x,y:not(-14<x<30),laub=(.45,.45,.35))
+    punkt((-3.9,5.4,z(-3.9,5.4)+2.2),(1,.50,.16),230,.12);punkt((-6,3.4,1.6),(1,.5,.16),60,.2);sonne((-.55,.55,.62),(.60,.74,1),1.9,.02);flaeche((3,-6,4),(1,2,1),4,(.45,.58,1),70)
+    if hell: flaeche((9,96,16),(1,0,1),34,(1,.36,.09),52000);sonne((.10,.95,.22),(1,.38,.11),2.2,.05)
+    if hell:
+        m=einfach((.006,.006,.008),.9)
+        for i in range(120):
+            y=rn.uniform(8,40);k=y/40;vogel((rn.uniform(-.42,.50)*y+1.5,y,rn.uniform(.5,1)*(1.5+y*.30)+.6),rn.uniform(.42,.62),rn.uniform(-2.2,-.6),rn.uniform(-.9,1.2),m)
+    nebel((-55,2,-3),(60,100,16),.0065,(.85,.85,.95),.5,.10,3.5);kamera((.35,-4.3,z(.35,-4.3)+1.55),(.2,9,2.35),29);rechne(name,64)
+def voegel(): speicher('voegel',1)
+
+def reiter():
+    # Ignarok über den Dächern, auf seinem Rücken eine Gestalt mit Krone, ohne Gesicht
+    neu();welt((.04,.035,.05),1.,(.05,.02,.01));D_=(1.2,17,-4.2);dw=-.80;gr=1.5;figur('drache_flugfeuer',D_,dw,gr,glut=16,ton=(.62,.56,.56))
+    c_,s_=math.cos(dw),math.sin(dw);auf=lambda x,y,h:(D_[0]+gr*(c_*x-s_*y),D_[1]+gr*(s_*x+c_*y),D_[2]+gr*h)
+    rx,ry,rz=auf(0,-.75,5.33);g=1.85;figur('kutte_reitet',(rx,ry,rz),-.22,g,ton=(.028,.022,.025));kx,ky,kz=rx+.01*g,ry,rz+1.10*g
+    lage(netz('leer',_ico_(4)[0]*np.array([.115,.10,.15])*g*.85,_ico_(4)[1],mat=einfach((0,0,0),1)),(kx+.0,ky-.03*g,kz-.02));aschenkrone((kx,ky+.05*g,kz+.085*g),.158*g,(.10,0),glut=.12)
+    bod=lambda x,y:fbm(x*.07,y*.07,5,12)*1.6-14.;gelaende(bod,-70,70,6,110,260,fels((.02,.018,.014),(.05,.04,.03),oben=(.03,.03,.014),sc=.6))
+    for i in range(34):
+        x,y=rn.uniform(-34,34),rn.uniform(20,80);bau(('haus1','haus2','haus3','haus5')[i%4],(x,y,float(bod(x,y))+.2),rn.uniform(-.5,.5),1.1,3)
+        if i%2: h=rn.uniform(3,6);flamme((x,y-.5,float(bod(x,y))+3),h,h*.34,44,i*1.3);punkt((x,y-2,float(bod(x,y))+5),(1,.36,.08),420*h,.8)
+    for i in range(5): x=rn.uniform(-26,26);y=rn.uniform(30,70);rauch((x-4,y-4,-10),(x+5,y+4,9),.7,sc=.3,seed=i)
+    flaeche((0,12,-9),(0,17,3),10,(1,.36,.10),3600);strahler((rx+5,ry+9,rz+6),(rx,ry,rz+1),.7,(1,.45,.18),14000,.8);flaeche((-9,4,11),(0,17,4),6,(.42,.52,.9),2600);punkt((rx+1.6,ry-2.2,rz+1.6),(1,.42,.14),60,.3);strahl(maul('drache_flugfeuer',D_,dw,gr),(-13,10,-3),1.5,26,1)
+    nebel((-70,6,-16),(70,110,10),.007,(.9,.8,.75),.5,.08,5);kamera((-1.2,-.5,6.6),(-.3,17,4.2),32);rechne('reiter',72)
+
+def fluss():
+    # Nur das Wasser: drüben brennt die Stadt, der Strom trägt alles fort
+    neu();welt((.03,.03,.05),1.,(.02,.012,.01));b=lambda x,y:fbm(x*.09,y*.09,5,3)*1.3-2.2+np.clip((y-27)*.30,0,3.1)+np.clip((np.abs(x+4)-13)*.12,0,2)*np.clip(y/12,0,1);z=lambda x,y:float(b(x,y))
+    gelaende(b,-60,60,-6,110,420,fels((.025,.022,.016),(.07,.055,.035),oben=(.04,.045,.018),sc=.8,dist=.06),eng=1.3);ufer(b,-.75,-60,60,-8,60,wasser((.008,.014,.02),1.1,.09,.05))
+    hu=lambda x,y:np.clip(6.5*np.exp(-((x-3)**2+(y-66)**2)/900)-.8,-3,20);gelaende(hu,-50,60,42,110,110,fels((.02,.02,.016),(.05,.045,.03),sc=.4));bau('burg',(3,66,4.6),.08,1.2,4)
+    for i,(n,x,y,d) in enumerate((('haus3',-9,41,.3),('haus1',-3,40,.1),('haus5',4,41,-.1),('haus2',10,40,-.3),('scheune',16,42,-.4),('kapelle',1,49,.1),('haus4',-14,46,.3),('haus1',8,49,-.2),('haus3',21,48,-.3),('haus5',-19,50,.3))):
+        q=max(z(x,y),float(hu(x,y)));bau(n,(x,y,q+.2),d,1.1,3);h=3.2+(i*7%5)*.7;flamme((x+.4,y-.6,q+2.6),h,h*.34,46,i*1.3);punkt((x,y-2.5,q+4),(1,.36,.08),900,.6)
+    for i in range(5): x=-15+i*8;rauch((x-4,44,3),(x+7,52,24),1.,sc=.3,seed=i)
+    streu(['schilf_0'],46,(-9,9,1.6,5.5),b,(1.,1.6),lambda x,y:abs(x)>3.2+y*.3);streu(['laub0_0','tot1_0'],18,(-46,46,30,40),b,(1.3,2.),laub=(.35,.3,.25))
+    ho=einfach((.05,.035,.022),.8,bump=.8)
+    for i,(x,y,l,d) in enumerate(((-1.8,4.2,1.1,.5),(1.4,6.6,1.4,-.4),(.3,2.7,.6,1.2),(-3.2,9.5,1.5,.2))): brocken((x,y,-.72),(l,.11,.06),ho,60+i,4,.3,dreh=d)
+    sonne((.3,.8,.3),(1,.42,.14),.5,.05);nebel((-55,-6,-2),(55,90,20),.007,(.9,.8,.75),.5,.1,6);kamera((0,-3.6,-.18),(.4,20,1.9),27);rechne('fluss',72)
+
+def morgen():
+    # Morgen am Ufer unterhalb der Stadt: du liegst im Gras, in der Ferne steht Rauch
+    neu();welt((.42,.50,.72),.8,(.30,.22,.18));fl=lambda y:-1.6-y*.02+np.sin(y*.10+.2)*2.6
+    b=lambda x,y:fbm(x*.10,y*.10,6,5)*1.5-.55+np.clip(-(x-fl(y))*.10,-2.,.7)-1.6*np.exp(-((x-fl(y)-4.6)/3.1)**2)+np.clip(x-fl(y)-9,0,30)*.10;z=lambda x,y:float(b(x,y))
+    gelaende(b,-46,50,-9,95,620,fels((.10,.075,.05),(.26,.20,.13),oben=(.085,.12,.03),ob=(.86,.97),sc=1.3,dist=.03,bump=.6,risse=0),eng=1.5);ufer(b,-.62,-46,50,-9,95,wasser((.015,.035,.04),2.2,.025))
+    hu=lambda x,y:np.clip(8.5*np.exp(-(np.clip(np.abs(x+9)-16,0,99)**2+np.clip(np.abs(y-82)-8,0,99)**2)/420)-2.2,-3,20);gelaende(hu,-70,56,48,130,150,fels((.05,.06,.02),(.10,.11,.04),oben=(.08,.11,.03),sc=.4));bau('burg',(-9,82,5.9),.05,1.2,0)
+    for i,(x,y) in enumerate(((-15,76),(-8,80),(-1,77),(-22,82))): rauch((x-3,y-3,9),(x+6,y+3,40),1.6,(.045,.04,.04),.20,i)
+    streu(['laub0_0','laub1_0','birke_0'],30,(-40,-7,16,74),b,(1.2,1.9),lambda x,y:abs(x+9)>5 or y<26,laub=(1.,.92,.62));streu(['laub0_0','birke_0'],16,(17,44,10,60),b,(1.3,2.1),laub=(1.,.9,.6));natur('birke_0',(-7.4,6.5,z(-7.4,6.5)),1,1.5)
+    q=.35;hx,hy=-.35,q+1.0;streu(['gras_0','gras_0','blume_0','busch_0'],900,(-16,3,-3.5,24),b,(.35,.9),lambda x,y:x<fl(y)+.6+rn.normal(0,.8) and not(-2.6<x<1.8 and -1.2<y<2.9));streu(['schilf_0'],60,(-2,9,3.5,26),b,(.9,1.5),lambda x,y:abs(x-fl(y)-2.6)<.5 or abs(x-fl(y)-7.2)<.6)
+    st=fels((.08,.075,.07),(.24,.22,.2),sc=1.4,dist=.03)
+    for i in range(22): x=rn.uniform(-3,9);y=rn.uniform(-3.6,14);g=rn.uniform(.08,.38);brocken((x,y,z(x,y)+g*.1),(g*1.3,g,g*.7),st,80+i,4) if not(-2.6<x<1.6 and y<3) else None
+    figur('held_unter',(-.25,q+.9,z(-.25,q+.9)-.07),1.35,1.,(.14,.04));streu(['gras_0','gras_0','blume_0'],46,(-1.6,1.4,.75,2.9),b,(.22,.42),lambda x,y:abs(y-1.25)>.34)
+    ho=einfach((.10,.07,.045),.85,bump=.8);brocken((1.25,.55,z(1.25,.55)+.06),(.62,.07,.06),ho,71,4,.3,dreh=.7);brocken((-1.9,-.5,z(-1.9,-.5)+.05),(.5,.09,.05),ho,72,4,.3,dreh=-.4)
+    sonne((.42,.86,.24),(1,.62,.32),5.,.02);nebel((-46,-8,-3),(50,92,9),.009,(1,.93,.86),.65,.12,2.4);flaeche((-5,-7,5),(0,1,.5),5,(.7,.8,1),160);kamera((-.05,-3.4,z(0,-3.4)+1.75),(-.15,4,.62),29);rechne('morgen',64)
+
 if __name__=='__main__':
     for n in sys.argv[1:]: globals()[n]()
