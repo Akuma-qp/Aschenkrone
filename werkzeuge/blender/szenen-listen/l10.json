@@ -1,0 +1,3 @@
+[{"id":"kutte_reitet","art":"char","sets":{"helm":["heiler",3,"Kapuze"],"chest":["heiler",3,"Robe"],"legs":["heiler",3],"boots":["heiler",3]},"look":{"cape":"#141014","gender":"m","style":"bald"},"zeit":100.0,"o":{"wkind":"none","pose":"sit","ride":1}},
+{"id":"held_traegt","art":"char","look":{"gender":"m","style":"messy","tunic":"#6a5a44"},"o":{"moving":true,"anim":0.35}},
+{"id":"held_unter","art":"char","look":{"gender":"m","style":"messy","tunic":"#6a5a44"},"o":{"pose":"lie","unter":1},"warte":2500}]
