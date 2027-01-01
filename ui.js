@@ -405,24 +405,32 @@ function buildDiff(){const el=$('diffCards');el.innerHTML='';pickDiff=G.settings
 $('diffClose').addEventListener('click',()=>{show('diffSel',0);buildRealm();show('realmSel',1);});
 // v51: Reichswahl – nur freigeschaltete Reiche wählbar
 const REALM_OPEN={aldmark:1,saharim:1,morhaven:1};
-function buildRealm(){const el=$('realmCards');el.innerHTML='';G._pickRealm=G._pickRealm&&REALM_OPEN[G._pickRealm]?G._pickRealm:G.WORLD;for(const k in G.REALMS){const R0=G.REALMS[k],open=REALM_OPEN[k],c=document.createElement('div');c.className='rcard'+(k===G._pickRealm?' on':'')+(open?'':' lock');const cv=document.createElement('canvas');cv.width=120;cv.height=140;c.appendChild(cv);const b=document.createElement('b');b.textContent=R0.n;c.appendChild(b);const sm=document.createElement('small');sm.textContent='Heimat: '+R0.cap;c.appendChild(sm);const p=document.createElement('p');p.textContent=R0.d;c.appendChild(p);if(!open){const l=document.createElement('div');l.className='rlock';l.textContent='Bald verfügbar';c.appendChild(l);}
-  G.drawCrest(cv.getContext('2d'),k,60,72,100);if(open)c.addEventListener('click',()=>{G._pickRealm=k;el.querySelectorAll('.rcard').forEach(x=>x.classList.remove('on'));c.classList.add('on');});el.appendChild(c);}}
+// Startorte: Roffelheim liegt in der Welt Aldmark und hat Saharim als Anfang abgelöst (Spielstände aus Saharim laufen weiter). start = 'fell' oder leer
+const STARTE=()=>[{k:'aldmark',r:'aldmark',R:G.REALMS.aldmark},{k:'fell',r:'aldmark',R:{n:'Roffelheim',cap:'Waldstadt im Osten',d:'Eine Stadt unter Riesenbäumen, hinter einem Wall aus Wurzeln. Hier leben die Tiermenschen. Wer hier anfängt, ist selbst einer: Fuchs, Katze, Hund oder Wolf.'}},{k:'morhaven',r:'morhaven',R:G.REALMS.morhaven}];
+function buildRealm(){const el=$('realmCards');el.innerHTML='';const jetzt=G._pickStart==='fell'?'fell':G._pickRealm&&REALM_OPEN[G._pickRealm]?G._pickRealm:G.WORLD;let an=null;for(const {k,r,R} of STARTE()){const c=document.createElement('div');c.className='rcard';const cv=document.createElement('canvas');cv.width=120;cv.height=140;c.appendChild(cv);const b=document.createElement('b');b.textContent=R.n;c.appendChild(b);const sm=document.createElement('small');sm.textContent=k==='fell'?R.cap:'Heimat: '+R.cap;c.appendChild(sm);const p=document.createElement('p');p.textContent=R.d;c.appendChild(p);
+  G.drawCrest(cv.getContext('2d'),k,60,72,100);const w=()=>{G._pickRealm=r;G._pickStart=k==='fell'?'fell':'';el.querySelectorAll('.rcard').forEach(x=>x.classList.remove('on'));c.classList.add('on');};c.addEventListener('click',w);el.appendChild(c);if(!an||k===jetzt)an=w;}an();}
 $('realmClose').addEventListener('click',()=>show('realmSel',0));
-$('realmGo').addEventListener('click',()=>{const w=G._pickRealm==='saharim'||G._pickRealm==='morhaven'?G._pickRealm:'aldmark';if(w!==G.WORLD){G.switchWorld(w,{a:'new',realm:G._pickRealm,slot:G.slot});return;}show('realmSel',0);buildDiff();show('diffSel',1);});
+$('realmGo').addEventListener('click',()=>{const w=G._pickRealm==='morhaven'?'morhaven':'aldmark';if(w!==G.WORLD){G.switchWorld(w,{a:'new',realm:G._pickRealm,start:G._pickStart,slot:G.slot});return;}show('realmSel',0);buildDiff();show('diffSel',1);});
 $('diffGo').addEventListener('click',()=>{show('diffSel',0);openChar(false);});
 // Charakter-Editor: Oberfläche und Auswahl stehen in held.js
 const held=window.AKHeld({G,el:$('charSel'),toast,init3d(){try{G.R3D.init(c3d);}catch(e){}},
  cancel(edit){show('charSel',0);if(!edit)show('diffSel',1);},
  done(look,edit){if(edit){show('charSel',0);G.P.look=look;AKName.setzen();G.save();toast('Aussehen gespeichert','#ffd54a');return;}
-  AKName.vorStart(()=>{show('charSel',0);show('menu',0);G.wipe();G.newGame(pickDiff);G.P.look=look;AKName.setzen();G.save();cutscene(G.SAH?'intro_s':G.MOR?'intro_m':'intro',()=>enterGame(false));});}});
-function openChar(edit){show('charSel',1);if(!edit)filmLade(G.SAH?'intro_s':G.MOR?'intro_m':'intro');held.open(edit&&G.P&&G.P.look||null,edit);AKName.oeffnen($('charSel'),edit);}
+  AKName.vorStart(()=>{show('charSel',0);show('menu',0);G.wipe();G.newGame(pickDiff);G.P.look=look;AKName.setzen();G.save();cutscene(introName(),()=>enterGame(false));});}});
+const fellAn=()=>G._pickStart==='fell'&&G.WORLD==='aldmark',introName=()=>G.SAH?'intro_s':G.MOR?'intro_m':fellAn()?'intro_r':'intro';
+function openChar(edit){show('charSel',1);if(!edit)filmLade(introName());held.open(edit&&G.P&&G.P.look||null,edit,!edit&&fellAn());AKName.oeffnen($('charSel'),edit);}
 $('pLook').addEventListener('click',()=>{pauseOpen=false;show('pause',0);openChar(true);});
-function enterGame(cont){const los=()=>{if(film)film.ende();perfGrace=8;fogLoad();{const w=G.settings.win;if(w==='full'||w==='borderless')applyWin(w,1);}state='game';$('hud').style.display='block';show('menu',0);applyMode();G.invDirty=true;G.S=G.calc();},gruss=()=>{if(cont)toast(`Willkommen zurück! ${G.chapter()}`,'#ffd54a',true);else if(G.P.main===0&&!(G.P.anf&&G.P.anf.s<2))toast('📜 Folge dem goldenen ★ im Kompass zu Heilerin Mara','#ffd54a',true);};
+function enterGame(cont){const los=()=>{if(film)film.ende();perfGrace=8;fogLoad();{const w=G.settings.win;if(w==='full'||w==='borderless')applyWin(w,1);}state='game';$('hud').style.display='block';show('menu',0);applyMode();G.invDirty=true;G.S=G.calc();},gruss=()=>{if(cont)toast(`Willkommen zurück! ${G.chapter()}`,'#ffd54a',true);else if(G.P.main===0&&!G.P.rof&&!(G.P.anf&&G.P.anf.s<2))toast('📜 Folge dem goldenen ★ im Kompass zu Heilerin Mara','#ffd54a',true);};
  // 3D: Ladebildschirm, bis Modelle und Gelände da sind (laden.js). 2D und Prüfskripte starten sofort
  if(window.AKLaden&&G.settings.mode==='3d'&&!window.__noPerf)AKLaden.welt({los,fertig:gruss});else{los();gruss();}}
 ui.cutscene=(id)=>{G.save();cutscene(id,()=>enterGame(true));};
 // ===================== Zwischensequenzen =====================
-const CUTS={intro_m:[['seals','Eldmar. Drei Siegel hielten die alten Mächte des Landes gebunden: das Feuer, die Dürre und den Fluch. Tausend Jahre lang hielten sie.'],
+const CUTS={intro_r:[['rofnacht','Du hattest Wache am Nordtor. Es war so still, dass man den Bach gehört hat.'],
+ ['rofwald','Dann ist der Wind umgeschlagen. Eisen, nasses Leder, fremder Schweiß.'],
+ ['rofwall','Sie kamen ohne Fackeln, mit Netzen und Ketten. Sie wussten, wo die Jungen schlafen.'],
+ ['rofstadt','Du hast gerufen, so laut du konntest. Im ganzen Ort gingen die Lichter an. Danach hat dich etwas am Kopf getroffen.'],
+ ['rofmorgen','Jetzt ist es hell. Jemand summt, und es riecht nach Kräutern.']],
+ intro_m:[['seals','Eldmar. Drei Siegel hielten die alten Mächte des Landes gebunden: das Feuer, die Dürre und den Fluch. Tausend Jahre lang hielten sie.'],
  ['crown','Weit im Süden setzte sich eine Gestalt ohne Gesicht eine Krone auf, geschmiedet aus Drachenasche und gebrochenen Eiden. Für die Aschenkrone wurden die Siegel gebrochen.'],
  ['battle','Die Ritter der Silberwacht ritten dem Feuer entgegen. Du warst einer von ihnen. Am Aschenpass hieltest du stand, als alle anderen fielen … bis das Feuer auch dich verschlang.'],
  ['valhalla','Doch die Walküren verwehrten dir den Einzug nach Valhalla. „Dein Werk ist unvollendet“, sprachen sie – und ließen dich fallen, tief in den Westen, ins Schattenreich Morhaven.'],
@@ -701,7 +709,7 @@ function drawMini(){const P=G.P,MS=+G.settings.mini||120,d=Math.min(window.devic
 const TUT=[
  {t:()=>pcMode?'🚶 Bewege dich mit <b>W A S D</b>. Mit <b>Shift</b> sprintest du.':'🚶 Bewege dich mit dem <b>linken Daumen</b> (Joystick). Mit 🚶/🏃 schaltest du Sprinten fest an.',ok:s=>s.dist>TILE*3},
  {t:()=>pcMode?'🎥 Drehe die Kamera mit gedrückter <b>rechter Maustaste</b>, zoomen mit dem <b>Mausrad</b>. <b>V</b> wechselt die Ansicht.':'🎥 Wische mit dem <b>rechten Daumen</b>, um die Kamera zu drehen.',ok:s=>s.t>7},
- {t:()=>G.P.anf&&G.P.anf.s<2?`⭐ Oben steht, was du als Nächstes tun kannst. Sieh dich um und nimm Dinge mit: ${pcMode?'<b>F</b>':'<b>✋</b>'}.`:`⭐ Der <b>Kompass</b> oben zeigt dein Ziel. Geh zu <b>${G.wtx?G.wtx('Heilerin Mara'):'Heilerin Mara'}</b> und sprich mit ihr: ${pcMode?'<b>F</b>':'<b>✋</b>'}.`,ok:s=>(G.P.anf&&G.P.anf.s<2&&G.P.anf.ast)||(G.SAH?G.P.macc||G.P.ms>0||G.P.main>30:G.MOR?G.P.macc||G.P.ms>0||G.P.main>32:G.P.main>=1)||(ui.dlgNpc&&ui.dlgNpc.id==='mara')},
+ {t:()=>G.P.anf&&G.P.anf.s<2?`⭐ Oben steht, was du als Nächstes tun kannst. Sieh dich um und nimm Dinge mit: ${pcMode?'<b>F</b>':'<b>✋</b>'}.`:G.P.rof?`⭐ Der <b>Kompass</b> oben zeigt dein Ziel. Geh zu <b>Häuptlingin Sirka</b> und sprich mit ihr: ${pcMode?'<b>F</b>':'<b>✋</b>'}.`:`⭐ Der <b>Kompass</b> oben zeigt dein Ziel. Geh zu <b>${G.wtx?G.wtx('Heilerin Mara'):'Heilerin Mara'}</b> und sprich mit ihr: ${pcMode?'<b>F</b>':'<b>✋</b>'}.`,ok:s=>(G.P.anf&&G.P.anf.s<2&&G.P.anf.ast)||(G.SAH?G.P.macc||G.P.ms>0||G.P.main>30:G.MOR?G.P.macc||G.P.ms>0||G.P.main>32:G.P.main>=1)||(ui.dlgNpc&&(ui.dlgNpc.id==='mara'||ui.dlgNpc.id==='sirka'))},
  {t:()=>`🎒 Öffne dein <b>Inventar</b>: ${pcMode?'<b>E</b>':'<b>🎒</b>'}. Ausrüstung legst du über „Anlegen“ an, verschieben per Ziehen.`,ok:()=>invOpen},
  {t:()=>pcMode?'⚔ <b>Linksklick</b> greift an, <b>C</b> weicht aus, <b>Leertaste</b> springt. Ohne Ausdauer schlägst du nur schwach zu.':'⚔ <b>⚔-Knopf</b> greift an, <b>doppelt rechts tippen</b> weicht aus. Ohne Ausdauer schlägst du nur schwach zu.',ok:s=>s.t>14||Object.keys(G.P.kills||{}).length>0},
  {t:()=>`📜 Quests: ${pcMode?'<b>J</b>':'Reiter im Inventar'} · ⭐ Fähigkeiten: ${pcMode?'<b>K</b>':'Reiter im Inventar'} – pro Stufe 1 Punkt. Viel Spaß in Eldmar!`,ok:s=>s.t>10}];
@@ -1244,6 +1252,6 @@ ui.openCasino=function(game){const P=G.P,T={roulette:'🎡 Roulette',slots:'🎰
 
 // v52: nach einem Weltwechsel (Neu laden) direkt dort weitermachen, wo der Spieler war
 setTimeout(()=>{let pd=null;try{pd=JSON.parse(sessionStorage.getItem('aschen_pend')||'null');sessionStorage.removeItem('aschen_pend');}catch(e){}if(!pd||!pd.a)return;if(pd.slot)G.setSlot(pd.slot);
- if(pd.a==='load'){if(G.load()){show('menu',0);show('slotSel',0);enterGame(true);}}else if(pd.a==='new'){G._pickRealm=pd.realm;show('menu',0);buildDiff();show('diffSel',1);}},60);
+ if(pd.a==='load'){if(G.load()){show('menu',0);show('slotSel',0);enterGame(true);}}else if(pd.a==='new'){G._pickRealm=pd.realm;G._pickStart=pd.start||'';show('menu',0);buildDiff();show('diffSel',1);}},60);
 window.__ui={enterGame,cutscene,get state(){return window.AKLaden&&AKLaden.laeuft?'laden':state;},applyMode,openChar,setLook:held.setLook};
 })();
