@@ -1229,7 +1229,7 @@ function* blockBau(cx,cy,lod){const x0=cx*CH,y0=cy*CH;
  if(G.KRAM){for(const e of kramIn(cx,cy)){yield;if(e.st)leineGeo(mb,e);else if(!e.weg)kramGeo(mb,e);}}
  yield;if(mb.nat){grs.sort((a,b)=>h2(a[0]*97|0,a[2]*89|0,5)-h2(b[0]*97|0,b[2]*89|0,5));for(const g of grs)NT(mb,'gras',...g);}
  if(!lod){FISHM.set(cx+','+cy,FISHM.get(FISHK));FISHM.delete(FISHK);}FISHK=null;
- yield;const o={main:upload(mb),water:upload(wm)};if(o.main)o.main.k=kasten(mb.a,mb.n,10);mb.zurueck();yield;o.nat=mb.nat?MD.natEnd(mb.nat):null;yield;o.bau=mb.bau?yield*MD.bauStueck(mb.bau):null;if(mb.bau&&mb.bau.oben){o.oben=[];for(const [z,l] of mb.bau.oben){yield;o.oben.push([z,yield*MD.bauStueck(l)]);}}yield;o.furn=fEnd(mb);return o;}
+ yield;const o={main:upload(mb),water:upload(wm)};if(o.main)o.main.k=kasten(mb.a,mb.n,10);mb.zurueck();yield;o.nat=mb.nat?MD.natEnd(mb.nat):null;yield;o.bau=mb.bau?yield*MD.bauStueck(mb.bau):null;if(mb.bau&&mb.bau.oben){o.oben=[];for(const [z,l] of mb.bau.oben){yield;o.oben.push([z,yield*MD.bauStueck(l)]);}}yield;o.furn=fEnd(mb);o.K=netzKasten(o);return o;}
 // ---------- Gelände vorausschauend laden ----------
 // Je Bild wird höchstens ein paar Millisekunden gebaut (bau = angefangener Block), der nächste Block zuerst. Danach folgt der Ring außerhalb des Bildes, damit beim Laufen und Umdrehen alles schon da ist.
 // Geänderte Blöcke (alt) bleiben sichtbar, bis ihr Ersatz fertig ist. Weggeräumt wird nach Entfernung, nicht nach Blickrichtung.
@@ -1880,8 +1880,16 @@ function drawGhost(m){const vr=m.var||(m.t&&m.t.var);if(vr==='dust'||vr==='ember
   part(U.sph,0,hb+.5*R1,.05*R1,0,0,0,1.15*R1,1.3*R1,1.15*R1,c,.4,.6);part(U.sph,0,hb+.42*R1,.38*R1,0,0,0,.75*R1,.85*R1,.5*R1,dark?[.02,.0,.04]:[.03,.05,.1],0,.92);
   for(const sd of [-1,1]){part(U.sph,sd*.18*R1,hb+.5*R1,.6*R1,0,0,0,.14*R1,.1*R1,.05*R1,dark?[1.6,.2,.3]:[.8,1.6,1.9],1,.95);const ap=mTRS(sd*.8*R1,hb-.1*R1,.15*R1,0,-1.1+Math.sin(t*2+sd)*.25,sd*.5,1,1,1);partP(U.cone,ap,0,-.9*R1,0,.42*R1,1.4*R1,.36*R1,mulc(c,.9),.35);for(let k=0;k<3;k++)partP(U.cone,ap,(k-1)*.08*R1,-1.45*R1,.1*R1,.05*R1,.3*R1,.05*R1,[.8,.85,.9],.4);}
   for(let i=0;i<4;i++){const an=t*.8+i*1.57;part(U.sph,Math.cos(an)*1.1*R1,hb-.6*R1+Math.sin(t*2+i)*.3,Math.sin(an)*1.1*R1,0,0,0,.18*R1,.4*R1,.18*R1,c,.4,.18);}curFl=0;}}
-function inView(cx,cy){const v=VP,x0=cx*CH,z0=cy*CH,x1=Math.min(x0+CH,W),z1=Math.min(z0+CH,H);let l=0,r=0,b=0,t=0,n=0,cnt=0;
- for(const x of [x0,x1])for(const z of [z0,z1])for(const y of [-2,5]){cnt++;const cX=v[0]*x+v[4]*y+v[8]*z+v[12],cY=v[1]*x+v[5]*y+v[9]*z+v[13],cW=v[3]*x+v[7]*y+v[11]*z+v[15];if(cW<=0.01){n++;continue;}if(cX<-cW*1.1)l++;if(cX>cW*1.1)r++;if(cY<-cW*1.1)b++;if(cY>cW*1.1)t++;}
+// Ein Haus gehört ganz zu dem Block, in dem seine linke obere Ecke liegt, und kann weit über ihn hinausragen (Burg, Kirche).
+// blockKasten: was der Block wirklich einnimmt [x0,y0,z0,x1,y1,z1]. Vor dem Bauen aus den Häusern geschätzt, danach genau aus seinen Netzen (ch.K)
+let HBL=null;const hausKasten=()=>{if(HBL)return HBL;HBL=new Map();for(const b of G.BUILD){if(b.x>=WW)continue;const cx=Math.floor(b.x/CH),cy=Math.floor(b.y/CH),k=cx+','+cy,y=ht(Math.floor(b.x+b.w/2),Math.floor(b.y+b.h/2)),h=b.kind==='keep'?30:b.kind==='chapel'&&b.gross?24:b.gross||b.hoch?4+(b.hoch||3)*3:8,K=HBL.get(k)||[cx*CH,y-2,cy*CH,(cx+1)*CH,y+5,(cy+1)*CH,cx,cy];
+  K[0]=Math.min(K[0],b.x-2);K[1]=Math.min(K[1],y-2);K[2]=Math.min(K[2],b.y-2);K[3]=Math.max(K[3],b.x+b.w+2);K[4]=Math.max(K[4],y+h);K[5]=Math.max(K[5],b.y+b.h+2);HBL.set(k,K);}return HBL;};
+const blockKasten=(cx,cy)=>{const k=cx+','+cy,ch=chunks.get(k)||chunks.get('f'+k);return ch&&ch.K||hausKasten().get(k)||null;};
+const netzKasten=o=>{const K=[1e9,1e9,1e9,-1e9,-1e9,-1e9],zu=k=>{if(k)for(let j=0;j<3;j++){if(k[j]<K[j])K[j]=k[j];if(k[3+j]>K[3+j])K[3+j]=k[3+j];}},netze=l=>{if(!l)return;if(l.a||l.b){netze(l.a);netze(l.b);}else for(const e of l)zu(e.k);};if(o.main)zu(o.main.k);netze(o.bau);if(o.oben)for(const u of o.oben)netze(u[1]);if(o.nat)for(const e of o.nat)zu(e.kb);return K[0]<1e8?K:null;};
+// Abstand in der Ebene vom Punkt zum Kasten
+const kastenWeit=(K,x,z)=>Math.hypot(Math.max(K[0]-x,0,x-K[3]),Math.max(K[2]-z,0,z-K[5]));
+function inView(cx,cy){if(R.keinKasten)return true;const v=VP,K=blockKasten(cx,cy),x0=Math.min(cx*CH,K?K[0]:1e9),z0=Math.min(cy*CH,K?K[2]:1e9),x1=Math.max(Math.min(cx*CH+CH,W),K?K[3]:0),z1=Math.max(Math.min(cy*CH+CH,H),K?K[5]:0),y0=Math.min(-2,K?K[1]:0),y1=Math.max(5,K?K[4]:0);let l=0,r=0,b=0,t=0,n=0,cnt=0;
+ for(const x of [x0,x1])for(const z of [z0,z1])for(const y of [y0,y1]){cnt++;const cX=v[0]*x+v[4]*y+v[8]*z+v[12],cY=v[1]*x+v[5]*y+v[9]*z+v[13],cW=v[3]*x+v[7]*y+v[11]*z+v[15];if(cW<=0.01){n++;continue;}if(cX<-cW*1.1)l++;if(cX>cW*1.1)r++;if(cY<-cW*1.1)b++;if(cY>cW*1.1)t++;}
  return !(l===cnt||r===cnt||b===cnt||t===cnt||n===cnt);}
 R.grafik=()=>{if(!gl)return'';const e=gl.getExtension('WEBGL_debug_renderer_info');return gl.getParameter(e?e.UNMASKED_RENDERER_WEBGL:gl.RENDERER)+', gezeichnet '+cv.width+' x '+cv.height;};
 // Im ersten Bild (noch hinter dem Ladebildschirm) und nach einem Wechsel der Grafikstufe alles übersetzen, was später gebraucht wird
@@ -1913,7 +1921,8 @@ R.render=function(){if(!gl||R.lost)return;waermen();if(MD){MD.backen();if(MD.vor
  {let sx,sy,sz;if(inRoom||!di.night&&di.t<500){const p=clamp01(di.t/500);const az=-1.2+p*2.4;sy=.62+Math.sin(p*Math.PI)*.3;sx=Math.sin(az)*.75;sz=.42;}else{sx=.35;sy=.8;sz=.45;}const l=Math.hypot(sx,sy,sz);SUN[0]=sx/l;SUN[1]=sy/l;SUN[2]=sz/l;su3f('uSun',SUN[0],SUN[1],SUN[2]);}
  {const lm=G.plLight?G.plLight():1;su4f('uPL',P.x/TILE,groundH(P.x/TILE,P.y/TILE)+1.1,P.y/TILE,inRoom?0:Math.max(0,1-(LT-.22)/.5)*(.75+.35*lm));su1f('uPLR',3.4*lm+1.2);}
  gl.disable(gl.BLEND);gl.depthMask(true);su1f('uTime',G.time);su2f('uRes',cv.width,cv.height);su1f('uExp',R.dbgSh?-1:inRoom?1.1:.82*(.72+.28*clamp01((G.dayInfo().light-.22)/.78)));su3fv('uSunC',inRoom?[.95,.75,.5]:(()=>{let c=bi==='winter'?[.95,.97,1.05]:bi==='ash'?[1.15,.72,.5]:bi==='swamp'?[.85,.9,.75]:bi==='dark'?[1.0,1.02,.88]:bi==='desert'?[1.2,1.05,.85]:[1.08,.98,.84];if(!inRoom){if(di.night)c=[.13,.17,.32].map(v=>v*(1+2.2*mh));else if(di.dusk||di.t>680){const k=clamp01((LT-.22)/.78);c=[c[0]*k+.35*(1-k)+.25*(1-k),c[1]*k*.85+.3*(1-k),c[2]*k*.6+.55*(1-k)];}}return c;})());
- sum4('uVP',VP);su1f('uGn',MD?MD.ground():0);su3fv('uCam',camE);su3fv('uFog',fogCol);su2f('uFogR',inRoom?12*(1+((G.hallK||1)-1)*2.6):fp?fogFar*.45:fogFar*.85,inRoom?32*(1+((G.hallK||1)-1)*1.6):fogFar+12);
+ sum4('uVP',VP);su1f('uGn',MD?MD.ground():0);su3fv('uCam',camE);su3fv('uFog',fogCol);// In Häusern (Kirche, Burg, Taverne) sieht man immer bis zur Wand, nur Dungeons verlieren sich im Dunkeln
+ if(inRoom&&!G.room.long)su2f('uFogR',90,140);else su2f('uFogR',inRoom?12*(1+((G.hallK||1)-1)*2.6):fp?fogFar*.45:fogFar*.85,inRoom?32*(1+((G.hallK||1)-1)*1.6):fogFar+12);
  // v68: Bodennebel – sammelt sich in Senken und über Wasser unterhalb der Spielerhöhe; dichter in Sumpf/Nebel/Wald, morgens und nachts
  {let hd=0;if(!inRoom){hd={swamp:.05,mist:.06,forest:.022,dark:.035,ash:.03,winter:.036,peaks:.018,desert:.01,waste:.02}[bi]||.014;if(!di.night&&di.t<90)hd+=.025*(1-di.t/90);if(di.night)hd+=.01;}R._hfd=R._hfd==null?hd:R._hfd+(hd-R._hfd)*.03;su2f('uHF',py-.4,R._hfd);}
  const visGrob=fp?(wx,wz,m)=>{const dx=wx-camE[0],dz=wz-camE[2];const dd=dx*dx+dz*dz;if(dd>(fogFar+m)*(fogFar+m))return false;return dd<36||dx*FPF[0]+dz*FPF[2]>-m-3;}:(G.camRot||(G.camTilt!=null&&Math.abs(G.camTilt-.893)>.05)?(wx,wz,m)=>Math.hypot(wx-camT[0],wz-camT[2])<fogFar+m:(wx,wz,m)=>Math.abs(wx-camT[0])<fogFar+m&&wz-camT[2]<12+m&&camT[2]-wz<fogFar+m);
@@ -1927,9 +1936,11 @@ R.render=function(){if(!gl||R.lost)return;waermen();if(MD){MD.backen();if(MD.vor
  // Welche Kachelblöcke liegen im Bild, welche ringsum?
  // In einem Raum entsteht nebenbei schon die Umgebung vor der Tür, sonst müsste beim Hinausgehen alles auf einmal gebaut werden
  const cand=[],tuer=inRoom&&G.room.ent;if(!inRoom||tuer){const mx=tuer?tuer.x/TILE:fp?camE[0]:camT[0]-Math.sin(G.camRot||0)*4,mz=tuer?tuer.y/TILE-4:fp?camE[2]:camT[2]-Math.cos(G.camRot||0)*4,ccx=mx/CH,ccz=mz/CH,weit=fogFar+CH*1.5,rad=weit/CH+1,rund=[],fern=fogFar*1.15+CH*2.6,jetzt=performance.now();
-  for(let cy=Math.floor(ccz-rad);cy<=Math.ceil(ccz+rad);cy++)for(let cx=Math.floor(ccx-rad);cx<=Math.ceil(ccx+rad);cx++){if(cx<0||cy<0||cx*CH>=WW||cy*CH>=H)continue;const dd=Math.hypot((cx+.5)*CH-mx,(cy+.5)*CH-mz);if(dd>weit)continue;const e=[cx,cy,dd,fp&&dd>CH*(q==='high'?2.4:1.6)];if(!tuer&&dd<=fogFar+CH*.7&&inView(cx,cy))cand.push(e);else rund.push(e);}
+  for(let cy=Math.floor(ccz-rad);cy<=Math.ceil(ccz+rad);cy++)for(let cx=Math.floor(ccx-rad);cx<=Math.ceil(ccx+rad);cx++){if(cx<0||cy<0||cx*CH>=WW||cy*CH>=H)continue;const dd=Math.hypot((cx+.5)*CH-mx,(cy+.5)*CH-mz);if(dd>weit)continue;const e=[cx,cy,dd,fp&&dd>CH*(q==='high'?2.4:1.6)],K=dd>fogFar+CH*.7&&blockKasten(cx,cy);if(!tuer&&(dd<=fogFar+CH*.7||K&&kastenWeit(K,mx,mz)<fogFar)&&inView(cx,cy))cand.push(e);else rund.push(e);}
+  // Häuser, deren Block schon außerhalb des Umkreises liegt, die selbst aber hineinragen
+  if(!tuer)for(const K of hausKasten().values()){const dd=Math.hypot((K[6]+.5)*CH-mx,(K[7]+.5)*CH-mz);if(dd>weit&&dd<weit+50&&kastenWeit(K,mx,mz)<fogFar)(inView(K[6],K[7])?cand:rund).push([K[6],K[7],dd,fp]);}
   const nah=(a,b)=>a[2]-b[2];cand.sort(nah);rund.sort(nah);const neu=gelaende(cand,rund,G.laedt?6:chunks.size<4?8:fp?2:1);if(!tuer)R._built=neu;
-  if(!tuer)for(const [k,ch] of chunks)if(jetzt-ch.used>3000&&(Math.hypot((ch.cx+.5)*CH-mx,(ch.cy+.5)*CH-mz)>fern||k[0]==='f'&&chunks.has(k.slice(1)))){blockFrei(ch);chunks.delete(k);}}
+  if(!tuer)for(const [k,ch] of chunks)if(jetzt-ch.used>3000&&(Math.hypot((ch.cx+.5)*CH-mx,(ch.cy+.5)*CH-mz)>fern&&!(ch.K&&kastenWeit(ch.K,mx,mz)<fogFar+CH)||k[0]==='f'&&chunks.has(k.slice(1)))){blockFrei(ch);chunks.delete(k);}}
  let CUTV=null;const scene=()=>{
  // Chunks
  const nowMs=performance.now();let builtG=0;const waters=[],boden=[];let cutA=null;if(inRoom){if(!SP)gl.uniform1f(L.uStat,1);if(G.room.long)drawLong(G.room,fp?camE[0]:camT[0],fp?camE[2]:camT[2],Math.min(22,fogFar+2)*(1+((G.hallK||1)-1)*1.4));else{raumMal(roomMesh(G.room),0);}waters.push(...RWAS.splice(0));if(!SP){R._built=0;R._offen=0;}if(!SP)gl.uniform1f(L.uStat,0);}
