@@ -1,6 +1,6 @@
 # Baut aus den Möbelmodellen der Icons (tools/icons/moebel.py) sparsame Modelle fürs Spiel.
 # Aufruf:  python3 werkzeuge/blender/moebel3d.py bau ORDNER name …     (je Möbel eine .npz mit Netz und 256er Bild)
-#          python3 werkzeuge/blender/moebel3d.py pack ORDNER [hausrat] (schreibt modelle/moebel.bin und moebel_f.webp, sonst hausrat oder bergbau)
+#          python3 werkzeuge/blender/moebel3d.py pack ORDNER [hausrat] (schreibt modelle/moebel.bin und moebel_f.webp, sonst hausrat, stuben oder bergbau)
 # ICONS = Pfad zu tools/icons, falls der Ordner nicht in diesem Zweig liegt.
 import glob, json, math, os, struct, sys
 import numpy as np
@@ -87,6 +87,8 @@ def lowpoly():
     M.MOEBEL['m_hedge_2'] = bluehecke
     import hausrat                                # feste Einrichtung der Häuser
     M.MOEBEL.update({'m_' + k: v for k, v in hausrat.H.items()})
+    import stuben                                 # Einzelstücke je Haus und Beruf
+    M.MOEBEL.update({'m_' + k: v for k, v in stuben.S.items()})
     import bergbau                                # Erzbrocken und Schmelzofen
     M.MOEBEL.update(bergbau.WELT)
     M.MOEBEL.update(bergbau.ERZ3D)
@@ -295,7 +297,7 @@ MASS = dict(
 
 def anpassen(n, v):
     """Modell auf Spielgröße bringen; Ursprung = Feldmitte (bei Wandstücken Mitte der Wandkante)"""
-    if n.startswith('h_') and n not in MASS:           # Hausrat ist schon in Feldmaß gebaut (1 Feld = 2,5)
+    if n.startswith(('h_', 'e_')) and n not in MASS:   # Hausrat ist schon in Feldmaß gebaut (1 Feld = 2,5)
         v = v.copy()
         v[:, :3] *= .4
         return v
@@ -319,7 +321,7 @@ def anpassen(n, v):
 def pack(d, datei='moebel'):
     """Alle Netze eines Ordners in eine Datei: moebel (Katalog, Dorf) oder hausrat (nur Namen mit h_)"""
     from PIL import Image
-    fs = [f for f in sorted(glob.glob(os.path.join(d, '*.npz'))) if os.path.basename(f).startswith('h_') == (datei == 'hausrat')]
+    fs = [f for f in sorted(glob.glob(os.path.join(d, '*.npz'))) if {'h_': 'hausrat', 'e_': 'stuben'}.get(os.path.basename(f)[:2], '') == (datei if datei in ('hausrat', 'stuben') else '')]
     D = [(os.path.basename(f)[:-4], np.load(f)) for f in fs]
     sp = math.ceil(math.sqrt(len(D)))
     B = 2048 if len(D) > 16 else 1024                  # alle Bilder in einem Blatt
