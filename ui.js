@@ -457,10 +457,11 @@ const CUTS={intro_r:[['rofnacht','Du hattest Wache am Nordtor. Es war so still, 
  ['dawn','Ende der Hauptgeschichte. Du kannst weiterspielen, Bosse jagen, mythische Beute finden und deine Verbündeten besuchen.']]};
 let cs=null;
 // Gerechnete Filmbilder (filmbild.js). In der 2D-Ansicht und ohne die Bilder bleiben die gemalten Szenen.
-const film=window.AKFILM?window.AKFILM(G):null,filmAn=()=>!!film&&G.settings.mode!=='2d',filmLade=id=>{if(filmAn()&&CUTS[id])film.lade([...new Set(CUTS[id].map(c=>c[0]))]);};
-function cutscene(id,cb){filmLade(id);state='cutscene';show('menu',0);$('hud').style.display='none';c3d.style.display='none';closeDialog();closeChat();cs={list:CUTS[id].map(([b,t])=>[b,G.nameStellen(t)]),i:0,t:0,chars:0,hold:0,cb,shown:''};show('cs',1);}
+const ton=window.AKTON?window.AKTON(G):null;
+const film=window.AKFILM?window.AKFILM(G):null,filmAn=()=>!!film&&G.settings.mode!=='2d',filmLade=id=>{if(filmAn()&&CUTS[id])film.lade([...new Set(CUTS[id].map(c=>c[0]))]);if(ton&&CUTS[id])ton.lade(CUTS[id].map(c=>c[0]));};
+function cutscene(id,cb){filmLade(id);state='cutscene';show('menu',0);$('hud').style.display='none';c3d.style.display='none';closeDialog();closeChat();cs={list:CUTS[id].map(([b,t])=>[b,G.nameStellen(t)]),i:0,t:0,chars:0,hold:0,cb,shown:'',auto:/^intro/.test(id),ton:ton&&ton.schluessel(CUTS[id].map(c=>c[0]))};show('cs',1);}
 function csNext(){cs.i++;cs.t=0;cs.chars=0;cs.hold=0;if(cs.i>=cs.list.length)csEnd();}
-function csEnd(){if(!cs)return;const cb=cs.cb;cs=null;show('cs',0);$('csText').textContent='';cb&&cb();}
+function csEnd(){if(!cs)return;const cb=cs.cb;if(ton)ton.ende(cs.i>=cs.list.length?2.5:.8);cs=null;show('cs',0);$('csText').textContent='';cb&&cb();}
 $('cs').addEventListener('click',e=>{if(!cs||e.target.id==='csSkip')return;const txt=cs.list[cs.i][1];if(cs.chars<txt.length)cs.chars=txt.length;else csNext();});
 $('csSkip').addEventListener('click',e=>{e.stopPropagation();csEnd();});
 // ===================== Story-Bilder (v20: neu gezeichnet) =====================
@@ -655,12 +656,15 @@ window.__SCN=SCN;
 let filmT=0;function drawMenu(dt){const an=filmAn();if(an)film.lade(['menu']);const da=an&&film.bereit('menu');filmT=da?filmT+dt:0;if(!da||filmT<1)SCN.menu(ctx,VW,VH,mt);if(da){ctx.globalAlpha=Math.min(1,filmT);film.zeichne(ctx,VW,VH,DPR,'menu',filmT,45);ctx.globalAlpha=1;}}
 function drawCS(dt){const [scn,text]=cs.list[cs.i];ctx.setTransform(DPR,0,0,DPR,0,0);
  // Beim ersten Bild einer Szene entscheiden: Filmbild, sonst nach kurzem Warten auf das Laden die gemalte Szene
- if(cs.art!==cs.i){const w=filmAn()&&!film.fehlt(scn)&&!film.bereit(scn);cs.wart=(cs.wart||0)+dt;if(w&&cs.wart<6){ctx.fillStyle='#000';ctx.fillRect(0,0,VW,VH);return;}cs.art=cs.i;cs.wart=0;cs.film=filmAn()&&film.bereit(scn);}
+ if(cs.art!==cs.i){const w=filmAn()&&!film.fehlt(scn)&&!film.bereit(scn),w2=filmAn()&&film.filmWartet(scn)||ton&&ton.wartet(cs.ton[cs.i]);cs.wart=(cs.wart||0)+dt;if(w&&cs.wart<6||w2&&cs.wart<4){ctx.fillStyle='#000';ctx.fillRect(0,0,VW,VH);return;}cs.art=cs.i;cs.wart=0;cs.film=filmAn()&&film.bereit(scn);cs.z=0;if(ton)ton.szene(cs.ton[cs.i]);}
  cs.t+=dt;if(!(cs.film&&film.zeichne(ctx,VW,VH,DPR,scn,cs.t,text.length/24+5)))SCN[scn](ctx,VW,VH,cs.t);
  const bar=VH*.07;ctx.fillStyle='#000';ctx.fillRect(0,0,VW,bar);ctx.fillRect(0,VH-bar,VW,bar);
  if(cs.t<.8){ctx.fillStyle=`rgba(0,0,0,${1-cs.t/.8})`;ctx.fillRect(0,0,VW,VH);}
  cs.chars+=dt*24;const s=text.slice(0,Math.floor(cs.chars));if(s!==cs.shown){cs.shown=s;$('csText').textContent=s;}
- const done=cs.chars>=text.length;$('csTap').style.opacity=done?(.55+.45*Math.sin(G.time*0+performance.now()/300)):'0';if(done)cs.hold+=dt;}
+ const fz=cs.film?film.zeit(scn):null;if(fz){if(ton&&fz.t<cs.z-1)ton.nochmal();cs.z=fz.t;}
+ const done=cs.chars>=text.length;$('csTap').style.opacity=done?(.55+.45*Math.sin(G.time*0+performance.now()/300)):'0';if(done)cs.hold+=dt;
+ // Die Anfänge laufen wie ein Film von selbst weiter, sobald der Film der Szene zu Ende und der Text in Ruhe gelesen ist
+ if(cs.auto&&done&&cs.t>text.length/15+1.8&&(!fz||fz.aus)&&!(ton&&cs.t<ton.dauer()))csNext();}
 // ===================== HUD =====================
 const mini=$('mini'),mctx=mini.getContext('2d');
 const mmBase=document.createElement('canvas');mmBase.width=G.WW;mmBase.height=G.H;

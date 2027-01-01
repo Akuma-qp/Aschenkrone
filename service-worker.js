@@ -49,6 +49,7 @@ const FILES = [
   './fonts/alegreya-sans-latin-500-normal.woff2',
   './fonts/alegreya-sans-latin-700-normal.woff2',
   './filmbild.js',
+  './introton.js',
   './ui.js',
   './manifest.json',
   './icons/icon-192.png',
