@@ -293,6 +293,9 @@ M.natOn=()=>!!(M.on&&nd&&gl&&ix&&api.q()>0);
 // Bodentexturen liegen auf Einheit 11 (Gras) und 12 (Erde); 0 = noch nicht geladen
 M.ground=()=>{if(!M.natOn())return 0;natGpu();return 1;};
 M.natNew=()=>M.natOn()?{}:null;
+// Umriss eines Naturmodells: größter Abstand von der Mitte je Richtung (32) und Höhenstufe (16), dazu unterste und oberste Höhe. Für das Wasser an den Klippen
+const NFO={};M.natForm=k=>{if(!nd)return null;if(NFO[k])return NFO[k];const [a,n]=nd.h.r[k+'_0'],D=new DataView(nd.vb.buffer,nd.vb.byteOffset),I=new DataView(nd.ib.buffer,nd.ib.byteOffset),P=[];let lo=9,hi=-9;for(let i=0;i<n;i++){const v=I.getUint16((a+i)*2,true)*24,e=[0,2,4].map(o=>D.getInt16(v+o,true)/32767*nd.h.s);P.push(e);lo=Math.min(lo,e[1]);hi=Math.max(hi,e[1]);}
+ const r=new Float32Array(512);for(let i=0;i<n;i+=3)for(let u=0;u<=10;u++)for(let v=0;v<=10-u;v++){const f=j=>(P[i][j]*u+P[i+1][j]*v+P[i+2][j]*(10-u-v))/10,x=f(0),z=f(2),q=(Math.floor((Math.atan2(z,x)/6.28319+1)*32+.5)&31)*16+Math.min(15,Math.floor((f(1)-lo)/(hi-lo)*16));r[q]=Math.max(r[q],Math.hypot(x,z));}return NFO[k]={lo,hi,r};};
 M.natAdd=(o,k,x,y,z,s,rot,c,b,hf)=>{(o[k]||(o[k]=[])).push(x,y,z,s,c[0],c[1],c[2],rot,b?b[0]:0,b?b[1]:0,b?b[2]:0,hf||1);return true;};
 M.natEnd=o=>{if(!o)return null;const r=[];for(const k in o){const a=new Float32Array(o[k]),b=gl.createBuffer(),kb=[1e9,1e9,1e9,-1e9,-1e9,-1e9];let gr=0;for(let i=0;i<a.length;i+=12){gr=Math.max(gr,a[i+3]*Math.max(1,a[i+11]));for(let j=0;j<3;j++){kb[j]=Math.min(kb[j],a[i+j]);kb[3+j]=Math.max(kb[3+j],a[i+j]);}}for(let j=0;j<6;j++)kb[j]+=(j<3?-1:1)*(1+nd.h.s*1.5*gr);if(!FT[k])FT[k]=[a.slice(4,7),a.slice(8,11)];if(FBK[k]&&FB[k]===undefined)fernbild(k);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,a,gl.STATIC_DRAW);r.push({k,b,n:a.length/12,kb});}return r;};
 M.natFree=l=>{if(l&&gl)for(const e of l){R.feldWeg(e);gl.deleteBuffer(e.b);}};
