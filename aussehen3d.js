@@ -185,6 +185,37 @@ M.hoeher=(km,fem)=>{const d=D[fem?'frau':'mensch'];if(!km||!d)return 0;const J=d
 const STOFFU=[.80,.77,.70];
 function ausziehen(e,g,Q,o){const r=D[e.n].h.r,h=D['haut_'+g].h.r,n='haut_'+g,oben=g==='f'||o.brust>0,rg=[];for(const [a,c] of e.rg)for(const k of ['head','hands','eyes','braue','bart','haar']){const q=r[k];if(q&&q[0]>=a&&q[0]+q[1]<=a+c)rg.push(q.slice());}
  e.rg=rg;const T=e.T.slice();T.set(STOFFU,3);Q.push({n,M:e.M,B:e.B,T,fl:e.fl,rg:[h.haut,h.hose,oben?h.top:h.brusthaut].map(q=>q.slice()),hr:null,T2:null});}
+// ---------- Tiermensch ----------
+// Eigene Werte des Helden für Ohren, Schweif, Schnurrhaare, Nase, Eckzahn und Pupillen (o.tm aus lookDraw in r2d.js). Die Modelle stehen in rs_tier_m|f, hier werden sie nur umgeformt.
+// Bereich 0 = zweite Fellfarbe, der Übergang zu Bereich 1 (Fell) läuft dadurch weich
+const OHRW=[.051,.916,.057],BUSCH=[[0,.100,-.110],[.004,.020,-.215],[.012,-.110,-.300],[.020,-.260,-.330],[.026,-.390,-.300],[.030,-.480,-.265]],SCHWANZ={schwfuchs:BUSCH,schwwolf:BUSCH,
+ schwkatze:[[0,.100,-.110],[.004,.000,-.190],[.016,-.130,-.265],[.040,-.250,-.330],[.075,-.290,-.430],[.110,-.215,-.505],[.125,-.110,-.500]],schwhund:[[0,.100,-.110],[0,.090,-.215],[.006,.130,-.320],[.012,.215,-.385],[.016,.310,-.380]]},LINIE={};
+// Mittellinie des Schweifs in 49 Punkten, [x, y, z, Anteil der Länge]
+function linie(k){if(LINIE[k])return LINIE[k];const P=SCHWANZ[k],n=P.length-1,L=[];let w=0;for(let a=0;a<=48;a++){const f=Math.min(n-.001,a/48*n),i=f|0,t=f-i,A=P[Math.max(0,i-1)],B=P[i],C=P[i+1],E=P[Math.min(n,i+2)],q=[0,1,2].map(j=>.5*(2*B[j]+(C[j]-A[j])*t+(2*A[j]-5*B[j]+4*C[j]-E[j])*t*t+(3*B[j]-A[j]-3*C[j]+E[j])*t*t*t));if(a)w+=Math.hypot(q[0]-L[a-1][0],q[1]-L[a-1][1],q[2]-L[a-1][2]);q.push(w);L.push(q);}for(const q of L)q[3]/=w;return LINIE[k]=L;}
+const punkte=(d,k)=>{const m=d.pk||(d.pk={});if(m[k])return m[k];const [a,c]=d.h.r[k],I=new Uint16Array(d.ib.buffer,d.ib.byteOffset,d.h.i);let lo=65535,hi=0;for(let i=a;i<a+c;i++){if(I[i]<lo)lo=I[i];if(I[i]>hi)hi=I[i];}return m[k]=[lo,hi+1];};
+// Nur die Punkte dieses Teils werden kopiert und verschoben, als kleines eigenes Netz
+function tierteil(n,k,t,gf,g){const d=D[n],[a,e]=punkte(d,k),[i0,c]=d.h.r[k],s=d.h.s/32767,vb=d.vb.slice(a*28,e*28),S=new Int16Array(vb.buffer),nv=e-a,I=new Uint16Array(d.ib.buffer,d.ib.byteOffset,d.h.i),ib=new Uint16Array(c);for(let i=0;i<c;i++)ib[i]=I[i0+i]-a;
+ const ohr=k.startsWith('ohr'),sch=SCHWANZ[k]&&linie(k),haar=k==='schnurr',w=-t.on*.5,cw=Math.cos(w),sw=Math.sin(w),gr=1+t.og*.38,br=1+t.ob*.34,L=1+t.sl*(t.sl<0?.42:.30),B=1+t.sb*.50,r=[0,0,0],zl=haar&&gf?Object.keys(gf).filter(q=>GESICHT[q]).map(q=>[GESICHT[q],gf[q],g==='f'?HF(q):0]):null;
+ let top=0,xm=0,ym=9;if(ohr)for(let i=0;i<nv;i++){const y=S[i*14+1]*s;top=Math.max(top,y);ym=Math.min(ym,y);xm=Math.max(xm,Math.abs(S[i*14]*s)-OHRW[0]);}
+ for(let i=0;i<nv;i++){const p=i*14,x0=S[p]*s,sg=x0<0?-1:1;let x=x0*sg,y=S[p+1]*s,z=S[p+2]*s;
+  if(ohr){const u=x-OHRW[0],v=y-OHRW[1],h=v/(top-OHRW[1]);if(t.ot&&(k==='ohrhund'?u>xm*.45&&y<ym+(top-ym)*.38:h>.62))S[p+3]=0;const a=u*br*gr-Math.max(0,v)*.32*gr*(br-1),b=v*gr;x=OHRW[0]+a*cw-b*sw;y=OHRW[1]+a*sw+b*cw;z=OHRW[2]+(z-OHRW[2])*gr*(1+(br-1)*.5);}
+  else if(sch){let m=0,md=1e9;for(let j=0;j<49;j++){const q=sch[j],f=(x0-q[0])**2+(y-q[1])**2+(z-q[2])**2;if(f<md){md=f;m=j;}}const q=sch[m],o=sch[0],f=Math.min(1,m/5),b=1+(B-1)*f,v=[x0,y,z].map((h,j)=>o[j]+(q[j]-o[j])*L+(h-q[j])*b);
+   if(t.mu==='spitze')S[p+3]=q[3]>.74?0:1;else if(t.mu==='ringel')S[p+3]=q[3]>.90||q[3]>.22&&(q[3]*7.2)%1<.42?0:1;else if(t.mu==='aus')S[p+3]=1;S[p]=v[0]/s;S[p+1]=v[1]/s;S[p+2]=v[2]/s;continue;}
+  else if(haar){const wx=.030,f=Math.max(0,x-wx);if(zl){zug(zl,Math.min(x,.034),y,Math.max(z,.13),r);}x=Math.min(x,wx)+f*(1+t.sn*.55)+r[0];y+=r[1];z+=r[2];}
+  S[p]=x*sg/s;S[p+1]=y/s;S[p+2]=z/s;}
+ // Die Nase des Helden ist etwas kleiner als die der Bewohner und lässt sich einstellen, die Spitze bleibt dabei an ihrer Stelle
+ if(/^nase/.test(k)&&t.ng!=null){const q=(k==='nasefuchs'?.86:.97)*(1+t.ng*(t.ng<0?.18:.26));let yl=1e6,yh=-1e6,zl=-1e6;for(let i=0;i<nv;i++){const y=S[i*14+1],z=S[i*14+2];yl=Math.min(yl,y);yh=Math.max(yh,y);zl=Math.max(zl,z);}const cy=(yl+yh)/2;for(let i=0;i<nv;i++){const p=i*14;S[p]*=q;S[p+1]=cy+(S[p+1]-cy)*q;S[p+2]=zl+(S[p+2]-zl)*q;}}
+ if(!haar&&!ohr&&!sch&&gf)gesicht(vb,d.h.s,nv,gf,g);
+ return{h:{s:d.h.s,v:nv,i:c,r:{[k]:[0,c]}},vb,ib:new Uint8Array(ib.buffer),von:d.von||n};}
+const TM0={og:0,ob:0,on:0,sl:0,sb:0,sn:0};
+function tierisch(o,Q,i0,gf,gk,g){const t=o.tm||TM0;for(let i=i0;i<Q.length;i++){const x=Q[i];if(!/^rs_tier_/.test(x.n))continue;const R=D[x.n].h.r,k=Object.keys(R).find(k=>R[k][0]===x.rg[0][0]);if(!k||k==='fluegel')continue;const ohr=k.startsWith('ohr'),sch=!!SCHWANZ[k],ges=!ohr&&!sch;
+  const key=ohr?[t.og,t.ob,t.on,t.ot?1:0]:sch?[t.sl,t.sb,t.mu||'']:k==='schnurr'?[t.sn]:/^nase/.test(k)&&t.ng!=null?['n',t.ng]:[];if(!(key.some(q=>q)||ges&&gf))continue;const nn=merke(x.n+'|'+k+'|'+key.join()+(ges?gk:''),()=>tierteil(x.n,k,t,ges?gf:null,g));
+  if(t.f2&&(ohr||sch)){const f=api.C(t.f2);x.T=x.T.slice();x.T.set(f.map(v=>.04+v*.98),0);}x.n=nn;x.rg=[D[nn].h.r[k].slice()];}}
+// Kleine Eckzähne, die über die Unterlippe schauen
+function zaehne(g,zwei){const von=g==='f'?'frau':'mensch',mt=D[von],N=8,K=4,sd=zwei?[1,-1]:[1],nv=sd.length*(N+1)*(K+1),vb=new Uint8Array(nv*28),S=new Int16Array(vb.buffer),C=new Int8Array(vb.buffer),U=new Uint16Array(vb.buffer),ib=[],mi=new Uint16Array(mt.ib.buffer,mt.ib.byteOffset,mt.h.i),mu=new Uint16Array(mt.vb.slice().buffer),t0=mt.h.r.schnalle[0],uv=[0,1].map(k=>(mu[mi[t0]*14+8+k]+mu[mi[t0+1]*14+8+k]+mu[mi[t0+2]*14+8+k])/3);let i=0;const [X,Y,Z]=ZAHN[g];
+ for(const sg of sd)for(let b=0;b<=K;b++)for(let a=0;a<=N;a++){const A=a/N*6.2832,v=b/K,r=.0021*(1-v**1.6)+.00015,ca=Math.cos(A),sa=Math.sin(A),p=i*14,q=i*28,P=[sg*X+r*ca,Y-v*.0078,Z+r*sa*.8+v*.0008],n=[ca,-.25,sa];for(let j=0;j<3;j++){S[p+j]=P[j]/2*32767;C[q+8+j]=n[j]*122;}S[p+3]=3;C[q+13]=127;C[q+15]=127;U[p+8]=uv[0];U[p+9]=uv[1];vb[q+20]=4;vb[q+24]=255;if(a<N&&b<K){const m=i+N+1;ib.push(i,i+1,m,i+1,m+1,m);}i++;}
+ return{h:{s:2,v:nv,i:ib.length,r:{zahn:[0,ib.length]}},vb,ib:new Uint8Array(new Uint16Array(ib).buffer),von};}
+const ZAHN={m:[.0115,.7545,.1600],f:[.0105,.7550,.1622]};
 // Unter Helm und Kapuze bleiben Ohren und Stirn in der Grundform, sonst stechen sie durch
 const HELMZU=['ohrab','ohrs','stirn','schlaefe','gbreit'];
 function unterHelm(o,gf){if(!gf||!(o.helm||o.hood||o.rs&&o.rs.helm&&o.rs.helm[0]!=='krone')||!HELMZU.some(k=>gf[k]))return gf;const r={};let n=0;for(const k in gf)if(!HELMZU.includes(k)){r[k]=gf[k];n++;}return n?r:null;}
@@ -204,7 +235,9 @@ function char1(o,W,s,px,z3){const Q=M.queue(),i0=Q.length,ws=char0(o,W,s,px),g=F
   if((form1||gf||kf)&&x.hr){const [hn,hp]=x.hr,key=merke(hn+'|'+hp.join()+'|'+(form1?b:'')+gk+kk,()=>haar(hn,hp,form1?b:null,g,gf,kf));if(key&&!D[key].leer&&hp.every(k=>D[key].h.r[k]))x.hr=[key,hp];}}
  const mk=o.marks||(o.mark?[o.mark]:[]),hat=k=>mk.indexOf(k)>=0?1:0,lp=o.lipC?api.C(o.lipC):null;
  if(e.rg.length&&bild){const hc=api.C(o.skin||'#f1c27d'),hk=Math.min(1,.58+.5*(hc[0]+hc[1]+hc[2])/3);const rb=D[e.n].h.r.braue;e.rg=e.rg.filter(a=>a[0]!==rb[0]||a[1]!==rb[1]);const bc=api.C(o.browC||(o.hair&&o.hair[0]==='#'?o.hair:'#3a2a1a'));e.ge={br:[bc[0]*.54,bc[1]*.54,bc[2]*.54,o.brows==='thin'?.70:o.brows==='thick'?.30:.50],ls:o.lidC?api.C(o.lidC).concat(.55):[0,0,0,0],y:g==='f'?1:0,li:lp?[lp[0]*hk,lp[1]*hk,lp[2]*hk,.8]:[0,0,0,0],mk:[hat('freckles'),hat('mole'),hat('scar'),hat('paint')],pc:o.paintC?api.C(o.paintC):[.12,.18,.55],ha:AKHT&&(o.falten||o.tat)?{f:o.falten||0,t:o.tat||[],c:api.C(o.tatC||'#1d2a33')}:null};}
- if(o.ear&&o.ear!=='none'&&!(o.rs&&o.rs.helm||o.helm||o.hood)){const n='ohrring_'+g;if(!D[n])D[n]=ring(g);const T=new Float32Array(30).fill(1);T.set(o.ear==='gold'?GOLD:SILBER,9);Q.push({n:gf&&gf.ohr?merke(n+gk,()=>{const d=D[n],vb=d.vb.slice();gesicht(vb,d.h.s,d.h.v,gf,g);return{h:d.h,vb,ib:d.ib,von:d.von};}):n,M:e.M,B:e.B,T,fl:e.fl,rg:[D[n].h.r.ring],hr:null,T2:null});}
+ if(o.ears||o.tail||o.schnurr||o.tnase)tierisch(o,Q,i0,gf,gk,g);
+ if(o.tm&&e.ge){e.ge.sl=o.tm.pup?1:0;const z=o.tm.zahn;if(z&&!(o.rs&&o.rs.helm&&/^(ritter|rabenjaeger|pestarzt|grabwacht|dornritter)$/.test(o.rs.helm[0]))){const n='zahn'+z+'_'+g;if(!D[n])D[n]=zaehne(g,z==='zwei');const T=new Float32Array(30).fill(1);T.set([1.5,1.48,1.72],9);Q.push({n:gf?merke(n+gk,()=>{const d=D[n],vb=d.vb.slice();gesicht(vb,d.h.s,d.h.v,gf,g);return{h:d.h,vb,ib:d.ib,von:d.von};}):n,M:e.M,B:e.B,T,fl:e.fl,rg:[D[n].h.r.zahn],hr:null,T2:null});}}
+ if(o.ear&&o.ear!=='none'&&!o.ears&&!(o.rs&&o.rs.helm||o.helm||o.hood)){const n='ohrring_'+g;if(!D[n])D[n]=ring(g);const T=new Float32Array(30).fill(1);T.set(o.ear==='gold'?GOLD:SILBER,9);Q.push({n:gf&&gf.ohr?merke(n+gk,()=>{const d=D[n],vb=d.vb.slice();gesicht(vb,d.h.s,d.h.v,gf,g);return{h:d.h,vb,ib:d.ib,von:d.von};}):n,M:e.M,B:e.B,T,fl:e.fl,rg:[D[n].h.r.ring],hr:null,T2:null});}
  if(z3&&px>70)for(let i=i0;i<Q.length;i++)if(Q[i].B===e.B)Q[i].gv=z3.w;
  return M.fassen?M.fassen(o,Q,i0,ws):ws;}
 // Die zwei feinen Bilder in Ruhe auf die Grafikkarte bringen, bis dahin gilt die gröbere Haut. Auf „Mittel“ reicht die halbe Größe
@@ -214,7 +247,7 @@ function feinHoch(gl){const halb=b=>{const c=document.createElement('canvas');c.
 M.gesicht=(gl,l,e)=>{const g=e.ge;if(!l.uGa)return;if(!g||!bild){gl.uniform4f(l.uGa,0,0,0,0);if(l.uHa)gl.uniform4f(l.uHa,0,0,0,0);return;}
  if(!tex||texGl!==gl){texGl=gl;tex=gl.createTexture();gl.activeTexture(gl.TEXTURE13);gl.bindTexture(gl.TEXTURE_2D,tex);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,bild);for(const [k,w] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,w);gl.activeTexture(gl.TEXTURE0);}
  if(fein&&!feinT&&!feinL)feinHoch(gl);if(feinT){gl.activeTexture(gl.TEXTURE15);gl.bindTexture(gl.TEXTURE_2D,feinT[0]);gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,feinT[1]);gl.activeTexture(gl.TEXTURE0);}
- gl.uniform4f(l.uGa,1,g.y,0,feinT?1:0);gl.uniform4fv(l.uGl,g.li);gl.uniform4fv(l.uGm,g.mk);gl.uniform3fv(l.uGp,g.pc);gl.uniform4fv(l.uGb,g.br);gl.uniform4fv(l.uGs,g.ls);hautschicht(gl,l,g.ha);};
+ gl.uniform4f(l.uGa,1,g.y,g.sl||0,feinT?1:0);gl.uniform4fv(l.uGl,g.li);gl.uniform4fv(l.uGm,g.mk);gl.uniform3fv(l.uGp,g.pc);gl.uniform4fv(l.uGb,g.br);gl.uniform4fv(l.uGs,g.ls);hautschicht(gl,l,g.ha);};
 // Falten und Tattoos: eine Hautschicht, neu gemalt nur bei anderer Auswahl (die Stärke der Falten regelt der Shader). Zwei Plätze reichen, meist ist es nur der Held
 let HT=[];
 function hautschicht(gl,l,h){if(!l.uHa)return;if(!h){gl.uniform4f(l.uHa,0,0,0,0);return;}const key=h.t.join()+(h.f?'|f':'');let e=HT.find(q=>q.key===key);
