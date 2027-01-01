@@ -185,15 +185,16 @@ let TN=new Map();function toene(o){const z=o.skin+'|'+o.body+'|'+o.legs+'|'+o.ha
  T.set([sk[0]*1.05,sk[1]*1.17,sk[2]*1.42],0);T.set(bd.map(v=>.05+v*1.12),3);T.set(lg.map(v=>.05+v*1.22),6);T.set([1,1,1],9);T.set(des(hr,.32).map(v=>.05+v*.95),12);T.set(des(ey,.30),15);{const f=(c,a)=>c?des(api.C(c),.15).map((v,i)=>.04+v*.96/a[i]):[1,1,1];T.set(f(o.boots,[.44,.38,.33]),18);T.set(f(o.beltC,[.44,.37,.30]),21);T.set(des(api.C(o.browC||o.hair||'#3a2a1a'),.32).map(v=>.05+v*.95),24);T.set(des(o.eye2?api.C(o.eye2):ey,.30),27);}
  if(TN.size>600)TN.clear();TN.set(z,T);return T;}
 // ---- Natürliche Bewegungen (Schleifen aus bewegung.js) ----
-// Je Mensch werden Tempo, Schrittphase und Übergänge gemerkt. Die Schritte laufen mit dem Weg am Boden, deshalb rutschen die Füße nicht.
+// Je Mensch werden Tempo, Schrittphase und Übergänge gemerkt. Die Schritte laufen mit dem Weg am Boden, aber nie schneller als bei echten Menschen (sonst tippelt es).
+// Der Held richtet sich nicht nach dem Tempo: Gehen ist immer Gehen ('gang'), Sprinten immer Rennen ('renn'), auch wenn er schon beim Gehen schnell ist.
 const GEDAECHTNIS=new WeakMap(),MQ=new Float32Array(60),MY=new Float32Array(3),MITTE=['zuegig','weit','munter','eilig'],STEH=['steh1','steh2','steh3'];
 function dazu(n,f,w){const c=BEWEG[n];f=(f-Math.floor(f))*c.N;const i=f|0,u=f-i,a=i*63,b=(i+1<c.N?i+1:0)*63,d=c.d,k=w/32767;for(let j=0;j<60;j+=4){const x=(d[a+j]+(d[b+j]-d[a+j])*u)*k,y=(d[a+j+1]+(d[b+j+1]-d[a+j+1])*u)*k,z=(d[a+j+2]+(d[b+j+2]-d[a+j+2])*u)*k,q=(d[a+j+3]+(d[b+j+3]-d[a+j+3])*u)*k,g=x*MQ[j]+y*MQ[j+1]+z*MQ[j+2]+q*MQ[j+3]<0?-1:1;MQ[j]+=x*g;MQ[j+1]+=y*g;MQ[j+2]+=z*g;MQ[j+3]+=q*g;}
  for(let j=0;j<3;j++)MY[j]+=(d[a+60+j]+(d[b+60+j]-d[a+60+j])*u)*w/10000;}
 function gangart(o,t,bein,frei){const e=o.ent||o.wer;if(!e||!window.BEWEG||M.alteBewegung)return null;let Z=GEDAECHTNIS.get(e);
- if(!Z){const h=Math.random(),alt=/Alt|Oma|Opa|Großmutter|Großvater/.test(e.name||'');GEDAECHTNIS.set(e,Z={t:-9,x:e.x,y:e.y,v:0,ph:h,g:0,ob:1,rd:0,r:1,m:MITTE[h*97%4|0],s:e===G.P?'steh1':alt?'stehalt':STEH[h*53%3|0],l:e===G.P||h>.5?'lauf2':'lauf1',h:h*9});}
+ if(!Z){const h=Math.random(),alt=/Alt|Oma|Opa|Großmutter|Großvater/.test(e.name||'');GEDAECHTNIS.set(e,Z={t:-9,x:e.x,y:e.y,v:0,ph:h,g:0,ob:1,rd:0,r:1,m:e===G.P?'gang':MITTE[h*97%4|0],s:e===G.P?'steh1':alt?'stehalt':STEH[h*53%3|0],l:e===G.P?'renn':h>.5?'lauf2':'lauf1',h:h*9});}
  const dt=t-Z.t,dx=(e.x-Z.x)/32,dy=(e.y-Z.y)/32,d=Math.hypot(dx,dy);if(dt!==0){Z.t=t;Z.x=e.x;Z.y=e.y;const neu=!(dt>0&&dt<.35)||d/dt>14,v=neu?0:d/dt/bein;if(neu){Z.v=0;Z.g=0;Z.ob=frei?1:0;}else{const k=a=>1-Math.exp(-dt*a);Z.v+=(v-Z.v)*k(12);Z.g+=((Z.v>.22?1:0)-Z.g)*k(9);Z.ob=frei?Z.ob+(1-Z.ob)*k(7):0;Z.rd+=((G.ui&&G.ui.dlgNpc===e?1:0)-Z.rd)*k(4);if(d>1e-4)Z.r+=((dx*(o.fx||0)+dy*(o.fy||0)<-.3*d?-1:1)-Z.r)*k(10);}
-  const v2=Z.v,m=BEWEG[Z.m],A=BEWEG.schlendern,C=BEWEG[Z.l];let k=0;if(v2<m.v){k=cl((v2-A.v)/(m.v-A.v),0,1);Z.w=[1-k,k,0];}else{k=cl((v2-m.v*1.2)/(C.v*.8-m.v*1.2),0,1);k=k*k*(3-2*k);Z.w=[0,1-k,k];}
-  if(!neu){const L=Z.w[0]*A.T*A.v+Z.w[1]*m.T*m.v+Z.w[2]*C.T*C.v;Z.ph+=dt*v2/L*Z.r;}}
+  const v2=Z.v,m=BEWEG[Z.m],A=BEWEG.schlendern,C=BEWEG[Z.l];let k=0;if(e===G.P){const rn=e.sprint&&v2>2?1:0;Z.rn=neu?rn:(Z.rn||0)+(rn-(Z.rn||0))*(1-Math.exp(-dt*9));const a=cl((v2-A.v)/(m.v-A.v),0,1)*(1-Z.rn);Z.w=[Math.max(0,1-a-Z.rn),a,Z.rn];}else if(v2<m.v){k=cl((v2-A.v)/(m.v-A.v),0,1);Z.w=[1-k,k,0];}else{k=cl((v2-m.v*1.2)/(C.v*.8-m.v*1.2),0,1);k=k*k*(3-2*k);Z.w=[0,1-k,k];}
+  if(!neu){const L=Z.w[0]*A.T*A.v+Z.w[1]*m.T*m.v+Z.w[2]*C.T*C.v;Z.ph+=dt*Math.min(v2/L,1.12+.68*Z.w[2])*Z.r;}}
  MQ.fill(0);MY.fill(0);const g=Z.g<.01?0:Z.g>.99?1:Z.g,w=Z.w||[1,0,0],st=(1-g)*(1-Z.rd),rd=(1-g)*Z.rd;
  if(g>0){if(w[0]>.01)dazu('schlendern',Z.ph,g*w[0]);if(w[1]>.01)dazu(Z.m,Z.ph,g*w[1]);if(w[2]>.01)dazu(Z.l,Z.ph,g*w[2]);}
  if(st>.01){const c=BEWEG[Z.s];dazu(Z.s,(t+Z.h)/c.T,st);}if(rd>.01)dazu('reden',(t+Z.h)/BEWEG.reden.T,rd);
