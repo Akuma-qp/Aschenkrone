@@ -321,7 +321,10 @@ def anpassen(n, v):
 def pack(d, datei='moebel'):
     """Alle Netze eines Ordners in eine Datei: moebel (Katalog, Dorf) oder hausrat (nur Namen mit h_)"""
     from PIL import Image
-    fs = [f for f in sorted(glob.glob(os.path.join(d, '*.npz'))) if {'h_': 'hausrat', 'e_': 'stuben'}.get(os.path.basename(f)[:2], '') == (datei if datei in ('hausrat', 'stuben') else '')]
+    nm = lambda f: os.path.basename(f)[:-4]
+    # e_-Modelle: stuben.txt (aus werkzeuge/stuben_teilen.mjs) nennt die aus Eichenhain, alle anderen kommen in orte
+    hier = set(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'stuben.txt')).read().split())
+    fs = [f for f in sorted(glob.glob(os.path.join(d, '*.npz'))) if ('hausrat' if nm(f)[:2] == 'h_' else ('stuben' if nm(f) in hier else 'orte') if nm(f)[:2] == 'e_' else '') == (datei if datei in ('hausrat', 'stuben', 'orte') else '')]
     D = [(os.path.basename(f)[:-4], np.load(f)) for f in fs]
     sp = math.ceil(math.sqrt(len(D)))
     B = 2048 if len(D) > 16 else 1024                  # alle Bilder in einem Blatt
