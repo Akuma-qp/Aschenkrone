@@ -213,7 +213,7 @@ const FILES = [
   './modelle/kleid_f.webp',
   './modelle/kleid_n.webp',
   './modelle/haare_m.bin',
-  './modelle/haare_f.bin',
+  './modelle/haare_f.bin', './modelle/haare2_m.bin', './modelle/haare2_f.bin',
   './modelle/haar_f.webp',
   './modelle/haar_n.webp',
   './modelle/kleid_m.bin', './modelle/kleid_m_f.webp', './modelle/kleid_m_n.webp', './modelle/brust.json','./modelle/haende.bin', './modelle/gesicht.webp',
