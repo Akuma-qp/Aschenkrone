@@ -152,7 +152,8 @@ function sched(){if(!ac||ac.state!=='running')return;if(!mvol){mvol=ac.createGai
  const T=TR[mood];
  if(cur!==mood){if(nextT>now+.2)nextT=now+.2;mvol.gain.cancelScheduledValues(now);mvol.gain.setValueAtTime(mvol.gain.value,now);mvol.gain.linearRampToValueAtTime(.0001,now+.15);mvol.gain.linearRampToValueAtTime(1,now+.6);cur=mood;bar=0;part=0;rep=0;if(nextT<now+.2)nextT=now+.25;}
  if(nextT<now)nextT=now+.05;while(nextT<now+.5){playBar(T,nextT);nextT+=T.e*T.bar;}}
-setInterval(sched,120);
+// Musik aus Dateien (musik.js) geht vor, diese hier springt nur ein, wenn die Dateien fehlen
+setInterval(()=>{if(!(G.musik&&G.musik.dran()))sched();},120);G.tonAn=()=>!!ac;
 G.setMood=m=>{if(TR[m])mood=m;};G.musicName=()=>TR[mood]&&TR[mood].n;
 // ---------- v48: Umgebungsklang pro Region, Hall in Höhlen und Räumen ----------
 let AB=null;// Klangteppiche: Wind, Wasser, Insekten, Höhlenbrummen
@@ -189,11 +190,11 @@ const AE={
 const EVT={meadow:[['bird','cuckoo'],['cricket','owl']],forest:[['bird','bird','creak','cuckoo'],['owl','cricket','howl']],village:[['bird','chatter','hammer'],['cricket','owl']],
  swamp:[['frog','frog','bird','bubble'],['frog','cricket','cricket','owl']],waste:[['hawk','crack'],['howl','cricket']],desert:[['hawk'],['cricket','howl']],winter:[['crack','howl'],['howl','crack']],peaks:[['hawk','crack'],['howl']],
  ash:[['pop','pop','bubble','crack'],['pop','bubble']],dark:[['creak','owl','whisper'],['owl','whisper','creak','howl']],mist:[['whisper','chime'],['whisper','chime','chime']],cave:[['drip','drip','chains'],['drip','drip','chains']],house:[['hearth'],['hearth','cricket']]};
-function ambTick(){if(!ac||ac.state!=='running'||!G.P||!G.biome)return;abInit();const P=G.P,R=G.room;let k;
+let natW=false;function ambTick(){if(!ac||ac.state!=='running'||!G.P||!G.biome)return;abInit();const P=G.P,R=G.room;let k;
  if(R){k=R.dungeon?'cave':'house';setSpace(R.dungeon?'cave':'house');}else{const b=G.biome(Math.floor(P.x/G.TILE),Math.floor(P.y/G.TILE));const tw=G.townAt&&G.townAt(Math.floor(P.x/G.TILE),Math.floor(P.y/G.TILE));k=tw||b==='village'?'village':b;setSpace('open');}
- if(mood==='menu')k='';const night=G.dayInfo&&G.dayInfo().night;const key=k+(night?'n':'d');
- if(key!==ambK){ambK=key;const pr=PROF[k]||{};for(const n in AB){let v=pr[n]||0;if(night&&n==='bugs'&&(k==='meadow'||k==='forest'||k==='swamp'||k==='village'))v=.025;if(night&&n==='wind')v*=1.15;lvl(n,v,1.5);}}
- const now=ac.currentTime;if(now<ambEv||!k)return;const L=EVT[k];if(!L)return;const list=L[night?1:0];ambEv=now+(k==='cave'?1.2:k==='swamp'?1.6:2.6)+Math.random()*(k==='cave'?2.5:4);const e=AE[list[Math.floor(Math.random()*list.length)]];if(e)try{e(now+.05,.6+Math.random()*.5);}catch(x){}}
+ if(mood==='menu')k='';const night=G.dayInfo&&G.dayInfo().night;const echt=!!(G.musik&&G.musik.natur());if(echt!==natW){natW=echt;ambK='';}const key=k+(night?'n':'d');
+ if(key!==ambK){ambK=key;const pr=PROF[k]||{};for(const n in AB){let v=echt?0:pr[n]||0;if(echt){lvl(n,0,1.5);continue;}if(night&&n==='bugs'&&(k==='meadow'||k==='forest'||k==='swamp'||k==='village'))v=.025;if(night&&n==='wind')v*=1.15;lvl(n,v,1.5);}}
+ const now=ac.currentTime;if(now<ambEv||!k)return;const L=EVT[k];if(!L)return;const list=L[night?1:0];ambEv=now+(k==='cave'?1.2:k==='swamp'?1.6:2.6)+Math.random()*(k==='cave'?2.5:4);const en=list[Math.floor(Math.random()*list.length)],e=AE[en];if(echt&&G.musik.laut(en,.6+Math.random()*.4))return;if(e)try{e(now+.05,.6+Math.random()*.5);}catch(x){}}
 setInterval(ambTick,400);G.setSpace=setSpace;G.ambInfo=()=>({k:ambK,space,mood});
 // ---------- NPC-Stimmen ----------
 const VO={mara:{p:1.05,r:.9,g:'f',b:215},aldric:{p:.7,r:.86,g:'m',b:105},elara:{p:1.25,r:1.02,g:'f',b:265},gunnar:{p:.5,r:.84,g:'m',b:90},hilda:{p:.9,r:1.06,g:'f',b:185},bernd:{p:.9,r:1.12,g:'m',b:140},otto:{p:1.08,r:1.18,g:'m',b:150},greta:{p:1.15,r:1.12,g:'f',b:230},konrad:{p:1.12,r:1.12,g:'m',b:160},lukas:{p:1.25,r:1.06,g:'m',b:175},anselm:{p:.78,r:.8,g:'m',b:118},mia:{p:1.75,r:1.15,g:'f',b:345},jorg:{p:.68,r:.94,g:'m',b:112},hedwig:{p:1.35,r:.76,g:'f',b:245}};

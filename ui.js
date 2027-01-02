@@ -406,8 +406,8 @@ $('diffClose').addEventListener('click',()=>{show('diffSel',0);buildRealm();show
 // v51: Reichswahl – nur freigeschaltete Reiche wählbar
 const REALM_OPEN={aldmark:1,saharim:1,morhaven:1};
 // Startorte: Roffelheim liegt in der Welt Aldmark und hat Saharim als Anfang abgelöst (Spielstände aus Saharim laufen weiter). start = 'fell' oder leer
-const STARTE=()=>[{k:'aldmark',r:'aldmark',R:G.REALMS.aldmark},{k:'fell',r:'aldmark',R:{n:'Roffelheim',cap:'Waldstadt im Osten',d:'Eine Stadt unter Riesenbäumen, hinter einem Wall aus Wurzeln. Hier leben die Tiermenschen. Wer hier anfängt, ist selbst einer: Fuchs, Katze, Hund oder Wolf.'}},{k:'morhaven',r:'morhaven',R:G.REALMS.morhaven}];
-function buildRealm(){const el=$('realmCards');el.innerHTML='';const jetzt=G._pickStart==='fell'?'fell':G._pickRealm&&REALM_OPEN[G._pickRealm]?G._pickRealm:G.WORLD;let an=null;for(const {k,r,R} of STARTE()){const c=document.createElement('div');c.className='rcard';const cv=document.createElement('canvas');cv.width=120;cv.height=140;c.appendChild(cv);const b=document.createElement('b');b.textContent=R.n;c.appendChild(b);const sm=document.createElement('small');sm.textContent=k==='fell'?R.cap:'Heimat: '+R.cap;c.appendChild(sm);const p=document.createElement('p');p.textContent=R.d;c.appendChild(p);
+const STARTE=()=>[{k:'aldmark',r:'aldmark',R:G.REALMS.aldmark},{k:'fell',r:'aldmark',R:{n:'Roffelheim',cap:'Waldstadt im Osten',d:'Eine Stadt unter Riesenbäumen, hinter einem Wall aus Wurzeln. Hier leben die Tiermenschen. Du bist selbst einer (Fuchs, Katze, Hund oder Wolf), aber hier kennt dich niemand.'}},{k:'morhaven',r:'morhaven',R:G.REALMS.morhaven}];
+function buildRealm(){const el=$('realmCards');el.innerHTML='';const jetzt=G._pickStart==='fell'?'fell':G._pickRealm&&REALM_OPEN[G._pickRealm]?G._pickRealm:G.WORLD;let an=null;for(const {k,r,R} of STARTE()){const c=document.createElement('div');c.className='rcard';const cv=document.createElement('canvas');cv.width=120;cv.height=140;c.appendChild(cv);const b=document.createElement('b');b.textContent=R.n;c.appendChild(b);const sm=document.createElement('small');sm.textContent=k==='fell'?R.cap:'Vor den Toren von '+R.cap;c.appendChild(sm);const p=document.createElement('p');p.textContent=R.d;c.appendChild(p);
   G.drawCrest(cv.getContext('2d'),k,60,72,100);const w=()=>{G._pickRealm=r;G._pickStart=k==='fell'?'fell':'';el.querySelectorAll('.rcard').forEach(x=>x.classList.remove('on'));c.classList.add('on');};c.addEventListener('click',w);el.appendChild(c);if(!an||k===jetzt)an=w;}an();}
 $('realmClose').addEventListener('click',()=>show('realmSel',0));
 $('realmGo').addEventListener('click',()=>{const w=G._pickRealm==='morhaven'?'morhaven':'aldmark';if(w!==G.WORLD){G.switchWorld(w,{a:'new',realm:G._pickRealm,start:G._pickStart,slot:G.slot});return;}show('realmSel',0);buildDiff();show('diffSel',1);});
@@ -425,27 +425,26 @@ function enterGame(cont){const los=()=>{if(film)film.ende();perfGrace=8;fogLoad(
  if(window.AKLaden&&G.settings.mode==='3d'&&!window.__noPerf)AKLaden.welt({los,fertig:gruss});else{los();gruss();}}
 ui.cutscene=(id)=>{G.save();cutscene(id,()=>enterGame(true));};
 // ===================== Zwischensequenzen =====================
-const CUTS={intro_r:[['rofnacht','Du hattest Wache am Nordtor. Es war so still, dass man den Bach gehört hat.'],
- ['rofwald','Dann ist der Wind umgeschlagen. Eisen, nasses Leder, fremder Schweiß.'],
- ['rofwall','Sie kamen ohne Fackeln, mit Netzen und Ketten. Sie wussten, wo die Jungen schlafen.'],
- ['rofstadt','Du hast gerufen, so laut du konntest. Im ganzen Ort gingen die Lichter an. Danach hat dich etwas am Kopf getroffen.'],
- ['rofmorgen','Jetzt ist es hell. Jemand summt, und es riecht nach Kräutern.']],
- intro_m:[['seals','Eldmar. Drei Siegel hielten die alten Mächte des Landes gebunden: das Feuer, die Dürre und den Fluch. Tausend Jahre lang hielten sie.'],
- ['crown','Weit im Süden setzte sich eine Gestalt ohne Gesicht eine Krone auf, geschmiedet aus Drachenasche und gebrochenen Eiden. Für die Aschenkrone wurden die Siegel gebrochen.'],
- ['battle','Die Ritter der Silberwacht ritten dem Feuer entgegen. Du warst einer von ihnen. Am Aschenpass hieltest du stand, als alle anderen fielen … bis das Feuer auch dich verschlang.'],
- ['valhalla','Doch die Walküren verwehrten dir den Einzug nach Valhalla. „Dein Werk ist unvollendet“, sprachen sie – und ließen dich fallen, tief in den Westen, ins Schattenreich Morhaven.'],
- ['gallows','Du wachst am Galgen von Schwarzwall auf. Drei Tage hast du gehangen. Die Raben streiten schon um dich – da schneidet dich eine Gestalt mit Schnabelmaske herunter.'],
- ['ravencity','Pestärztin Edda hat dich gerettet. Doch wer den Galgen überlebt, gehört Königin Morwenna. Und in Morhaven ist das Leben selten ein Geschenk.']],
+const CUTS={intro_r:[['rofnacht','Von der Stadt im Wald hattest du nur gehört. In dieser Nacht hast du zum ersten Mal ihr Tor gesehen.'],
+ ['rofwald','Du wolltest bis zum Morgen warten. Dann ist der Wind umgeschlagen. Eisen, nasses Leder, fremder Schweiß.'],
+ ['rofwall','Männer mit Netzen und Ketten, ohne Fackeln. Sie gingen auf den Wall zu, und sie wussten genau, wohin.'],
+ ['rofstadt','Du hast geschrien, so laut du konntest, und bist ihnen in den Weg gelaufen. Hinter dem Wall gingen die Lichter an. Danach hat dich etwas am Kopf getroffen.'],
+ ['rofmorgen','Jetzt ist es hell. Du liegst im Laub, und jemand summt.']],
+ intro_m:[['raid','Von weit weg sah es aus wie ein Sonnenaufgang. Es war Eichenhain.'],
+ ['reiter','Auf dem Drachen saß jemand mit einer Krone. Du bist nach Westen gelaufen, zwei Tage lang, nur weg vom Feuer.'],
+ ['ravencity','Am zweiten Abend hast du die Laternen von Schwarzwall gesehen.'],
+ ['gallows','Auf dem Hügel davor wollten vier Gardisten einen Jungen hängen, wegen eines Brots. Du hast dich dazwischengestellt. Der Junge konnte weglaufen. Du nicht.'],
+ ['gallows','Irgendwann sind die Raben gekommen. Und dann jemand mit einer Schnabelmaske und einem Messer.']],
  intro_s:[['seals','Eldmar. Drei Siegel hielten die alten Mächte des Landes gebunden: das Feuer, die Dürre und den Fluch. Tausend Jahre lang hielten sie.'],
  ['crown','Weit im Süden setzte sich eine Gestalt ohne Gesicht eine Krone auf, geschmiedet aus Drachenasche und gebrochenen Eiden. Für die Aschenkrone wurden die Siegel gebrochen.'],
  ['battle','Die Ritter der Silberwacht ritten dem Feuer entgegen. Du warst einer von ihnen. Am Aschenpass hieltest du stand, als alle anderen fielen … bis das Feuer auch dich verschlang.'],
  ['valhalla','Doch die Walküren verwehrten dir den Einzug nach Valhalla. „Dein Werk ist unvollendet“, sprachen sie – und trugen dich weit fort, über die Berge, bis in den Süden.'],
  ['oasis','Am Rand einer Oase vor Sandfeste schlägst du die Augen auf – halb verdurstet, mit einem rostigen Schwert. Heilerin Zahra hat dich gefunden. In Saharim versiegen die Brunnen … und niemand weiß, warum.']],
- intro:[['speicher','Du hattest die letzte Schicht am Speicher. Noch drei Säcke, dann nach Hause.'],
+ intro:[['speicher','Du warst nur auf der Durchreise. Säcke tragen gegen ein Nachtlager im Stroh, das war der Handel.'],
  ['voegel','Zuerst sind die Grillen still geworden.'],
  ['raid','Dann war es hell.'],
  ['reiter','Jemand saß auf ihm. Du hättest schwören können, dass er dich ansah. Aber da war kein Gesicht.'],
- ['fluss','An den Fluss erinnerst du dich noch.'],
+ ['fluss','In einem der Speicher hat ein Kind geschrien, und du bist hineingelaufen. Das Kind kam heraus. An den Fluss erinnerst du dich noch.'],
  ['morgen','Danach nichts mehr. Nur irgendwann Licht, kaltes Gras und weit weg eine Glocke.']],
  outro_s:[['sandcity','Kaiser Valdrik ist gefallen, die Aschenkrone liegt zerbrochen im Staub. In Sandfeste laufen die Brunnen über, und auf dem Basar tanzen die Kinder im Wasser.'],
  ['seals','Die Drei Siegel sind frei von seinem Griff. Ob man sie je neu schmieden kann, weiß niemand, doch Azhur trinkt keine Brunnen mehr.'],
@@ -636,7 +635,7 @@ const SCN={
  rofnacht(g,w,h,t){SCN.rofwald(g,w,h,t,1);const m=Math.min(w,h),s=m/420,y=h*.92;g.strokeStyle='#1c120c';g.lineCap='round';for(let k=0;k<3;k++){g.lineWidth=(26-k*7)*s;g.beginPath();g.moveTo(w/2-150*s+k*9*s,y);g.bezierCurveTo(w/2-165*s,y-250*s,w/2+165*s,y-250*s,w/2+150*s-k*9*s,y);g.stroke();}g.fillStyle='#070b0a';g.fillRect(0,y-4*s,w,h);
   const lx=w/2+116*s,ly=y-112*s;glow(g,lx,ly,m*.2*(1+Math.sin(t*7)*.03),'255,190,90',.5);g.fillStyle='#ffd890';g.fillRect(lx-4*s,ly-6*s,8*s,12*s);knight(g,w/2+52*s,y,m/520,{col:'#06080a',t,rim:'rgba(255,200,120,.45)'});},
  rofstadt(g,w,h,t){const m=Math.min(w,h),s=m/420,y=h*.78;sky(g,w,h,[[0,'#060a18'],[.7,'#1c2c4a'],[1,'#0a0c12']]);stars(g,w,h,t,.5);pines(g,w,y,4.4*s,'#0c1a20',51,.7);village(g,w,h,y,s*1.5,'#0b0d14',1,t);g.fillStyle='#07090d';g.fillRect(0,y,w,h);haze(g,w,y,h*.08,'130,160,200',.25);post(g,w,h,t);},
- rofmorgen(g,w,h,t){const m=Math.min(w,h),s=m/420,y=h*.78;sky(g,w,h,[[0,'#6a90c8'],[.5,'#f0c090'],[.8,'#ffe2b0'],[1,'#4a6a3a']]);glow(g,w*.3,h*.5,m*.5,'255,235,180',.6);pines(g,w,y,4.6*s,'#3a5a44',53,.8);village(g,w,h,y,s*1.5,'#5a3d28',0,t);g.fillStyle='#3e5a30';g.fillRect(0,y,w,h);haze(g,w,y,h*.08,'255,235,200',.5);post(g,w,h,t,.3);},
+ rofmorgen(g,w,h,t){const m=Math.min(w,h),s=m/420,y=h*.78;sky(g,w,h,[[0,'#6a90c8'],[.5,'#f0c090'],[.8,'#ffe2b0'],[1,'#4a6a3a']]);glow(g,w*.3,h*.5,m*.5,'255,235,180',.6);pines(g,w,y,4.6*s,'#3a5a44',53,.8);pines(g,w,y,7*s,'#2c4836',17,.35);g.fillStyle='#3e5a30';g.fillRect(0,y,w,h);haze(g,w,y,h*.08,'255,235,200',.5);post(g,w,h,t,.3);},
  raid(g,w,h,t){const m=Math.min(w,h),s=m/420;sky(g,w,h,[[0,'#08050e'],[.5,'#3a0e1c'],[.85,'#c0401a'],[1,'#ff8a30']]);clouds(g,w,h,t,h*.22,6,'20,6,10',.6,2,8,.22);embers(g,w,h,t,60);
   for(let i=0;i<6;i++){fireGlow(g,w*(.08+i*.17),h*.8,m*.22,t+i,.5);smoke(g,w*(.08+i*.17),h*.72,t+i,m,'30,20,22',7);}village(g,w,h,h*.86,s,'#0a0508',false,t);
   for(let i=0;i<11;i++){const x=w*(.03+i*.095)+m*.02,fh=m*(.04+.03*Math.abs(Math.sin(t*6+i)));const gr=g.createLinearGradient(0,h*.84-fh,0,h*.84);gr.addColorStop(0,'rgba(255,200,80,0)');gr.addColorStop(1,'rgba(255,120,30,.9)');g.fillStyle=gr;g.beginPath();g.moveTo(x-m*.02,h*.84);g.quadraticCurveTo(x,h*.84-fh*1.4,x+m*.02,h*.84);g.fill();}
@@ -688,7 +687,7 @@ const FG=4,FW=Math.ceil(G.WW/FG),FH=Math.ceil(G.H/FG);let fog=new Uint8Array(FW*
 let fogNeu=[],fogAlt=true;
 function fogRedraw(){if(!fogAlt){for(const i of fogNeu)fogX.clearRect(i%FW,Math.floor(i/FW),1,1);fogNeu.length=0;fogDirty=false;return;}fogAlt=false;fogNeu.length=0;const im=fogX.createImageData(FW,FH);for(let i=0;i<fog.length;i++){const o=i*4;im.data[o]=26;im.data[o+1]=20;im.data[o+2]=14;im.data[o+3]=fog[i]?0:255;}fogX.putImageData(im,0,0);fogDirty=false;}
 ui.fogRevealAt=(x,y,r)=>{fogReveal(x,y,r);fogDirty=true;};ui.revealTown=t=>{fogReveal(t.x,t.y,t.r+6);fogDirty=true;};ui.revealTowns=()=>{for(const t of G.TOWNS)fogReveal(t.x,t.y,t.r+6);fogReveal(G.VCX,G.VCY,30);fogDirty=true;try{fogStore();}catch(e){}};
-function fogLoad(){fog=new Uint8Array(FW*FH);fogAlt=fogUngesichert=true;const P=G.P;let ok=false;if(P&&P.fog){try{const b=atob(P.fog);if(b.length===Math.ceil(fog.length/8)){for(let i=0;i<fog.length;i++)fog[i]=(b.charCodeAt(i>>3)>>(i&7))&1;ok=true;}}catch(e){}}if(!ok)fogReveal(G.VCX,G.VCY,26);if(P){try{fogRebuild(P);}catch(e){}fogReveal(P.x/TILE,P.y/TILE,9);if(P.ways)for(const w of G.WAYS)if(P.ways[w.id])fogReveal(w.tx,w.ty,10);if(P.mapMarks)for(const t of G.TOWNS)fogReveal(t.x,t.y,t.r+6);if(P.mapTown)for(const t of G.TOWNS)if(P.mapTown[t.id])fogReveal(t.x,t.y,t.r+6);}fogTick._x=null;fogDirty=true;}
+function fogLoad(){fog=new Uint8Array(FW*FH);fogAlt=fogUngesichert=true;const P=G.P;let ok=false;if(P&&P.fog){try{const b=atob(P.fog);if(b.length===Math.ceil(fog.length/8)){for(let i=0;i<fog.length;i++)fog[i]=(b.charCodeAt(i>>3)>>(i&7))&1;ok=true;}else if(b.length===11808){/* Nebel der kleineren Karte vor v175: 328 mal 288 Felder */for(let y=0;y<288;y++)for(let x=0;x<328;x++){const i=y*328+x;fog[y*FW+x]=(b.charCodeAt(i>>3)>>(i&7))&1;}ok=true;}}catch(e){}}if(!ok)fogReveal(G.VCX,G.VCY,26);if(P){try{fogRebuild(P);}catch(e){}fogReveal(P.x/TILE,P.y/TILE,9);if(P.ways)for(const w of G.WAYS)if(P.ways[w.id])fogReveal(w.tx,w.ty,10);if(P.mapMarks)for(const t of G.TOWNS)fogReveal(t.x,t.y,t.r+6);if(P.mapTown)for(const t of G.TOWNS)if(P.mapTown[t.id])fogReveal(t.x,t.y,t.r+6);}fogTick._x=null;fogDirty=true;}
 // v44: Karte aus dem Spielfortschritt rekonstruieren (für ältere Spielstände / andere Geräte) – wird immer mit dem gespeicherten Nebel vereint
 function fogRebuild(P){const R=(x,y,r)=>fogReveal(x,y,r);
  if((P.main||0)>=1)R(G.VCX,G.VCY,G.CR+10);
@@ -719,10 +718,11 @@ function drawMini(){const P=G.P,MS=+G.settings.mini||120,d=Math.min(window.devic
  const tw=G.townAt&&G.townAt(Math.floor(ptx),Math.floor(pty));const bn={dune:'Dünen',village:G.CAPN,meadow:'Wiesen',forest:'Wald',swamp:'Sumpf',waste:'Ödland',winter:'Frostlande',ash:'Aschland',dark:'Schattenwald',desert:'Wüste',peaks:'Gebirge'}[G.biomeL(Math.floor(ptx),Math.floor(pty))];
  mctx.fillStyle='rgba(0,0,0,.55)';mctx.fillRect(0,82,96,14);mctx.fillStyle='#ffe9b0';mctx.font='bold 9px Georgia';mctx.fillText(G.room?'Innenraum':tw?tw.name:(bn||''),48,92);}
 // ===== Kleines Tutorial für neue Spieler =====
+const draussen=()=>{const P=G.P,a=P.rof&&P.rof.f?P.rof:P.mor&&P.mor.anf;return a&&!a.rein?a:null;};
 const TUT=[
  {t:()=>pcMode?'🚶 Bewege dich mit <b>W A S D</b>. Mit <b>Shift</b> sprintest du.':'🚶 Bewege dich mit dem <b>linken Daumen</b> (Joystick). Mit 🚶/🏃 schaltest du Sprinten fest an.',ok:s=>s.dist>TILE*3},
  {t:()=>pcMode?'🎥 Drehe die Kamera mit gedrückter <b>rechter Maustaste</b>, zoomen mit dem <b>Mausrad</b>. <b>V</b> wechselt die Ansicht.':'🎥 Wische mit dem <b>rechten Daumen</b>, um die Kamera zu drehen.',ok:s=>s.t>7},
- {t:()=>G.P.anf&&G.P.anf.s<2?`⭐ Oben steht, was du als Nächstes tun kannst. Sieh dich um und nimm Dinge mit: ${pcMode?'<b>F</b>':'<b>✋</b>'}.`:G.P.rof?`⭐ Der <b>Kompass</b> oben zeigt dein Ziel. Geh zu <b>Häuptlingin Sirka</b> und sprich mit ihr: ${pcMode?'<b>F</b>':'<b>✋</b>'}.`:`⭐ Der <b>Kompass</b> oben zeigt dein Ziel. Geh zu <b>${G.wtx?G.wtx('Heilerin Mara'):'Heilerin Mara'}</b> und sprich mit ihr: ${pcMode?'<b>F</b>':'<b>✋</b>'}.`,ok:s=>(G.P.anf&&G.P.anf.s<2&&G.P.anf.ast)||(G.SAH?G.P.macc||G.P.ms>0||G.P.main>30:G.MOR?G.P.macc||G.P.ms>0||G.P.main>32:G.P.main>=1)||(ui.dlgNpc&&(ui.dlgNpc.id==='mara'||ui.dlgNpc.id==='sirka'))},
+ {t:()=>G.P.anf&&G.P.anf.s<2||draussen()?`⭐ Oben steht, was du als Nächstes tun kannst. Sieh dich um und nimm Dinge mit: ${pcMode?'<b>F</b>':'<b>✋</b>'}.`:G.P.rof?`⭐ Der <b>Kompass</b> oben zeigt dein Ziel. Geh zu <b>Häuptlingin Sirka</b> und sprich mit ihr: ${pcMode?'<b>F</b>':'<b>✋</b>'}.`:`⭐ Der <b>Kompass</b> oben zeigt dein Ziel. Geh zu <b>${G.wtx?G.wtx('Heilerin Mara'):'Heilerin Mara'}</b> und sprich mit ihr: ${pcMode?'<b>F</b>':'<b>✋</b>'}.`,ok:s=>draussen()?!!draussen().wf:(G.P.anf&&G.P.anf.s<2&&G.P.anf.ast)||(G.SAH?G.P.macc||G.P.ms>0||G.P.main>30:G.MOR?G.P.macc||G.P.ms>0||G.P.main>32:G.P.main>=1)||(ui.dlgNpc&&(ui.dlgNpc.id==='mara'||ui.dlgNpc.id==='sirka'))},
  {t:()=>`🎒 Öffne dein <b>Inventar</b>: ${pcMode?'<b>E</b>':'<b>🎒</b>'}. Ausrüstung legst du über „Anlegen“ an, verschieben per Ziehen.`,ok:()=>invOpen},
  {t:()=>pcMode?'⚔ <b>Linksklick</b> greift an, <b>C</b> weicht aus, <b>Leertaste</b> springt. Ohne Ausdauer schlägst du nur schwach zu.':'⚔ <b>⚔-Knopf</b> greift an, <b>doppelt rechts tippen</b> weicht aus. Ohne Ausdauer schlägst du nur schwach zu.',ok:s=>s.t>14||Object.keys(G.P.kills||{}).length>0},
  {t:()=>`📜 Quests: ${pcMode?'<b>J</b>':'Reiter im Inventar'} · ⭐ Fähigkeiten: ${pcMode?'<b>K</b>':'Reiter im Inventar'} – pro Stufe 1 Punkt. Viel Spaß in Eldmar!`,ok:s=>s.t>10}];
