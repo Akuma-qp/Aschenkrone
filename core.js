@@ -4202,7 +4202,7 @@ MSQ[32]=[
    {l:'„Ich warne die Königin.“ (Verrat an Kral)',f:()=>{S0().coup='queen';gunst(20);G.toast('Kral lächelt, als hätte er es geahnt. „Schade. Wirklich schade.“','#e1bee7',true);}},
    {l:'Zustimmen – und heimlich beide Seiten bespielen',f:()=>{S0().coup='both';P.gold+=150;G.toast('+150 Gold · Kral zahlt im Voraus. Die Königin wird später zahlen. So oder so.','#ffd54a',true);}}],
   gold:60,lore:'Kanzler Kral hat dem Spieler eine Verschwörung gegen die Königin angeboten.'},
- {id:'meuchler',cn:6,arc:'Verrat am Hof',stn:'Krals Meuchler',ch:'',gate:'mo13',kind:'kill',giver:'kral',turnin:'aldric',where:'Burghof der Dornenburg',types:HEIDE.concat(UNTOT,['knight','necro','witch']),cnt:'mk3',near:()=>({x:VCX,y:VCY}),rad:150,
+ {id:'meuchler',cn:6,arc:'Verrat am Hof',stn:'Krals Meuchler',ch:'',gate:'mo13',kind:'kill',giver:'kral',turnin:'aldric',where:'Burghof der Dornenburg',types:HEIDE.concat(UNTOT,['knight','necro','witch']),cnt:'mk3',near:()=>({x:VCX,y:VCY}),rad:175,
   give:()=>S0().coup==='kral'?`Bevor wir zuschlagen, müssen die Spitzel der Königin draußen im Moor verschwinden – und die Bestien, die sie nachts als Wächter hält. Erledige ${qd('mk3')} davon.`:`*Kral lächelt kalt.* Wie du willst. Aber dann hast du heute Nacht meine Meuchler im Moor vor dir – und alles, was dort sonst noch kriecht. Überlebe ${qd('mk3')} Kämpfe, dann reden wir beim Fest weiter.`,
   acc:'Ich gehe in das Moor',goal:()=>`Erschlage Feinde im Moor vor Schwarzwall: ${P.lgN||0}/${qd('mk3')}`,to:()=>null,wait:'Das Moor liegt vor den Toren von Schwarzwall.',ret:'Geh zum Rabenfest in die Dornenburg',
   found:'⚔ Die Nacht ist vorbei. Das Rabenfest beginnt – geh zur Dornenburg.',
