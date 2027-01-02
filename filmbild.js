@@ -79,9 +79,11 @@ function lade(n){if(!S[n]||B[n]&&!B[n].fehl)return;const b=B[n]={ok:false,fehl:f
 // Die Endung ist .bin, weil die fertigen Apps für Android und PC bei Updates keine Dateien mit .mp4 holen. Dort fehlten die Filme deshalb.
 // u = Anteil der Höhe auf breiten Bildschirmen, darunter bleibt Platz für den Text   ab = Sekunde, ab der er nach dem Ende weich wieder einsetzt, solange noch gelesen wird; halt = er bleibt auf dem letzten Bild stehen
 const V={battle:{ab:0},speicher:{halt:1},voegel:{halt:1},raid:{ab:0},reiter:{halt:1},fluss:{halt:1},morgen:{halt:1,u:.83}},MF={};
+// Die Filme laden nacheinander, damit der erste auch bei langsamem Netz früh da ist
+let reihe=Promise.resolve();
 function filmLade(n){if(!V[n]||MF[n]||window.AKFILM.keinFilm)return;const m=MF[n]={v:null,url:null,ok:false,an:false,blend:0,alt:null};
- fetch('./bilder/film_'+n+'.bin'+VER).then(r=>{if(!r.ok||/html/.test(r.headers.get('content-type')||''))throw 0;return r.arrayBuffer();}).then(a=>{const b=new Blob([a],{type:'video/mp4'});if(MF[n]!==m)return;const v=m.v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';v.onloadeddata=()=>{m.ok=true;};v.onerror=()=>{m.ok=false;m.fehl=true;};
-  v.onended=()=>{m.aus=true;if(V[n].halt)return;const a=m.alt=m.alt||document.createElement('canvas');a.width=v.videoWidth;a.height=v.videoHeight;a.getContext('2d').drawImage(v,0,0);m.blend=.7;v.currentTime=V[n].ab;v.play().catch(()=>{});};v.src=m.url=URL.createObjectURL(b);v.load();}).catch(()=>{m.fehl=true;});}
+ reihe=reihe.then(()=>MF[n]!==m?null:fetch('./bilder/film_'+n+'.bin'+VER).then(r=>{if(!r.ok||/html/.test(r.headers.get('content-type')||''))throw 0;return r.arrayBuffer();}).then(a=>{const b=new Blob([a],{type:'video/mp4'});if(MF[n]!==m)return;const v=m.v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';v.onloadeddata=()=>{m.ok=true;};v.onerror=()=>{m.ok=false;m.fehl=true;};
+  v.onended=()=>{m.aus=true;if(V[n].halt)return;const a=m.alt=m.alt||document.createElement('canvas');a.width=v.videoWidth;a.height=v.videoHeight;a.getContext('2d').drawImage(v,0,0);m.blend=.7;v.currentTime=V[n].ab;v.play().catch(()=>{});};v.src=m.url=URL.createObjectURL(b);v.load();}).catch(()=>{m.fehl=true;}));}
 // der Film, wenn er in dieser Szene läuft; fängt mit der Szene an
 function filmVon(n,t){const m=MF[n];if(!m||!m.ok||m.fehl)return null;if(t<m.t||!m.t){m.an=t<.6;if(m.an){m.blend=0;m.aus=false;m.v.currentTime=0;m.v.play().catch(()=>{m.fehl=true;});}}m.dt=Math.max(0,Math.min(.1,t-(m.t||0)));m.t=t;return m.an&&m.v.readyState>1?m:null;}
 const VS='attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}';
