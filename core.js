@@ -2235,7 +2235,7 @@ const npcDialog0=function(n){const q=P.q,L=P.level,B=(l,f,c)=>({l,f,c});
    return{t:`Du hast ${q.wolfN}/${need} Wölfe erlegt. Pass auf, sie kommen im Rudel!`,b:[]};}
   return{t:'Meine Esse glüht für dich, Held. Bring mir Geschichten von deinen Kämpfen.',b:[]};}
  case'otto':{const need=qd('ears');
-  if(!q.ears){if(L<12)return{t:`Halt! Die Goblins am Rand des Finsterwalds werden immer frecher, aber dafür bist du zu unerfahren. Komm ab Stufe 12 wieder. (Du bist Stufe ${L}.)`,b:[]};
+  if(!q.ears){if(L<12)return{t:`Halt! Die Goblins am Rand des Finsterwalds werden immer frecher, und da schicke ich niemanden hin, der seine Waffe noch hält wie einen Besen. Übe erst eine Weile, dann reden wir. (Empfohlen ab Stufe 12, du bist Stufe ${L}.)`,b:[]};
    return{t:`Goblins überfallen unsere Händler! Bring mir ${need} Goblin-Ohren als Beweis, dann bekommst du ein Stück aus der Waffenkammer. Goblins findest du im Finsterwald.`,b:[B('Wird erledigt!',()=>{if(G.platzQ&&!G.platzQ())return;q.ears='active';QT('Goblin-Ohren');},1)]};}
   if(q.ears==='active'){const e=countItem('ear');if(e>=need)return{t:'Ha, die Goblins werden es sich zweimal überlegen! Hier, eine Rüstung aus der Waffenkammer.',b:[B('Ohren abgeben',()=>{removeItem('ear',need);q.ears='done';gainXP(800);give(genItem(pick(['helm','chest','legs','boots']),L+2,2));DONE('Goblin-Ohren');})]};
    return{t:`Du hast ${e}/${need} Goblin-Ohren. Nicht jeder Goblin lässt eins fallen, also bleib dran!`,b:[]};}
