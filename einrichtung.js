@@ -363,7 +363,7 @@ const HAUS={aldmark:{
  // ==== Anfang: grob eingerichtete Orte
  // ---- Glutwacht: Feldlager aus Basalt, Eisen und Zeltstoff
  // Feste Glutwacht: Lagetisch mit den Aschenbergen, Kommandostuhl und Drachenschuppen
- gkeep:{beute:'guard',boden:'STONEF',wand:'SWALL',plan:['B.w.g.F.g..R','b...........','............','....Ll.....A','............','K...........','k..........P','C.........h.'],
+ gkeep:{beute:'guard',boden:'STONEF',wand:'SWALL',plan:['B.w.g.F.g..R','b...........','............','....Ll.....A','............','K...........','k..........P','C........h..'],
   f:{B:['BED','e_feldbett',0,0,.5,1,[.34,.07,.04],[.50,.40,.20]],b:['BED',0],w:['TROUGH','e_waschtisch'],g:['STALL','e_glutbecken'],F:['HEARTH','e_aschekamin'],R:['RACK','e_waffenregal'],L:['TABLE','e_lagetisch',0,.5],l:['TABLE',0],A:['ARMOR','e_ritterstatue',3],K:['CRATE','e_kistenstapel',1,0,.5],k:['CRATE',0],P:['RACK','e_speere',3],h:['STALL','e_trommel',2]},
   deko:[['e_kommandostuhl',5.0,0,2.45],['e_glutbanner',3.4,0,.02,0.95],['e_glutbanner',9.6,0,.02,0.95],['e_schuppenwand',7.7,0,.02,1],['e_glutfenster',.02,0,3.5,1,1],['e_glutfenster',11.98,0,5.0,1,3],['m_rug',5.5,0,5.2,1.6,0,[.34,.07,.04],[.50,.40,.20]],['e_schemel',3.4,0,4.1],['e_schemel',7.0,0,4.2],['h_wandlicht',1.6,0,0],['h_wandlicht',0,0,4.6,1,1],['h_wandlicht',12,0,2.0,1,3]]},
  // Feldschmiede: fahrbare Esse und der Platz des Plattners
@@ -408,9 +408,9 @@ const HAUS={aldmark:{
   f:{B:['BED','h_himmel',0,0,.5,1,EI,[.10,.24,.24]],b:['BED',0],R:['SHELF','e_regal_rollen'],H:['HEARTH','e_kamin_ziegel'],X:['CRATE','e_tresor'],D:['DESK','h_pult',1],T:['TABLE','e_kartentisch',0,.5],t:['TABLE',0],q:['STALL','e_garderobe',2]},
   deko:[['e_schemel',1.0,0,3.5],['m_chair',5.0,0,2.6,1,0,DK,[.10,.24,.24]],['m_chair',5.0,0,4.7,1,2,DK,[.10,.24,.24]],['e_ahnenbild',4.9,0,.02,0.9],['e_waldfenster',.02,0,5.0,0.9,1],['e_netzwand',9.98,0,3.6,0.8,3],['m_rug',5.0,0,3.9,1.7,0,[.10,.24,.24],SAND],['e_tranlampe',8.6,0,2.6],['h_wandlicht',2.4,0,0],['h_wandlicht',0,0,2.2,1,1],['h_wandlicht',10,0,5.0,1,3]]},
  // Haus von Lotte: Frösche im Glas, Spielburg und Zeichnungen
- m1:{beute:'home',plan:['G..H...PB','........b','.........','s...t....','.........','C.......k'],
+ m1:{beute:'home',plan:['G..H.P..B','........b','.........','s...t....','.........','C.......k'],
   f:{B:['BED','h_bett',0,0,.5,1,EI,[.30,.40,.16]],b:['BED',0],G:['STALL','e_schlangenglas',0,.3],H:['HEARTH','e_kamin_lehm'],P:['STALL','e_steckenpferd'],s:['STALL','e_spielburg',1],t:['TABLE','h_rund'],k:['CRATE','e_regal_tiere',3]},
-  deko:[['e_kinderbilder',5.3,0,.02,1],['h_auf_essen',4.5,.6,3.5],['e_schemel',3.5,0,3.8],['m_chair',5.6,0,3.5,1,3,DK,[.20,.28,.14]],['e_teppich_rund',4.5,0,3.8,1.5],['e_waldfenster',8.98,0,3.3,0.9,3],['e_schaukelstuhl',7.4,0,4.0,1,3],['h_wandlicht',2.4,0,0],['h_wandlicht',0,0,2.0,1,1],['h_wandlicht',9,0,4.7,1,3]]},
+  deko:[['e_kinderbilder',7.0,0,.02,1],['h_auf_essen',4.5,.6,3.5],['e_schemel',3.5,0,3.8],['m_chair',5.6,0,3.5,1,3,DK,[.20,.28,.14]],['e_teppich_rund',4.5,0,3.8,1.5],['e_waldfenster',8.98,0,3.3,0.9,3],['e_schaukelstuhl',7.4,0,4.0,1,3],['h_wandlicht',2.4,0,0],['h_wandlicht',0,0,2.0,1,1],['h_wandlicht',9,0,4.7,1,3]]},
  // Kräuterkate, Wendla: Moorkräuter, Kessel und krummes Hexenregal
  m2:{beute:'healer',plan:['X.F.D...B','........b','T........','t........','......Q..','C.....p..'],
   f:{B:['BED','h_bett',0,0,.5,1,EI,[.22,.30,.24]],b:['BED',0],X:['SHELF','e_regal_hexe'],F:['CAULDRON','e_hexenkessel',0,0,0,1,[.34,.52,.18]],D:['SHELF','e_kraeuterdarre'],T:['TABLE','e_brautisch',1,0,.5],t:['TABLE',0],Q:['TABLE','e_baumtisch'],p:['STALL','e_pilzstaemme',2]},
