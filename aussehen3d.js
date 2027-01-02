@@ -181,10 +181,18 @@ function dehne(B,o,J,n,boden,ws){const key=n+JSON.stringify(o.km);if(zN!==key){z
  if(ws)for(let r=0;r<3;r++)ws.m[12+r]+=punkt(B,hand,palm,r)-punkt(alt,hand,palm,r);}
 // Um wie viel der Kopf durch die Regler höher sitzt (für die Kamera im Editor)
 M.hoeher=(km,fem)=>{const d=D[fem?'frau':'mensch'];if(!km||!d)return 0;const J=d.h.j,z=masse(km);return(J.thigh.l[1]-J.foot.l[1])*(z.glied[4][1]-1)+(J.foot.l[1]-d.h.boden)*(z.glied[6][0]-1)+(J.neck[1]-J.spine[1])*(z.bauch[1]-1)+(J.head[1]-J.neck[1])*(z.hals[1]-1);};
-// Ansicht in Unterwäsche (o.unter, vom Editor gesetzt): Kopf und Hände bleiben, statt der Kleidung kommt der Körper aus haut_m oder haut_f (werkzeuge/blender/unterwaesche.py)
-const STOFFU=[.80,.77,.70];
+// Ansicht in Unterwäsche (o.unter, gesetzt vom Editor und von ausgezogen in r2d.js, 2 = Hose bleibt an): Kopf und Hände bleiben, statt der Kleidung kommt der Körper aus haut_m oder haut_f (werkzeuge/blender/unterwaesche.py)
+const STOFFU={m:[.15,.19,.27],f:[.17,.15,.19]};// dunkle Wäsche, hebt sich von jeder Haut ab
 function ausziehen(e,g,Q,o){const r=D[e.n].h.r,h=D['haut_'+g].h.r,n='haut_'+g,oben=g==='f'||o.brust>0,rg=[];for(const [a,c] of e.rg)for(const k of ['head','hands','eyes','braue','bart','haar']){const q=r[k];if(q&&q[0]>=a&&q[0]+q[1]<=a+c)rg.push(q.slice());}
- e.rg=rg;const T=e.T.slice();T.set(STOFFU,3);Q.push({n,M:e.M,B:e.B,T,fl:e.fl,rg:[h.haut,h.hose,oben?h.top:h.brusthaut].map(q=>q.slice()),hr:null,T2:null});}
+ const T=e.T.slice();T.set(STOFFU[g],3);const ob=oben?'top':'brusthaut',zu=(n,T,L)=>{const q=D[n].h.r;Q.push({n,M:e.M,B:e.B,T,fl:e.fl,rg:L.map(k=>q[k].slice()),hr:null,T2:null});};
+ if(o.unter!==2||o.skirtC)zu(n,T,['haut','hose',ob]);
+ else{for(const k of ['guertel','schnalle'])if(r[k])rg.push(r[k].slice());const H=e.T.slice(),c=api.C(o.hoseC||'#4a3a2a').map(v=>.04+v*.62);H.set(c.map((v,i)=>v*[1.15,1.4,1.68][i]),0);H.set(c,3);const z=hosenhaut(n,g);zu(z,T,['haut',ob]);zu(z,H,['bein','hose']);}
+ e.rg=rg;}
+// Hose ohne Oberteil: die Hosen der Rüstungen beginnen erst am Oberschenkel, weil sonst das Hemd darüber liegt. Dafür gilt die Haut vom Bund bis zum Knöchel als eigener Bereich 'bein' und bekommt mit der Unterhose zusammen die Farbe der Hose
+function hosenhaut(n,g){const z='haut_h_'+g;if(D[z])return z;const d=D[n],s=d.h.s/32767,P=new Int16Array(d.vb.slice().buffer),I=new Uint16Array(d.ib.slice().buffer),[a,c]=d.h.r.haut,A=[],B=[];
+ const bein=v=>{const q=v*28;let m=0;for(let j=1;j<4;j++)if(d.vb[q+24+j]>d.vb[q+24+m])m=j;const b=d.vb[q+20+m],y=P[v*14+1]*s;return b>12&&b<17&&y>-.70||b<2&&y<.185;};
+ for(let i=a;i<a+c;i+=3){const t=[I[i],I[i+1],I[i+2]];(t.every(bein)?B:A).push(...t);}I.set(A,a);I.set(B,a+A.length);
+ D[z]={h:Object.assign({},d.h,{r:Object.assign({},d.h.r,{haut:[a,A.length],bein:[a+A.length,B.length]})}),vb:d.vb,ib:new Uint8Array(I.buffer),von:n};return z;}
 // ---------- Tiermensch ----------
 // Eigene Werte des Helden für Ohren, Schweif, Schnurrhaare, Nase, Eckzahn und Pupillen (o.tm aus lookDraw in r2d.js). Die Modelle stehen in rs_tier_m|f, hier werden sie nur umgeformt.
 // Bereich 0 = zweite Fellfarbe, der Übergang zu Bereich 1 (Fell) läuft dadurch weich
