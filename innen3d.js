@@ -19,6 +19,7 @@ function art(room,sty,keller){const id=room.id||'',L=room.long;if(L){const tn=L.
  if(keller)r.holz=r.stein;else if(G.SAH)r.holz={w:['putzwand0'],wf:[mul([.96,.84,.66],mul(wt,.25).map(v=>v+.75)),[.52,.35,.22]],e:'eckholz',ef:[[.52,.35,.22]]};
  else r.holz={w:['putzwand1','putzwand0','putzwand2','putzwand0'],wf:[mul(mul([.80,.70,.55],matt(wt,.18)),dk),balken],e:'eckholz',ef:[balken]};
  r.kr=G.SAH?[.62,.53,.40]:balken;
+ const q=room.stil;if(q){if(q.stein)r.stein={w:[q.w||'gruftwand'],aus:q.w?0:1,wf:q.stein};if(q.hoch)r.hoch={w:r.holz.w[1]||r.holz.w[0],wf:r.holz.wf};}// eigener Stil der Schlösser (schloss.js)
  return r;}
 // Drachenhöhle: Boden und Wände glühen in der Nähe von Lava, sonst dunkler Basalt
 const glut=(tx,ty,f)=>{let g=0;const x0=Math.floor(tx),y0=Math.floor(ty);for(let j=-3;j<5;j++)for(let i=-3;i<5;i++)if(G.tileAt(x0+i,y0+j)===T.LAVA)g=Math.max(g,1-Math.hypot(x0+i-tx,y0+j-ty)/4);g*=g;return g?f.map(c=>[c[0]*(1+g*2.2),c[1]*(1+g*.75),c[2]*(1-g*.2)]):f;};
@@ -45,6 +46,7 @@ M.raumTeil=(mb,tx,ty,t,room,sty,keller,bod)=>{const o=mb.bau;if(!o||!o.aus||!roo
 M.raumBoden=(o,tx,ty,bod,sty,keller,A,room=G.room)=>{const X=tx+.5,Z=ty+.5,r=zufall(tx,ty,3),stroh=bod===T.STRAW,sand=bod===T.SAND,stein=bod===T.STONEF||keller;
  if(stroh)M.aus(o,'felsgrund'+(r<.5?0:1),X,0,Z,{r:Math.floor(r*4)*PI/2,f:[[.62,.52,.38]]});
  else if(sand)M.aus(o,'sandgrund',X,0,Z,{f:[[1,.92,.76]]});
+ else if(stein&&room&&room.stil&&room.stil.boden)M.bau(o,room.stil.fliesen&&((tx+ty)&1)?'fliesenboden':'steinboden',X,0,Z,{f:[room.stil.fliesen&&((tx+ty)&1)?room.stil.fliesen:room.stil.boden]});
  else if(stein)M.bau(o,keller?'bruchboden':'steinboden',X,0,Z,{r:r<.5?PI:0,f:[mul(sty&&!keller?mul([.80,.77,.72],sty.ft):[.72,.70,.67],G.MOR?.88:1)]});
  else if(G.SAH&&room&&room.b&&room.b.status>=2)M.bau(o,'fliesenboden',X,0,Z,{f:[[.42,.66,.70]]});
  else M.bau(o,'altdielen'+(tx%6)+(ty&1),X,0,Z,{f:A.bf});};
@@ -75,16 +77,16 @@ function zwischenwand(o,A,W,tx,ty,bod,sty,keller){const X=tx+.5,Z=ty+.5,d=DI/2,w
  if(W.e&&(L+R+N+S<2||(L||R)&&(N||S)))for(const i of [-1,1])for(const j of [-1,1])au(o,W.e,X+i*(d-.02),0,Z+j*(d-.02),{f:W.ef||W.wf});}
 // Hohe Säle (room.hoch aus schloss.js): Wände wachsen über die sichtbare Höhe hinaus weiter, darüber Balkendecke oder Gewölbe. Nur in der Ich-Ansicht
 const saal=(r,tx,ty)=>{const x=tx-r.x0,y=ty-r.y0;return r.hoch.find(q=>x>=q[0]&&x<=q[2]&&y>=q[1]&&y<=q[3]);};
-function hoheDecke(o,tx,ty,t,room,sty){const q=saal(room,tx,ty),X=tx+.5,Z=ty+.5,A=art(room,sty,0),st=A.stein,hell=(c,k)=>c.map(v=>v*k);
+function hoheDecke(o,tx,ty,t,room,sty){const q=saal(room,tx,ty),X=tx+.5,Z=ty+.5,A=art(room,sty,0),st=A.hoch?{w:[A.hoch.w],aus:0,wf:A.hoch.wf}:A.stein,hell=(c,k)=>c.map(v=>v*k);
  if(!q){if(!wand(t)&&t!==T.DOOR)M.bau(o,'steinboden',X,2.14,Z,{s:[1,-1,1],f:[hell(st.wf[0],.8)]});return;}
  const H=q[4],off=(i,j)=>saal(room,tx+i,ty+j)?0:G.teilwand(tx+i,ty+j)||(!wand(G.tileAt(tx+i,ty+j))&&G.tileAt(tx+i,ty+j)!==T.DOOR?.5-DI/2:0),nx=(i,j)=>!saal(room,tx+i,ty+j);
  const l=nx(-1,0)?.4:0,r=nx(1,0)?.4:0,n=nx(0,-1)?.4:0,s=nx(0,1)?.4:0,mx=X+(r-l)/2,mz=Z+(s-n)/2,bx=1+l+r,bz=1+n+s,k=Math.max(1,Math.round((H-2.1)/2.1)),hh=(H-2.1)/k;
  for(const [i,j,ry] of [[0,-1,0],[-1,0,PI/2],[0,1,PI],[1,0,-PI/2]]){if(!nx(i,j))continue;const d=.5+off(i,j),a=i?(nx(0,-1)&&off(0,-1)?.37:0):(nx(-1,0)&&off(-1,0)?.37:0),b=i?(nx(0,1)&&off(0,1)?.37:0):(nx(1,0)&&off(1,0)?.37:0),m=(b-a)/2,x=X+i*d+(i?0:m),z=Z+j*d+(j?0:m);
-  for(let e=0;e<k;e++)M.aus(o,st.w[0],x,2.1+e*hh,z,{r:ry,s:[1+a+b,hh/2.13,1],f:st.wf});
+  for(let e=0;e<k;e++)(st.aus?M.aus:M.bau)(o,st.w[0],x,2.1+e*hh,z,{r:ry,s:[1+a+b,hh/2.13,1],f:st.wf});
   M.bau(o,'kappe',x-i*.05,2.1,z-j*.05,{s:i?[.12,1,1+a+b]:[1+a+b,1,.12],f:[hell(st.wf[0],.62)]});
   const lauf=i?ty-room.y0-q[1]:tx-room.x0-q[0],lang=i?q[3]-q[1]:q[2]-q[0],mitte=Math.abs((lauf-lang/2)%3)<.51&&lauf>0&&lauf<lang;
-  if(H>4&&mitte){const aus=!G.teilwand(tx+i,ty+j)&&wand(G.tileAt(tx+i,ty+j));if(aus)M.bau(o,'burgfenster',x-i*.06,2.5+(H-3.4)*.45,z-j*.06,{r:ry,s:Math.min(1.7,(H-2.5)/2),f:[hell(st.wf[0],.9),[.9,1.15,1.5],[.9,1.15,1.5]]});else if(H>5)M.bau(o,'banner',x-i*.06,H-1.0,z-j*.06,{r:ry,s:1.15,f:[lauf%2?[.46,.06,.08]:[.10,.17,.36],[.30,.20,.12],[.85,.64,.22]]});}}
- if(t===T.PILLAR)M.bau(o,'saeule',X,2.1,Z,{s:[2,(H-2.1)/2.25,2],f:[[.62,.60,.57]]});
+  if(H>4&&mitte){const aus=!G.teilwand(tx+i,ty+j)&&wand(G.tileAt(tx+i,ty+j));if(aus)M.bau(o,'burgfenster',x-i*.06,2.5+(H-3.4)*.45,z-j*.06,{r:ry,s:Math.min(1.7,(H-2.5)/2),f:[hell(st.wf[0],.9),[.9,1.15,1.5],[.9,1.15,1.5]]});else if(H>5)M.bau(o,'banner',x-i*.06,H-1.0,z-j*.06,{r:ry,s:1.15,f:[(room.tuch||[[.10,.17,.36],[.46,.06,.08]])[lauf%2],[.30,.20,.12],[.85,.64,.22]]});}}
+ if(t===T.PILLAR){if(A.hoch)M.bau(o,'pfosten',X,2.0,Z,{s:[2.6,(H-2)/2.25,2.6],f:[[.8,.7,.5],[.30,.21,.145]]});else M.bau(o,'saeule',X,2.1,Z,{s:[2,(H-2.1)/2.25,2],f:[room.stil&&room.stil.saeule||[.62,.60,.57]]});}
  const hz=[.30,.21,.145];if(q[5]==='h'){M.bau(o,'dielen'+(tx&1),mx,H,mz,{s:[bx,-1,bz],f:[hell(hz,1.05),hell(hz,.9),hell(hz,1.2)]});if(!((ty-room.y0-q[1])%2))M.bau(o,'deckenbalken',mx,H-.14,Z,{r:PI/2,s:[1.5,1.5,bx],f:[hell(hz,1.25)]});}
  else{M.bau(o,'steinboden',mx,H,mz,{s:[bx,-1,bz],f:[hell(st.wf[0],.8)]});if((ty-room.y0-q[1])%3===0)M.bau(o,'kappe',mx,H-.16,Z,{s:[bx,1,.34],f:[hell(st.wf[0],.62)]});}}
 // Decke für die Ich-Ansicht: Holzdecke mit Balken in Häusern, Mauerwerk in Grüften, Fels in Höhlen
