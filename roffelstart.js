@@ -24,6 +24,8 @@ const lager=()=>fremd()?m(ROFORT.ufer[0]+.5,ROFORT.ufer[1]+.5):m(1005.5,653.4),n
 const B=(l,f,c)=>({l,f,c,q:1}),npc=id=>G.npcById(id),zu=id=>{const n=npc(id);return n?G.npcPt(n):null;};
 // ---- Gegner um Roffelheim: Wer hier anfängt, trifft erst schwache, sie wachsen mit der eigenen Stufe und mit der Entfernung bis zu ihrer normalen Stärke ----
 G.rofStufe=(x,y,l)=>{const P=G.P;if(!P||!P.rof||l<2)return l;const d=Math.hypot(x-F.x,y-F.y);return d>KREIS?l:Math.min(l,Math.max(P.level,Math.round(1+(d-115)/10),1));};
+// Im selben Umkreis passt die Warnung „Gegner Stufe 24 bis 38“ nicht
+G.rofNah=(x,y)=>{const P=G.P;return !!(P&&P.rof)&&Math.hypot(x-F.x,y-F.y)<KREIS*.6;};
 const WALD=['rat','boar','fox','kobold','wolf','greydwarf','thornvine','wasp','slime'];
 G.rofArt=(x,y,l)=>{const P=G.P;if(!P||!P.rof||l>7||Math.hypot(x-F.x,y-F.y)>KREIS)return null;const L=WALD.filter(k=>G.MT[k]&&G.MT[k].lv[0]<=l+1);return L.length?G.pick(L):null;};
 // ---- Neues Spiel ----
