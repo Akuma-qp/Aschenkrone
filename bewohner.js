@@ -179,7 +179,7 @@ function platz(N,n,ort,act,nr){const {X,Y,ORTE,reden}=N,o=ort==='heim'?[n.haus.d
  let best=null,bw=1e9;const R=act==='rede'?reden[ort]||(reden[ort]=[]):null;
  for(const q of L){let w=h2(q[0]*7+nr,q[1]*13+n.nr,n.nr*31+nr);if(R&&R.length){let d=1e9;for(const r of R){const e=Math.hypot(q[0]-r[0],q[1]-r[1]);if(e<d)d=e;}w=d<1.1?w*.3+.9:d<2.3?w*.3:1+d;}else if(act==='posten')w=Math.hypot(q[0]-X-o[0],q[1]-Y-o[1]);if(w<bw){bw=w;best=q;}}
  vergeben.add(k2(best[0],best[1]));if(R)R.push(best);return best;}
-const HAEUSER=G.BUILD.filter(b=>b.kulisse&&!b.haus&&b.kind!=='stall'&&b.door),NEU=[];
+const HAEUSER=G.BUILD.filter(b=>b.kulisse&&!b.haus&&!b.brand&&b.kind!=='stall'&&b.door),NEU=[];
 const ziehenEin=(N,LEUTE,nr0,ort,volk)=>LEUTE.forEach((e,i0)=>{const nr=nr0+i0,{X,Y}=N;const [id,name,short,g,beruf,wo,A,B,body,haar,mehr,wer,satz]=e,kind=g==='k'||g==='j',w=g==='w'||g==='k',wache=/wache/.test(beruf);
  let haus=null,bd=1e9;for(const b of HAEUSER){const d=Math.hypot(b.x-X-wo[0],b.y-Y-wo[1]);if(d<bd){bd=d;haus=b;}}
  const c=volk?F[haar]:H[haar],n={id,name,short,haus,nr,bw:wache?'wache':beruf==='nachtgang'?'nacht':beruf,hidden:1,abs:1,drin:1,child:kind?1:0,tx:haus.door.tx,ty:haus.y+haus.h,guard:wache?1:undefined,
