@@ -16,7 +16,7 @@ function mkIR(sec,decay){const n=Math.floor(ac.sampleRate*sec),b=ac.createBuffer
 const unlock=()=>{init();if(ac&&ac.state==='suspended')ac.resume().catch(()=>{});};
 ['pointerdown','keydown','touchstart'].forEach(ev=>addEventListener(ev,unlock,{passive:true,capture:true}));
 function applyVol(){if(!ac)return;const m=G._bgMute?0:vol('vMaster');master.gain.value=.9*m*m;sfxG.gain.value=.85*Math.pow(vol('vSfx'),1.6);voxG.gain.value=.9*Math.pow(vol('vVoice'),1.6);musG.gain.value=.55*Math.pow(vol('vMusic'),1.6);if(ambG)ambG.gain.value=.75*Math.pow(vol('vSfx'),1.6)*(G.settings.amb===false?0:1);}
-G.applyVol=applyVol;
+G.applyVol=applyVol;G.tonweg=()=>{if(!ac)init();return ac?{ac,master}:null;};
 // ---------- Bausteine ----------
 function env(g,t,a,peak,dec){g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,peak),t+a);g.gain.exponentialRampToValueAtTime(0.0001,t+a+dec);}
 function tone(type,f0,f1,dur,vol,t,dest,o){o=o||{};const os=ac.createOscillator(),g=ac.createGain();os.type=type;os.frequency.setValueAtTime(f0,t);if(f1&&f1!==f0)os.frequency.exponentialRampToValueAtTime(f1,t+dur);env(g,t,o.a||.006,vol,dur);let n=os;
@@ -146,7 +146,10 @@ function playBar(T,t){const ph=part===1&&T.Bp?T.Bp:T.A,cs=part===1&&T.Bp?T.Bc:T.
    if(I.includes('bell')&&Math.random()<.35)bell(f*2,tt,.02);if(rep%2&&I.includes('lute')&&lead==='flute'&&Math.random()<.3)lute(f/2,tt,d*E,.035);}tt+=d*E;}
  if(I.includes('drum')&&T.dr){for(const [p,v,lo] of DR[T.dr])drum(t+p*E,.08*v,lo);}
  bar++;if(bar>=T.A.length){bar=0;rep++;if(T.Bp){if(rep%2===0)part=1-part;}}}
-function sched(){if(!ac||ac.state!=='running')return;if(!mvol){mvol=ac.createGain();mvol.gain.value=1;mvol.connect(musG);}if((G.settings.vMusic??55)<=0)return;const now=ac.currentTime;const T=TR[mood];
+function sched(){if(!ac||ac.state!=='running')return;if(!mvol){mvol=ac.createGain();mvol.gain.value=1;mvol.connect(musG);}if((G.settings.vMusic??55)<=0)return;const now=ac.currentTime;
+ // Zwischensequenzen haben eigene Musik (introton.js)
+ if(G.introTon){if(cur!==null){mvol.gain.cancelScheduledValues(now);mvol.gain.setValueAtTime(mvol.gain.value,now);mvol.gain.linearRampToValueAtTime(.0001,now+.3);cur=null;}return;}
+ const T=TR[mood];
  if(cur!==mood){if(nextT>now+.2)nextT=now+.2;mvol.gain.cancelScheduledValues(now);mvol.gain.setValueAtTime(mvol.gain.value,now);mvol.gain.linearRampToValueAtTime(.0001,now+.15);mvol.gain.linearRampToValueAtTime(1,now+.6);cur=mood;bar=0;part=0;rep=0;if(nextT<now+.2)nextT=now+.25;}
  if(nextT<now)nextT=now+.05;while(nextT<now+.5){playBar(T,nextT);nextT+=T.e*T.bar;}}
 setInterval(sched,120);

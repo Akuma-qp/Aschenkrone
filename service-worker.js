@@ -2,7 +2,7 @@
 // Mit Internet: holt immer die neueste Version (Updates kommen sofort an).
 // Ohne Internet: startet das Spiel aus dem Speicher.
 // Bei jedem Spiel-Update die Versionsnummer hier um 1 erhöhen.
-const CACHE = 'aschenkrone-v175';
+const CACHE = 'aschenkrone-v176';
 
 const FILES = [
   './karten/aldmark.bin', './karten/saharim.bin', './karten/morhaven.bin',
@@ -49,6 +49,7 @@ const FILES = [
   './fonts/alegreya-sans-latin-500-normal.woff2',
   './fonts/alegreya-sans-latin-700-normal.woff2',
   './filmbild.js',
+  './introton.js',
   './ui.js',
   './manifest.json',
   './icons/icon-192.png',
