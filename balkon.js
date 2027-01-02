@@ -30,7 +30,7 @@ function rein(q){const P=G.P;weg();if(q.o){stell(q.o,q.o.door.tx,q.o.door.ty-1,-
 G.balkRauf=()=>{const r=G.room;if(!r||warte)return;if(r.oben){const q=r.oben;stell(q.r,q.sx,q.sy+1,1);G.sfx('creak');return;}const q=BL[r.id];if(!q)return;if(q.o){stell(q.o,q.ox,q.oy+1,1);G.sfx('creak');G.toast('🪜 '+q.o.name,'#ffe9b0');}else raus(q);};
 // Wer mit gedrückter Richtung ankommt, steht schon wieder auf Stiege oder Schwelle: erst hinuntertreten, dann geht es zurück
 const aufStufe=()=>{if(!G.room)return false;const t=at(Math.floor(G.P.x/TILE),Math.floor((G.P.y+6)/TILE));return t===T.STAIR||t===T.DOOR;};
-const up=G.update;G.update=dt=>{up(dt);if(warte&&!aufStufe()&&(Math.hypot((G.input||0).x||0,(G.input||0).y||0)<.2||G.room&&Math.hypot(G.P.x-an[0],G.P.y-an[1])>TILE*1.3)&&!(G.P.z>0)){warte=false;if(!G.balk&&cam&&!G.room)weg();}const q=G.balk,P=G.P;if(!q)return;
+const up=G.update;G.update=dt=>{up(dt);if(warte&&!aufStufe()&&(Math.hypot((G.input||0).x||0,(G.input||0).y||0)<.2||G.room&&Math.hypot(G.P.x-an[0],G.P.y-an[1])>TILE*1.3)&&!(G.P.z>0)){warte=false;if(!G.balk&&cam&&!G.room)weg();}const q=G.balk,P=G.P;if(!q||q.dach)return;
  const x=P.x/TILE-q.cx,y=P.y/TILE-q.z;if(G.room||P.dead||Math.abs(x)>3||Math.abs(y+.7)>3){weg();return;}
  const I=G.input||{x:0,y:0},aus=Math.abs(x)>=B2-.2&&x*I.x>.3||y<=-1&&I.y<-.3;
  if(P.z>6&&aus){const nx=q.cx+(Math.abs(x)>=B2-.2&&x*I.x>.3?Math.sign(x)*1.95:x),ny=q.z+(y<=-1&&I.y<-.3?-1.9:y);if(!fest.has(at(Math.floor(nx),Math.floor(ny)))){weg(1);P.x=nx*TILE;P.y=ny*TILE;P.prevX=null;return;}}
