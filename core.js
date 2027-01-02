@@ -401,7 +401,7 @@ if(MOR)WILD.push({id:'pestgruft',kind:'hut',x:520,y:660,w:4,h:3,roof:'#2a2428',n
 if(SAH)WILD.push({id:'zisterne',kind:'hut',x:536,y:676,w:4,h:3,roof:'#b8a070',name:'Alte Zisterne',def:'rat',burnt:1,sand:1},{id:'schlund',kind:'cave',x:636,y:934,w:4,h:3,name:'Sandschlund',def:'golem',canyon:1},{id:'sonnengrab',kind:'pyramid',x:476,y:1024,w:6,h:4,name:'Grab des Sonnenkönigs',def:'mummy'});
 WILD.push({id:'kristall',kind:'cave',x:520,y:206,w:4,h:3,snow:1,name:'Kristallhöhle',def:'golem'},{id:'huegelgrab',kind:'cave',x:1090,y:850,w:4,h:3,name:'Hügelgrab',def:'skeleton'});
 // Ignaroks Drachenhöhle im Goldberg (nur Aldmark, dort spielt die Drachengeschichte). Räume und Kampf: drachenhoehle.js, ignarok.js
-if(WEIT)for(const s of WILD){const p={pyramid:[1928,1894],witchhut:[602,1503],angler:[762,969]}[s.id]||NP(s.x,s.y);s.x=p[0];s.y=p[1];}
+if(WEIT)for(const s of WILD){const p={pyramid:[1928,1894],witchhut:[560,1540],angler:[762,969]}[s.id]||NP(s.x,s.y);s.x=p[0];s.y=p[1];}
 const HORT=!SAH&&!MOR;if(HORT)WILD.push({id:'drachen',kind:'cave',gross:1,x:LAIR.x-3,y:LAIR.y-4,w:7,h:3,name:'Ignaroks Drachenhöhle',def:'wyrmling'});
 if(MOR)for(const s of WILD)if(s.id==='angler'||s.id==='rabenturm')s.x-=26;// sonst ständen sie im See
 WILD.forEach(s=>{s.wild=1;BUILD.push(s);});
@@ -513,6 +513,8 @@ function gen(){
   [[-6,-4],[-2,-7],[3,-7],[7,-3],[-7,3],[6,4],[-4,7],[4,7]].forEach(([a,b])=>set(C.x+a,C.y+b,T.TENT));[[0,-1],[-4,1],[4,1]].forEach(([a,b])=>set(C.x+a,C.y+b,T.FIRE));set(C.x-2,C.y+rr,T.TOWER);set(C.x+2,C.y+rr,T.TOWER);}
  {const C=CITADEL,rr=12;for(let dy=-rr-1;dy<=rr+1;dy++)for(let dx=-rr-1;dx<=rr+1;dx++){const dd=Math.hypot(dx,dy);if(dd<rr-.5)set(C.x+dx,C.y+dy,(h2(C.x+dx,C.y+dy,77)<.18)?T.DIRT:T.COBBLE);else if(dd<rr+.5&&!(Math.abs(dx)<=1&&dy>0))set(C.x+dx,C.y+dy,T.CWALL);}
   [[-7,-6],[7,-6],[-8,4],[8,4]].forEach(([a,b])=>set(C.x+a,C.y+b,T.TOWER));[[-3,-4],[3,-4],[0,3]].forEach(([a,b])=>set(C.x+a,C.y+b,T.PILLAR));set(C.x-2,C.y+rr,T.TOWER);set(C.x+2,C.y+rr,T.TOWER);}
+ // Vor den Toren der Lager freie Bahn
+ if(WEIT)for(const [C,rr] of [[BANDITS,8],[RAUB,6],[HUNT,7],[LEGION,11],[CITADEL,12]])for(let dy=rr;dy<rr+7;dy++)for(let dx=-2;dx<=2;dx++){const t=get(C.x+dx,C.y+dy);if(Math.abs(dx)<2?SOLIDS[t]:t===T.WATER||dy>rr+1&&SOLIDS[t])set(C.x+dx,C.y+dy,T.DIRT);}
  // Krypta
  for(let dy=-7;dy<=7;dy++)for(let dx=-7;dx<=7;dx++)if(Math.hypot(dx,dy)<6.5)set(CRYPT.x+dx,CRYPT.y+dy,T.SWAMP);
  for(let k=0;k<8;k++){const a=k*Math.PI/4;set(CRYPT.x+Math.round(Math.cos(a)*4.5),CRYPT.y+Math.round(Math.sin(a)*4.5),T.RUIN);}set(CRYPT.x,CRYPT.y-3,T.CRYPT);
