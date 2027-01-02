@@ -18,7 +18,7 @@ const FILES = [
   './dungeon-themen.js', './drachenhoehle.js', './dungeon.js',
   './angriffe.js', './angriffe2.js', './angriffe3.js', './angriffe4.js', './gegner.js', './angriffe5.js', './angriffe6.js', './kampf.js', './ignarok.js',
   './physik.js', './puppe.js',
-  './sound.js',
+  './sound.js', './musik.js',
   './r2d.js',
   './bewegung.js',
   './r3m.js',
