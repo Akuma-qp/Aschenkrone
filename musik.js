@@ -26,11 +26,11 @@ const SCHL={o_kampf:[.1,55.752,0],m_drache:[2,23.816,0],m_angst:[13,24,4],m_jagd
 const LAUT={m_drache:.62,m_jagd:.75,o_kampf:.8};
 // Naturklang je Gegend: [Tag, Nacht], jeweils {Datei: Lautstärke}
 const NAT={
- menu:[{b_morgen:.5}],stadt:[{n_stadt:1},{b_nacht:.8}],fell:[{n_forst:.8},{b_wald:.9}],basar:[{n_stadt:.9},{b_nacht:.7}],raben:[{b_raben:.8}],hafen:[{n_meer:.9}],haus:[{b_feuer:.28}],
+ menu:[{n_wiese:.6}],stadt:[{n_stadt:1},{b_nacht:.8}],fell:[{n_forst:.8},{b_wald:.9}],basar:[{n_stadt:.9},{b_nacht:.7}],raben:[{b_raben:.8}],hafen:[{n_meer:.9}],haus:[{b_feuer:.28}],
  wiese:[{n_wiese:1},{b_nacht:1}],forst:[{n_forst:1},{b_wald:1}],schnee:[{n_schnee:.9}],wueste:[{n_wueste:.9}],moor:[{b_raben:.9},{b_raben:.7,n_sumpf:.3}],sumpf:[{n_sumpf:1}],asche:[{n_asche:.8}],dungeon:[{n_hoehle:1}]};
 const BL={b_nacht:11,b_feuer:11,b_morgen:14,b_wind:14,b_wald:12,b_raben:11};
 // einzelne Laute: Name in sound.js -> Aufnahmen. Mindestabstand in Sekunden
-const EV={bird:[['e_vogel'],16],cuckoo:[['e_vogel'],20],owl:[['e_eule','e_kauz'],22],howl:[['e_wolf'],40],whisper:[['e_rabe'],18],drip:[['e_tropfen','e_tropfen2'],2],cricket:[[],0],frog:[[],0],chatter:[['e_schaf'],45],hahn:[['e_hahn'],50],moewe:[['e_moewe'],16]};
+const EV={bird:[['e_vogel','e_vogel2','e_vogel3'],28],cuckoo:[[],0],owl:[['e_eule','e_kauz'],22],howl:[['e_wolf'],40],whisper:[['e_rabe'],18],drip:[['e_tropfen','e_tropfen2'],2],cricket:[[],0],frog:[[],0],chatter:[['e_schaf'],45],hahn:[['e_hahn'],50],moewe:[['e_moewe'],16]};
 const VER=((document.querySelector('script[src*="musik.js"]')||{}).src||'').replace(/^[^?]*/,'');
 let ac=null,mus=null,nat=null,mood='menu';
 const D={};// Datei -> {buf, weg (Zeitpunkt eines Fehlers), zeit}
