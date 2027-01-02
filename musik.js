@@ -57,8 +57,8 @@ function an(n,buf,ein){const s=ac.createBufferSource(),g=ac.createGain(),t=ac.cu
  if(S){s.loop=true;s.loopStart=S[0];s.loopEnd=Math.min(S[1],buf.duration);ende=S[2]?t+S[0]+(S[1]-S[0])*S[2]:1e12;}
  else{const a=stand[n];if(a&&t-a.t<120)pos=a.pos;delete stand[n];ende=t+buf.duration-pos;}
  if(pos)ein=Math.max(ein,2.5);g.gain.setValueAtTime(ein?0:v,t);if(ein)g.gain.linearRampToValueAtTime(v,t+ein);
- if(S&&S[2]){g.gain.setValueAtTime(v,ende-7);g.gain.linearRampToValueAtTime(0,ende);s.stop(ende+.05);}
- s.connect(g);g.connect(mus);s.start(t,pos);akt={n,s,g,t,pos,ende};}
+ if(S&&S[2]){g.gain.setValueAtTime(v,ende-7);g.gain.linearRampToValueAtTime(0,ende);}
+ s.connect(g);g.connect(mus);s.start(t,pos);if(S&&S[2])s.stop(ende+.05);akt={n,s,g,t,pos,ende};}
 function musik(){const t=ac.currentTime,o=gegend(),eil=/boss|drache|menu/.test(o+ort);
  if(o!==soll){soll=o;seit=t;}
  if(soll!==ort&&(eil||!ort||t-seit>(soll==='haus'||soll==='dungeon'||ort==='haus'||ort==='dungeon'?.6:4))){const war=ort;ort=soll;will=null;
