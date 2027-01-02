@@ -27,7 +27,7 @@ function bauen(c){const b=G.BUILD.find(q=>q.id===c.id);if(!b||!b.room||c.breit&&
  else{S.gs=[g.x0+c.stiege[0],g.y0+c.stiege[1]];G.map[S.gs[1]*G.W+S.gs[0]]=T.STAIR;}
  von.set(g,S);S.g=g;S.E=c.e.map(id=>S.R[id]);S.top=S.E[S.E.length-1];S.RT=S.R[c.t];S.RD=S.R[c.d];
  if(S.E[1]){const r=S.E[0];G.map[r.door.ty*G.W+r.door.tx]=T.SWALL;r.auf=r.stiegen[1];}if(S.RT)S.RT.auf=S.RT.stiegen[0];
- for(const k in c.hoch)(k==='g'?g:S.R[k]).hoch=c.hoch[k];if(c.tuch)for(const r of [g,...Object.values(S.R)])r.tuch=c.tuch;
+ for(const k in c.hoch)(k==='g'?g:S.R[k]).hoch=c.hoch[k];if(c.tuch)for(const r of [g,...Object.values(S.R)]){r.tuch=c.tuch;r.stil=c.stil;r.sty=Object.assign({},G.roomStyle(r),c.licht);}
  S.hin=(k,x,z,fx,fy)=>{const w=S.D.WO[k];G.room=null;G.balk={dach:w,b,S,y:(b._by!=null?b._by:G.hgt(b.x+b.w/2,b.y+b.h))+w.h,save:g.ent,k};setz(x,z,fx,fy);G.sfx('door');G.toast((k==='dach'?'🏰 ':'🗼 ')+w.n,'#ffe9b0');};
  S.stube=()=>zurTuer(S.RT);S.innen=()=>zurTuer(S.top);S.D=c.draussen(b,S);alle.push(S);return S;}
 // Türen und Treppen in den Räumen
@@ -57,11 +57,13 @@ const EI=bauen({id:'keep',breit:30,e:['schloss1','schloss2'],t:'schlossturm',d:'
  g:[[9,0,26,10,7.4,'h'],[0,0,7,10,3.4,'g'],[28,0,35,10,3.6,'h'],[0,12,12,23,5.6,'h'],[14,12,21,23,5.6,'g'],[23,12,35,17,3.6,'h'],[23,19,35,23,4.4,'h']],
  schloss1:[[0,0,12,10,5.6,'h'],[14,0,21,23,5,'g'],[23,0,35,10,4.4,'h'],[0,12,12,23,7,'g'],[23,12,35,17,3.3,'h'],[23,19,35,23,3.3,'h']],
  schloss2:[[0,0,8,11,5,'h'],[10,0,17,11,3.4,'h'],[19,0,27,11,3,'h']],schlossturm:[[0,0,7,7,4.2,'g']]}});
-bauen({id:'dornkeep',breit:30,g:'dorn0',e:['dorn1'],t:'dornturm',d:'dorndach',n:['Dunkle Galerie'],tuch:[[.17,.07,.24],[.10,.09,.11]],draussen:steinburg(5.6,'Dach der Dornenfeste','Bergfried der Dornenfeste'),hoch:{
+bauen({id:'dornkeep',breit:30,g:'dorn0',e:['dorn1'],t:'dornturm',d:'dorndach',n:['Dunkle Galerie'],tuch:[[.17,.07,.24],[.10,.09,.11]],
+ stil:{stein:[[.50,.475,.53]],boden:[.43,.41,.46],saeule:[.34,.32,.37],laeufer:[.16,.05,.22]},licht:{lc:[1.5,.9,2.1],amb:[[.62,.58,.74],[.29,.26,.38]]},draussen:steinburg(5.6,'Dach der Dornenfeste','Bergfried der Dornenfeste'),hoch:{
  g:[[9,0,20,18,8,'g'],[0,0,7,9,4,'h'],[0,11,7,18,3.4,'g'],[22,0,29,9,5.4,'g'],[22,11,29,18,3.4,'h']],dorn1:[[0,0,8,14,4,'h'],[10,0,17,14,5.2,'g'],[19,0,27,14,7,'g']],dornturm:[[0,0,7,7,4.2,'g']]}});
-bauen({id:'fhall',e:['rot1'],d:'rotdach',stiege:[13,0],n:['Diele'],tuch:[[.42,.17,.06],[.16,.28,.16]],hoch:{g:[[0,0,15,11,6.4,'h']],rot1:[[0,0,7,10,4.2,'h'],[9,0,11,10,3,'h'],[13,0,19,10,4.2,'h']]},
+bauen({id:'fhall',e:['rot1'],d:'rotdach',stiege:[13,0],n:['Diele'],tuch:[[.42,.17,.06],[.16,.28,.16]],stil:{hoch:1,laeufer:[.16,.28,.16]},licht:{},hoch:{g:[[0,0,15,11,6.4,'h']],rot1:[[0,0,7,10,4.2,'h'],[9,0,11,10,3,'h'],[13,0,19,10,4.2,'h']]},
  draussen:(b,S)=>{const cx=b.x+b.w/2,cz=b.y+b.h/2;return{WO:{warte:{h:b.warte=10.4,n:'Ausguck der Rotfellhalle',ok:(x,z)=>Math.abs(x-cx)<2.2&&Math.abs(z-cz)<1.7}},TUER:[['warte',cx-1.6,cz-1.1,'🪜','Hinunter',S.innen]],an:['warte',cx,cz]};}});
-bauen({id:'spal',e:['palast1'],d:'palastdach',stiege:[11,0],n:['Palmenhof'],tuch:[[.07,.30,.32],[.60,.42,.16]],hoch:{g:[[0,0,15,11,6.6,'g']],palast1:[[0,0,8,10,4.6,'g'],[10,0,14,10,5.4,'g'],[16,0,23,10,6,'g']]},
+bauen({id:'spal',e:['palast1'],d:'palastdach',stiege:[11,0],n:['Palmenhof'],tuch:[[.07,.30,.32],[.60,.42,.16]],
+ stil:{w:'putzwand0',stein:[[1.0,.90,.72],[.10,.42,.44]],boden:[.98,.88,.70],fliesen:[.30,.62,.64],saeule:[.96,.88,.72],laeufer:[.07,.30,.32]},licht:{lc:[2.3,1.7,.9],amb:[[.78,.72,.60],[.40,.36,.28]]},hoch:{g:[[0,0,15,11,6.6,'g']],palast1:[[0,0,8,10,4.6,'g'],[10,0,14,10,5.4,'g'],[16,0,23,10,6,'g']]},
  draussen:(b,S)=>{const X=b.x,Z=b.y,W=b.w,cx=X+W/2,zf=Z+b.h;return{WO:{terr:{h:3.94,n:'Dachterrasse des Palasts',ok:(x,z)=>x>X+.7&&x<X+W-.7&&z>Z+.7&&z<zf-.7&&!im(x,z,X+4.6,X+W-4.6,Z,zf-3.6)&&![X+.7,X+W-.7].some(a=>kreis(x,z,a,zf-.7,2)||kreis(x,z,a,Z+.7,2))&&!kreis(x,z,cx-9.6,zf-2.4,1.7)&&!kreis(x,z,cx+9.6,zf-2.4,1.7)}},TUER:[['terr',cx,zf-3.5,'🚪','In den Palast',S.innen]],an:['terr',cx,zf-2.6]};}});
 if(EI)G.SCHLOSS={R:EI.R,WO:EI.D.WO,TUER:EI.D.TUER,hin:EI.hin,K:EI.K,alle,auf:b=>b.w>20&&alle.some(S=>S.K===b)};
 })();
