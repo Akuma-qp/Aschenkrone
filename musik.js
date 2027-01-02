@@ -7,11 +7,11 @@ const G=window.G;if(!G||!G.setMood)return;
 // Gegend: [Stücke am Tag, Stücke bei Nacht, Pause dazwischen in Sekunden]
 const GEG={
  menu:[['o_titel','m_morgen'],0,4],
- stadt:[['o_dorf','m_morgen','o_markt'],['o_nacht','m_ruhe'],14],
+ stadt:[['m_morgen','o_nacht','m_summ'],['m_ruhe','o_nacht'],18],
  fell:[['o_fell','m_summ'],['m_wald','o_nacht'],14],
- basar:[['o_basar','o_wueste'],['o_wueste','o_nacht'],14],
+ basar:[['o_wueste','m_ruhe'],['o_wueste','o_nacht'],18],
  raben:[['o_raben','m_raben'],['m_raben','o_moor'],12],
- hafen:[['o_frost','o_markt'],['o_nacht','o_frost'],16],
+ hafen:[['o_frost','m_ruhe'],['o_nacht','o_frost'],16],
  haus:[['o_haus','m_summ'],['o_haus','m_ruhe'],12],
  wiese:[['o_weite','m_ruhe'],['o_wildnacht','m_angst'],24],
  forst:[['o_weite','m_wald'],['o_wildnacht','m_wald','m_angst'],24],
@@ -26,7 +26,7 @@ const SCHL={o_kampf:[.1,55.752,0],m_drache:[2,23.816,0],m_angst:[13,24,4],m_jagd
 const LAUT={m_drache:.62,m_jagd:.75,o_kampf:.8};
 // Naturklang je Gegend: [Tag, Nacht], jeweils {Datei: Lautstärke}
 const NAT={
- menu:[{n_wiese:.6}],stadt:[{n_stadt:1},{b_nacht:.8}],fell:[{n_forst:.8},{b_wald:.9}],basar:[{n_stadt:.9},{b_nacht:.7}],raben:[{b_raben:.8}],hafen:[{n_meer:.9}],haus:[{b_feuer:.28}],
+ menu:[{n_wiese:.6}],stadt:[{n_wiese:.7},{b_nacht:.8}],fell:[{n_forst:.8},{b_wald:.9}],basar:[{n_wiese:.7},{b_nacht:.7}],raben:[{b_raben:.8}],hafen:[{n_meer:.9}],haus:[{b_feuer:.28}],
  wiese:[{n_wiese:1},{b_nacht:1}],forst:[{n_forst:1},{b_wald:1}],schnee:[{n_schnee:.9}],wueste:[{n_wueste:.9}],moor:[{b_raben:.9},{b_raben:.7,n_sumpf:.3}],sumpf:[{n_sumpf:1}],asche:[{n_asche:.8}],dungeon:[{n_hoehle:1}]};
 const BL={b_nacht:11,b_feuer:11,b_morgen:14,b_wind:14,b_wald:12,b_raben:11};
 // einzelne Laute: Name in sound.js -> Aufnahmen. Mindestabstand in Sekunden
