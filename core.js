@@ -37,7 +37,9 @@ const qd=k=>QD[k][G.di()];G.qd=qd;
 
 // ===================== Welt =====================
 const WORLD=(()=>{try{const u=new URLSearchParams(location.search).get('world');if(u==='saharim'||u==='aldmark'||u==='morhaven')return u;const l=localStorage.getItem('aschen_world');return l==='saharim'||l==='morhaven'?l:'aldmark';}catch(e){return'aldmark';}})(),SAH=WORLD==='saharim',MOR=WORLD==='morhaven',CAPN=SAH?'Sandfeste':MOR?'Schwarzwall':'Eichenhain';G.WORLD=WORLD;G.CAPN=CAPN;G.SAH=SAH;G.MOR=MOR;
-const TILE=32,WW=1312,H=1152,W=WW+270,VCX=576,VCY=600,RV=48,CH=16,SEED=4242;
+// Die Aldmark ist seit v175 größer: neues Land im Osten und Süden, die alten Koordinaten bleiben gültig. Saharim und Morhaven behalten ihre Größe
+const WEIT=!SAH&&!MOR;
+const TILE=32,WW=WEIT?1640:1312,H=WEIT?1376:1152,W=WW+270,VCX=576,VCY=600,RV=48,CH=16,SEED=4242;
 const T={GRASS:0,GRASS2:1,PATH:2,WATER:3,TREE:4,ROCK:5,SAND:6,COBBLE:7,HOUSE:8,FIELD:9,ASH:10,WALL:11,FLOWER:12,DEAD:13,SWAMP:14,LAVA:15,DIRT:16,WELL:17,CWALL:18,TOWER:19,TENT:20,FIRE:21,RUIN:22,BARRIER:23,CRYPT:24,CROP:25,VOID:26,WOOD:27,STONEF:28,IWALL:29,SWALL:30,DOOR:31,TABLE:32,BED:33,BARREL:34,SHELF:35,HEARTH:36,ANVIL:37,ALTAR:38,PEW:39,CARPET:40,CHEST:41,PILLAR:42,CRATE:43,THRONE:44,SNOW:45,ICE:46,GOLD:47,FWALL:48,WAYSTONE:49,CLIFF:50,CACTUS:51,MUSH:52,DGRASS:53,BONES:54,BURNT:55,STUMP:56,HERBS:57,BRIDGE:58,LEDGE:59,CLIMB:60,PFURN:61,HAY:62,STALL:63,STRAW:64,TROUGH:65,CART:66,SACK:67,PFENCE:68,OVEN:69,RACK:70,DUMMY:71,COUNTER:72,LOOM:73,CAULDRON:74,BENCH:75,ARMOR:76,DESK:77,GRIND:78,WHEEL:79,DIVAN:80,FUR:81,SLOTM:82,FELT:83,MISTW:84,STAIR:85};
 const SOLIDS=new Uint8Array(96);[T.WATER,T.TREE,T.ROCK,T.HOUSE,T.WALL,T.LAVA,T.WELL,T.CWALL,T.TOWER,T.TENT,T.FIRE,T.RUIN,T.CRYPT,T.VOID,T.IWALL,T.SWALL,T.TABLE,T.BED,T.BARREL,T.SHELF,T.HEARTH,T.ANVIL,T.ALTAR,T.PEW,T.CHEST,T.PILLAR,T.CRATE,T.THRONE,T.FWALL,T.WAYSTONE,T.CLIFF,T.CACTUS,T.MUSH,T.STUMP,T.CLIMB,T.PFURN,T.HAY,T.STALL,T.TROUGH,T.CART,T.SACK,T.PFENCE,T.OVEN,T.RACK,T.DUMMY,T.COUNTER,T.LOOM,T.CAULDRON,T.BENCH,T.ARMOR,T.DESK,T.GRIND,T.WHEEL,T.DIVAN,T.SLOTM,T.FELT].forEach(t=>SOLIDS[t]=1);
 const map=new Uint8Array(W*H),BIO=new Uint8Array(WW*H);
@@ -188,11 +190,11 @@ G.SUMMIT={x:116,y:76,r:10};
 const CANYON=[[428,904],[490,932],[556,940],[620,934],[690,956],[768,940]];
 function segD(px,py,P){let best=1e9,bu=0,bi=0;for(let i=0;i<P.length-1;i++){const [ax,ay]=P[i],[bx,by]=P[i+1];const dx=bx-ax,dy=by-ay,L2=dx*dx+dy*dy;let u=((px-ax)*dx+(py-ay)*dy)/L2;u=clamp(u,0,1);const d=Math.hypot(px-ax-dx*u,py-ay-dy*u);if(d<best){best=d;bu=u;bi=i;}}return [best,bi+bu];}
 const canyonW=(x,y)=>{const n=noise(x/9,y/9,611);return 3.2+n*1.6;};
-function biomeRaw(x,y){const d=cV(x,y);if(d<BR)return'village';const mx=x+(noise(x/70,y/70,405)-.5)*70;if(mx>1180)return'mist';
+function biomeRaw(x,y){const d=cV(x,y);if(d<BR)return'village';const mx=x+(noise(x/70,y/70,405)-.5)*70;if(mx>1180&&!WEIT)return'mist';
  const wx=x+(noise(x/110,y/110,401)-.5)*160+(noise(x/28,y/28,403)-.5)*36,wy=y+(noise(x/110,y/110,402)-.5)*160+(noise(x/28,y/28,404)-.5)*36;
  if(wy<300||y<264){if(wx<472)return'winter';if(wx<600)return'peaks';return'ash';}
  if(wy>884||y>924){if(wx<444)return'dark';if(wx<744)return'waste';return'desert';}
- if(wx<304)return'swamp';if(wx>864)return'forest';return'meadow';}
+ if(mx>1180)return'mist';if(wx<304)return'swamp';if(wx>864)return'forest';return'meadow';}
 // v23 (Ladezeit): gleiche Berechnung wie biomeRaw, aber Gitterwerte des Rauschens werden zwischengespeichert (identisches Ergebnis, viel schneller)
 // mkNC(s) = noise(x,y,s) mit gemerkter Gitterzelle: gleiches Ergebnis, schneller beim zeilenweisen Durchgehen
 const mkNC=s=>{let lx=1e9,ly=1e9,a=0,b=0,c=0,d=0;return(x,y)=>{const xi=Math.floor(x),yi=Math.floor(y);if(xi!==lx||yi!==ly){lx=xi;ly=yi;a=h2(xi,yi,s);b=h2(xi+1,yi,s);c=h2(xi,yi+1,s);d=h2(xi+1,yi+1,s);}const xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v;};};
@@ -201,10 +203,10 @@ function landschaften(){
  const n405=mkNC(405),n401=mkNC(401),n403=mkNC(403),n402=mkNC(402),n404=mkNC(404),BI={};BNAMES.forEach((n,i)=>BI[n]=i);
  // Das Rauschen verschiebt x und y um höchstens 98 Felder (mx um 35): Gerechnet wird es nur dort, wo eine Grenze in Reichweite liegt. Ergebnis wie biomeRaw
  const nah=(v,a,b)=>Math.abs(v-a)<99||Math.abs(v-b)<99;
- for(let y=0;y<H;y++){const wyN=y>=264&&y<399||y>785&&y<=924,drin=Math.abs(y-VCY)<CR+12;for(let x=0;x<WW;x++){let r;if(drin&&Math.abs(x-VCX)<CR+12&&cV(x,y)<BR)r='village';else if(x>1144&&x+(n405(x/70,y/70)-.5)*70>1180)r='mist';else{
+ for(let y=0;y<H;y++){const wyN=y>=264&&y<399||y>785&&y<=924,drin=Math.abs(y-VCY)<CR+12;for(let x=0;x<WW;x++){let r;if(drin&&Math.abs(x-VCX)<CR+12&&cV(x,y)<BR)r='village';else{const neb=x>1144&&x+(n405(x/70,y/70)-.5)*70>1180;if(neb&&!WEIT)r='mist';else{
   const wy=wyN?y+(n402(x/110,y/110)-.5)*160+(n404(x/28,y/28)-.5)*36:y,z=wy<300||y<264?0:wy>884||y>924?2:1;
   const wx=(z===0?nah(x,472,600):z===2?nah(x,444,744):nah(x,304,864))?x+(n401(x/110,y/110)-.5)*160+(n403(x/28,y/28)-.5)*36:x;
-  if(z===0)r=wx<472?'winter':wx<600?'peaks':'ash';else if(z===2)r=wx<444?'dark':wx<744?'waste':'desert';else r=wx<304?'swamp':wx>864?'forest':'meadow';}BIO[y*WW+x]=BI[r];}}})();
+  if(z===0)r=wx<472?'winter':wx<600?'peaks':'ash';else if(z===2)r=wx<444?'dark':wx<744?'waste':'desert';else r=neb?'mist':wx<304?'swamp':wx>864?'forest':'meadow';}}BIO[y*WW+x]=BI[r];}}})();
 // v23 (Ladezeit): Glättung mit gleitendem Fenster statt 7×7-Zählung pro Feld – identisches Ergebnis
 (()=>{const vi=BNAMES.indexOf('village'),NB=BNAMES.length;for(let it=0;it<2;it++){const src=BIO.slice();const col=new Int16Array(WW*NB),win=new Int16Array(NB),lauf=new Uint8Array(WW),letzt=new Uint8Array(WW).fill(255);// lauf = wie viele Felder übereinander gleich sind; ab 7 ist die ganze Spalte des Fensters einfarbig (rein = einfarbig, Farbe in letzt)
  const addRow=(yy,s1)=>{if(yy<0||yy>=H){if(s1>0)lauf.fill(0);return;}const o=yy*WW;for(let x=0;x<WW;x++){const b=src[o+x];if(b!==vi)col[x*NB+b]+=s1;if(s1>0){if(b===letzt[x]&&b!==vi){if(lauf[x]<7)lauf[x]++;}else{letzt[x]=b;lauf[x]=1;}}}};
@@ -229,9 +231,9 @@ const ZOFF={heath:-1,dune:-1,meadow:-1,forest:0,swamp:0,waste:1,winter:1,peaks:2
 function zoneLevelOld(x,y){if(x>=WW)return G.room&&G.room.dungeon?oldOfNew(G.room.lvl):0;const b=biome(x,y);if(b==='village'||townAt(x,y))return 0;const base=1+Math.max(0,dV(x,y)-70)/16.5;const l=clamp(Math.round(base+ZOFF[b]),ZMIN[b],ZMAX[b]);return G.rofStufe?Math.min(l,oldOfNew(G.rofStufe(x,y,l>10?80:l))):l;}
 // v45: Stufen bis 80 – jede Region hat ihren eigenen Bereich, innerhalb der Region wächst die Stufe mit der Entfernung zum Dorf
 const NZ={heath:[1,10],dune:[1,10],meadow:[1,10],swamp:[8,18],waste:[14,24],ash:[19,30],forest:[24,38],desert:[36,48],winter:[44,54],peaks:[50,60],dark:[52,64],mist:[68,80]};if(SAH){NZ.meadow=[38,46];ZOFF.meadow=ZOFF.desert;ZMIN.meadow=ZMIN.desert;ZMAX.meadow=ZMAX.desert;}if(MOR){NZ.meadow=[52,62];ZOFF.meadow=ZOFF.dark;ZMIN.meadow=ZMIN.dark;ZMAX.meadow=ZMAX.dark;}G.NZ=NZ;
-let ZD=null;function zdInit(){ZD={};for(let y=2;y<H;y+=6)for(let x=2;x<WW;x+=6){const b=biome(x,y);if(!NZ[b])continue;(ZD[b]=ZD[b]||[]).push(dV(x,y));}for(const b in ZD)ZD[b].sort((a,c)=>a-c);}
+let ZD=null;function zdInit(){ZD={};for(let y=2;y<H;y+=6)for(let x=2;x<WW;x+=6){const b=biome(x,y);if(!NZ[b])continue;if(WEIT&&b!=='mist'&&(x>=1312||y>=1152))continue;/* Maßstab bleibt das alte Land, sonst verschöben sich dort alle Stufen */(ZD[b]=ZD[b]||[]).push(dV(x,y));}for(const b in ZD)ZD[b].sort((a,c)=>a-c);}
 function zPct(b,d){const A=ZD[b];if(!A||!A.length)return 0;let lo=0,hi=A.length;while(lo<hi){const m=(lo+hi)>>1;if(A[m]<d)lo=m+1;else hi=m;}return lo/A.length;}
-function zoneLevel(x,y){if(x>=WW)return G.room&&G.room.dungeon?G.room.lvl:0;const b=biome(x,y);if(b==='village'||townAt(x,y))return 0;const z=NZ[b];if(!z)return 1;if(!ZD)zdInit();const l=Math.round(z[0]+zPct(b,dV(x,y))*(z[1]-z[0]));return G.rofStufe?G.rofStufe(x,y,l):l;}
+function zoneLevel(x,y){if(x>=WW)return G.room&&G.room.dungeon?G.room.lvl:0;const b=biome(x,y);if(b==='village'||townAt(x,y))return 0;const z=NZ[b];if(!z)return 1;if(!ZD)zdInit();let l=Math.round(z[0]+zPct(b,dV(x,y))*(z[1]-z[0]));if(WEIT&&b==='dark'&&y>1090)l=Math.min(l,56);return G.rofStufe?G.rofStufe(x,y,l):l;}
 // neue Stufe -> Stufe der alten Kurve (für die Auswahl der Gegnerarten)
 function oldOfNew(l){return l<=10?l:Math.round(10+(l-10)*30/70);}
 G.zoneLevel=zoneLevel;G.biomeRange=b=>NZ[b];
@@ -243,6 +245,7 @@ const inCastle=(x,y)=>x>=CASTLE.x0&&x<=CASTLE.x1&&y>=CASTLE.y0&&y<=CASTLE.y1;
 const BURG2=SEEO?{x0:SX-22,y0:SY-90,x1:SX+22,y1:SY-54,mx:SX}:null,inBurg2=(x,y)=>!!BURG2&&x>=BURG2.x0&&x<=BURG2.x1&&y>=BURG2.y0&&y<=BURG2.y1;
 const HILL=SAH?{x:VCX+31,y:VCY,r:13,h:.9}:MOR?{x:VCX,y:VCY-72,r:32,h:0}:STADT?{x:VCX,y:VCY-72,r:32,h:4.2}:{x:VCX,y:VCY-29,r:21,h:3.2};
 const CAMP={x:960,y:410},CRYPT={x:124,y:796},LAIR={x:1000,y:116},BANDITS={x:814,y:448},ASHVALE={x:744,y:412},RAUB={x:660,y:524},HUNT={x:900,y:852},LEGION={x:442,y:988},CITADEL={x:1226,y:758};
+if(WEIT){const w=(o,x,y)=>{o.x=x;o.y=y;};w(CAMP,898,408);w(LAIR,1330,140);w(RAUB,712,486);w(HUNT,962,846);w(CITADEL,1452,792);}// weg von den Dorfmauern (Akuma, 02.01.2027)
 const V=(dx,dy)=>[VCX+dx,VCY+dy];
 const BUILD=[
  {id:'bakery',kind:'house',x:-15,y:-10,w:5,h:3,roof:'#a0522d',name:'Bäckerei',sign:'🥖',annex:'oven'},
@@ -389,6 +392,7 @@ if(MOR)WILD.push({id:'pestgruft',kind:'hut',x:520,y:660,w:4,h:3,roof:'#2a2428',n
 if(SAH)WILD.push({id:'zisterne',kind:'hut',x:536,y:676,w:4,h:3,roof:'#b8a070',name:'Alte Zisterne',def:'rat',burnt:1,sand:1},{id:'schlund',kind:'cave',x:636,y:934,w:4,h:3,name:'Sandschlund',def:'golem',canyon:1},{id:'sonnengrab',kind:'pyramid',x:476,y:1024,w:6,h:4,name:'Grab des Sonnenkönigs',def:'mummy'});
 WILD.push({id:'kristall',kind:'cave',x:520,y:206,w:4,h:3,snow:1,name:'Kristallhöhle',def:'golem'},{id:'huegelgrab',kind:'cave',x:1090,y:850,w:4,h:3,name:'Hügelgrab',def:'skeleton'});
 // Ignaroks Drachenhöhle im Goldberg (nur Aldmark, dort spielt die Drachengeschichte). Räume und Kampf: drachenhoehle.js, ignarok.js
+if(WEIT)for(const s of WILD){const p={hut:[420,758],angler:[412,514],cave:[1128,392],mistgate:[1400,372],abbey:[356,1250],witchhut:[182,1266],pyramid:[1262,1190],kristall:[486,300],huegelgrab:[1122,884]}[s.id];if(p){s.x=p[0];s.y=p[1];}}
 const HORT=!SAH&&!MOR;if(HORT)WILD.push({id:'drachen',kind:'cave',gross:1,x:LAIR.x-3,y:LAIR.y-4,w:7,h:3,name:'Ignaroks Drachenhöhle',def:'wyrmling'});
 if(MOR)for(const s of WILD)if(s.id==='angler'||s.id==='rabenturm')s.x-=26;// sonst ständen sie im See
 WILD.forEach(s=>{s.wild=1;BUILD.push(s);});
@@ -401,17 +405,18 @@ const ROADS=[
  [[400,604],[376,480],[336,344],[304,220]],
  [STADT?V(109,0):SEEH?V(134,40):V(37,0),[760,592],[830,578],[884,547]],
  [[760,592],[744,464],[744,428],[724,352],[702,308]],[[744,428],[752,408]],
- [[720,258],[800,216],[844,232]],[[848,234],[920,168],[1000,148]],
+ [[720,258],[800,216],[844,232]],[[848,234],[920,168],[1000,148]].concat(WEIT?[[1110,172],[1220,150],[1292,176],[1330,172]]:[]),
  [STADT?V(0,107):SEEH?V(0,52):V(0,37),[580,800],[588,904],[584,940],[592,976],[612,1060],[612,1092],[596,1092]],[[584,940],[558,944]],
  WO?[[580,800],[760,880],[842,972],[860,1000],[876,1007]]:[[580,800],[760,880],[880,972],[916,992]],
  [[580,800],[460,896],[330,936]].concat(SEEO?[]:[[250,962],[222,968]]),[[330,936],[352,990],[348,1050]],
  [[300,166],[236,124],[212,112]],[[330,190],[440,200],[528,194]],
- [[168,658],[144,740],[126,780]],WO?[[910,573],[926,620],[930,690],[934,758]]:[[910,573],[926,620],[985,676],[1044,720]],WO?[[1034,646],[1028,628],[1044,604],[1056,576],[1060,560],[1052,477],[1046,470],[1044,402]]:[[1064,672],[1060,560],[1046,470],[1044,402]],[[1046,470],[1002,436],[962,424],[946,415]],
- [[800,584],[812,524],[814,462]],[[300,612],[298,502]],[[400,604],[440,690],[460,724]],[[200,632],[186,760]].concat(SEEO?[[124,838],[78,884],[54,930],[56,968],[SX-127,SY+3]]:[[202,860],[193,942]]),WO?[[1025,1053],[1036,1064],[1046,1078],[1058,1082]]:[[960,1032],[1020,1060],[1058,1082]]];
+ [[168,658],[144,740],[126,780]],WO?[[910,573],[926,620],[930,690],[934,758]]:[[910,573],[926,620],[985,676],[1044,720]],WO?[[1034,646],[1028,628],[1044,604],[1056,576],[1060,560],[1052,477],[1046,470],[1044,416],[1090,424],[1130,404]]:[[1064,672],[1060,560],[1046,470],[1044,402]],[[1046,470],[1002,436],[962,424],WEIT?[912,416]:[946,415]],
+ [[800,584],[812,524],[814,462]],[[300,612],[298,502]],[[400,604],[440,690],WEIT?[424,766]:[460,724]],[[200,632],[186,760]].concat(SEEO?[[124,838],[78,884],[54,930],[56,968],[SX-127,SY+3]]:[[202,860],[193,942]]),WO?[[1025,1053],[1036,1064],[1046,1078],[1074,1106],[1150,1128],[1210,1188],[1268,1202]]:[[960,1032],[1020,1060],[1058,1082]]];
 ROADS.push([WO?[1052,590]:[1062,606],[1110,574],[1150,568],[1204,557]]);
 if(SAH)ROADS.push([[624,600],[672,636],[706,676],[738,684]]);if(MOR)ROADS.push([[440,690],[424,766],[389,823]]);
 if(WO)ROADS.push([[1045,481],[1052,477]],[[969,488],[944,512],[940,560],[922,590]],[[901,806],[908,802]],[[835,790],[806,816],[790,866]]);
-ROADS.push(WO?[[760,880],[850,838],[934,786],[934,758],[952,748],[960,737]]:[[760,880],[850,838],[950,776],[1044,721]],[[470,197],[486,150],[500,101]],[[850,838],[900,846]]);
+ROADS.push(WO?[[760,880],[850,838],[934,786],[934,758],[952,748],[960,737]]:[[760,880],[850,838],[950,776],[1044,721]],[[470,197],[486,150],[500,101]],[[850,838],[900,846]].concat(WEIT?[[948,853]]:[]));
+if(WEIT)ROADS.push([[1220,578],[1232,592],[1300,584],[1352,640],[1420,700],[1452,812]],[[1352,640],[1340,520],[1384,440],[1402,382]],[[347,1050],[322,1130],[352,1200],[357,1260]],[[230,1074],[214,1150],[196,1210],[184,1276]],[[612,1092],[640,1160],[600,1240],[470,1262],[357,1262]]);
 // Schwarzwall: Wege vom Ost- und Südufer zur Straße bei der Abtei
 if(SEEO)ROADS.push([[352,990],[346,1002],[SX+134,SY+40]],[[SX,SY+52],[208,1062],[256,1078],[306,1070],[347,1050]]);
 const RLIST=[];
@@ -428,7 +433,7 @@ function morTown(get,set){const fest=new Set([T.HOUSE,T.ANVIL,T.FIELD,T.CROP]),N
  // Erreichbarkeit: Jede Tür muss vom Nebelmarkt aus zu erreichen sein, sonst kommt ein Steg nach Süden dazu
  const S=2*N+1,da=new Uint8Array(S*S),q=[],los=(x,y)=>{const X=x-SX+N,Y=y-SY+N;if(X<0||Y<0||X>=S||Y>=S||da[Y*S+X]||SOLIDS[get(x,y)])return;da[Y*S+X]=1;q.push(x,y);},lauf=()=>{while(q.length){const y=q.pop(),x=q.pop();los(x+1,y);los(x-1,y);los(x,y+1);los(x,y-1);}};
  los(SX,SY+3);lauf();G.morNeu=[];for(const b of BUILD){if(!b.see||b.kulisse)continue;const x=b.door.tx;let y=b.y+b.h;if(da[(y-SY+N)*S+x-SX+N])continue;G.morNeu.push(b.id);for(let n=0;n<12&&!da[(y-SY+N)*S+x-SX+N];n++,y++)if(get(x,y)===T.WATER){set(x,y,T.BRIDGE);set(x+1,y,get(x+1,y)===T.WATER?T.BRIDGE:get(x+1,y));}los(x,b.y+b.h);lauf();}}
-function seaCoast(y){return Math.round(1266+noise(y/46,3.1,SEED+771)*16+noise(y/11,9.7,SEED+772)*5);}G.seaCoast=seaCoast;
+function seaCoast(y){return Math.round(WW-46+noise(y/46,3.1,SEED+771)*16+noise(y/11,9.7,SEED+772)*5);}G.seaCoast=seaCoast;
 let GRUND=null;
 function grundkarte(){const nA=mkNC(SEED),nB=mkNC(SEED+1),nC=mkNC(SEED+2),nM=mkNC(SEED+50),nO=mkNC(SEED+7);
  for(let y=0;y<H;y++)for(let x=0;x<WW;x++){
@@ -503,7 +508,7 @@ function gen(){
   if(dd<6)set(x,y,T.GOLD);else if(dd<9.6)set(x,y,(h2(x,y,5)<.25)?T.GOLD:T.ASH);else if(dd<10.6)set(x,y,T.BARRIER);else if(dd<12)set(x,y,gate?T.PATH:T.ASH);else if(dd<13.4)set(x,y,gate?T.PATH:T.FWALL);else if(dd<15)set(x,y,gate?T.PATH:T.ASH);}
  // verstreute Ruinen & Steinkreise
  const ruinBi=['dune','meadow','forest','swamp','waste','winter','dark','desert','peaks','ash','mist'];G.RUINS=[];
- for(let i=0;i<300;i++){const x=6+Math.floor(h2(i,1,901)*(WW-12)),y=6+Math.floor(h2(i,2,901)*(H-12));const b=biome(x,y);if(ruinBi.indexOf(b)<0||cV(x,y)<RV+12||townAt(x,y)||TOWNS.some(t=>Math.hypot(x-t.x,y-t.y)<t.r+8))continue;
+ for(let i=0;i<(WEIT?440:300);i++){const x=6+Math.floor(h2(i,1,901)*(WW-12)),y=6+Math.floor(h2(i,2,901)*(H-12));const b=biome(x,y);if(ruinBi.indexOf(b)<0||cV(x,y)<RV+12||townAt(x,y)||TOWNS.some(t=>Math.hypot(x-t.x,y-t.y)<t.r+8))continue;
   let near=false;for(let k=0;k<RLIST.length;k+=2*25)if(Math.abs(RLIST[k]-x)<4&&Math.abs(RLIST[k+1]-y)<4){near=true;break;}if(near)continue;
   const kind=h2(i,3,901)<.35?'circle':'house';G.RUINS.push({x,y,kind,b});
   const gt=get(x,y);const ground=SOLIDS[gt]||gt===T.WATER?({dune:T.SAND,desert:T.SAND,winter:T.SNOW,waste:T.DIRT,ash:T.ASH,dark:T.DGRASS,mist:T.DGRASS,swamp:T.SWAMP,peaks:T.DIRT}[b]||T.GRASS):gt;
@@ -2732,7 +2737,7 @@ function feedCat(c){const fid=['trout','carp','salmon','pike','cfish','goldfish'
  if(c.trust>=3){const nm=pick(CATN);P.pet={c:c.c,name:nm};G.CATS=G.CATS.filter(q=>q!==c);G.PET={x:c.x,y:c.y,fx:0,fy:1,c:c.c,anim:0,room:G.room,pet:1};sfx('quest');G.flashT=.6;G.toast(`😻 Die Katze folgt dir jetzt! Du nennst sie „${nm}“. (+5 % Glück)`,'#ff8fb0',true);G.save();}
  else{G.toast(`🐟 Die Katze frisst und schnurrt … (${c.trust}/3 Vertrauen)`,'#ffd0e0');sfx('pickup');}}
 // Tagesablauf der Dorfbewohner
-{const DLV={hut:6,wolfden:8,cellar:19,banditcave:21,wtower:15,grotto:17,dwarf:48,mistgate:75,kristall:55,huegelgrab:31};for(const r of ROOMS)if(r.dungeon&&DLV[r.id])r.lvl=DLV[r.id];}
+{const DLV={hut:6,wolfden:8,cellar:19,banditcave:21,wtower:15,grotto:17,dwarf:48,mistgate:75,kristall:55,huegelgrab:31};if(WEIT)Object.assign(DLV,{cave:34,mine:23,witchhut:54,drachen:28,pyramid:47,abbey:56});for(const r of ROOMS)if(r.dungeon&&DLV[r.id])r.lvl=DLV[r.id];}
 for(const r of ROOMS){if(r.dungeon||r.player||r.kind==='barn')continue;let beds=0;for(let y=r.y0;y<r.y0+r.h;y++)for(let x=r.x0;x<r.x0+r.w;x++)if(tileAt(x,y)===T.BED)beds++;if(beds)continue;const want=r.b&&(r.b.id==='tavern'||r.b.id==='jarl')?3:r.b&&r.b.kind==='keep'?1:1;let placed=0;const fl=t=>t===T.WOOD||t===T.STONEF;
  for(let k=0;k<r.w&&placed<want;k++){const x=k%2?r.x0+r.w-1-Math.floor(k/2):r.x0+Math.floor(k/2);if(Math.abs(x-r.door.tx)<1)continue;const y=r.y0+r.h-2;if(fl(tileAt(x,y))&&fl(tileAt(x,y+1))&&tileAt(x,y+2)!==T.DOOR){map[y*W+x]=T.BED;map[(y+1)*W+x]=T.BED;placed++;}}}
 const TAVS=BUILD.filter(b=>b.room&&(b.id==='tavern'||b.id==='jarl'||/taverne|schenke|gasthaus/i.test(b.name||'')));
