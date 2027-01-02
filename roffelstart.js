@@ -20,7 +20,7 @@ if(G.WORLD!=='aldmark'||!G.WO)return;
 const st=()=>G.P&&G.P.rof,vor=()=>{const a=st();return a&&a.s<4?a:null;},m=(x,y)=>({x:x*T,y:y*T}),F=G.TOWNS.find(t=>t.id==='fell');
 // Aufwachen: am Bach nördlich des Walls. Alte Spielstände: vor dem Kräuterbau in der Stadt
 const R=(x,y)=>[F.x+x,F.y+y],ROFORT=G.ROFORT={ufer:R(1.5,-109),stein:R(-4,-110.4),karren:R(-25,-83),mantel:R(-26.6,-80.6),netz:R(-22.6,-80.8),innen:R(-29,-53)};G.ROFIN=(x,y)=>F.plan&&F.plan.tief(x-F.x,y-F.y)>1;
-const lager=()=>fremd()?m(ROFORT.ufer[0]+.5,ROFORT.ufer[1]+.5):m(1005.5,653.4),nalaP=()=>fremd()?m(ROFORT.ufer[0]+1.8,ROFORT.ufer[1]+.1):m(1006.5,653.2),KREIS=230,ARTN={fox:'Fuchs',cat:'Katze',dog:'Hund',wolf:'Wolf'};
+const lager=()=>fremd()?m(ROFORT.ufer[0]+.5,ROFORT.ufer[1]+.5):m(F.x-58.5,F.y-46.6),nalaP=()=>fremd()?m(ROFORT.ufer[0]+1.8,ROFORT.ufer[1]+.1):m(F.x-57.5,F.y-46.8),KREIS=230,ARTN={fox:'Fuchs',cat:'Katze',dog:'Hund',wolf:'Wolf'};
 const B=(l,f,c)=>({l,f,c,q:1}),npc=id=>G.npcById(id),zu=id=>{const n=npc(id);return n?G.npcPt(n):null;};
 // ---- Gegner um Roffelheim: Wer hier anfängt, trifft erst schwache, sie wachsen mit der eigenen Stufe und mit der Entfernung bis zu ihrer normalen Stärke ----
 G.rofStufe=(x,y,l)=>{const P=G.P;if(!P||!P.rof||l<2)return l;const d=Math.hypot(x-F.x,y-F.y);return d>KREIS?l:Math.min(l,Math.max(P.level,Math.round(1+(d-115)/10),1));};
@@ -79,7 +79,7 @@ const sc=G.storyContext;G.storyContext=function(){const P=G.P,s=sc();return P.ro
 // ---- Am Anfang liegend, Aufwachen nach einer Niederlage in der Nähe ----
 const al=G.anfLook;G.anfLook=o=>{al&&al(o);const a=st();if(a&&a.s===0){o.pose='lie';o.flach=1;o.moving=false;}};
 const li=G.anfLiegt;G.anfLiegt=()=>{const a=st();return !!(a&&a.s===0)||!!(li&&li());};
-const rs=G.respawn;G.respawn=()=>{const P=G.P,d=Math.hypot(P.x/T-F.x,P.y/T-F.y),nah=vor()&&(G.P.rof.s<3||d<KREIS);rs();if(nah){const q=fremd()&&!G.P.rof.rein?lager():m(1005.5,653.4);P.x=q.x;P.y=q.y+T;}};
+const rs=G.respawn;G.respawn=()=>{const P=G.P,d=Math.hypot(P.x/T-F.x,P.y/T-F.y),nah=vor()&&(G.P.rof.s<3||d<KREIS);rs();if(nah){const q=fremd()&&!G.P.rof.rein?lager():m(F.x-58.5,F.y-46.6);P.x=q.x;P.y=q.y+T;}};
 const zimmer=G.RENT&&G.RENT.inn_fell;
 const u0=G.update;G.update=function(dt){const a=st();if(G.RENT)G.RENT.inn_fell=vor()?15:zimmer;if(!a||a.s){if(halt&&!lauf)frei();u0(dt);if(lauf)voraus(dt);return;}const P=G.P;
  if(!P.dead){const L=lager();P.x=L.x;P.y=L.y;P.fx=0;P.fy=1;G.input.x=G.input.y=0;}u0(dt);if(!halt)stelle();
