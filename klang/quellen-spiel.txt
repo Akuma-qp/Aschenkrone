@@ -10,7 +10,6 @@ Naturklänge n_*, e_*: Aufnahmen aus FSD50K / freesound.org, alle CC0 1.0 (gemei
 233160  Rooster - Crow 2 - 96kHz.wav  (JarredGibb)
 243780  thunder growling  (bastipictures)
 256862  Howling Wind  (Kodack)
-260123  Indoor adult murmur, large group.wav  (SpliceSound)
 331685  GullsChatter.wav  (LouisDirector)
 348266  Frogs on river.  (gerainsan)
 361414  160928_0049 wind.wav  (toiletrolltube)
