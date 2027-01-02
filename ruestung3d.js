@@ -23,19 +23,20 @@ const LEDER={legs:'waldlaeufer_legs',boots:'waldlaeufer_boots'},SATZ={
  grabwacht:{helm:'ritter_helm',chest:'ritter_chest waechter_chest',legs:'ritter_legs',boots:'ritter_boots'},
  pestarzt:{helm:'mor_maske',chest:'mantel_chest',...LEDER},
  nekromant:{helm:'mor_knochen',chest:'robe_chest',legs:'rock_legs',boots:'waldlaeufer_boots'},
+ faser:{helm:'faser_helm',chest:'faser_chest',legs:'faser_legs',boots:'faser_boots'},
  krone:{helm:'hut_krone'},
  stroh:{helm:'dorf_stroh'},wache:{helm:'dorf_eisenhut',chest:'dorf_waffenrock',legs:'waldlaeufer_legs',boots:'waldlaeufer_boots'},filz:{helm:'dorf_filz'},baecker:{helm:'dorf_baecker'},barett:{helm:'dorf_barett'},eisenhut:{helm:'dorf_eisenhut'},walkuere:{helm:'dorf_walkuere'}};
 // Merkmale ohne Ausrüstungsplatz: Brille, Tierohren, Schwanz, Flügel
-const OHR={fox:'tier_ohrfuchs',wolf:'tier_ohrfuchs',cat:'tier_ohrkatze',dog:'tier_ohrhund'},SCHW={fox:'tier_schwfuchs',wolf:'tier_schwwolf',cat:'tier_schwkatze',dog:'tier_schwhund'};
-function merkmale(o,helm){const L=[],f=o.fur||o.hair||'#8a6a4a',zu=(n,c)=>L.push([n,c,'zu',DATEI(n.split('_')[0],o)]);if(o.glasses&&!(helm&&OHNE_HAAR[helm]))zu('brille_helm');if(o.ears&&OHR[o.ears]&&!helm)zu(OHR[o.ears],f);if(o.tail&&SCHW[o.tail])zu(SCHW[o.tail],f);if(o.wings)zu('tier_fluegel',o.wings);return L;}
+const OHR={fox:'tier_ohrfuchs',wolf:'tier_ohrwolf',cat:'tier_ohrkatze',dog:'tier_ohrhund'},SCHW={fox:'tier_schwfuchs',wolf:'tier_schwwolf',cat:'tier_schwkatze',dog:'tier_schwhund'};
+function merkmale(o,helm){const L=[],f=o.fur||o.hair||'#8a6a4a',zu=(n,c)=>L.push([n,c,'zu',DATEI(n.split('_')[0],o)]);if(o.glasses&&!(helm&&OHNE_HAAR[helm]))zu('brille_helm');if(o.ears&&OHR[o.ears]){o.ohrweg=1;if(!helm||/krone|diadem/.test(helm))zu(OHR[o.ears],f);}if(o.tail&&SCHW[o.tail])zu(SCHW[o.tail],f);if(!(helm&&OHNE_HAAR[helm])){if(o.tnase)zu('tier_nase'+o.tnase,o.tnasC||(o.tnase==='katze'?'#c98880':'#3a2a26'));if(o.schnurr)zu('tier_schnurr',o.schnurC||'#f4f0e8');}if(o.wings)zu('tier_fluegel',o.wings);return L;}
 
 // Welche alten Merkmale ein Teil ersetzt und welche Körperteile darunter verschwinden
 const ERSATZ={helm:['crown','helm','hood','hat','witch','turban','beak','beakHat','diadem','boneCrown','nemes'],chest:['plate','coat','feath','robe','dress','skirt','collar'],legs:['dress','skirt'],boots:[],cape:['cape'],zu:['glasses','ears','tail','wings']};
 const WEG={ritter_helm:['head','eyes'],ritter_chest:['hands','tunika','borte','guertel','schnalle','beutel'],ritter_boots:['stiefel'],waldlaeufer_chest:['borte','guertel','schnalle','beutel'],waldlaeufer_boots:['stiefel'],waldlaeufer_legs:['hose'],robe_chest:['tunika','hose','borte','guertel','schnalle','beutel'],pelz_chest:['tunika','borte','guertel','schnalle','beutel'],pelz_boots:['stiefel'],dorf_waffenrock:['tunika','borte','guertel','schnalle','beutel'],mantel_chest:['tunika','borte','guertel','schnalle','beutel'],schuppen_chest:['tunika','borte','guertel','schnalle','beutel'],
- sah_kragen:['borte'],sah_sandalen:['stiefel'],rock_legs:['hose','guertel','schnalle','beutel']};
+ faser_chest:['borte','guertel','schnalle','beutel'],faser_legs:['guertel','schnalle','beutel'],faser_boots:['stiefel'],sah_kragen:['borte'],sah_sandalen:['stiefel'],rock_legs:['hose','guertel','schnalle','beutel']};
 const KOERPER=['head','hands','eyes','tunika','borte','hose','stiefel','guertel','schnalle','beutel'],OHNE_HAAR={ritter_helm:1,mor_maske:1};
 // Kopfbedeckungen: Haare darüber oder außerhalb fallen weg, sonst stechen sie durch. Antwort true = weg (Meter im Ruhezustand)
-const HUT={waldlaeufer_helm:(x,y)=>y>.850-.145*x,hut_spitz:(x,y)=>y>.850,hut_turban:(x,y)=>y>.866,dorf_stroh:(x,y)=>y>.866,dorf_filz:(x,y)=>y>.866,dorf_baecker:(x,y)=>y>.866,dorf_barett:(x,y)=>y>.862,dorf_walkuere:(x,y)=>y>.862,dorf_eisenhut:(x,y,z)=>y>.850||y<.70||(x/.092)**2+((z-.046)/.112)**2>1,pelz_helm:(x,y,z)=>y>.850||y>.76&&Math.abs(x)>.088,
+const HUT={faser_helm:(x,y)=>y>.846,waldlaeufer_helm:(x,y)=>y>.850-.145*x,hut_spitz:(x,y)=>y>.850,hut_turban:(x,y)=>y>.866,dorf_stroh:(x,y)=>y>.866,dorf_filz:(x,y)=>y>.866,dorf_baecker:(x,y)=>y>.866,dorf_barett:(x,y)=>y>.862,dorf_walkuere:(x,y)=>y>.862,dorf_eisenhut:(x,y,z)=>y>.850||y<.70||(x/.092)**2+((z-.046)/.112)**2>1,pelz_helm:(x,y,z)=>y>.850||y>.76&&Math.abs(x)>.088,
  hut_haube:(x,y,z)=>y>.930||y<.70||(x/.108)**2+((z-.046)/.118)**2>1,
  // lange Haare stecken unter Robe und Mantel
  robe_chest:(x,y)=>y<.61,mantel_chest:(x,y)=>y<.64,schuppen_helm:(x,y,z)=>y>.838||y<.66||(x/.112)**2+((z-.046)/.128)**2>1,sah_nemes:(x,y,z)=>y>.838||y<.66||(x/.108)**2+((z-.046)/.122)**2>1,pelz_chest:(x,y)=>y<.66};
@@ -47,7 +48,7 @@ function hutHaar(n,k){const z=n+'|'+k;if(M.data[z])return z;const d=M.data[n],we
 let wo=null,wk=null;
 // Unter Kleid und langer Robe sieht man die Hose nicht, sie würde beim Laufen nur durchstechen.
 // Teile dieser Figur: [[Modellname, Farbe, Platz, Datei], …] oder null, wenn etwas fehlt
-function teile(o){if(wo===o)return wk;wo=o;wk=null;const rs=o.crown&&!(o.rs&&o.rs.helm)?Object.assign({},o.rs,{helm:['krone']}):o.rs;const zu=o.glasses||o.ears||o.tail||o.wings;if(!rs&&!o.cape&&!zu||!M.on)return null;const L=[],kleid=!(rs&&(rs.chest||rs.legs&&(SATZ[rs.legs[0]]||{}).legs==='rock_legs'))&&(o.dress||o.skirt),lang=rs&&rs.chest&&(SATZ[rs.chest[0]]||{}).chest==='robe_chest';if(o.robe&&!(rs&&rs.chest))return null;
+function teile(o){if(wo===o)return wk;wo=o;wk=null;const rs=o.crown&&!(o.rs&&o.rs.helm)?Object.assign({},o.rs,{helm:['krone']}):o.rs;const zu=o.glasses||o.ears||o.tail||o.wings;if(!rs&&!o.cape&&!zu||!M.on)return null;const L=[],kleid=!(rs&&(rs.chest||rs.legs&&/^(rock|faser)_legs$/.test((SATZ[rs.legs[0]]||{}).legs||'')))&&(o.dress||o.skirt),lang=rs&&rs.chest&&(SATZ[rs.chest[0]]||{}).chest==='robe_chest';if(o.robe&&!(rs&&rs.chest))return null;
  for(const s of ['helm','chest','legs','boots']){const t=rs&&rs[s];if(!t||s==='legs'&&(kleid||lang))continue;const q=SATZ[t[0]];if(!q)return null;for(const m of q[s].split(' '))L.push([m,t[1],s,DATEI(m.split('_')[0],o)]);}
  if(o.cape)L.push(['umhang_cape',o.cape,'cape',DATEI('umhang',o)]);if(zu)L.push(...merkmale(o,rs&&rs.helm&&(L[0]||[])[0]));let da=1;for(const t of L)if(!M.want(t[3]))da=0;return wk=da&&L.length?L:null;}
 // Die ersetzten Merkmale stehen nur während des Aufrufs auf null. Das spart je Figur und Bild zwei Kopien der ganzen Beschreibung
@@ -55,15 +56,15 @@ const altK=[],altV=[];function ohne(o,L,f,W,s,px){const n=altK.length;for(const 
  try{return f(o,W,s,px);}finally{while(altK.length>n)o[altK.pop()]=altV.pop();}}
 // Farben eines Teils: je Modell und Farbe einmal gerechnet. Die Felder werden nur gelesen
 let FT=new Map();function farbe(mn,c,s2,n){const z=mn+'|'+c+'|'+s2+'|'+n;let T=FT.get(z);if(T)return T;const f=c?api.C(c):W1,g=(f[0]+f[1]+f[2])/3;T=new Float32Array(30).fill(1);
- T.set(n[3]==='d'||n[3]==='t'&&mn[0]==='t'?f.map(v=>.03+v*1.12):f.map(v=>s2==='cape'?.05+v*1.05:.05+(v*.55+g*.45)*.86),3);T.set(mn==='waldlaeufer_helm'?[.80,.72,.50]:[.70,.54,.43],6);T.set(f.map(v=>.06+v*.64),9);if(FT.size>800)FT.clear();FT.set(z,T);return T;}
+ T.set(n[3]==='d'||n[3]==='t'&&mn[0]==='t'?f.map(v=>.03+v*1.12):f.map(v=>s2==='cape'?.05+v*1.05:.05+(v*.55+g*.45)*.86),3);const fell=/^tier_(ohr|schw)/.test(mn);/* Tierohren und Schweif wie das Haar einfärben (toene in r3m.js), innen heller und etwas rosig */if(fell){const l=f[0]*.3+f[1]*.6+f[2]*.1;T.set(f.map(v=>.05+(v+(l-v)*.32)*.95),3);}T.set(mn==='waldlaeufer_helm'?[.80,.72,.50]:fell?[.30+f[0]*.64,.21+f[1]*.68,.19+f[2]*.68]:[.70,.54,.43],6);T.set(f.map(v=>.06+v*.64),9);if(FT.size>800)FT.clear();FT.set(z,T);return T;}
 M.can=o=>{const L=teile(o);return L?ohne(o,L,can0):can0(o);};
 M.char=function(o,W,s,px){const L=teile(o);if(!L)return char0(o,W,s,px);const ws=ohne(o,L,char0,W,s,px),Q=M.queue(),e=Q[Q.length-1],r=M.data[e.n].h.r,weg={};
  for(const t of L){for(const k of WEG[t[0]]||[])weg[k]=1;if(HUT[t[0]]&&e.hr){e.hr=[hutHaar(e.hr[0],t[0]),e.hr[1]];}if(OHNE_HAAR[t[0]]){e.hr=null;e.rg=e.rg.slice(0,1);}}
- const farb=(c,i)=>{e.T=e.T.slice();e.T.set(c,i);};if(weg.tunika===undefined&&L.some(t=>t[0]==='waldlaeufer_chest'))farb([.78,.70,.56],3);if(L.some(t=>t[0]==='sah_kragen'))farb([.96,.93,.86],3);if(L.some(t=>t[0]==='ritter_legs'))farb([.42,.33,.27],6);
+ const farb=(c,i)=>{e.T=e.T.slice();e.T.set(c,i);};if(weg.tunika===undefined&&L.some(t=>t[0]==='waldlaeufer_chest'))farb([.78,.70,.56],3);if(L.some(t=>t[0]==='faser_chest'))farb([.50,.42,.27],3);if(L.some(t=>t[0]==='faser_legs'))farb([.40,.33,.22],6);if(L.some(t=>t[0]==='sah_kragen'))farb([.96,.93,.86],3);if(L.some(t=>t[0]==='ritter_legs'))farb([.42,.33,.27],6);
  const rg=[];for(const k of KOERPER)if(!weg[k]){const a=r[k],l=rg[rg.length-1];if(!a)continue;if(l&&l[0]+l[1]===a[0])l[1]+=a[1];else rg.push(a.slice());}
  if(!o.gest)e.rg=rg.concat(e.rg.slice(1));
  // Leder nimmt Farbe matter an als das Tuch des Umhangs
- for(const [mn,c,s2,n] of L){let T=farbe(mn,c,s2,n);if(mn==='sah_sandalen'){T=T.slice();T[3]=e.T[0]/1.08;T[4]=e.T[1]/1.27;T[5]=e.T[2]/1.42;}const h=M.data[n].h.r,q=[h[mn.split('_')[1]]];if(mn==='waldlaeufer_chest'&&!o.cape)q.push(h.koecher);Q.push({n,M:e.M,B:e.B,T,fl:e.fl,rg:q,hr:null,T2:null});}
+ for(const [mn,c,s2,n] of L){let T=farbe(mn,c,s2,n);if(mn==='sah_sandalen'||mn==='faser_boots'){T=T.slice();T[3]=e.T[0]/1.08;T[4]=e.T[1]/1.27;T[5]=e.T[2]/1.42;}const h=M.data[n].h.r,q=[h[mn.split('_')[1]]];if(mn==='waldlaeufer_chest'&&!o.cape)q.push(h.koecher);Q.push({n,M:e.M,B:e.B,T,fl:e.fl,rg:q,hr:null,T2:null});}
  return ws;};
 // ---------- Hände ----------
 // modelle/haende.bin (werkzeuge/blender/haende.py): Fingerhaltungen und je Haltung die Lage des Griffs in der Hand:
@@ -164,7 +165,9 @@ function bogen(n,k){const z=n+'|'+k;if(M.data[z])return z;const d=M.data[n],S=d.
  const nh=ib.length,rohr=(von,L,r)=>{for(let a=0;a<L.length;a++)for(let j=0;j<=6;j++){const w=j/6*6.2832,c=Math.cos(w),s=Math.sin(w),[x,y,z,quer,g]=L[a],b=roh.slice(von*28,von*28+28),p=new Int16Array(b.buffer),e=new Int8Array(b.buffer),rr=r*(L[a][5]===undefined?1:L[a][5]),q=quer?[c*rr,s*rr,0]:[c*rr,0,s*rr];p[0]=(x+q[0])/S;p[1]=(y+q[1])/S;p[2]=(z+q[2])/S;for(let i=0;i<3;i++){e[8+i]=q[i]/(rr||1)*127;e[12+i]=(quer?[0,0,1]:[0,1,0])[i]*127;}b.fill(0,20,28);b[20]=0;b[21]=1;b[25]=Math.round(g*255);b[24]=255-b[25];if(a&&j){const t=vb.length;ib.push(t-8,t-7,t-1,t-7,t,t-1);}vb.push(b);}};
  const st=yo*.89;rohr(uv===null?holz:uv,[[0,-st,SEHNE,0,.06],[0,0,SEHNE,0,1],[0,st,SEHNE,0,.06]],.0032);const ns=ib.length;rohr(holz,[[.004,0,SEHNE,1,1],[.012,0,.40,1,1]],.0055);rohr(uv===null?holz:uv,[[.012,0,.40,1,1,1],[.012,0,.415,1,1,2.2],[.0125,0,.47,1,1,.05]],.0055);
  const V=new Uint8Array(vb.length*28);vb.forEach((b,i)=>V.set(b,i*28));M.data[z]={h:{v:vb.length,i:ib.length,s:d.h.s,r:{alles:[0,ns],pfeil:[ns,ib.length-ns]}},vb:V,ib:new Uint8Array(Uint16Array.from(ib).buffer),von:n};return z;}
-M.waffe=(kind,W,c,zu)=>{const zg=zu===undefined?zug:zu;zug=0;const n='rs_'+WAFFE[kind]+'_m';if(!WAFFE[kind]||!M.on||G.settings.quality==='low'||!M.want(n))return false;const f=c&&!/bow$|^tome/.test(kind)||kind==='crossbow'&&c?api.C(c):W1,T=new Float32Array(30).fill(1);T.set([.72,.66,.60],6);T.set(f.map(v=>.06+v*.64),9);
+// Aus Stock und Stein (die Farbe STEINZEUG setzt playerLook in r2d.js): eigene Modelle in natürlichen Farben
+const STEINZEUG='#8b8881',ROH={axt:1,spitzhacke:1,hoe:1,spear:1};
+M.waffe=(kind,W,c,zu)=>{const zg=zu===undefined?zug:zu;zug=0;const n='rs_'+(c===STEINZEUG&&ROH[kind]?'steinzeug':WAFFE[kind])+'_m';if(!WAFFE[kind]||!M.on||G.settings.quality==='low'||!M.want(n))return false;const f=c&&!/bow$|^tome/.test(kind)||kind==='crossbow'&&c?api.C(c):W1,T=new Float32Array(30).fill(1);T.set([.72,.66,.60],6);T.set(f.map(v=>.06+v*.64),9);
  const r=M.data[n].h.r,Z=(M,k)=>r[k]&&Q.push({n,M:Float32Array.from(M),B:STARR,T,fl:0,rg:[r[k]],hr:null,T2:null}),Q=M.queue();if(/bow$/.test(kind)&&kind!=='crossbow'&&r[kind]){const z=bogen(n,kind),b=STARR.slice();b[12+11]=-SPANN*zg;const a=M.data[z].h.r;Q.push({n:z,M:Float32Array.from(W),B:b,T,fl:0,rg:zg>.05?[a.alles,a.pfeil]:[a.alles],hr:null,T2:null});return true;}
  if(!Z(W,kind.replace('_','')))return false;
  // Kugel des Morgensterns pendelt am Ende des Stiels

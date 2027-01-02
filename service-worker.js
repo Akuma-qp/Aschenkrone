@@ -2,7 +2,7 @@
 // Mit Internet: holt immer die neueste Version (Updates kommen sofort an).
 // Ohne Internet: startet das Spiel aus dem Speicher.
 // Bei jedem Spiel-Update die Versionsnummer hier um 1 erhöhen.
-const CACHE = 'aschenkrone-v168';
+const CACHE = 'aschenkrone-v190';
 
 const FILES = [
   './karten/aldmark.bin', './karten/saharim.bin', './karten/morhaven.bin',
@@ -13,12 +13,12 @@ const FILES = [
   './icons-art.js',
   './icons.js',
   './einrichtung.js',
-  './core.js', './tagesablauf.js', './stadtleben.js', './fische.js', './seestadt.js', './anfang.js', './bewohner.js', './balkon.js', './hilfe.js', './tagebuch.js',
+  './core.js', './tagesablauf.js', './stadtleben.js', './fische.js', './seestadt.js', './anfang.js', './zuhause.js', './sammeln.js', './begegnung.js', './roffelstart.js', './draussen.js', './bewohner.js', './balkon.js', './hilfe.js', './tagebuch.js',
   './dialoge.js',
   './dungeon-themen.js', './drachenhoehle.js', './dungeon.js',
   './angriffe.js', './angriffe2.js', './angriffe3.js', './angriffe4.js', './gegner.js', './angriffe5.js', './angriffe6.js', './kampf.js', './ignarok.js',
   './physik.js', './puppe.js',
-  './sound.js',
+  './sound.js', './musik.js',
   './r2d.js',
   './bewegung.js',
   './r3m.js',
@@ -49,6 +49,7 @@ const FILES = [
   './fonts/alegreya-sans-latin-500-normal.woff2',
   './fonts/alegreya-sans-latin-700-normal.woff2',
   './filmbild.js',
+  './introton.js',
   './ui.js',
   './manifest.json',
   './icons/icon-192.png',
@@ -67,6 +68,7 @@ const FILES = [
   './bilder/intro_dawn.webp', './bilder/intro_dawn_t.webp',
   './bilder/intro_speicher.webp', './bilder/intro_speicher_t.webp', './bilder/intro_voegel.webp', './bilder/intro_voegel_t.webp', './bilder/intro_reiter.webp', './bilder/intro_reiter_t.webp',
   './bilder/intro_fluss.webp', './bilder/intro_fluss_t.webp', './bilder/intro_morgen.webp', './bilder/intro_morgen_t.webp',
+  './bilder/intro_rofnacht.webp', './bilder/intro_rofnacht_t.webp', './bilder/intro_rofwald.webp', './bilder/intro_rofwald_t.webp', './bilder/intro_rofwall.webp', './bilder/intro_rofwall_t.webp', './bilder/intro_rofstadt.webp', './bilder/intro_rofstadt_t.webp', './bilder/intro_rofmorgen.webp', './bilder/intro_rofmorgen_t.webp',
   './bilder/intro_seals.webp', './bilder/intro_seals_t.webp',
   './bilder/intro_gallows.webp', './bilder/intro_gallows_t.webp',
   './bilder/intro_ravencity.webp', './bilder/intro_ravencity_t.webp',
@@ -178,6 +180,15 @@ const FILES = [
   './modelle/rs_umhang_m_n.webp',
   './modelle/bergbau.bin',
   './modelle/bergbau_f.webp',
+  './modelle/rs_faser_f.bin',
+  './modelle/rs_faser_f_f.webp',
+  './modelle/rs_faser_f_n.webp',
+  './modelle/rs_faser_m.bin',
+  './modelle/rs_faser_m_f.webp',
+  './modelle/rs_faser_m_n.webp',
+  './modelle/rs_steinzeug_m.bin',
+  './modelle/rs_steinzeug_m_f.webp',
+  './modelle/rs_steinzeug_m_n.webp',
   './modelle/rs_werkzeug_m.bin',
   './modelle/rs_werkzeug_m_f.webp',
   './modelle/rs_werkzeug_m_n.webp',
