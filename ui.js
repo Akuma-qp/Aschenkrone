@@ -125,6 +125,7 @@ function renderInfo(){if(!invOpen)return;const P=G.P,info=$('itemInfo');const k=
  if(!shopId){btn(moveArm?'↔ Ziel antippen …':'↔ Verschieben',()=>{moveArm=!moveArm;renderInv();});if(!inEq&&idx>=9&&!it.stack||(!inEq&&idx>=9&&it.type!=='furn')){btn('⬇ In die Hotbar',()=>{let t=-1;for(let i=0;i<9;i++)if(!P.inv[i]){t=i;break;}if(t<0)t=P.sel;moveSlot(k,'i'+t);renderInv();});}}
  
  if(G.STATION[it.id]&&!shopId)btn(G.STATION[it.id].ic+' Aufstellen',()=>{if(G.placeBench(null,null,it.id)){invSel=null;closeInv();}});
+ if(it.id==='hauszelt'&&!shopId&&G.zeltAuf)btn('⛺ Aufstellen',()=>{invSel=null;closeInv();G.zeltAuf();});
  if(it.id==='hammer')btn('📦 Möbellager öffnen',()=>{closeInv();ui.openFurnBox();});
  if(it.id==='hammer'&&idx>=9)btn('In die Hand nehmen',()=>{const o=P.inv[P.sel];P.inv[P.sel]=it;P.inv[idx]=o;invSel=null;G.invDirty=true;renderInv();});
  if(!inEq&&!shopId&&(it.type==='furn'||it.type==='tool'))btn('🗑 Wegwerfen',()=>{if(!confirmDrop){confirmDrop=k;toast('Nochmal tippen zum Wegwerfen','#ffcc80');return;}confirmDrop=null;setS(k,null);invSel=null;G.sfx('click');renderInv();},'warn');
