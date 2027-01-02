@@ -45,5 +45,5 @@ const aP=G.extraPos;G.extraPos=q=>q.k==='turm'?{x:q.d[1]*TILE,y:q.d[2]*TILE}:aP(
 const aufTuer=()=>{const t=G.room&&G.tileAt(Math.floor(G.P.x/TILE),Math.floor((G.P.y+6)/TILE));return t===T.STAIR||t===T.DOOR;};
 const up=G.update;G.update=dt=>{up(dt);const P=G.P,q=G.balk;if(!P)return;if(war&&!aufTuer()&&(Math.hypot((G.input||0).x||0,(G.input||0).y||0)<.2||Math.hypot(P.x-an[0],P.y-an[1])>TILE*1.3))war=false;
  if(!q||!q.dach)return;const x=P.x/TILE,z=P.y/TILE;if(G.room||P.dead||Math.abs(x-cx)>W/2+4||Math.abs(z-cz)>D/2+4){G.balk=null;if(G.phSetz)G.phSetz();return;}if(!drei()){stube();return;}if(K._by!=null)q.y=K._by+q.dach.h;if(!q.dach.ok(x,z)&&q.gut){P.x=q.gut[0];P.y=q.gut[1];}else q.gut=[P.x,P.y];};
-G.SCHLOSS={R,WO,TUER,hin,K};
+G.SCHLOSS={R,WO,TUER,hin,K,auf:b=>b===K};
 })();
