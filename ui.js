@@ -214,23 +214,23 @@ function renderQBook(){const QL=G.questLog(),m=QL.main;let h=`<div class="qbh">�
  if(QL.fertig.length){const F=QL.fertig.slice().sort((a,b)=>b.am-a.am),wx=G.wtx||(t=>t);h+=`<div class="qbh">✔ Abgeschlossen</div>`+F.slice(0,4).map(f=>`<div class="qbc qbe"><div class="qbt">${wx(f.n)}</div><div>Ich habe ${f.wer||'jemandem'} geholfen.</div><div class="qbi">„${wx(f.sagt)}“</div></div>`).join('')+(F.length>4?`<div class="qbc qbe">Früher schon erledigt: ${F.slice(4).map(f=>wx(f.n)).join(' · ')}</div>`:'');}
  $('qBook').innerHTML=h;$('qBook').querySelectorAll('.qzur').forEach(b=>b.onclick=()=>{if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Wirklich? Der Fortschritt geht verloren';return;}if(G.bitteZurueck(b.dataset.k))renderQBook();});$('qBook').querySelectorAll('canvas.crest').forEach(c=>G.drawCrest(c.getContext('2d'),c.dataset.k,22,27,40));}
 // --- v70: Handwerk
-let crCat='all';
+let crCat='ok';
 function renderCraft(){const _sv=saveScroll();try{return renderCraft_();}finally{restoreScroll(_sv);}}
-function renderCraft_(){const el=$('crBook'),cats=[['all','Alle'],['ok','✔ Machbar'],['e','🔥 Schmelzen'],['w','⛏ Werkzeug'],['a','🏹 Munition'],['v','🧪 Tränke & Salben'],['g','⚔ Ausrüstung'],['m','🪑 Möbel & Werkbank']],ST=G.STATION,nah={1:G.nearBench('werkbank'),2:G.nearBench('schmelzofen')},rang=r=>r.wb?nah[r.wb]?0:2:1;
- const list=G.CRAFT.filter(r=>crCat==='all'||(crCat==='ok'?!G.craftWhy(r):r.cat===crCat));
+function renderCraft_(){const el=$('crBook'),cats=[['ok','✔ Für dich'],['all','Alle'],['e','🔥 Schmelzen'],['w','⛏ Werkzeug'],['a','🏹 Munition'],['v','🧪 Tränke & Salben'],['g','⚔ Ausrüstung'],['m','🪑 Möbel & Werkbank']],ST=G.STATION,PL=new Map(G.CRAFT.map(r=>[r,G.craftPlan(r)])),auch=r=>!G.craftWhy(r)?2:!(r.lv&&G.P.level<r.lv[0])&&Object.keys(r.in).some(k=>G.countItem(k)>0)?1:0,nah={1:G.nearBench('werkbank'),2:G.nearBench('schmelzofen')},rang=r=>r.wb?nah[r.wb]?0:2:1;
+ const list=G.CRAFT.filter(r=>crCat==='all'||(crCat==='ok'?auch(r):r.cat===crCat));
  let h=`<div class="gtoc">${cats.map(([k,l])=>`<button data-c="${k}" class="${crCat===k?'on':''}">${l}</button>`).join('')}</div>`;
- if(!list.length)h+='<div class="qbc qbe">Dafür fehlen dir noch Materialien. Unter „Alle“ siehst du, was du brauchst.</div>';
- let sec=null;list.sort((a,b)=>rang(a)-rang(b)||(a.wb||0)-(b.wb||0));
- for(const r of list){if(sec!==(r.wb||0)){sec=r.wb||0;h+=`<div class="qbh">${sec?(sec===2?'🔥 Am Schmelzofen':'🪚 An der Werkbank')+(nah[sec]?'':sec===2?' <small>(keiner in der Nähe, einer steht in der Schmiede)</small>':' <small>(keine in der Nähe)</small>'):'✋ Überall'}</div>`;}
+ if(!list.length)h+='<div class="qbc qbe">Sammle draußen einen Stock, einen Stein und ein paar Fasern auf, dann steht hier dein erstes Werkzeug.</div>';
+ let sec=null;const fehlt=r=>Object.values(PL.get(r).miss).reduce((a,b)=>a+b,0);if(crCat==='ok'){list.sort((a,b)=>auch(b)-auch(a)||fehlt(a)-fehlt(b));const k=list.filter(r=>auch(r)===2).length;list.splice(k+6);}else list.sort((a,b)=>rang(a)-rang(b)||(a.wb||0)-(b.wb||0));
+ for(const r of list){if(crCat==='ok'){const s=auch(r);if(sec!==s){sec=s;h+=`<div class="qbh">${s===2?'✔ Das kannst du jetzt machen':'🔎 Dafür fehlt dir noch etwas'}</div>`;}}else if(sec!==(r.wb||0)){sec=r.wb||0;h+=`<div class="qbh">${sec?(sec===2?'🔥 Am Schmelzofen':'🪚 An der Werkbank')+(nah[sec]?'':sec===2?' <small>(keiner in der Nähe, einer steht in der Schmiede)</small>':' <small>(keine in der Nähe)</small>'):'✋ Überall'}</div>`;}
   const it=G.craftItem(r),S=it.stack&&G.STACK[it.id],why=G.craftWhy(r),R=G.RAR[it.rarity||0],low=r.lv&&G.P.level<r.lv[0];
   const eff=r.furn?S.desc+' · kommt ins Möbellager, aufstellen mit dem Schreinerhammer':S?S.desc:`${R.n} · Stufe ${it.ilvl}${it.dmg?' · '+it.dmg+' Schaden':''}${it.def?' · '+it.def+' Rüstung':''}${r.f?' · '+G.AFX[r.f](it.af[r.f]):''}${r.rar?' · dazu zufällige Boni':''}${r.set?' · '+G.SETS[r.set].b2:''}`;
-  const ing=Object.keys(r.in).map(k=>{const c=G.countItem(k),n=r.in[k];return `<span class="cri ${c>=n?'ok':''}"><img src="${G.icon(G.mkStack(k,1)).url}" alt="" style="width:18px;height:18px;vertical-align:-4px"> ${G.STACK[k].name} ${c}/${n}</span>`;}).join('');
-  h+=`<div class="shopI crr"><span class="slot sm" style="background-image:url(${G.icon(it).url});border-color:${R.c}"></span><span class="sn">${it.name}${it.stack&&it.count>1?' ×'+it.count:''}<small>${eff}</small><span class="cris">${ing}</span></span><span class="crb"><button class="btn ${why?'dis':''}" data-r="${r.id}" data-n="1">${low?'Ab Stufe '+r.lv[0]:'Herstellen'}</button>${r.out&&!ST[r.out]&&r.cat!=='w'&&!G.craftWhy(r,5)?`<button class="btn" data-r="${r.id}" data-n="5">5-mal</button>`:''}</span></div>`;}
- h+=`<div class="hint" style="margin-top:6px">Holz, Stöcke und Harz bekommst du, wenn du mit einer Axt Bäume fällst. Steine, Kohle und Erze schlägst du mit einer Spitzhacke aus Felsen${G.QUARRY?`, zum Beispiel im Steinbruch im ${G.QUARRY.dir} vor den Mauern`:''}. Trophäen lassen Monster selten fallen.</div>`;
+  const ing=Object.keys(r.in).map(k=>{const c=G.countItem(k),n=r.in[k],a=c<n&&PL.get(r).auto[k];return `<span class="cri ${c>=n||a?'ok':''}"><img src="${G.icon(G.mkStack(k,1)).url}" alt="" style="width:18px;height:18px;vertical-align:-4px"> ${G.STACK[k].name} ${a?'(wird mitgemacht)':c+'/'+n}</span>`;}).join('');
+  h+=`<div class="shopI crr"><span class="slot sm" style="background-image:url(${G.icon(it).url});border-color:${R.c}"></span><span class="sn">${it.name}${it.stack&&it.count>1?' ×'+it.count:''}<small>${eff}</small><span class="cris">${ing}</span>${crCat==='ok'&&why?`<small>${why}</small>`:''}</span><span class="crb"><button class="btn ${why?'dis':''}" data-r="${r.id}" data-n="1">${low?'Ab Stufe '+r.lv[0]:'Herstellen'}</button>${r.out&&!ST[r.out]&&(r.cat!=='w'||r.out==='seil')&&!G.craftWhy(r,5)?`<button class="btn" data-r="${r.id}" data-n="5">5-mal</button>`:''}</span></div>`;}
+ h+=`<div class="hint" style="margin-top:6px">Stöcke, Steine und Fasern liegen draußen herum, hohes Gras gibt Fasern, wenn du daraufschlägst. Holz und Harz bekommst du, wenn du mit einer Axt Bäume fällst. Mehr Steine, Kohle und Erze schlägst du mit einer Spitzhacke aus Felsen${G.QUARRY?`, zum Beispiel im Steinbruch im ${G.QUARRY.dir} vor den Mauern`:''}. Trophäen lassen Monster selten fallen.</div>`;
  for(const i of [1,2])if(nah[i]&&!nah[i].fix)h+=`<div style="margin-top:8px"><button class="btn" data-take="${nah[i].id}">📦 ${ST[nah[i].id].n} einpacken</button></div>`;
  el.innerHTML=h;el.querySelectorAll('[data-take]').forEach(b=>b.onclick=()=>{if(G.takeBench(b.dataset.take)){renderInv();renderCraft();}});el.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{crCat=b.dataset.c;renderCraft();});
  el.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{if(G.craft(b.dataset.r,+b.dataset.n)){renderInv();renderCraft();}});}
-ui.openCraft=c=>{if(c)crCat=c;else if(crCat==='e')crCat='all';if(!invOpen)openInv();setInvTab('craft');};
+ui.openCraft=c=>{if(c)crCat=c;else if(crCat==='e')crCat='ok';if(!invOpen)openInv();setInvTab('craft');};
 ui.openQuests=()=>{if(!invOpen)openInv();setInvTab('quest');};
 function openInv(mode){if(G.P.dead)return;ui._ovT=performance.now();closeDialog();if(mode!=='shop')shopId=null;invMode=mode||'normal';invOpen=true;$('invTabs').style.display=mode==='shop'?'none':'flex';setInvTab('inv');skBadge();invSel=null;hoverK=null;marked.clear();markMode=false;G.attackHeld=false;$('inv').classList.add('show');renderInv();}
 function closeInv(){invOpen=false;invSel=null;shopId=null;marked.clear();markMode=false;$('inv').classList.remove('show');G.invDirty=true;}
@@ -458,10 +458,11 @@ const CUTS={intro_r:[['rofnacht','Du hattest Wache am Nordtor. Es war so still, 
  ['dawn','Ende der Hauptgeschichte. Du kannst weiterspielen, Bosse jagen, mythische Beute finden und deine Verbündeten besuchen.']]};
 let cs=null;
 // Gerechnete Filmbilder (filmbild.js). In der 2D-Ansicht und ohne die Bilder bleiben die gemalten Szenen.
-const film=window.AKFILM?window.AKFILM(G):null,filmAn=()=>!!film&&G.settings.mode!=='2d',filmLade=id=>{if(filmAn()&&CUTS[id])film.lade([...new Set(CUTS[id].map(c=>c[0]))]);};
-function cutscene(id,cb){filmLade(id);state='cutscene';show('menu',0);$('hud').style.display='none';c3d.style.display='none';closeDialog();closeChat();cs={list:CUTS[id].map(([b,t])=>[b,G.nameStellen(t)]),i:0,t:0,chars:0,hold:0,cb,shown:''};show('cs',1);}
+const ton=window.AKTON?window.AKTON(G):null;
+const film=window.AKFILM?window.AKFILM(G):null,filmAn=()=>!!film&&G.settings.mode!=='2d',filmLade=id=>{if(filmAn()&&CUTS[id])film.lade([...new Set(CUTS[id].map(c=>c[0]))]);if(ton&&CUTS[id])ton.lade(CUTS[id].map(c=>c[0]));};
+function cutscene(id,cb){filmLade(id);state='cutscene';show('menu',0);$('hud').style.display='none';c3d.style.display='none';closeDialog();closeChat();cs={list:CUTS[id].map(([b,t])=>[b,G.nameStellen(t)]),i:0,t:0,chars:0,hold:0,cb,shown:'',auto:/^intro/.test(id),ton:ton&&ton.schluessel(CUTS[id].map(c=>c[0]))};show('cs',1);}
 function csNext(){cs.i++;cs.t=0;cs.chars=0;cs.hold=0;if(cs.i>=cs.list.length)csEnd();}
-function csEnd(){if(!cs)return;const cb=cs.cb;cs=null;show('cs',0);$('csText').textContent='';cb&&cb();}
+function csEnd(){if(!cs)return;const cb=cs.cb;if(ton)ton.ende(cs.i>=cs.list.length?2.5:.8);cs=null;show('cs',0);$('csText').textContent='';cb&&cb();}
 $('cs').addEventListener('click',e=>{if(!cs||e.target.id==='csSkip')return;const txt=cs.list[cs.i][1];if(cs.chars<txt.length)cs.chars=txt.length;else csNext();});
 $('csSkip').addEventListener('click',e=>{e.stopPropagation();csEnd();});
 // ===================== Story-Bilder (v20: neu gezeichnet) =====================
@@ -656,12 +657,15 @@ window.__SCN=SCN;
 let filmT=0;function drawMenu(dt){const an=filmAn();if(an)film.lade(['menu']);const da=an&&film.bereit('menu');filmT=da?filmT+dt:0;if(!da||filmT<1)SCN.menu(ctx,VW,VH,mt);if(da){ctx.globalAlpha=Math.min(1,filmT);film.zeichne(ctx,VW,VH,DPR,'menu',filmT,45);ctx.globalAlpha=1;}}
 function drawCS(dt){const [scn,text]=cs.list[cs.i];ctx.setTransform(DPR,0,0,DPR,0,0);
  // Beim ersten Bild einer Szene entscheiden: Filmbild, sonst nach kurzem Warten auf das Laden die gemalte Szene
- if(cs.art!==cs.i){const w=filmAn()&&!film.fehlt(scn)&&!film.bereit(scn);cs.wart=(cs.wart||0)+dt;if(w&&cs.wart<6){ctx.fillStyle='#000';ctx.fillRect(0,0,VW,VH);return;}cs.art=cs.i;cs.wart=0;cs.film=filmAn()&&film.bereit(scn);}
+ if(cs.art!==cs.i){const w=filmAn()&&!film.fehlt(scn)&&!film.bereit(scn),w2=filmAn()&&film.filmWartet(scn)||ton&&ton.wartet(cs.ton[cs.i]);cs.wart=(cs.wart||0)+dt;if(w&&cs.wart<6||w2&&cs.wart<4){ctx.fillStyle='#000';ctx.fillRect(0,0,VW,VH);return;}cs.art=cs.i;cs.wart=0;cs.film=filmAn()&&film.bereit(scn);cs.z=0;if(ton)ton.szene(cs.ton[cs.i]);}
  cs.t+=dt;if(!(cs.film&&film.zeichne(ctx,VW,VH,DPR,scn,cs.t,text.length/24+5)))SCN[scn](ctx,VW,VH,cs.t);
  const bar=VH*.07;ctx.fillStyle='#000';ctx.fillRect(0,0,VW,bar);ctx.fillRect(0,VH-bar,VW,bar);
  if(cs.t<.8){ctx.fillStyle=`rgba(0,0,0,${1-cs.t/.8})`;ctx.fillRect(0,0,VW,VH);}
  cs.chars+=dt*24;const s=text.slice(0,Math.floor(cs.chars));if(s!==cs.shown){cs.shown=s;$('csText').textContent=s;}
- const done=cs.chars>=text.length;$('csTap').style.opacity=done?(.55+.45*Math.sin(G.time*0+performance.now()/300)):'0';if(done)cs.hold+=dt;}
+ const fz=cs.film?film.zeit(scn):null;if(fz){if(ton&&fz.t<cs.z-1)ton.nochmal();cs.z=fz.t;}
+ const done=cs.chars>=text.length;$('csTap').style.opacity=done?(.55+.45*Math.sin(G.time*0+performance.now()/300)):'0';if(done)cs.hold+=dt;
+ // Die Anfänge laufen wie ein Film von selbst weiter, sobald der Film der Szene zu Ende und der Text in Ruhe gelesen ist
+ if(cs.auto&&done&&cs.t>text.length/15+1.8&&(!fz||fz.aus)&&!(ton&&cs.t<ton.dauer()))csNext();}
 // ===================== HUD =====================
 const mini=$('mini'),mctx=mini.getContext('2d');
 const mmBase=document.createElement('canvas');mmBase.width=G.WW;mmBase.height=G.H;
