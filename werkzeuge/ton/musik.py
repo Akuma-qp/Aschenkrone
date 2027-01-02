@@ -79,6 +79,6 @@ def rechne(name):
     a,e,k=int(a*R),int(e*R),int(f0*R);w=np.linspace(0,1,k)[:,None];x=x[:e+R//5].copy();x[e-k:e]=x[e-k:e]*np.cos(w*np.pi/2)**2+x[a-k:a]*np.sin(w*np.pi/2)**2;x[e:]=x[a:a+len(x)-e]
     x*=10**((LAUT[name]-pl.Meter(R).integrated_loudness(x))/20);q=np.abs(x);x=np.where(q>.7,np.sign(x)*(.7+.25*np.tanh((q-.7)/.25)),x);return x,a/R,e/R
 if __name__=='__main__':
-    import json,os;Z=sys.argv[1];os.makedirs(Z,exist_ok=True)
+    import json,os;Z=sys.argv[1];os.makedirs(Z,exist_ok=True);os.makedirs('/tmp/w',exist_ok=True)
     for n in sys.argv[2:] or NAMEN:
         x,a,e=rechne(n);sf.write(f'{Z}/m_{n}.wav',x,R);json.dump([round(a,4),round(e,4)],open(f'{Z}/m_{n}.json','w'));print(n,round(len(x)/R,1),'s Schleife',round(a,2),round(e,2),'Spitze',round(np.abs(x).max(),2))

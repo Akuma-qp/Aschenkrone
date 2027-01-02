@@ -29,7 +29,7 @@ return{
  // true, solange für die Szene noch etwas geladen wird
  wartet(k){if(!G.tonweg||!G.tonweg())return false;return dateien(k).some(n=>{const d=D[n];if(!d)return false;if(d.roh)entpacke(d);return !d.fertig;});},
  szene(k){const K=G.tonweg&&G.tonweg(),s=SZ[k];if(!K||!s)return;if(!bus){bus=K.ac.createGain();bus.connect(K.master);}
-  if(!dateien(k).some(n=>D[n]&&D[n].buf))return;G.introTon=true;name=k;const mv=laut('vMusic',2.5),gv=laut('vSfx',1.5);
+  if(!dateien(k).some(n=>D[n]&&D[n].buf)){/* nichts geladen: das vorige Bild nicht weiterklingen lassen */weg(mus,1);weg(bett,.5);weg(ton,.35);mus=bett=ton=name=null;return;}G.introTon=true;name=k;const mv=laut('vMusic',2.5),gv=laut('vSfx',1.5);
   if(!mus||mus.n!=='m_'+s.m){weg(mus,s.m==='drache'||s.m==='jagd'?.25:1.4);mus=s.m?spiel('m_'+s.m,mv,s.m==='drache'||s.m==='jagd'?0:.5,ML[s.m]):null;}
   if(!bett||bett.n!=='b_'+s.b){weg(bett,.5);bett=s.b?spiel('b_'+s.b,gv,.5,[.3,BL[s.b]-.3]):null;}
   weg(ton,.35);ton=s.t?spiel('t_'+k,gv,0):null;},

@@ -8,6 +8,9 @@ const FREI=new Set([t.GRASS,t.GRASS2,t.DGRASS,t.SAND,t.SNOW,t.DIRT,t.ASH,t.FLOWE
 const Z={};for(const [id,z] of [['lagerzelt',{n:'Reisezelt',ic:'⛺',name:'Reisezelt',price:150,sell:20,desc:'In die Hand nehmen und draußen auf freien Boden stellen, mit Feuerstelle davor. Ab 21 Uhr kannst du darin schlafen, am besten neben einem Taschenrunenstein. Du kannst es jederzeit wieder einpacken.'}],['taschenrune',{n:'Taschenrunenstein',ic:'🜂',name:'Taschenrunenstein',price:900,sell:0,desc:'Ein Runenstein für unterwegs. In die Hand nehmen und draußen aufstellen: Im Umkreis von fünf Schritten kommt keine Kreatur an dich heran. Du kannst ihn jederzeit wieder einpacken.'}]]){Z[id]=z;G.STACK[id]={name:z.name,type:'tool',tool:'bench',ic:z.ic,price:z.price,sell:z.sell,desc:z.desc};}
 G.LAGER=Z;
 G.CRAFT.push({id:'lagerzelt',cat:'m',out:'lagerzelt',n:1,in:G.STACK.faser?{stock:8,faser:14}:{stock:8,holz:4,harz:1}});
+// Wer Ottos Zelt hat (zuhause.js), braucht kein zweites: Es gibt dann keins zu kaufen oder herzustellen
+const otto=()=>!!(G.P&&G.P.home&&G.P.home.zelt),EINS='Du hast schon ein Zelt, eins reicht.';
+{const w=G.craftWhy,c=G.craft;G.craftWhy=(r,n)=>r.id==='lagerzelt'&&otto()?EINS:w(r,n);G.craft=(id,n)=>{if(id==='lagerzelt'&&otto()){G.toast(EINS,'#ff8a80');return false;}return c(id,n);};}
 // ---- Plätze für die Lager der Durchreisenden ----
 const LAGER=[];
 {const C=[],weit=(x,y)=>{if(G.cV(x,y)<(G.STADT||G.SEEH?G.CR:G.RV)+26||G.biome(x,y)==='village')return false;
@@ -52,8 +55,8 @@ const alleSetzen=()=>{for(const n of rolle.keys()){if(n._reise)heim(n);if(G.P)G.
 // ---- Gespräche ----
 G.SHOPS.reise={n:'Waren vom Karren',items:['lagerzelt']};const LV=()=>(G.P.level||1)>=Math.max(AB,LAGER.length?G.zoneLevel(...LAGER[0])-3:0);// in schwerer Gegend später
 const schlafen=()=>{const d=G.dayInfo().t;return d>=450||d<20;};
-const dr=G.npcDialog;G.npcDialog=function(n){const d=dr(n);if(!n._reise||!rolle.has(n)||gebraucht(n))return d;const [gi,r]=rolle.get(n),g=GRUPPEN[gi],R=reise(),B=(l,f,c)=>({l,f,c,q:1});d.t=g.t[r];d.b=d.b||[];
- if(r===0)d.b.unshift(B('🛒 Handeln (Kaufen & Verkaufen)',()=>{const S=G.SHOPS.reise;S.items=g.ware.filter(i=>G.STACK[i]&&G.STACK[i].price);if(R.st===3&&!G.countItem('taschenrune')&&!(G.P.lager&&G.P.lager.r))S.items.push('taschenrune');G.ui&&G.ui.openShop('reise','buy');},1));
+const dr=G.npcDialog;G.npcDialog=function(n){const d=dr(n);if(!n._reise||!rolle.has(n)||gebraucht(n)||d.kurz)return d;const [gi,r]=rolle.get(n),g=GRUPPEN[gi],R=reise(),B=(l,f,c)=>({l,f,c,q:1});d.t=g.t[r];d.b=d.b||[];
+ if(r===0)d.b.unshift(B('🛒 Handeln (Kaufen & Verkaufen)',()=>{const S=G.SHOPS.reise;S.items=g.ware.filter(i=>!(i==='lagerzelt'&&otto())&&G.STACK[i]&&G.STACK[i].price);if(R.st===3&&!G.countItem('taschenrune')&&!(G.P.lager&&G.P.lager.r))S.items.push('taschenrune');G.ui&&G.ui.openShop('reise','buy');},1));
  if(r===1)d.b.unshift(B('Was erzählt man sich unterwegs?',()=>G.toast(G.pick(['Überall wird gebaut, auch in den kleinen Dörfern. Wer Holz hat, ist gerade König.','Auf der Straße reist man bei Tag. Nachts gehört sie den anderen.','Fließendes Wasser halten die Kreaturen nicht aus. An einem Bach schläft man ruhiger.','Mit einem Zelt und einem kleinen Runenstein kommst du überall durch die Nacht.']),'#ffe9b0',true),1));
  if(r===2&&gi===0){
   if(R.st===0&&!LV())d.t+=' Du siehst aus, als könntest du selbst Hilfe brauchen. Komm wieder, wenn du mehr Übung hast.';
