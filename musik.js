@@ -45,11 +45,12 @@ const pegel=k=>Math.pow(Math.max(0,Math.min(100,G.settings[k]??70))/100,1.6);
 function gegend(){if(mood==='menu'||!G.P)return'menu';
  if(mood==='boss'){const P=G.P;return G.mons.some(m=>m.boss&&!m.dead&&/drag|drache|ignarok/i.test(m.type+' '+m.boss)&&Math.hypot(m.x-P.x,m.y-P.y)<700)?'drache':'boss';}
  if(G.room)return G.room.dungeon?'dungeon':'haus';
- const x=Math.floor(G.P.x/G.TILE),y=Math.floor(G.P.y/G.TILE),b=G.biome(x,y),s=(G.townIdAt&&G.townIdAt(x,y))||(b==='village'?'city':null);
+ const x=Math.floor(G.P.x/G.TILE),y=Math.floor(G.P.y/G.TILE),b=G.biome(x,y),s=(G.townIdAt&&G.townIdAt(x,y))||(G.cV(x,y)<G.RV-1.5||(G.inBurg2&&G.inBurg2(x,y))?'city':null);
  if(s)return s==='fell'?'fell':s==='frost'||s==='schild'?'hafen':s==='sand'||s==='palm'?'basar':s==='nebel'||s==='dorn'||s==='moor'?'raben':s==='glut'?'asche':G.WORLD==='saharim'&&s==='city'?'basar':G.WORLD==='morhaven'&&s==='city'?'raben':'stadt';
- return({meadow:'wiese',heath:'wiese',forest:'forst',winter:'schnee',peaks:'schnee',desert:'wueste',dune:'wueste',swamp:'moor',dark:'moor',mist:'moor',ash:'asche',waste:'asche'})[b]||'wiese';}
+ return({meadow:'wiese',heath:'wiese',village:'wiese',forest:'forst',winter:'schnee',peaks:'schnee',desert:'wueste',dune:'wueste',swamp:'moor',dark:'moor',mist:'moor',ash:'asche',waste:'asche'})[b]||'wiese';}
 const nachts=()=>!!(G.dayInfo&&G.P&&G.dayInfo().night);
 // ---------- Musik ----------
+const INNEN=new Set(['stadt','fell','basar','raben','hafen','haus']);// zwischen Ort und Wildnis wechselt die Musik immer
 let akt=null,ort='',soll='',seit=0,dann=0,will=null,fehlt=false;const nr={},stand={};
 function blende(q,z){const t=ac.currentTime;q.g.gain.cancelScheduledValues(t);q.g.gain.setValueAtTime(q.g.gain.value,t);q.g.gain.linearRampToValueAtTime(0,t+z);try{q.s.stop(t+z+.05);}catch(e){}}
 function aus(z){if(!akt)return;const t=ac.currentTime,S=SCHL[akt.n];if(!S&&t<akt.ende-15)stand[akt.n]={pos:akt.pos+t-akt.t,t};blende(akt,z);akt=null;}
@@ -63,7 +64,7 @@ function musik(){const t=ac.currentTime,o=gegend(),eil=/boss|drache|menu/.test(o
  if(o!==soll){soll=o;seit=t;}
  if(soll!==ort&&(eil||!ort||t-seit>(soll==='haus'||soll==='dungeon'||ort==='haus'||ort==='dungeon'?.6:4))){const war=ort;ort=soll;will=null;
   // dasselbe Stück passt auch hier: einfach weiterspielen
-  const L=GEG[ort][0].concat(GEG[ort][1]||[]);if(!(akt&&L.includes(akt.n)&&!eil)){const lief=!!akt;aus(/boss|drache/.test(ort)?.8:eil?2:4);dann=t+(/boss|drache/.test(ort)?0:/boss|drache/.test(war)?5:lief?2.2:.5);}}
+  const L=GEG[ort][0].concat(GEG[ort][1]||[]);if(!(akt&&L.includes(akt.n)&&!eil&&INNEN.has(ort)===INNEN.has(war))){const lief=!!akt;aus(/boss|drache/.test(ort)?.8:eil?2:4);dann=t+(/boss|drache/.test(ort)?0:/boss|drache/.test(war)?5:lief?2.2:.5);}}
  if(akt&&t>=akt.ende){akt=null;const p=GEG[ort][2];dann=t+p*(.7+Math.random()*.6);will=null;}
  if(akt||G.introTon)return;
  if(!will){const E=GEG[ort],L=E[1]&&nachts()?E[1]:E[0],k=ort+(L===E[1]?'n':'');nr[k]=(nr[k]??-1)+1;will=L[nr[k]%L.length];}
