@@ -146,7 +146,10 @@ function playBar(T,t){const ph=part===1&&T.Bp?T.Bp:T.A,cs=part===1&&T.Bp?T.Bc:T.
    if(I.includes('bell')&&Math.random()<.35)bell(f*2,tt,.02);if(rep%2&&I.includes('lute')&&lead==='flute'&&Math.random()<.3)lute(f/2,tt,d*E,.035);}tt+=d*E;}
  if(I.includes('drum')&&T.dr){for(const [p,v,lo] of DR[T.dr])drum(t+p*E,.08*v,lo);}
  bar++;if(bar>=T.A.length){bar=0;rep++;if(T.Bp){if(rep%2===0)part=1-part;}}}
-function sched(){if(!ac||ac.state!=='running')return;if(!mvol){mvol=ac.createGain();mvol.gain.value=1;mvol.connect(musG);}if((G.settings.vMusic??55)<=0)return;const now=ac.currentTime;const T=TR[mood];
+function sched(){if(!ac||ac.state!=='running')return;if(!mvol){mvol=ac.createGain();mvol.gain.value=1;mvol.connect(musG);}if((G.settings.vMusic??55)<=0)return;const now=ac.currentTime;
+ // Zwischensequenzen haben eigene Musik (introton.js)
+ if(G.introTon){if(cur!==null){mvol.gain.cancelScheduledValues(now);mvol.gain.setValueAtTime(mvol.gain.value,now);mvol.gain.linearRampToValueAtTime(.0001,now+.3);cur=null;}return;}
+ const T=TR[mood];
  if(cur!==mood){if(nextT>now+.2)nextT=now+.2;mvol.gain.cancelScheduledValues(now);mvol.gain.setValueAtTime(mvol.gain.value,now);mvol.gain.linearRampToValueAtTime(.0001,now+.15);mvol.gain.linearRampToValueAtTime(1,now+.6);cur=mood;bar=0;part=0;rep=0;if(nextT<now+.2)nextT=now+.25;}
  if(nextT<now)nextT=now+.05;while(nextT<now+.5){playBar(T,nextT);nextT+=T.e*T.bar;}}
 // Musik aus Dateien (musik.js) geht vor, diese hier springt nur ein, wenn die Dateien fehlen

@@ -1,5 +1,5 @@
 # Körper in schlichter Unterwäsche für die Ansicht im Editor: modelle/haut_m, haut_f (.bin, _f.webp, _n.webp).
-# Kopf und Hände kommen weiter aus mensch/frau, hier sind Rumpf, Arme, Beine, Füße, kurze Hose und Oberteil.
+# Kopf und Hände kommen weiter aus mensch/frau, hier sind Rumpf, Arme, Beine, Füße und die Wäsche: Boxershorts für beide ('hose'), BH für beide ('top', beim Mann nur mit Oberweite).
 # Unter dem Stoff gibt es keine Haut. Teile: haut, brusthaut (nur beim Mann, wenn kein Oberteil), hose, top
 # Aufruf: python3 unterwaesche.py MODELLORDNER ZIEL   (nach JEDEM Lauf von gesicht2.py: hellt auch den Kragen- und Ärmelschatten auf der Haut von Kopf und Händen auf)
 import sys, json, struct, pickle
@@ -28,10 +28,30 @@ def schnitt(A, T, f):   # Dreiecke an f = 0 abschneiden, f > 0 bleibt. A = alle 
             if len(i) == 1: neu.append([t[0], ecke(t[0], t[1]), ecke(t[0], t[2])])
             else: p, q = ecke(t[1], t[2]), ecke(t[0], t[2]); neu += [[t[0], t[1], p], [t[0], p, q]]
     X = np.array(X); T = np.array(neu); ids, inv = np.unique(T, return_inverse=True); return X[ids], inv.reshape(-1, 3)
-def unterhose(p): return np.minimum(.178 - p[:, 1], p[:, 1] + .125 + .0 * p[:, 0]) * (np.abs(p[:, 0]) < .30) - (np.abs(p[:, 0]) >= .30)
-def oberteil(p):
-    x, y, z = np.abs(p[:, 0]), p[:, 1], p[:, 2]; v = np.maximum(.61 - y, 0)
-    hals = (((x / .080) ** 4 + (v / np.where(z > 0, .100, .060)) ** 4) ** .25 - 1) * .07; arm = (((np.maximum(.215 - x, 0) / .075) ** 3 + (v / .155) ** 3) ** (1 / 3) - 1) * .07; return np.minimum.reduce([y - .285, .70 - y, hals, arm, .215 - x])   # über .70 beginnt der Kopf (sonst bekommen die Ohren Stoff)
+def boxer(p): return np.minimum(.160 - p[:, 1], p[:, 1] + .112) * (np.abs(p[:, 0]) < .30) - (np.abs(p[:, 0]) >= .30)
+def bh(p):   # BH: zwei Körbchen, Unterbrustband rundum, Träger über die Schultern
+    x, y, z = np.abs(p[:, 0]), p[:, 1], p[:, 2]; v = gl(z, .035, .075); h = 1 - v
+    band = np.minimum(y - (.374 + .008 * h), (.397 + .016 * h) - y); korb = np.minimum((1 - np.sqrt(((x - .078) / .080) ** 2 + ((y - .446) / np.where(y > .446, .088, .073)) ** 2)) * .08, z - .045)
+    m = .098 - .020 * h * gl(y, .40, .55); t = np.minimum(np.minimum(.0085 - np.abs(x - m), y - .395), .70 - y); return np.minimum(np.maximum.reduce([band, korb, t, np.minimum.reduce([.045 - x, y - .376, .428 - y, z - .045])]), .215 - x)
+def feiner(X, T, wo, mal):   # Dreiecke im Bereich wo vierteln, damit schmale Träger und runde Kanten sauber werden. Nachbarn werden passend mitgeteilt
+    X = list(X); T = [tuple(t) for t in T]
+    for _ in range(mal):
+        teil = wo(np.array(X)); mi = {}; neu = []
+        def m(a, b):
+            if not (teil[a] and teil[b]): return None
+            k = (min(a, b), max(a, b))
+            if k not in mi: mi[k] = len(X); X.append((X[a] + X[b]) / 2)
+            return mi[k]
+        for a, b, c in T:
+            x, y, z = m(a, b), m(b, c), m(c, a); n = sum(q is not None for q in (x, y, z))
+            if n == 3: neu += [(a, x, z), (x, b, y), (z, y, c), (x, y, z)]
+            elif n == 1:
+                if x is not None: neu += [(a, x, c), (x, b, c)]
+                elif y is not None: neu += [(b, y, a), (y, c, a)]
+                else: neu += [(c, z, b), (z, a, b)]
+            else: neu.append((a, b, c))
+        T = neu
+    return np.array(X), np.array(T)
 def locker(P, N, Q, W):   # lockere kurze Hose: Raumgitter um die Hüfte, Vertiefungen bis 5 cm werden überspannt (schließen), dann weiche Oberfläche
     from skimage.measure import marching_cubes
     from scipy.ndimage import distance_transform_edt as edt
@@ -93,25 +113,25 @@ def baue(g, Q_, Z):
     i = distance_transform_edt(~da, return_distances=False, return_indices=True); Fb = Fb[tuple(i)]; rng = np.random.default_rng(4); fl = rauschen(M, 7, rng) * .5 + rauschen(M, 2.5, rng) * .5; Fb *= 1 + np.stack([.005 * fl, -.012 * fl, -.012 * fl], -1)
     # untere Hälfte: Stoff, nur Helligkeit und Gewebe
     L_ = gaussian_filter(Fb.mean(2), 9); L_ = np.clip(L_ / np.percentile(L_[da], 70), .72, 1.05); web = np.sin(np.arange(M) * 1.9); St = (L_ * (.90 + .018 * web[:, None] * web[None] + .012 * rauschen(M, 1.2, rng)))[..., None] * np.ones(3); Fb = np.concatenate([Fb, St]); k_ = slice(int(.60 * M), int(.835 * M)); z_ = int(.662 * M)   # freie Ecke: Stoffstück für die Hose mit Bund und Saum, liegt nach Höhe (y) und Breite (x + z)
-    hoehe = np.arange(M) / M - .805; naht_ = 1 - .16 * sum(np.exp(-((hoehe - y) / .0022) ** 2) for y in (.152, -.113)); Fb[M + z_:, k_] = ((.90 + .018 * web[:, None] * web[None] + .014 * rauschen(M, 1.2, rng) + .012 * rauschen(M, 9, rng)) * naht_[:, None])[z_:, k_, None]
+    hoehe = np.arange(M) / M - .805; naht_ = 1 - .16 * sum(np.exp(-((hoehe - y) / .0022) ** 2) for y in (.134, -.102)) ; naht_ = naht_ * np.where(hoehe > .136, 1.08, .90) * (1 - .10 * np.exp(-((hoehe - .148) / .0016) ** 2)); Fb[M + z_:, k_] = ((.90 + .018 * web[:, None] * web[None] + .014 * rauschen(M, 1.2, rng) + .012 * rauschen(M, 9, rng)) * naht_[:, None])[z_:, k_, None]
     Image.fromarray(np.round(Fb.clip(0, 1) * 255).astype('u1')).save(f'{Z}/haut_{g}_f.webp', quality=90, method=6)
     hh = rauschen(256, .8, rng) * .06; gy, gx = np.gradient(hh); nm = np.full((256, 256, 3), 255.); nm[..., :2] = 127.5 + np.stack([-gx, gy], -1) * 127.5 * .5; Image.fromarray(np.round(nm.clip(0, 255)).astype('u1')).save(f'{Z}/haut_{g}_n.webp', quality=88, method=6)
     # Teile
-    A = np.c_[P[o], N[o], U, W[o]]; teile = []; hos, top = unterhose(A[:, :3]), oberteil(A[:, :3]); innen = .010
+    A = np.c_[P[o], N[o], U, W[o]]; teile = []; hos = boxer(A[:, :3]); innen = .010; eng = .014
     def dazu(name, X, t, r_):
         p, nq, uq, wq = X[:, :3], X[:, 3:6], X[:, 6:8], X[:, 8:]; nq = nq / (np.linalg.norm(nq, axis=1, keepdims=True) + 1e-9); teile.append((name, satz(p, nq, tangenten(p, nq, uq, t), uq * [1, .5], wq, r_, s), t))
-    X, t = schnitt(A, T, innen - hos); tp = oberteil(X[:, :3]); Y, tt = schnitt(X, t, innen - tp); dazu('haut', Y, tt, 0)
-    if g == 'm': Y, tt = schnitt(X, t, tp - innen); dazu('brusthaut', Y, tt, 0)
-    for name, fn, dick in (('hose', unterhose, .0065), ('top', oberteil, .0060)):
+    X, t = schnitt(A, T, innen - hos); tp = bh(X[:, :3]); Y, tt = schnitt(X, t, eng - tp); dazu('haut', Y, tt, 0)
+    if g == 'm': Y, tt = schnitt(X, t, tp - eng); dazu('brusthaut', Y, tt, 0)
+    for name, fn, dick in (('hose', boxer, .0065), ('top', bh, .0050)):
         if name == 'hose':
             p, nn, t = locker(Ps, Ns, Qs, W); hat = np.unique(Qs); hat = hat[W[hat][:, 7:13].sum(1) < .3]; dj, j = cKDTree(Ps[hat]).query(p, k=6); wj = 1 / (dj + .01) ** 2; Wn = (W[hat][j] * wj[..., None]).sum(1); Wn /= Wn.sum(1, keepdims=True); w0 = np.arctan2(p[:, 0], p[:, 2]) / (2 * np.pi)
             X, t = schnitt(np.c_[p, nn, .30 + .25 * np.abs(p[:, 0]) / .3, 1.5 + p[:, 1], Wn], t, fn(p)); X[:, 6:8] = np.c_[.71 + .45 * X[:, 0] + .25 * X[:, 2], 1.805 + X[:, 1]]; dazu(name, X, t, 1); continue
-        X, t = schnitt(As, Ts, fn(As[:, :3])); ort, inv = np.unique(np.round(X[:, :3] * 2e4).astype(int), axis=0, return_inverse=True); inv = inv.ravel(); nw = len(ort); p = np.zeros((nw, 3)); p[inv] = X[:, :3]; tw = inv[t]; e = np.concatenate([tw[:, [0, 1]], tw[:, [1, 2]], tw[:, [2, 0]]]); es = np.sort(e, 1); u, z = np.unique(es, axis=0, return_counts=True); rand = np.zeros(nw, bool); rand[u[z == 1].ravel()] = True; grad = np.bincount(u.ravel(), minlength=nw)[:, None]
-        n0 = normalen(p, tw); start = p.copy(); stark = lambda p: gl(p[:, 1], -.030, .030) * (1 - gl(-n0[:, 1], .35, .75)) if name == 'hose' else .75 * ~rand * (1 - gl(p[:, 1], .42, .50))
+        X, t = feiner(As, Ts, lambda X: (X[:, 1] > .33) & (X[:, 1] < .68) & (np.abs(X[:, 0]) < .19), 2); X, t = schnitt(X, t, fn(X[:, :3])); ort, inv = np.unique(np.round(X[:, :3] * 2e4).astype(int), axis=0, return_inverse=True); inv = inv.ravel(); nw = len(ort); p = np.zeros((nw, 3)); p[inv] = X[:, :3]; tw = inv[t]; e = np.concatenate([tw[:, [0, 1]], tw[:, [1, 2]], tw[:, [2, 0]]]); es = np.sort(e, 1); u, z = np.unique(es, axis=0, return_counts=True); rand = np.zeros(nw, bool); rand[u[z == 1].ravel()] = True; grad = np.bincount(u.ravel(), minlength=nw)[:, None]
+        n0 = normalen(p, tw); start = p.copy(); 
         def eben(p, zahl):
             for it in range(zahl): q = np.zeros_like(p); np.add.at(q, u[:, 0], p[u[:, 1]]); np.add.at(q, u[:, 1], p[u[:, 0]]); q = p + (q / np.maximum(grad, 1) - p) * (.45 if it % 2 == 0 else -.46); q[rand] = p[rand]; p = q
             return p
-        for zahl in ((30, 20, 10) if name == 'hose' else (60,)): p = eben(huelle(p, stark(p)), zahl)   # Stoff liegt glatt an: Vertiefungen werden überspannt
+        p = eben(p, 24)   # Stoff liegt glatt an
         n0 = normalen(p, tw); tiefe = ((p - start) * n0).sum(1); p = p + n0 * (np.maximum(0, -tiefe) + dick)[:, None]; nn = normalen(p, tw)
         # Saum: schmaler umgelegter Rand
         X[:, :3], X[:, 3:6] = p[inv], nn[inv]; X[:, 7] += 1; dazu(name, X, t, 1)

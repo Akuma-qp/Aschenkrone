@@ -1171,6 +1171,7 @@ if __name__ == '__main__':
     from tiere import TIERE
     from moebel import MOEBEL, mask_scene  # Möbel und Dorf-Deko
     from bergbau import BERGBAU, WELT  # Kohle, Erze, Barren, Schmelzofen
+    from faser import FASER            # Fundstücke, erstes Werkzeug, Kleidung aus Fasern
     MOEBEL.update(WELT)
     ICONS.update(EQUIP)
     ICONS.update(RUEST)
@@ -1180,4 +1181,5 @@ if __name__ == '__main__':
     ICONS.update(TIERE)
     ICONS.update(MOEBEL)
     ICONS.update(BERGBAU)
+    ICONS.update(FASER)
     main()

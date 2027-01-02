@@ -109,9 +109,9 @@ if(SEEO)Object.assign(TOWNS.find(t=>t.id==='schwarz'),{r:118,see:1,gates:[]});
 if(SAH)TOWNS.push({id:'palm',name:'Palmengrund',x:756,y:684,ax:836,ay:604,r:19,gnd:'sand',wall:'wood',gates:[Math.PI,0],realm:'Saharim'});
 if(MOR)TOWNS.push({id:'dorn',name:'Dornhag',x:372,y:838,ax:444,ay:716,r:19,gnd:'forest',wall:'wood',gates:[-.72,Math.PI/2],realm:'Morhaven'});
 // ===== v51: Drei Reiche mit Wappen und Ruf =====
-const REALMS={aldmark:{n:'Königreich Aldmark',k:'Aldmark',cap:'Eichenhain',town:null,crest:{bg:'#2f6b34',fg:'#f2efe6',s:'stag'},d:'Grüne Wiesen, alte Eichen und eine Burg auf dem Hügel. Hier ehrt man Wort und Handschlag – doch die Asche hat auch Aldmark erreicht.'},
+const REALMS={aldmark:{n:'Königreich Aldmark',k:'Aldmark',cap:'Eichenhain',town:null,crest:{bg:'#2f6b34',fg:'#f2efe6',s:'stag'},d:'Grüne Wiesen, alte Eichen und eine Burg auf dem Hügel. Du kommst als Fremder und wachst am Fluss vor der Stadt auf, in der Nacht nach dem Feuer.'},
  saharim:{n:'Oasenreich Saharim',k:'Saharim',cap:'Sandfeste',town:'sand',crest:{bg:'#c8892c',fg:'#fff2b0',s:'sun'},d:'Weiße Mauern, kostbare Brunnen und Karawanen, die alles kennen. Wer Wasser hat, hat Macht.'},
- morhaven:{n:'Schattenreich Morhaven',k:'Morhaven',cap:'Schwarzwall',town:'schwarz',crest:{bg:'#17151a',fg:'#b3262b',s:'raven'},d:'Dunkle Wälder, Dornen und eine Königin, über die man nur flüstert. Wer hier aufwächst, lernt früh zu schweigen.'}};
+ morhaven:{n:'Schattenreich Morhaven',k:'Morhaven',cap:'Schwarzwall',town:'schwarz',crest:{bg:'#17151a',fg:'#b3262b',s:'raven'},d:'Dunkle Wälder, Dornen und eine Königin, über die man nur flüstert. Du kommst als Fremder und wachst am Galgen vor der Stadt auf.'}};
 G.REALMS=REALMS;
 const TREALM={palm:'saharim',dorn:'morhaven',sand:'saharim',schwarz:'morhaven',glut:'aldmark',moor:'aldmark'};
 // v52 Weltwechsel: in der Saharim-Welt ist die große Hauptstadt Sandfeste, das kleine Eichenhain liegt im Südosten
@@ -836,6 +836,8 @@ Object.assign(SETS,{
  pestarzt:{n:'Pestarzt',theme:'mor',defm:.7,mat:'leather',mats:['Wachs','Leder','Öl','Pech','Schierling','Tollkirschen','Schatten'],prim:'res',pieces:{helm:'Schnabelmaske',chest:'Wachsmantel',legs:'Lederbeinlinge',boots:'Pestarztstiefel'},b2:'+30% Resistenz gegen Gift & Magie',b4:'+60% Resistenz, +2% LP pro Sek.',c:'#3a3428',fx:(s,n)=>{if(n>=2)s.res+=30;if(n>=4){s.res+=30;s.regenPct+=2;}}},
  nekromant:{n:'Nekromanten',theme:'mor',defm:.6,mat:'cloth',mats:['Leichentuch','Grabtuch','Totenseiden','Gruft','Knochen','Seelen','Schatten'],prim:'spell',pieces:{helm:'Knochenkrone',chest:'Totenrobe',legs:'Gruftrock',boots:'Schattenschuhe'},b2:'+15% Zauberschaden',b4:'+30% Zauberschaden, 20% schnellere Zauber',c:'#3a2a4a',fx:(s,n)=>{if(n>=2)s.spell+=15;if(n>=4){s.spell+=30;s.castFast=1;}}},
  kleopatra:{n:'Kleopatra',theme:'sah',defm:.6,mat:'cloth',mats:['Leinen','Baumwoll','Byssus','Seiden','Goldfaden','Sonnen','Götter'],prim:'spell',pieces:{helm:'Kobra-Diadem',chest:'Seidengewand der Königin',legs:'Plisseerock',boots:'Goldsandalen'},b2:'+15% Zauberschaden',b4:'+30% Zauberschaden, 20% schnellere Zauber',c:'#2a6a9a',fx:(s,n)=>{if(n>=2)s.spell+=15;if(n>=4){s.spell+=30;s.castFast=1;}}}});
+// Selbst geflochten aus Gras und Fasern (sammeln.js), nur über das Handwerk zu bekommen
+SETS.faser={n:'Faser',theme:'faser',defm:.6,mat:'leather',mats:['Gras','Gras','Gras','Gras','Gras','Gras','Gras'],prim:'spd',pieces:{helm:'Faserhaube',chest:'Faserweste',legs:'Faserrock',boots:'Fasersandalen'},b2:'+3% Tempo',b4:'+6% Tempo, +5% Leben',c:'#a39468',fx:(s,n)=>{if(n>=2)s.spd+=3;if(n>=4){s.spd+=3;s.hpPct+=5;}}};
 const MAT={metal:['Kupfer','Bronze','Eisen','Stahl','Mithril','Adamant','Drachen'],wood:['Kiefern','Eschen','Eiben','Ulmen','Elfen','Weltbaum','Drachenknochen'],leather:['Leder','Wildleder','Wolfsleder','Bärenleder','Wyvernleder','Greifenleder','Drachenleder'],cloth:['Leinen','Woll','Seiden','Mondseiden','Sternen','Himmels','Götter'],gem:['Kupfer','Silber','Gold','Saphir','Rubin','Smaragd','Sternen'],tome:['Abgegriffenes','Altes','Gelehrtes','Arkanes','Uraltes','Verbotenes','Göttliches']};
 const band=l=>clamp(Math.floor((l-1)/4.4),0,6);
 const SLM={helm:.6,chest:1,legs:.8,boots:.5};
@@ -856,13 +858,18 @@ Object.assign(STACK,{harke:{name:'Harke',type:'tool',tool:'hoe',ic:'⛏️',desc
  kanne:{name:'Gießkanne',type:'tool',tool:'can',ic:'🚿',desc:'Gießt gesäte Felder (ein Guss hält einen Tag). Leer? Am Wasser auffüllen.',price:35,sell:10},
  axt:{name:'Holzfälleraxt',type:'tool',tool:'axe',ic:'🪓',desc:'In die Hand nehmen und auf Bäume schlagen: gibt Holz, Stöcke und manchmal Harz oder Setzlinge. Gefällte Bäume wachsen nach ein paar Tagen nach.',price:45,sell:12},
  holz:{name:'Holz',type:'material',ic:'🪵',desc:'Rohstoff vom Holzfällen. Zutat fürs Handwerk (Inventar → 🔨 Handwerk). Förster und Händler kaufen es.',sell:2,wood:1},
- stock:{name:'Stock',type:'material',ic:'🥢',desc:'Rohstoff vom Holzfällen. Zutat fürs Handwerk (Inventar → 🔨 Handwerk).',sell:1,wood:1},
+ stock:{name:'Stock',type:'material',ic:'🥢',desc:'Liegt unter Bäumen herum und fällt beim Holzfällen an. Zutat fürs Handwerk (Inventar → 🔨 Handwerk).',sell:1,wood:1},
+ faser:{name:'Fasern',type:'material',ic:'🌾',desc:'Zähe Halme. Liegen draußen in Büscheln herum, und hohes Gras gibt welche, wenn du daraufschlägst. Zutat fürs Handwerk (Inventar → 🔨 Handwerk).',sell:0},
+ seil:{name:'Faserseil',type:'material',ic:'🪢',desc:'Aus Fasern gedreht. Hält Stock und Stein zusammen. Zutat fürs Handwerk (Inventar → 🔨 Handwerk).',sell:1},
+ steinaxt:{name:'Steinaxt',type:'tool',tool:'axe',pow:-1,roh:1,ic:'🪓',desc:'Ein scharfer Stein, mit Faserseil an einen Stock gebunden. Fällt Bäume, braucht aber einen Schlag mehr als die Axt aus der Schmiede.',price:0,sell:2},
+ steinhacke:{name:'Steinspitzhacke',type:'tool',tool:'pick',pow:-1,roh:1,ic:'⛏️',desc:'Baut Felsen, Kohle, Kupfer und Eisen ab, einen Schlag langsamer als die Spitzhacke aus der Schmiede. Für Silber, Gold und Glutstein ist sie zu weich.',price:0,sell:2},
+ steinharke:{name:'Steinharke',type:'tool',tool:'hoe',roh:1,ic:'⛏️',desc:'In die Hand nehmen und auf ein Feld (3×3 um dich) klicken/tippen oder ⚔ drücken: lockert den Boden für Lebensmittel-Saat.',price:0,sell:2},
  harz:{name:'Harz',type:'material',ic:'🟠',desc:'Seltener Rohstoff aus Baumrinde. Zutat fürs Handwerk (Inventar → 🔨 Handwerk).',sell:6,wood:1},
  // Bergbau: Rohstoffe aus Felsen, Barren aus dem Schmelzofen
  spitzhacke:{name:'Spitzhacke',type:'tool',tool:'pick',ic:'⛏️',desc:'In die Hand nehmen und auf Felsen schlagen: gibt Steine, und aus Felsen mit farbigen Adern Kohle und Erze. Abgebaute Felsen kommen nach ein paar Tagen wieder.',price:45,sell:12},
  stahlaxt:{name:'Stahlaxt',type:'tool',tool:'axe',pow:1,ic:'🪓',desc:'Selbst geschmiedet. Fällt Bäume mit deutlich weniger Schlägen als die Holzfälleraxt.',price:0,sell:30},
  stahlspitzhacke:{name:'Stahlspitzhacke',type:'tool',tool:'pick',pow:2,ic:'⛏️',desc:'Selbst geschmiedet. Baut Felsen und Erze mit zwei Schlägen weniger ab als die einfache Spitzhacke.',price:0,sell:40},
- stein:{name:'Stein',type:'material',ic:'🪨',desc:'Aus Felsen geschlagen. Baustoff für Schmelzofen, Wege und Feuerstellen.',sell:1,ore:1},
+ stein:{name:'Stein',type:'material',ic:'🪨',desc:'Liegt an Felsen und am Ufer herum oder wird aus Felsen geschlagen. Für erstes Werkzeug, Schmelzofen, Wege und Feuerstellen.',sell:1,ore:1},
  kohle:{name:'Kohle',type:'material',ic:'⚫',desc:'Brennstoff für den Schmelzofen. Steckt in dunklen Felsen, lässt sich aber auch aus Holz brennen.',sell:2,ore:1}});
 for(const [id,n,ic,v,wo,b,bv] of [['kupfer','Kupfer','🟠',3,'rund um die erste Stadt und in der Wüste','Weiches, rötliches Metall für Schmuck und Gießkannen.',8],['eisen','Eisen','🔩',4,'fast überall, am meisten in Bergen und kargem Land','Hartes Metall für Werkzeug, Waffen und Rüstung.',10],['silber','Silber','⚪',6,'in Schnee, Gebirge, Wüste und dunklen Wäldern','Edelmetall für Schmuck und feine Klingen.',14],['gold','Gold','🟡',9,'nur in gefährlichen Gegenden wie den Aschenbergen und dem Gebirge','Kostbares Metall für den besten Schmuck.',20]]){
  STACK[id+'erz']={name:n+'erz',type:'material',ic,desc:`Rohes Erz. Du findest es ${wo}. Im Schmelzofen wird daraus ein ${n}barren.`,sell:v,ore:1};STACK[id+'barren']={name:n+'barren',type:'material',ic:'🧱',desc:b,sell:bv,ore:1};}
@@ -893,7 +900,7 @@ function itemEff(it){const p=(it.pre&&PRE[it.pre])||{};const e={};if(it.dmg!=nul
  if(it.def!=null)e.def=Math.round(it.def*(1+(p.def||0)));if(p.c==='a'){if(p.hp)e.hpPct=p.hp;if(p.crit)e.crit=p.crit;if(p.luck)e.luck=p.luck;if(p.mspd)e.spd=p.mspd;}return e;}
 const mkStack=(id,n)=>({id,stack:true,count:n,rarity:0,type:STACK[id].type,name:STACK[id].name});
 let uidC=1;
-const AFPOOL={dornritter:['melee','hp','crit','defp'],rabenjaeger:['ranged','spd','crit','luck'],grabwacht:['defp','hp','res','regen'],pestarzt:['res','regen','hp','spell'],nekromant:['spell','crit','res','spd'],pharao:['melee','hp','crit','defp'],nomade:['ranged','spd','crit','luck'],unsterblich:['defp','hp','res','regen'],wasserpr:['res','regen','hp','spell'],kleopatra:['spell','crit','res','spd'],melee:['melee','crit','hp','spd','luck','regen'],ranged:['ranged','crit','spd','luck','hp'],magic:['spell','crit','regen','res','luck'],ritter:['melee','hp','crit','defp'],waldlaeufer:['ranged','spd','crit','luck'],waechter:['defp','hp','res','regen'],heiler:['res','regen','hp','spell'],magier:['spell','crit','res','spd'],jewel:['melee','ranged','spell','hp','crit','spd','regen','luck','res','defp']};
+const AFPOOL={faser:['spd','hp','regen','luck'],dornritter:['melee','hp','crit','defp'],rabenjaeger:['ranged','spd','crit','luck'],grabwacht:['defp','hp','res','regen'],pestarzt:['res','regen','hp','spell'],nekromant:['spell','crit','res','spd'],pharao:['melee','hp','crit','defp'],nomade:['ranged','spd','crit','luck'],unsterblich:['defp','hp','res','regen'],wasserpr:['res','regen','hp','spell'],kleopatra:['spell','crit','res','spd'],melee:['melee','crit','hp','spd','luck','regen'],ranged:['ranged','crit','spd','luck','hp'],magic:['spell','crit','regen','res','luck'],ritter:['melee','hp','crit','defp'],waldlaeufer:['ranged','spd','crit','luck'],waechter:['defp','hp','res','regen'],heiler:['res','regen','hp','spell'],magier:['spell','crit','res','spd'],jewel:['melee','ranged','spell','hp','crit','spd','regen','luck','res','defp']};
 function afxVal(k,l,r){const M=RMULT[r];switch(k){case'melee':case'ranged':case'spell':return Math.round((3+l*.25)*M*.8);case'hp':return Math.round(pw(l)*1.3*M);case'defp':return Math.round((3+l*.2)*M*.7);case'res':return Math.round((4+l*.3)*M*.6);case'spd':return Math.round(2+r*1.6);case'crit':return Math.round(2+r*1.5+l*.06);case'regen':return Math.round((.3+pw(l)*.035)*M*10)/10;case'luck':return Math.round(3+r*3);}return 0;}
 // o: {kind,set,name,boss,bossy,f,src}
 const RARN=['Gewöhnlich','Ungewöhnlich','Selten','Episch','Legendär','Mythisch'];const UFXD=u=>{const a=[];if(u.xring!=null)a.push('zusätzlicher Ringplatz'+(u.xring>=5?'':' (bis '+RARN[u.xring]+')'));if(u.xamu!=null)a.push('zusätzlicher Amulettplatz'+(u.xamu>=5?'':' (bis '+RARN[u.xamu]+')'));if(u.ward)a.push('+'+u.ward+' % Widerstand');if(u.regen)a.push('+'+u.regen+' LP/s Regeneration');if(u.mspd)a.push('+'+u.mspd+' % Lauftempo');if(u.luck)a.push('+'+u.luck+' Glück');if(u.stun)a.push(Math.round(u.stun*100)+' % Betäubung');if(u.poison)a.push('vergiftet');if(u.burn)a.push('setzt in Brand');if(u.slow)a.push('verlangsamt Gegner');if(u.pierce)a.push('Pfeile durchschlagen');if(u.crit)a.push('+'+u.crit+' % Krit');if(u.ls)a.push(String(Math.round(u.ls*1000)/10).replace('.',',')+' % Lebensraub');if(u.light)a.push('+'+Math.round(u.light*100)+' % Lichtschein in der Nacht');return a.join(', ');};
@@ -928,7 +935,7 @@ const sellPrice=it=>it.stack?(STACK[it.id].sell||0)*it.count:Math.min(it.cv!=nul
 Object.assign(G,{PRE,rollPre,reqLvl,iname,reforgeCost,itemEff,RAR,RMULT,rollRar,METAL,AFX,SLOTN,WKIND,SETS,STACK,mkStack,genItem,sellPrice,itemScore,lootItem});
 
 // Gerendertes Bild für einen Gegenstand (Namen siehe icons-art.js), sonst zeichnet drawIcon selbst
-const ARTID={harke:'harke',stein:'stein',kohle:'kohle',kupfererz:'kupfererz',eisenerz:'eisenerz',silbererz:'silbererz',golderz:'golderz',kupferbarren:'kupferbarren',eisenbarren:'eisenbarren',silberbarren:'silberbarren',goldbarren:'goldbarren',spitzhacke:'spitzhacke',stahlspitzhacke:'spitzhacke',stahlaxt:'axt',
+const ARTID={faser:'faser',seil:'faserseil',steinaxt:'steinaxt',steinhacke:'steinhacke',steinharke:'steinharke',harke:'harke',stein:'stein',kohle:'kohle',kupfererz:'kupfererz',eisenerz:'eisenerz',silbererz:'silbererz',golderz:'golderz',kupferbarren:'kupferbarren',eisenbarren:'eisenbarren',silberbarren:'silberbarren',goldbarren:'goldbarren',spitzhacke:'spitzhacke',stahlspitzhacke:'spitzhacke',stahlaxt:'axt',
  potion:'heiltrank',potion_s:'heiltrank',potion2:'trank_gross',mpotion:'manatrank',mpotion_s:'manatrank',mpotion2:'manatrank',bread:'brot',arrow:'pfeile',bolt:'bolzen',c_tee:'tee',c_salbe:'salbe',feuersalbe:'salbe',c_glueck:'phiole_gift',c_flink:'phiole_licht',c_wolf:'phiole_frost',c_baer:'phiole_blut',c_geist:'phiole_geist',gegengift:'phiole_gift',potion_moor:'phiole_gift',nebelsicht:'phiole_geist',schattentrank:'trank_gross',
  beer:'bier',met:'met',carrot:'karotte',wheat:'weizen',herb:'heilkraut',beere:'beeren',kohl:'kohl',lauch:'lauch',spinat:'spinat',rbete:'rbete',radies:'radies',ruebe:'ruebe',fl_kornblume:'kornblume',fl_lavendel:'lavendel',fl_ringelbl:'ringelbl',fl_lilie:'lilie',d_quiche:'quiche',
  fackel:'fackel',wasser:'wasserschlauch',schlauch:'wasserschlauch',carp:'karpfen',salmon:'lachs',pike:'hecht',kelp:'seetang',seed:'saatbeutel',hseed:'saatbeutel',
@@ -944,7 +951,7 @@ const ARTIT={stahlaxt:['#7fa8d8',.75],stahlspitzhacke:['#7fa8d8',.75],feuersalbe
 const seedArt=id=>id==='seed'?'weizen':id==='hseed'?'heilkraut':/^s_/.test(id)?artOf({stack:1,id:id.slice(2)}):/^f_/.test(id)?artOf({stack:1,id:'fl_'+id.slice(2)}):null;
 const ARTW={sword:'schwert',dagger:'dolch',greatsword:'zweihaender',spear:'speer',halberd:'hellebarde',scythe:'sense',mace:'streitkolben',warhammer:'kriegshammer',flail:'morgenstern',axe:'streitaxt',bow:'kurzbogen',longbow:'langbogen',crossbow:'armbrust',tome_fire:'buch_feuer',tome_frost:'buch_frost',tome_storm:'buch_sturm',tome_light:'buch_licht'};
 // Rüstungsteile je Set: [Helm, Brust, Beine, Schuhe]; ohne Eintrag gilt die Metallrüstung
-const ARTS={waldlaeufer:['helm_leder','weste','hose','schuhe_leder'],heiler:['helm_stoff','robe','hose','schuhe_leder'],magier:['magierhut','robe','hose','schuhe_leder'],pelz:['helm_pelz','pelzmantel','hose','schuhe_fell'],hitze:['turban','robe','hose','schuhe_leder'],
+const ARTS={faser:['faser_helm','faser_chest','faser_legs','faser_boots'],waldlaeufer:['helm_leder','weste','hose','schuhe_leder'],heiler:['helm_stoff','robe','hose','schuhe_leder'],magier:['magierhut','robe','hose','schuhe_leder'],pelz:['helm_pelz','pelzmantel','hose','schuhe_fell'],hitze:['turban','robe','hose','schuhe_leder'],
  pharao:['nemes','brustkragen','rock','sandalen'],nomade:['turban','langmantel','hose','schuhe_leder'],wasserpr:['helm_stoff','robe','rock','sandalen'],rabenjaeger:['schnabelmaske','rabenmantel','hose','schuhe_leder'],pestarzt:['schnabelmaske','langmantel','hose','schuhe_leder'],
  nekromant:['knochenkrone','robe','rock','schuhe_leder'],kleopatra:['diadem','robe','rock','sandalen'],
  unsterblich:['schuppenhelm','schuppenpanzer','beine_metall','schuhe_metall'],dornritter:['dornenhelm','dornenharnisch','beine_metall','schuhe_metall']};
@@ -953,10 +960,10 @@ const artGear=it=>{const nm=it.name||'';if(it.type==='ring')return'ring_'+(it.ra
  return(ARTS[it.set]||['helm_metall','harnisch','beine_metall','schuhe_metall'])[i];};
 // Einfärbung [Farbe, Stärke]: Stoff und Leder in Set-Farbe, edles Metall nach Seltenheit
 const ARTM=[,,,'#9adcff','#ffcf5a','#ff6450'],ARTC={unsterblich:'#d09a52',rabenjaeger:'#6c6c7c',pestarzt:'#7c6a4c',nekromant:'#6e5290',dornritter:'#8a5c68'};
-const artTint=(it,a)=>{if(it.stack)return ARTIT[it.id]||[];const R0=it.rarity||0;if(it.type==='weapon')return R0>2&&!/^tome/.test(it.kind)?[ARTM[R0],.7]:[];if(!it.set||!SLM[it.type]||/^(krone|nemes|brustkragen|knochenkrone|diadem|sandalen)$/.test(a))return[];
+const artTint=(it,a)=>{if(it.stack)return ARTIT[it.id]||[];const R0=it.rarity||0;if(it.type==='weapon')return R0>2&&!/^tome/.test(it.kind)?[ARTM[R0],.7]:[];if(!it.set||!SLM[it.type]||/^(krone|nemes|brustkragen|knochenkrone|diadem|sandalen|faser_.*)$/.test(a))return[];
  if(it.set==='ritter')return R0>2?[ARTM[R0],.7]:[];return[ARTC[it.set]||SETS[it.set].c,SETS[it.set].mat==='metal'?.6:.8];};
 G.artTint=it=>artTint(it,artGear(it));G.artGear=artGear;
-const artOf=it=>it.type==='gold'?'muenze':it.type==='weapon'?(it.name==='Rostiges Schwert'?'schwert_rost':it.name==='Ast'?ICONS.artName('🥢'):ARTW[it.kind]):it.stack?(/^s_|^f_/.test(it.id)&&(STACK[it.id]||{}).type==='seed'?'saatbeutel':ARTID[it.id]||ICONS.artName((STACK[it.id]||{}).ic)):artGear(it);
+const artOf=it=>it.type==='gold'?'muenze':it.type==='weapon'?(it.name==='Rostiges Schwert'?'schwert_rost':it.name==='Steinspeer'?'steinspeer':it.name==='Ast'||it.name==='Zerbrochenes Ruder'?ICONS.artName('🥢'):it.name==='Scharfer Stein'?ICONS.artName('🪨'):ARTW[it.kind]):it.stack?(/^s_|^f_/.test(it.id)&&(STACK[it.id]||{}).type==='seed'?'saatbeutel':ARTID[it.id]||ICONS.artName((STACK[it.id]||{}).ic)):artGear(it);
 // Möbel: eigenes Bild je Stück (bei manchen je Ausführung, z. B. Farn oder Kaktus), eingefärbt nach Material
 G.furnArt=id=>{const d=(G.FDECO||{})[id];if(!d)return null;const i=(/_(\d+)$/.exec(id)||[])[1];return ICONS.duo('m_'+d.sh+'_'+i,d.c1,d.c2)||ICONS.duo('m_'+d.sh,d.c1,d.c2);};
 function drawIcon(g,it,s){if(it.type==='furn'||it.id==='werkbank'||it.id==='schmelzofen'){const f=G.furnArt(it.type==='furn'?it.id:'d_'+it.id);if(f){g.imageSmoothingQuality='high';g.drawImage(f,0,0,s,s);return;}}{const a=artOf(it),q=it.type==='quest',z=q?.86:/potion_s$/.test(it.id)?.72:/potion$/.test(it.id)?.88:1;
@@ -1016,7 +1023,7 @@ function drawIcon(g,it,s){if(it.type==='furn'||it.id==='werkbank'||it.id==='schm
  case'gold':{g.fillStyle='#b8860b';g.beginPath();g.arc(13,19,8,0,7);g.fill();g.fillStyle='#ffd54a';g.beginPath();g.arc(19,14,8,0,7);g.fill();g.strokeStyle='#8a6a00';g.lineWidth=1.5;g.stroke();g.fillStyle='#fff3b0';g.fillRect(16,11,3,3);break;}
  }g.restore();}
 const iconCache=new Map();
-G.icon=function(it){const k=it.type+'|'+(it.kind||it.id||'')+'|'+(it.set||'')+'|'+(it.rarity||0)+'|'+(it.name==='Rostiges Schwert'?1:it.name==='Ast'?2:0)+'|'+(it.type==='chest'||it.type==='ring'||it.type==='amulet'?it.name:'');let c=iconCache.get(k);if(!c){const e=document.createElement('canvas');e.width=e.height=128;drawIcon(e.getContext('2d'),it,128);c={cv:e,url:e.toDataURL()};iconCache.set(k,c);}return c;};
+G.icon=function(it){const k=it.type+'|'+(it.kind||it.id||'')+'|'+(it.set||'')+'|'+(it.rarity||0)+'|'+(it.name==='Steinspeer'?3:it.name==='Rostiges Schwert'?1:it.name==='Ast'?2:0)+'|'+(it.type==='chest'||it.type==='ring'||it.type==='amulet'?it.name:'');let c=iconCache.get(k);if(!c){const e=document.createElement('canvas');e.width=e.height=128;drawIcon(e.getContext('2d'),it,128);c={cv:e,url:e.toDataURL()};iconCache.set(k,c);}return c;};
 G.iconsReady=()=>{iconCache.clear();G.invDirty=true;};
 G.goldIt={type:'gold',rarity:0};
 
@@ -2228,7 +2235,7 @@ const npcDialog0=function(n){const q=P.q,L=P.level,B=(l,f,c)=>({l,f,c});
    return{t:`Du hast ${q.wolfN}/${need} Wölfe erlegt. Pass auf, sie kommen im Rudel!`,b:[]};}
   return{t:'Meine Esse glüht für dich, Held. Bring mir Geschichten von deinen Kämpfen.',b:[]};}
  case'otto':{const need=qd('ears');
-  if(!q.ears){if(L<12)return{t:`Halt! Die Goblins am Rand des Finsterwalds werden immer frecher, aber dafür bist du zu unerfahren. Komm ab Stufe 12 wieder. (Du bist Stufe ${L}.)`,b:[]};
+  if(!q.ears){if(L<12)return{t:`Halt! Die Goblins am Rand des Finsterwalds werden immer frecher, und da schicke ich niemanden hin, der seine Waffe noch hält wie einen Besen. Übe erst eine Weile, dann reden wir. (Empfohlen ab Stufe 12, du bist Stufe ${L}.)`,b:[]};
    return{t:`Goblins überfallen unsere Händler! Bring mir ${need} Goblin-Ohren als Beweis, dann bekommst du ein Stück aus der Waffenkammer. Goblins findest du im Finsterwald.`,b:[B('Wird erledigt!',()=>{if(G.platzQ&&!G.platzQ())return;q.ears='active';QT('Goblin-Ohren');},1)]};}
   if(q.ears==='active'){const e=countItem('ear');if(e>=need)return{t:'Ha, die Goblins werden es sich zweimal überlegen! Hier, eine Rüstung aus der Waffenkammer.',b:[B('Ohren abgeben',()=>{removeItem('ear',need);q.ears='done';gainXP(800);give(genItem(pick(['helm','chest','legs','boots']),L+2,2));DONE('Goblin-Ohren');})]};
    return{t:`Du hast ${e}/${need} Goblin-Ohren. Nicht jeder Goblin lässt eins fallen, also bleib dran!`,b:[]};}
@@ -2327,7 +2334,7 @@ function openChest(c){const r=G.room,L=Math.max(1,P.level),D=G.D();c.opened=true
  default:gold(rint(5,20));if(Math.random()<.5)give(mkStack(Math.random()<.5?'bread':'potion',1));if(Math.random()<.2)give(lootItem(pick(ALLK),L,1));}
  if(!r.dungeon)G.toast('Diese Truhe ist nun leer.','#ccc');else if(!r.long)G.toast('Die Truhe füllt sich nach einigen Minuten wieder.','#ccc');}
 Object.assign(G,{enterRoom,exitRoom});
-const ALLK=Object.keys(WKIND).concat(Object.keys(SETS),['ring','amulet']);
+const ALLK=Object.keys(WKIND).concat(Object.keys(SETS).filter(k=>k!=='faser'),['ring','amulet']);
 // ---- Ackerbau (wie Minecraft: nahe Wasser, wächst langsam in Stufen)
 const CROPS={wheat:{n:'Weizen',grow:[40,70],col:'#e8c95a',yield:()=>[['wheat',rint(1,2)],['seed',Math.random()<.4?1:0]]},carrot:{n:'Karotten',grow:[35,60],col:'#ff8a1e',yield:()=>[['carrot',rint(1,2)]]},herb:{n:'Heilkraut',grow:[45,80],col:'#4ac04a',yield:()=>[['herb',rint(1,2)],['hseed',Math.random()<.35?1:0]]}};
 // v21: Lebensmittel (Harke + Wasser ≤3 + Gießkanne), Blumen (überall, ohne Gießen), Bäume (Setzlinge)
@@ -2354,7 +2361,7 @@ function seedSlot(){const it=P.inv[P.sel];if(it&&STACK[it.id]&&STACK[it.id].plan
 const seedCrop=()=>{const i=seedSlot();return i<0?null:STACK[P.inv[i].id].plant;};
 // Aktion auf ein Feld (Klick/Tipp oder ⚔ mit Werkzeug). Ziel wird auf das 3×3 um den Spieler gelegt.
 function tileUse(tx,ty,dry){const f=G.farm.get(fk(tx,ty)),tool=heldTool(),sc=seedCrop(),t=tileAt(tx,ty);
- if(tool==='axe'&&(t===T.TREE)){if(dry)return true;const ch=P.chopHits;if(STACK[P.inv[P.sel].id].pow&&ch&&ch.k===fk(tx,ty))ch.n++;return chopTree(tx,ty);}// Stahlaxt: jeder weitere Schlag zählt doppelt
+ if(tool==='axe'&&(t===T.TREE)){if(dry)return true;const ch=P.chopHits;if(STACK[P.inv[P.sel].id].pow>0&&ch&&ch.k===fk(tx,ty))ch.n++;return chopTree(tx,ty);}// Stahlaxt: jeder weitere Schlag zählt doppelt
  if(tool==='pick'&&t===T.ROCK&&tx<WW)return dry||mineRock(tx,ty);
  if(tool==='bench')return G.benchUse(tx,ty,dry);
  if(tool==='can'&&t===T.WATER)return dry||refillCan();
@@ -2381,9 +2388,9 @@ G.berryAt=(tx,ty)=>{if(!berryBush(tx,ty))return 0;const b=P&&P.berry;const k=fk(
 function pickBerry(t){const b=P.berry||(P.berry={});const k=fk(t.x,t.y);b[k]=P.dayT+DAYLEN*2;for(const q in b)if(b[q]<P.dayT)delete b[q];const n=rint(2,4);give(mkStack('beere',n));sfx('swish');G.toast(`🍒 ${n} Waldbeeren gepflückt`,'#ffb0b8');G.dirtyTile(t.x,t.y);for(let i=0;i<5;i++)G.parts.push({x:(t.x+.5)*TILE+rnd(-10,10),y:(t.y+.5)*TILE,z:14,vx:rnd(-40,40),vy:rnd(-40,10),life:.5,c:i%2?'#d8304a':'#5a9a3a'});}
 // Gras schlagen: Chance auf Samen (wie in Minecraft)
 function cutGrass(){const cx=P.x+P.fx*TILE*.8,cy=P.y+P.fy*TILE*.8;const tx0=Math.floor(cx/TILE),ty0=Math.floor(cy/TILE);let n=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const tx=tx0+dx,ty=ty0+dy;if(decoAt(tx,ty)!==1)continue;const wx=(tx+.5)*TILE,wy=(ty+.5)*TILE;if(Math.hypot(wx-cx,wy-cy)>TILE*1.25)continue;
-  decoCut.set(fk(tx,ty),P.dayT+DAYLEN*2);n++;G.dirtyTile(tx,ty);for(let i=0;i<5;i++)G.parts.push({x:wx+rnd(-10,10),y:wy,z:10,vx:rnd(-50,50),vy:rnd(-50,20),life:.5,c:i%2?'#7cbf4a':'#a6d86a'});
+  decoCut.set(fk(tx,ty),P.dayT+DAYLEN*2);n++;G.dirtyTile(tx,ty);if(G.grasFaser)G.grasFaser(wx,wy);for(let i=0;i<5;i++)G.parts.push({x:wx+rnd(-10,10),y:wy,z:10,vx:rnd(-50,50),vy:rnd(-50,20),life:.5,c:i%2?'#7cbf4a':'#a6d86a'});
   if(Math.random()<.11*(1+G.S.luck/200)){const r=Math.random(),id=r<.55?'seed':r<.7?'hseed':r<.85?'s_'+pick(FOODC)[0]:'f_'+pick(FLOWC)[0];dropGround(mkStack(id,1),wx,wy);}}
- if(n)sfx('swish');}
+ if(n)sfx('swish');return n;}
 G.cutGrass=cutGrass;
 // nachwachsendes Gras (selten geprüft, billig)
 G.decoTick=()=>{if(P.berry){for(const k in P.berry)if(P.berry[k]<P.dayT){delete P.berry[k];const q=+k;G.dirtyTile(Math.floor(q/2048),q%2048);}}if(!decoCut.size)return;for(const [k,t] of decoCut)if(t<P.dayT){decoCut.delete(k);const tx=Math.floor(k/2048),ty=k%2048;G.dirtyTile(tx,ty);}};
@@ -2391,6 +2398,8 @@ G.decoTick=()=>{if(P.berry){for(const k in P.berry)if(P.berry[k]<P.dayT){delete 
 const ptree=new Map(),MODS=new Map();
 G.dirtyTile=(tx,ty)=>{for(const r of [G.R2D,G.R3D])if(r&&r.dirtyTile)try{r.dirtyTile(tx,ty);}catch(e){}};
 const setTileMod=(tx,ty,t)=>{const k=ty*W+tx;if(!MODS.has(k))MODS.set(k,map[k]);map[k]=t;G.dirtyTile(tx,ty);};
+// Feld ohne Gefälltes und Abgebautes
+G.urTile=(x,y)=>{const v=MODS.get(y*W+x);return v===undefined?map[y*W+x]:v;};
 // Bestände im Winterwald: weiches Rauschen über etwa 9 Felder, 0..1
 G.hain=(tx,ty)=>{const x=tx/9,y=ty/9,a=Math.floor(x),b=Math.floor(y),w=t=>t*t*(3-2*t),u=w(x-a),v=w(y-b),q=(i,j)=>G.h2(a+i,b+j,913+WSO);return (q(0,0)*(1-u)+q(1,0)*u)*(1-v)+(q(0,1)*(1-u)+q(1,1)*u)*v;};
 G.treeKind=(tx,ty)=>{const k=ptree.get(fk(tx,ty));if(k)return k;const b=biome(tx,ty),r=G.h2(tx,ty,11+WSO),r2=G.h2(tx,ty,77+WSO);if(b==='dune'||b==='desert'){let nw=false;for(let dy=-3;dy<=3&&!nw;dy++)for(let dx=-3;dx<=3;dx++)if(map[(ty+dy)*W+tx+dx]===T.WATER){nw=true;break;}if(nw||(SAH&&r2<.35))return 'palm';if(WO&&WO.sand.tief(tx-WO.sand.m[0],ty-WO.sand.m[1])>-32)return 'palm';return 'acacia';}if(SAH&&b==='village')return 'palm';
@@ -2400,7 +2409,7 @@ G.treeKind=(tx,ty)=>{const k=ptree.get(fk(tx,ty));if(k)return k;const b=biome(tx
 const TREEFROM={beech:'eiche',linden:'eiche',spruce:'kiefer',alder:'birke',oak:'eiche',giant:'eiche',birch:'birke',pine:'kiefer',willow:'weide',maple:'ahorn',cherry:'kirsche',dark:'kiefer',dry:'eiche'};
 function chopTree(tx,ty){if(tx>=WW)return false;const k=fk(tx,ty);P.chopHits=P.chopHits&&P.chopHits.k===k?P.chopHits:{k,n:0};P.chopHits.n++;sfx('hit');P.sta=Math.max(0,P.sta-4);
  for(let i=0;i<5;i++)G.parts.push({x:(tx+.5)*TILE+rnd(-6,6),y:(ty+.6)*TILE,z:18,vx:rnd(-50,50),vy:rnd(-40,10),life:.5,c:'#8a6a3a'});
- const need=G.treeKind(tx,ty)==='giant'?5:3;if(P.chopHits.n<need){G.floats.push({x:(tx+.5)*TILE,y:ty*TILE-10,t:'🪓 '+P.chopHits.n+'/'+need,c:'#e8d0a0',life:.6});return true;}
+ const need=(G.treeKind(tx,ty)==='giant'?5:3)+((STACK[(P.inv[P.sel]||{}).id]||{}).pow<0?1:0);if(P.chopHits.n<need){G.floats.push({x:(tx+.5)*TILE,y:ty*TILE-10,t:'🪓 '+P.chopHits.n+'/'+need,c:'#e8d0a0',life:.6});return true;}
  const kind=G.treeKind(tx,ty);P.chopHits=null;setTileMod(tx,ty,T.GRASS);ptree.delete(k);P.chopped=P.chopped||{};P.chopped[k]=[P.dayT+DAYLEN*3,kind];if(G.phBaum)G.phBaum(tx,ty,kind);else sfx('boom');G.dirtyTile(tx,ty);
  const wx=(tx+.5)*TILE,wy=(ty+.5)*TILE;give(mkStack('holz',rint(2,4)+(kind==='giant'?3:0)));if(Math.random()<.7)give(mkStack('stock',rint(1,3)));if(Math.random()<.12)give(mkStack('harz',1));if(Math.random()<.15)dropGround(mkStack('t_'+TREEFROM[kind],1),wx,wy+16);
  P.woodN=(P.woodN||0)+1;return true;}
@@ -2454,6 +2463,7 @@ G.oreAt=oreAt;G.floorAt=(x,y)=>{const t=map[y*W+x];return t===T.ROCK&&QORE.has(f
 G.ORECOL=ORECOL;
 const rockGround=(x,y)=>{if(QORE.has(fk(x,y)))return QFLOOR;const b=biome(x,y);return b==='winter'?T.SNOW:b==='swamp'?T.SWAMP:b==='dark'||b==='mist'||b==='heath'?T.DGRASS:b==='desert'||b==='dune'?T.SAND:b==='waste'||b==='peaks'?T.DIRT:b==='ash'?T.ASH:T.GRASS;};
 function mineRock(tx,ty){if(oldStone(tx,ty)){G.toast('Diese Steine sind uralt. Die lässt du lieber stehen.','#ffcc80');return true;}
+ if((STACK[(P.inv[P.sel]||{}).id]||{}).roh&&/silber|gold|glut/.test(oreAt(tx,ty)||'')){warn('Daran zersplittert der Stein. Dafür brauchst du eine Spitzhacke aus Eisen');return true;}
  const k=fk(tx,ty),ore=oreAt(tx,ty),wx=(tx+.5)*TILE,wy=(ty+.5)*TILE;P.mineHits=P.mineHits&&P.mineHits.k===k?P.mineHits:{k,n:0};P.mineHits.n++;sfx('hit');P.sta=Math.max(0,P.sta-4);
  const chip=(n,v)=>{for(let i=0;i<n;i++)G.parts.push({x:wx+rnd(-8,8),y:wy+rnd(-2,8),z:12,vx:rnd(-v,v),vy:rnd(-v,v),vz:rnd(60,170),g:1,life:rnd(.5,.9),c:ore&&i%2?ORECOL[ore]:i%3?'#8a8780':'#5e5c58'});};chip(6,60);
  const need=(ore?/silber|gold|glut/.test(ore)?6:5:4)-((STACK[(P.inv[P.sel]||{}).id]||{}).pow||0);if(P.mineHits.n<need){G.floats.push({x:wx,y:ty*TILE-10,t:'⛏️ '+P.mineHits.n+'/'+need,c:'#e0dcd0',life:.6});return true;}
@@ -2468,10 +2478,10 @@ function applyMined(reset){const M=P.mined;if(!M)return;for(const k in M){const 
 G.applyMined=applyMined;
 // Einmaliger Hinweis am ersten Erzfelsen, solange man noch keine Spitzhacke hat
 G.oreTip=()=>{if(P.oreTip||G.room||P.dead)return;if(P.inv.some(s=>s&&STACK[s.id]&&STACK[s.id].tool==='pick')){P.oreTip=1;return;}const px=Math.floor(P.x/TILE),py=Math.floor(P.y/TILE);
- for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const x=px+dx,y=py+dy,o=tileAt(x,y)===T.ROCK&&oreAt(x,y);if(o){P.oreTip=1;G.toast(`⛏️ In diesem Felsen steckt ${STACK[o].name}. Mit einer Spitzhacke baust du es ab, die gibt es in der Schmiede.`,'#ffe082',true);return;}}};
+ for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const x=px+dx,y=py+dy,o=tileAt(x,y)===T.ROCK&&oreAt(x,y);if(o){P.oreTip=1;G.toast(`⛏️ In diesem Felsen steckt ${STACK[o].name}. Mit einer Spitzhacke baust du es ab. Die gibt es in der Schmiede, eine einfache machst du selbst aus Stock, Steinen und Faserseil.`,'#ffe082',true);return;}}};
 G.tapTile=(tx,ty)=>{if(G.room||P.dead)return false;if(Math.hypot(tx+.5-P.x/TILE,ty+.5-P.y/TILE)>4.6)return false;const px=Math.floor(P.x/TILE),py=Math.floor(P.y/TILE);if(Math.max(Math.abs(tx-px),Math.abs(ty-py))>1){const c=[];for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)c.push([px+dx,py+dy]);c.sort((a,b)=>Math.hypot(a[0]-tx,a[1]-ty)-Math.hypot(b[0]-tx,b[1]-ty));const ok=c.find(([x,y])=>tileUse(x,y,true));if(!ok)return false;tx=ok[0];ty=ok[1];}return !!tileUse(tx,ty,false);};
 // ⚔ mit Werkzeug in der Hand: Feld direkt vor dem Spieler (oder das beste im 3×3)
-G.toolSwing=()=>{const px=Math.floor(P.x/TILE),py=Math.floor(P.y/TILE),fx=Math.floor((P.x+P.fx*TILE*.9)/TILE),fy=Math.floor((P.y+P.fy*TILE*.9)/TILE);P.swing=.22;if(tileUse(fx,fy,true))return tileUse(fx,fy,false);for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(tileUse(px+dx,py+dy,true))return tileUse(px+dx,py+dy,false);const tl=heldTool();{let fels=false;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(tileAt(px+dx,py+dy)===T.ROCK)fels=true;if(tl==='axe'&&fels){warn('Für Felsen brauchst du eine Spitzhacke');return false;}}warn(tl==='axe'?'Kein Baum in Reichweite':tl==='pick'?'Kein Felsen in Reichweite':tl==='can'?'Nichts zu gießen':tl==='bench'?'Hier ist kein Platz':'Hier lässt sich nichts umgraben');return false;};
+G.toolSwing=()=>{const px=Math.floor(P.x/TILE),py=Math.floor(P.y/TILE),fx=Math.floor((P.x+P.fx*TILE*.9)/TILE),fy=Math.floor((P.y+P.fy*TILE*.9)/TILE);P.swing=.22;if(tileUse(fx,fy,true))return tileUse(fx,fy,false);for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(tileUse(px+dx,py+dy,true))return tileUse(px+dx,py+dy,false);const tl=heldTool();{let fels=false;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(tileAt(px+dx,py+dy)===T.ROCK)fels=true;if(cutGrass())return true;if(tl==='axe'&&fels){warn('Für Felsen brauchst du eine Spitzhacke');return false;}}warn(tl==='axe'?'Kein Baum in Reichweite':tl==='pick'?'Kein Felsen in Reichweite':tl==='can'?'Nichts zu gießen':tl==='bench'?'Hier ist kein Platz':'Hier lässt sich nichts umgraben');return false;};
 const cropWet=f=>tileAt(f.tx,f.ty)===T.FIELD||(f.wet||0)>P.dayT;G.cropWet=cropWet;
 function till(tx,ty){G.farm.set(fk(tx,ty),{tx,ty,c:null,s:-1,t:0,wet:0});sfx('plant');for(let i=0;i<5;i++)G.parts.push({x:(tx+.5)*TILE+rnd(-8,8),y:(ty+.5)*TILE,z:6,vx:rnd(-30,30),vy:rnd(-30,10),life:.4,c:'#6a4a2a'});if(!nearWater(tx,ty,3))G.toast('⛏ Gelockert – aber hier ist kein Wasser in der Nähe (max. 3 Felder). Lebensmittel wachsen hier nicht.','#ffcc80');return true;}
 function refillCan(){const it=P.inv[P.sel];it.wc=25;G.invDirty=true;sfx('splash');G.toast('🚿 Gießkanne aufgefüllt (25 Güsse)','#90caf9');return true;}
@@ -3079,7 +3089,7 @@ const QORE=new Map(),QFLOOR=/^(dune|desert)$/.test(biome(VCX,VCY+CR+12))?T.SAND:
  teil('wege',kennung(erreichbar,groundAt,String(summe(map)),String(summe(BIO)),[...SOLIDS].join(''),[...SOFT],DX4,DY4,OCH.map(o=>[o.tx,o.ty])),AEND,()=>{const vor=map.slice(),z=erreichbar();for(let i=0;i<vor.length;i++){AEND[i]=map[i]^vor[i];map[i]=vor[i];}return z;},z=>{G.REACHFIX=z.fixed;});
  for(let i=0;i<AEND.length;i++)if(AEND[i])map[i]^=AEND[i];})();
 // v45: Regionshinweis beim ersten Betreten (Gegnerstufen + Einschätzung)
-function regionTick(){const tx=Math.floor(P.x/TILE),ty=Math.floor(P.y/TILE);{const tw=townAt(tx,ty);if(tw){P.tseen=P.tseen||{};if(!P.tseen[tw.id]){P.tseen[tw.id]=1;const rk=TREALM[tw.id];G.toast(`🏰 ${tw.name}${rk?' · '+REALMS[rk].n+' ('+stance(REP()[rk]||0)+')':''}`,'#ffe9b0',true);}return;}}const b=biome(tx,ty);const z=NZ[b];if(!z||townAt(tx,ty))return;P.bseen=P.bseen||{};if(P.bseen[b])return;P.bseen[b]=1;const L=P.level,c=L>=z[0]?'#7be07f':L>=z[0]-3?'#ffd54a':'#ff7a6a',t=L>=z[0]?'Du bist bereit.':L>=z[0]-3?'Vorsicht – die Gegner sind etwas stärker als du.':'Sehr gefährlich – sammle erst Erfahrung in einer leichteren Region.';G.toast(`🧭 ${ZN[b]} · Gegner Stufe ${z[0]}–${z[1]}. ${t}`,c,true);}
+function regionTick(){const tx=Math.floor(P.x/TILE),ty=Math.floor(P.y/TILE);{const tw=townAt(tx,ty);if(tw){P.tseen=P.tseen||{};if(!P.tseen[tw.id]){P.tseen[tw.id]=1;const rk=TREALM[tw.id];G.toast(`🏰 ${tw.name}${rk?' · '+REALMS[rk].n+' ('+stance(REP()[rk]||0)+')':''}`,'#ffe9b0',true);}return;}}const b=biome(tx,ty);const z=NZ[b];if(!z||townAt(tx,ty)||G.rofNah&&G.rofNah(tx,ty))return;P.bseen=P.bseen||{};if(P.bseen[b])return;P.bseen[b]=1;const L=P.level,c=L>=z[0]?'#7be07f':L>=z[0]-3?'#ffd54a':'#ff7a6a',t=L>=z[0]?'Du bist bereit.':L>=z[0]-3?'Vorsicht – die Gegner sind etwas stärker als du.':'Sehr gefährlich – sammle erst Erfahrung in einer leichteren Region.';G.toast(`🧭 ${ZN[b]} · Gegner Stufe ${z[0]}–${z[1]}. ${t}`,c,true);}
 G.regionOf=pt=>{if(!pt)return null;const tx=Math.floor(pt.x/TILE),ty=Math.floor(pt.y/TILE);if(tx<0||tx>=WW)return null;const b=biome(tx,ty);const z=NZ[b];return z?{b,n:ZN[b],r:z}:null;};
 // v45: Walküren Brynja und Eira kämpfen beim Sturm auf Schwarzwall an der Seite des Spielers
 function allyTick(n,dt){const st=curStep();const on=!!st&&st.id==='dorn'&&P.macc&&!P.mflag&&!G.room&&!P.dead&&Math.hypot(P.x/TILE-SCHWC.x,P.y/TILE-SCHWC.y)<75;
@@ -4202,7 +4212,7 @@ MSQ[32]=[
    {l:'„Ich warne die Königin.“ (Verrat an Kral)',f:()=>{S0().coup='queen';gunst(20);G.toast('Kral lächelt, als hätte er es geahnt. „Schade. Wirklich schade.“','#e1bee7',true);}},
    {l:'Zustimmen – und heimlich beide Seiten bespielen',f:()=>{S0().coup='both';P.gold+=150;G.toast('+150 Gold · Kral zahlt im Voraus. Die Königin wird später zahlen. So oder so.','#ffd54a',true);}}],
   gold:60,lore:'Kanzler Kral hat dem Spieler eine Verschwörung gegen die Königin angeboten.'},
- {id:'meuchler',cn:6,arc:'Verrat am Hof',stn:'Krals Meuchler',ch:'',gate:'mo13',kind:'kill',giver:'kral',turnin:'aldric',where:'Burghof der Dornenburg',types:HEIDE.concat(UNTOT,['knight','necro','witch']),cnt:'mk3',near:()=>({x:VCX,y:VCY}),rad:150,
+ {id:'meuchler',cn:6,arc:'Verrat am Hof',stn:'Krals Meuchler',ch:'',gate:'mo13',kind:'kill',giver:'kral',turnin:'aldric',where:'Burghof der Dornenburg',types:HEIDE.concat(UNTOT,['knight','necro','witch']),cnt:'mk3',near:()=>({x:VCX,y:VCY}),rad:175,
   give:()=>S0().coup==='kral'?`Bevor wir zuschlagen, müssen die Spitzel der Königin draußen im Moor verschwinden – und die Bestien, die sie nachts als Wächter hält. Erledige ${qd('mk3')} davon.`:`*Kral lächelt kalt.* Wie du willst. Aber dann hast du heute Nacht meine Meuchler im Moor vor dir – und alles, was dort sonst noch kriecht. Überlebe ${qd('mk3')} Kämpfe, dann reden wir beim Fest weiter.`,
   acc:'Ich gehe in das Moor',goal:()=>`Erschlage Feinde im Moor vor Schwarzwall: ${P.lgN||0}/${qd('mk3')}`,to:()=>null,wait:'Das Moor liegt vor den Toren von Schwarzwall.',ret:'Geh zum Rabenfest in die Dornenburg',
   found:'⚔ Die Nacht ist vorbei. Das Rabenfest beginnt – geh zur Dornenburg.',
@@ -4545,8 +4555,15 @@ sud('c_glueck','Glückstrunk','🍀','luck',240,15);sud('c_flink','Fuchssud','�
 // cat: a = Munition, v = Tränke & Salben, g = Ausrüstung, m = Möbel, Werkbank & Ofen, e = Schmelzen, w = Werkzeug · wb: 1 Werkbank nötig, 2 Schmelzofen nötig · in: Zutaten · lv: [ab Spielerstufe, höchste Gegenstandsstufe]
 // Ausrüstung wächst mit der Spielerstufe bis zur Obergrenze; Bosse und Schmiedin sollen interessant bleiben.
 const CRAFT=[
- {id:'werkbank',cat:'m',out:'werkbank',n:1,in:{holz:8,stock:4}},
- {id:'schmelzofen',cat:'m',out:'schmelzofen',n:1,in:{stein:16,holz:4}},
+ // Das erste Werkzeug und die erste Kleidung aus Fundstücken (sammeln.js), überall herstellbar
+ {id:'seil',cat:'w',out:'seil',n:1,in:{faser:2}},
+ {id:'st_axt',cat:'w',out:'steinaxt',n:1,in:{stock:1,stein:1,seil:1}},
+ {id:'st_hacke',cat:'w',out:'steinhacke',n:1,in:{stock:1,stein:2,seil:1}},
+ {id:'st_harke',cat:'w',out:'steinharke',n:1,in:{stock:1,stein:1,seil:1}},
+ {id:'st_speer',cat:'g',gear:'spear',name:'Steinspeer',dmg:5,rar:0,lv:[1,1],in:{stock:1,stein:1,seil:1}},
+ ...[['helm','Faserhaube',3],['chest','Faserweste',6],['legs','Faserrock',4],['boots','Fasersandalen',2]].map(([s,name,n])=>({id:'fa_'+s,cat:'g',gear:s,set:'faser',name,rar:0,lv:[1,1],in:{faser:n,seil:1}})),
+ {id:'werkbank',cat:'m',out:'werkbank',n:1,in:{holz:5,stock:2}},
+ {id:'schmelzofen',cat:'m',out:'schmelzofen',n:1,in:{stein:10,holz:2}},
  {id:'pfeile',cat:'a',out:'arrow',n:10,in:{holz:1,stock:2}},
  {id:'bolzen',cat:'a',wb:1,out:'bolt',n:8,in:{holz:2,stock:1}},
  {id:'epfeile',cat:'a',wb:1,out:'arrow',n:30,in:{eisenbarren:1,stock:3}},
@@ -4608,13 +4625,20 @@ const CRAFT=[
 ].filter(r=>Object.keys(r.in).every(k=>STACK[k])&&(!r.furn||FDECO[r.furn])&&(!r.out||STACK[r.out]));
 const craftVal=r=>Object.keys(r.in).reduce((a,k)=>a+(STACK[k].sell||0)*r.in[k],0);
 const craftItem=r=>{if(r.furn)return mkStack(r.furn,1);if(r.out)return mkStack(r.out,r.n);const o={name:r.name,f:r.f,noTheme:1},l=clamp(P.level,r.lv[0],r.lv[1]);if(r.set)o.set=r.set;else if(WKIND[r.gear])o.kind=r.gear;
- const it=genItem(WKIND[r.gear]?'weapon':r.gear,l,r.rar,o);it.cv=craftVal(r);return it;};
+ const it=genItem(WKIND[r.gear]?'weapon':r.gear,l,r.rar,o);if(r.dmg)it.dmg=r.dmg;it.cv=craftVal(r);return it;};
+// Was verbraucht wird (use) und was fehlt (miss). Fehlende Zwischenstücke wie Faserseil oder Barren werden gleich mitgemacht, wenn ihre Zutaten da sind (auto)
+const TEIL={};for(const r of CRAFT)if(r.out&&r.n===1&&/^seil$|barren$/.test(r.out))TEIL[r.out]=r;
+const benchDa=r=>!r.wb||!!G.nearBench(r.wb===2?'schmelzofen':'werkbank');
+const craftPlan=G.craftPlan=(r,n)=>{const use={},miss={},auto={},frei=k=>countItem(k)-(use[k]||0),nimm=(k,m)=>{const h=Math.min(m,Math.max(0,frei(k)));if(h)use[k]=(use[k]||0)+h;const f=m-h;if(!f)return;const t=TEIL[k];
+  if(t&&benchDa(t)&&Object.keys(t.in).every(q=>frei(q)>=t.in[q]*f)){auto[k]=(auto[k]||0)+f;for(const q in t.in)use[q]=(use[q]||0)+t.in[q]*f;}else if(t&&!t.wb)for(const q in t.in){const w=t.in[q]*f-Math.max(0,frei(q));if(w>0)miss[q]=(miss[q]||0)+w;}else miss[k]=(miss[k]||0)+f;};
+ // erst die Zutaten, aus denen auch Zwischenstücke entstehen, dann die Zwischenstücke selbst
+ for(const k of Object.keys(r.in).sort((a,b)=>(TEIL[a]?1:0)-(TEIL[b]?1:0)))nimm(k,r.in[k]*(n||1));return{use,miss,auto};};
 // '' = herstellbar, sonst der Grund
-const craftWhy=(r,n)=>r.lv&&P.level<r.lv[0]?`Ab Stufe ${r.lv[0]}`:Object.keys(r.in).some(k=>countItem(k)<r.in[k]*(n||1))?'Dir fehlen Materialien.':r.wb&&!G.nearBench(r.wb===2?'schmelzofen':'werkbank')?r.wb===2?'Dafür brauchst du einen Schmelzofen in der Nähe. In der Schmiede steht einer.':'Dafür brauchst du eine Werkbank in der Nähe.':'';
+const craftWhy=(r,n)=>r.lv&&P.level<r.lv[0]?`Ab Stufe ${r.lv[0]}`:(m=>m.length?'Dir fehlt noch: '+m.map(([k,c])=>c+'× '+STACK[k].name).join(', '):'')(Object.entries(craftPlan(r,n).miss))||(r.wb&&!G.nearBench(r.wb===2?'schmelzofen':'werkbank')?r.wb===2?'Dafür brauchst du einen Schmelzofen in der Nähe. In der Schmiede steht einer.':'Dafür brauchst du eine Werkbank in der Nähe.':'');
 G.CRAFT=CRAFT;G.craftItem=craftItem;G.craftWhy=craftWhy;G.craftUses=id=>CRAFT.filter(r=>r.in[id]);
 G.craft=(id,n)=>{const r=CRAFT.find(q=>q.id===id);n=n||1;if(!r||!P||P.dead)return false;const why=craftWhy(r,n);if(why){G.toast(why,'#ff8a80');return false;}
  // Passt das Ergebnis nicht in den Rucksack, bleibt alles wie vorher und es geht kein Material verloren
- const old=P.inv.map(s=>s&&s.stack?Object.assign({},s):s);for(const k in r.in)removeItem(k,r.in[k]*n);let last=null;
+ const old=P.inv.map(s=>s&&s.stack?Object.assign({},s):s);const use=craftPlan(r,n).use;for(const k in use)removeItem(k,use[k]);let last=null;
  for(let i=0;i<n;i++){const it=craftItem(r);last=r.out?mkStack(r.out,r.n*n):it;if(r.furn){furnAdd(r.furn);continue;}if(!addItem(it)){for(let j=0;j<old.length;j++)P.inv[j]=old[j];G.invDirty=true;G.toast('Kein Platz im Rucksack','#ff8a80');return false;}}
  sfx('hit');G.toast(`🔨 Hergestellt: ${last.name}${last.stack?' ×'+last.count:''}`,RAR[last.rarity||0].c,false,last);return true;};
 for(const k in STACK){const S=STACK[k];if(S.ore&&!/erz$/.test(k))S.desc+=' Zutat fürs Handwerk (Inventar → 🔨 Handwerk).';if(!S.trophy)continue;const u=G.craftUses(k).map(r=>r.name||STACK[r.out||r.furn].name);S.desc+=u.length?` Handwerk: ${u.join(', ')}.`:' Noch ohne Rezept – die Abenteurergilde kauft sie.';}}

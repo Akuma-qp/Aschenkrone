@@ -213,23 +213,23 @@ function renderQBook(){const QL=G.questLog(),m=QL.main;let h=`<div class="qbh">�
  if(QL.fertig.length){const F=QL.fertig.slice().sort((a,b)=>b.am-a.am),wx=G.wtx||(t=>t);h+=`<div class="qbh">✔ Abgeschlossen</div>`+F.slice(0,4).map(f=>`<div class="qbc qbe"><div class="qbt">${wx(f.n)}</div><div>Ich habe ${f.wer||'jemandem'} geholfen.</div><div class="qbi">„${wx(f.sagt)}“</div></div>`).join('')+(F.length>4?`<div class="qbc qbe">Früher schon erledigt: ${F.slice(4).map(f=>wx(f.n)).join(' · ')}</div>`:'');}
  $('qBook').innerHTML=h;$('qBook').querySelectorAll('.qzur').forEach(b=>b.onclick=()=>{if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Wirklich? Der Fortschritt geht verloren';return;}if(G.bitteZurueck(b.dataset.k))renderQBook();});$('qBook').querySelectorAll('canvas.crest').forEach(c=>G.drawCrest(c.getContext('2d'),c.dataset.k,22,27,40));}
 // --- v70: Handwerk
-let crCat='all';
+let crCat='ok';
 function renderCraft(){const _sv=saveScroll();try{return renderCraft_();}finally{restoreScroll(_sv);}}
-function renderCraft_(){const el=$('crBook'),cats=[['all','Alle'],['ok','✔ Machbar'],['e','🔥 Schmelzen'],['w','⛏ Werkzeug'],['a','🏹 Munition'],['v','🧪 Tränke & Salben'],['g','⚔ Ausrüstung'],['m','🪑 Möbel & Werkbank']],ST=G.STATION,nah={1:G.nearBench('werkbank'),2:G.nearBench('schmelzofen')},rang=r=>r.wb?nah[r.wb]?0:2:1;
- const list=G.CRAFT.filter(r=>crCat==='all'||(crCat==='ok'?!G.craftWhy(r):r.cat===crCat));
+function renderCraft_(){const el=$('crBook'),cats=[['ok','✔ Für dich'],['all','Alle'],['e','🔥 Schmelzen'],['w','⛏ Werkzeug'],['a','🏹 Munition'],['v','🧪 Tränke & Salben'],['g','⚔ Ausrüstung'],['m','🪑 Möbel & Werkbank']],ST=G.STATION,PL=new Map(G.CRAFT.map(r=>[r,G.craftPlan(r)])),auch=r=>!G.craftWhy(r)?2:!(r.lv&&G.P.level<r.lv[0])&&Object.keys(r.in).some(k=>G.countItem(k)>0)?1:0,nah={1:G.nearBench('werkbank'),2:G.nearBench('schmelzofen')},rang=r=>r.wb?nah[r.wb]?0:2:1;
+ const list=G.CRAFT.filter(r=>crCat==='all'||(crCat==='ok'?auch(r):r.cat===crCat));
  let h=`<div class="gtoc">${cats.map(([k,l])=>`<button data-c="${k}" class="${crCat===k?'on':''}">${l}</button>`).join('')}</div>`;
- if(!list.length)h+='<div class="qbc qbe">Dafür fehlen dir noch Materialien. Unter „Alle“ siehst du, was du brauchst.</div>';
- let sec=null;list.sort((a,b)=>rang(a)-rang(b)||(a.wb||0)-(b.wb||0));
- for(const r of list){if(sec!==(r.wb||0)){sec=r.wb||0;h+=`<div class="qbh">${sec?(sec===2?'🔥 Am Schmelzofen':'🪚 An der Werkbank')+(nah[sec]?'':sec===2?' <small>(keiner in der Nähe, einer steht in der Schmiede)</small>':' <small>(keine in der Nähe)</small>'):'✋ Überall'}</div>`;}
+ if(!list.length)h+='<div class="qbc qbe">Sammle draußen einen Stock, einen Stein und ein paar Fasern auf, dann steht hier dein erstes Werkzeug.</div>';
+ let sec=null;const fehlt=r=>Object.values(PL.get(r).miss).reduce((a,b)=>a+b,0);if(crCat==='ok'){list.sort((a,b)=>auch(b)-auch(a)||fehlt(a)-fehlt(b));const k=list.filter(r=>auch(r)===2).length;list.splice(k+6);}else list.sort((a,b)=>rang(a)-rang(b)||(a.wb||0)-(b.wb||0));
+ for(const r of list){if(crCat==='ok'){const s=auch(r);if(sec!==s){sec=s;h+=`<div class="qbh">${s===2?'✔ Das kannst du jetzt machen':'🔎 Dafür fehlt dir noch etwas'}</div>`;}}else if(sec!==(r.wb||0)){sec=r.wb||0;h+=`<div class="qbh">${sec?(sec===2?'🔥 Am Schmelzofen':'🪚 An der Werkbank')+(nah[sec]?'':sec===2?' <small>(keiner in der Nähe, einer steht in der Schmiede)</small>':' <small>(keine in der Nähe)</small>'):'✋ Überall'}</div>`;}
   const it=G.craftItem(r),S=it.stack&&G.STACK[it.id],why=G.craftWhy(r),R=G.RAR[it.rarity||0],low=r.lv&&G.P.level<r.lv[0];
   const eff=r.furn?S.desc+' · kommt ins Möbellager, aufstellen mit dem Schreinerhammer':S?S.desc:`${R.n} · Stufe ${it.ilvl}${it.dmg?' · '+it.dmg+' Schaden':''}${it.def?' · '+it.def+' Rüstung':''}${r.f?' · '+G.AFX[r.f](it.af[r.f]):''}${r.rar?' · dazu zufällige Boni':''}${r.set?' · '+G.SETS[r.set].b2:''}`;
-  const ing=Object.keys(r.in).map(k=>{const c=G.countItem(k),n=r.in[k];return `<span class="cri ${c>=n?'ok':''}"><img src="${G.icon(G.mkStack(k,1)).url}" alt="" style="width:18px;height:18px;vertical-align:-4px"> ${G.STACK[k].name} ${c}/${n}</span>`;}).join('');
-  h+=`<div class="shopI crr"><span class="slot sm" style="background-image:url(${G.icon(it).url});border-color:${R.c}"></span><span class="sn">${it.name}${it.stack&&it.count>1?' ×'+it.count:''}<small>${eff}</small><span class="cris">${ing}</span></span><span class="crb"><button class="btn ${why?'dis':''}" data-r="${r.id}" data-n="1">${low?'Ab Stufe '+r.lv[0]:'Herstellen'}</button>${r.out&&!ST[r.out]&&r.cat!=='w'&&!G.craftWhy(r,5)?`<button class="btn" data-r="${r.id}" data-n="5">5-mal</button>`:''}</span></div>`;}
- h+=`<div class="hint" style="margin-top:6px">Holz, Stöcke und Harz bekommst du, wenn du mit einer Axt Bäume fällst. Steine, Kohle und Erze schlägst du mit einer Spitzhacke aus Felsen${G.QUARRY?`, zum Beispiel im Steinbruch im ${G.QUARRY.dir} vor den Mauern`:''}. Trophäen lassen Monster selten fallen.</div>`;
+  const ing=Object.keys(r.in).map(k=>{const c=G.countItem(k),n=r.in[k],a=c<n&&PL.get(r).auto[k];return `<span class="cri ${c>=n||a?'ok':''}"><img src="${G.icon(G.mkStack(k,1)).url}" alt="" style="width:18px;height:18px;vertical-align:-4px"> ${G.STACK[k].name} ${a?'(wird mitgemacht)':c+'/'+n}</span>`;}).join('');
+  h+=`<div class="shopI crr"><span class="slot sm" style="background-image:url(${G.icon(it).url});border-color:${R.c}"></span><span class="sn">${it.name}${it.stack&&it.count>1?' ×'+it.count:''}<small>${eff}</small><span class="cris">${ing}</span>${crCat==='ok'&&why?`<small>${why}</small>`:''}</span><span class="crb"><button class="btn ${why?'dis':''}" data-r="${r.id}" data-n="1">${low?'Ab Stufe '+r.lv[0]:'Herstellen'}</button>${r.out&&!ST[r.out]&&(r.cat!=='w'||r.out==='seil')&&!G.craftWhy(r,5)?`<button class="btn" data-r="${r.id}" data-n="5">5-mal</button>`:''}</span></div>`;}
+ h+=`<div class="hint" style="margin-top:6px">Stöcke, Steine und Fasern liegen draußen herum, hohes Gras gibt Fasern, wenn du daraufschlägst. Holz und Harz bekommst du, wenn du mit einer Axt Bäume fällst. Mehr Steine, Kohle und Erze schlägst du mit einer Spitzhacke aus Felsen${G.QUARRY?`, zum Beispiel im Steinbruch im ${G.QUARRY.dir} vor den Mauern`:''}. Trophäen lassen Monster selten fallen.</div>`;
  for(const i of [1,2])if(nah[i]&&!nah[i].fix)h+=`<div style="margin-top:8px"><button class="btn" data-take="${nah[i].id}">📦 ${ST[nah[i].id].n} einpacken</button></div>`;
  el.innerHTML=h;el.querySelectorAll('[data-take]').forEach(b=>b.onclick=()=>{if(G.takeBench(b.dataset.take)){renderInv();renderCraft();}});el.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{crCat=b.dataset.c;renderCraft();});
  el.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{if(G.craft(b.dataset.r,+b.dataset.n)){renderInv();renderCraft();}});}
-ui.openCraft=c=>{if(c)crCat=c;else if(crCat==='e')crCat='all';if(!invOpen)openInv();setInvTab('craft');};
+ui.openCraft=c=>{if(c)crCat=c;else if(crCat==='e')crCat='ok';if(!invOpen)openInv();setInvTab('craft');};
 ui.openQuests=()=>{if(!invOpen)openInv();setInvTab('quest');};
 function openInv(mode){if(G.P.dead)return;ui._ovT=performance.now();closeDialog();if(mode!=='shop')shopId=null;invMode=mode||'normal';invOpen=true;$('invTabs').style.display=mode==='shop'?'none':'flex';setInvTab('inv');skBadge();invSel=null;hoverK=null;marked.clear();markMode=false;G.attackHeld=false;$('inv').classList.add('show');renderInv();}
 function closeInv(){invOpen=false;invSel=null;shopId=null;marked.clear();markMode=false;$('inv').classList.remove('show');G.invDirty=true;}
@@ -406,8 +406,8 @@ $('diffClose').addEventListener('click',()=>{show('diffSel',0);buildRealm();show
 // v51: Reichswahl – nur freigeschaltete Reiche wählbar
 const REALM_OPEN={aldmark:1,saharim:1,morhaven:1};
 // Startorte: Roffelheim liegt in der Welt Aldmark und hat Saharim als Anfang abgelöst (Spielstände aus Saharim laufen weiter). start = 'fell' oder leer
-const STARTE=()=>[{k:'aldmark',r:'aldmark',R:G.REALMS.aldmark},{k:'fell',r:'aldmark',R:{n:'Roffelheim',cap:'Waldstadt im Osten',d:'Eine Stadt unter Riesenbäumen, hinter einem Wall aus Wurzeln. Hier leben die Tiermenschen. Wer hier anfängt, ist selbst einer: Fuchs, Katze, Hund oder Wolf.'}},{k:'morhaven',r:'morhaven',R:G.REALMS.morhaven}];
-function buildRealm(){const el=$('realmCards');el.innerHTML='';const jetzt=G._pickStart==='fell'?'fell':G._pickRealm&&REALM_OPEN[G._pickRealm]?G._pickRealm:G.WORLD;let an=null;for(const {k,r,R} of STARTE()){const c=document.createElement('div');c.className='rcard';const cv=document.createElement('canvas');cv.width=120;cv.height=140;c.appendChild(cv);const b=document.createElement('b');b.textContent=R.n;c.appendChild(b);const sm=document.createElement('small');sm.textContent=k==='fell'?R.cap:'Heimat: '+R.cap;c.appendChild(sm);const p=document.createElement('p');p.textContent=R.d;c.appendChild(p);
+const STARTE=()=>[{k:'aldmark',r:'aldmark',R:G.REALMS.aldmark},{k:'fell',r:'aldmark',R:{n:'Roffelheim',cap:'Waldstadt im Osten',d:'Eine Stadt unter Riesenbäumen, hinter einem Wall aus Wurzeln. Hier leben die Tiermenschen. Du bist selbst einer (Fuchs, Katze, Hund oder Wolf), aber hier kennt dich niemand.'}},{k:'morhaven',r:'morhaven',R:G.REALMS.morhaven}];
+function buildRealm(){const el=$('realmCards');el.innerHTML='';const jetzt=G._pickStart==='fell'?'fell':G._pickRealm&&REALM_OPEN[G._pickRealm]?G._pickRealm:G.WORLD;let an=null;for(const {k,r,R} of STARTE()){const c=document.createElement('div');c.className='rcard';const cv=document.createElement('canvas');cv.width=120;cv.height=140;c.appendChild(cv);const b=document.createElement('b');b.textContent=R.n;c.appendChild(b);const sm=document.createElement('small');sm.textContent=k==='fell'?R.cap:'Vor den Toren von '+R.cap;c.appendChild(sm);const p=document.createElement('p');p.textContent=R.d;c.appendChild(p);
   G.drawCrest(cv.getContext('2d'),k,60,72,100);const w=()=>{G._pickRealm=r;G._pickStart=k==='fell'?'fell':'';el.querySelectorAll('.rcard').forEach(x=>x.classList.remove('on'));c.classList.add('on');};c.addEventListener('click',w);el.appendChild(c);if(!an||k===jetzt)an=w;}an();}
 $('realmClose').addEventListener('click',()=>show('realmSel',0));
 $('realmGo').addEventListener('click',()=>{const w=G._pickRealm==='morhaven'?'morhaven':'aldmark';if(w!==G.WORLD){G.switchWorld(w,{a:'new',realm:G._pickRealm,start:G._pickStart,slot:G.slot});return;}show('realmSel',0);buildDiff();show('diffSel',1);});
@@ -425,27 +425,26 @@ function enterGame(cont){const los=()=>{if(film)film.ende();perfGrace=8;fogLoad(
  if(window.AKLaden&&G.settings.mode==='3d'&&!window.__noPerf)AKLaden.welt({los,fertig:gruss});else{los();gruss();}}
 ui.cutscene=(id)=>{G.save();cutscene(id,()=>enterGame(true));};
 // ===================== Zwischensequenzen =====================
-const CUTS={intro_r:[['rofnacht','Du hattest Wache am Nordtor. Es war so still, dass man den Bach gehört hat.'],
- ['rofwald','Dann ist der Wind umgeschlagen. Eisen, nasses Leder, fremder Schweiß.'],
- ['rofwall','Sie kamen ohne Fackeln, mit Netzen und Ketten. Sie wussten, wo die Jungen schlafen.'],
- ['rofstadt','Du hast gerufen, so laut du konntest. Im ganzen Ort gingen die Lichter an. Danach hat dich etwas am Kopf getroffen.'],
- ['rofmorgen','Jetzt ist es hell. Jemand summt, und es riecht nach Kräutern.']],
- intro_m:[['seals','Eldmar. Drei Siegel hielten die alten Mächte des Landes gebunden: das Feuer, die Dürre und den Fluch. Tausend Jahre lang hielten sie.'],
- ['crown','Weit im Süden setzte sich eine Gestalt ohne Gesicht eine Krone auf, geschmiedet aus Drachenasche und gebrochenen Eiden. Für die Aschenkrone wurden die Siegel gebrochen.'],
- ['battle','Die Ritter der Silberwacht ritten dem Feuer entgegen. Du warst einer von ihnen. Am Aschenpass hieltest du stand, als alle anderen fielen … bis das Feuer auch dich verschlang.'],
- ['valhalla','Doch die Walküren verwehrten dir den Einzug nach Valhalla. „Dein Werk ist unvollendet“, sprachen sie – und ließen dich fallen, tief in den Westen, ins Schattenreich Morhaven.'],
- ['gallows','Du wachst am Galgen von Schwarzwall auf. Drei Tage hast du gehangen. Die Raben streiten schon um dich – da schneidet dich eine Gestalt mit Schnabelmaske herunter.'],
- ['ravencity','Pestärztin Edda hat dich gerettet. Doch wer den Galgen überlebt, gehört Königin Morwenna. Und in Morhaven ist das Leben selten ein Geschenk.']],
+const CUTS={intro_r:[['rofnacht','Von der Stadt im Wald hattest du nur gehört. In dieser Nacht hast du zum ersten Mal ihr Tor gesehen.'],
+ ['rofwald','Du wolltest bis zum Morgen warten. Dann ist der Wind umgeschlagen. Eisen, nasses Leder, fremder Schweiß.'],
+ ['rofwall','Männer mit Netzen und Ketten, ohne Fackeln. Sie gingen auf den Wall zu, und sie wussten genau, wohin.'],
+ ['rofstadt','Du hast geschrien, so laut du konntest, und bist ihnen in den Weg gelaufen. Hinter dem Wall gingen die Lichter an. Danach hat dich etwas am Kopf getroffen.'],
+ ['rofmorgen','Jetzt ist es hell. Du liegst im Laub, und jemand summt.']],
+ intro_m:[['raid','Von weit weg sah es aus wie ein Sonnenaufgang. Es war Eichenhain.'],
+ ['reiter','Auf dem Drachen saß jemand mit einer Krone. Du bist nach Westen gelaufen, zwei Tage lang, nur weg vom Feuer.'],
+ ['ravencity','Am zweiten Abend hast du die Laternen von Schwarzwall gesehen.'],
+ ['gallows','Auf dem Hügel davor wollten vier Gardisten einen Jungen hängen, wegen eines Brots. Du hast dich dazwischengestellt. Der Junge konnte weglaufen. Du nicht.'],
+ ['gallows','Irgendwann sind die Raben gekommen. Und dann jemand mit einer Schnabelmaske und einem Messer.']],
  intro_s:[['seals','Eldmar. Drei Siegel hielten die alten Mächte des Landes gebunden: das Feuer, die Dürre und den Fluch. Tausend Jahre lang hielten sie.'],
  ['crown','Weit im Süden setzte sich eine Gestalt ohne Gesicht eine Krone auf, geschmiedet aus Drachenasche und gebrochenen Eiden. Für die Aschenkrone wurden die Siegel gebrochen.'],
  ['battle','Die Ritter der Silberwacht ritten dem Feuer entgegen. Du warst einer von ihnen. Am Aschenpass hieltest du stand, als alle anderen fielen … bis das Feuer auch dich verschlang.'],
  ['valhalla','Doch die Walküren verwehrten dir den Einzug nach Valhalla. „Dein Werk ist unvollendet“, sprachen sie – und trugen dich weit fort, über die Berge, bis in den Süden.'],
  ['oasis','Am Rand einer Oase vor Sandfeste schlägst du die Augen auf – halb verdurstet, mit einem rostigen Schwert. Heilerin Zahra hat dich gefunden. In Saharim versiegen die Brunnen … und niemand weiß, warum.']],
- intro:[['speicher','Du hattest die letzte Schicht am Speicher. Noch drei Säcke, dann nach Hause.'],
+ intro:[['speicher','Du warst nur auf der Durchreise. Säcke tragen gegen ein Nachtlager im Stroh, das war der Handel.'],
  ['voegel','Zuerst sind die Grillen still geworden.'],
  ['raid','Dann war es hell.'],
  ['reiter','Jemand saß auf ihm. Du hättest schwören können, dass er dich ansah. Aber da war kein Gesicht.'],
- ['fluss','An den Fluss erinnerst du dich noch.'],
+ ['fluss','In einem der Speicher hat ein Kind geschrien, und du bist hineingelaufen. Das Kind kam heraus. An den Fluss erinnerst du dich noch.'],
  ['morgen','Danach nichts mehr. Nur irgendwann Licht, kaltes Gras und weit weg eine Glocke.']],
  outro_s:[['sandcity','Kaiser Valdrik ist gefallen, die Aschenkrone liegt zerbrochen im Staub. In Sandfeste laufen die Brunnen über, und auf dem Basar tanzen die Kinder im Wasser.'],
  ['seals','Die Drei Siegel sind frei von seinem Griff. Ob man sie je neu schmieden kann, weiß niemand, doch Azhur trinkt keine Brunnen mehr.'],
@@ -457,10 +456,11 @@ const CUTS={intro_r:[['rofnacht','Du hattest Wache am Nordtor. Es war so still, 
  ['dawn','Ende der Hauptgeschichte. Du kannst weiterspielen, Bosse jagen, mythische Beute finden und deine Verbündeten besuchen.']]};
 let cs=null;
 // Gerechnete Filmbilder (filmbild.js). In der 2D-Ansicht und ohne die Bilder bleiben die gemalten Szenen.
-const film=window.AKFILM?window.AKFILM(G):null,filmAn=()=>!!film&&G.settings.mode!=='2d',filmLade=id=>{if(filmAn()&&CUTS[id])film.lade([...new Set(CUTS[id].map(c=>c[0]))]);};
-function cutscene(id,cb){filmLade(id);state='cutscene';show('menu',0);$('hud').style.display='none';c3d.style.display='none';closeDialog();closeChat();cs={list:CUTS[id].map(([b,t])=>[b,G.nameStellen(t)]),i:0,t:0,chars:0,hold:0,cb,shown:''};show('cs',1);}
+const ton=window.AKTON?window.AKTON(G):null;
+const film=window.AKFILM?window.AKFILM(G):null,filmAn=()=>!!film&&G.settings.mode!=='2d',filmLade=id=>{if(filmAn()&&CUTS[id])film.lade([...new Set(CUTS[id].map(c=>c[0]))]);if(ton&&CUTS[id])ton.lade(CUTS[id].map(c=>c[0]));};
+function cutscene(id,cb){filmLade(id);state='cutscene';show('menu',0);$('hud').style.display='none';c3d.style.display='none';closeDialog();closeChat();cs={list:CUTS[id].map(([b,t])=>[b,G.nameStellen(t)]),i:0,t:0,chars:0,hold:0,cb,shown:'',auto:/^intro/.test(id),ton:ton&&ton.schluessel(CUTS[id].map(c=>c[0]))};show('cs',1);}
 function csNext(){cs.i++;cs.t=0;cs.chars=0;cs.hold=0;if(cs.i>=cs.list.length)csEnd();}
-function csEnd(){if(!cs)return;const cb=cs.cb;cs=null;show('cs',0);$('csText').textContent='';cb&&cb();}
+function csEnd(){if(!cs)return;const cb=cs.cb;if(ton)ton.ende(cs.i>=cs.list.length?2.5:.8);cs=null;show('cs',0);$('csText').textContent='';cb&&cb();}
 $('cs').addEventListener('click',e=>{if(!cs||e.target.id==='csSkip')return;const txt=cs.list[cs.i][1];if(cs.chars<txt.length)cs.chars=txt.length;else csNext();});
 $('csSkip').addEventListener('click',e=>{e.stopPropagation();csEnd();});
 // ===================== Story-Bilder (v20: neu gezeichnet) =====================
@@ -635,7 +635,7 @@ const SCN={
  rofnacht(g,w,h,t){SCN.rofwald(g,w,h,t,1);const m=Math.min(w,h),s=m/420,y=h*.92;g.strokeStyle='#1c120c';g.lineCap='round';for(let k=0;k<3;k++){g.lineWidth=(26-k*7)*s;g.beginPath();g.moveTo(w/2-150*s+k*9*s,y);g.bezierCurveTo(w/2-165*s,y-250*s,w/2+165*s,y-250*s,w/2+150*s-k*9*s,y);g.stroke();}g.fillStyle='#070b0a';g.fillRect(0,y-4*s,w,h);
   const lx=w/2+116*s,ly=y-112*s;glow(g,lx,ly,m*.2*(1+Math.sin(t*7)*.03),'255,190,90',.5);g.fillStyle='#ffd890';g.fillRect(lx-4*s,ly-6*s,8*s,12*s);knight(g,w/2+52*s,y,m/520,{col:'#06080a',t,rim:'rgba(255,200,120,.45)'});},
  rofstadt(g,w,h,t){const m=Math.min(w,h),s=m/420,y=h*.78;sky(g,w,h,[[0,'#060a18'],[.7,'#1c2c4a'],[1,'#0a0c12']]);stars(g,w,h,t,.5);pines(g,w,y,4.4*s,'#0c1a20',51,.7);village(g,w,h,y,s*1.5,'#0b0d14',1,t);g.fillStyle='#07090d';g.fillRect(0,y,w,h);haze(g,w,y,h*.08,'130,160,200',.25);post(g,w,h,t);},
- rofmorgen(g,w,h,t){const m=Math.min(w,h),s=m/420,y=h*.78;sky(g,w,h,[[0,'#6a90c8'],[.5,'#f0c090'],[.8,'#ffe2b0'],[1,'#4a6a3a']]);glow(g,w*.3,h*.5,m*.5,'255,235,180',.6);pines(g,w,y,4.6*s,'#3a5a44',53,.8);village(g,w,h,y,s*1.5,'#5a3d28',0,t);g.fillStyle='#3e5a30';g.fillRect(0,y,w,h);haze(g,w,y,h*.08,'255,235,200',.5);post(g,w,h,t,.3);},
+ rofmorgen(g,w,h,t){const m=Math.min(w,h),s=m/420,y=h*.78;sky(g,w,h,[[0,'#6a90c8'],[.5,'#f0c090'],[.8,'#ffe2b0'],[1,'#4a6a3a']]);glow(g,w*.3,h*.5,m*.5,'255,235,180',.6);pines(g,w,y,4.6*s,'#3a5a44',53,.8);pines(g,w,y,7*s,'#2c4836',17,.35);g.fillStyle='#3e5a30';g.fillRect(0,y,w,h);haze(g,w,y,h*.08,'255,235,200',.5);post(g,w,h,t,.3);},
  raid(g,w,h,t){const m=Math.min(w,h),s=m/420;sky(g,w,h,[[0,'#08050e'],[.5,'#3a0e1c'],[.85,'#c0401a'],[1,'#ff8a30']]);clouds(g,w,h,t,h*.22,6,'20,6,10',.6,2,8,.22);embers(g,w,h,t,60);
   for(let i=0;i<6;i++){fireGlow(g,w*(.08+i*.17),h*.8,m*.22,t+i,.5);smoke(g,w*(.08+i*.17),h*.72,t+i,m,'30,20,22',7);}village(g,w,h,h*.86,s,'#0a0508',false,t);
   for(let i=0;i<11;i++){const x=w*(.03+i*.095)+m*.02,fh=m*(.04+.03*Math.abs(Math.sin(t*6+i)));const gr=g.createLinearGradient(0,h*.84-fh,0,h*.84);gr.addColorStop(0,'rgba(255,200,80,0)');gr.addColorStop(1,'rgba(255,120,30,.9)');g.fillStyle=gr;g.beginPath();g.moveTo(x-m*.02,h*.84);g.quadraticCurveTo(x,h*.84-fh*1.4,x+m*.02,h*.84);g.fill();}
@@ -655,12 +655,15 @@ window.__SCN=SCN;
 let filmT=0;function drawMenu(dt){const an=filmAn();if(an)film.lade(['menu']);const da=an&&film.bereit('menu');filmT=da?filmT+dt:0;if(!da||filmT<1)SCN.menu(ctx,VW,VH,mt);if(da){ctx.globalAlpha=Math.min(1,filmT);film.zeichne(ctx,VW,VH,DPR,'menu',filmT,45);ctx.globalAlpha=1;}}
 function drawCS(dt){const [scn,text]=cs.list[cs.i];ctx.setTransform(DPR,0,0,DPR,0,0);
  // Beim ersten Bild einer Szene entscheiden: Filmbild, sonst nach kurzem Warten auf das Laden die gemalte Szene
- if(cs.art!==cs.i){const w=filmAn()&&!film.fehlt(scn)&&!film.bereit(scn);cs.wart=(cs.wart||0)+dt;if(w&&cs.wart<6){ctx.fillStyle='#000';ctx.fillRect(0,0,VW,VH);return;}cs.art=cs.i;cs.wart=0;cs.film=filmAn()&&film.bereit(scn);}
+ if(cs.art!==cs.i){const w=filmAn()&&!film.fehlt(scn)&&!film.bereit(scn),w2=filmAn()&&film.filmWartet(scn)||ton&&ton.wartet(cs.ton[cs.i]);cs.wart=(cs.wart||0)+dt;if(w&&cs.wart<6||w2&&cs.wart<4){ctx.fillStyle='#000';ctx.fillRect(0,0,VW,VH);return;}cs.art=cs.i;cs.wart=0;cs.film=filmAn()&&film.bereit(scn);cs.z=0;if(ton)ton.szene(cs.ton[cs.i]);}
  cs.t+=dt;if(!(cs.film&&film.zeichne(ctx,VW,VH,DPR,scn,cs.t,text.length/24+5)))SCN[scn](ctx,VW,VH,cs.t);
  const bar=VH*.07;ctx.fillStyle='#000';ctx.fillRect(0,0,VW,bar);ctx.fillRect(0,VH-bar,VW,bar);
  if(cs.t<.8){ctx.fillStyle=`rgba(0,0,0,${1-cs.t/.8})`;ctx.fillRect(0,0,VW,VH);}
  cs.chars+=dt*24;const s=text.slice(0,Math.floor(cs.chars));if(s!==cs.shown){cs.shown=s;$('csText').textContent=s;}
- const done=cs.chars>=text.length;$('csTap').style.opacity=done?(.55+.45*Math.sin(G.time*0+performance.now()/300)):'0';if(done)cs.hold+=dt;}
+ const fz=cs.film?film.zeit(scn):null;if(fz){if(ton&&fz.t<cs.z-1)ton.nochmal();cs.z=fz.t;}
+ const done=cs.chars>=text.length;$('csTap').style.opacity=done?(.55+.45*Math.sin(G.time*0+performance.now()/300)):'0';if(done)cs.hold+=dt;
+ // Die Anfänge laufen wie ein Film von selbst weiter, sobald der Film der Szene zu Ende und der Text in Ruhe gelesen ist
+ if(cs.auto&&done&&cs.t>text.length/15+1.8&&(!fz||fz.aus)&&!(ton&&cs.t<ton.dauer()))csNext();}
 // ===================== HUD =====================
 const mini=$('mini'),mctx=mini.getContext('2d');
 const mmBase=document.createElement('canvas');mmBase.width=G.WW;mmBase.height=G.H;
@@ -715,10 +718,11 @@ function drawMini(){const P=G.P,MS=+G.settings.mini||120,d=Math.min(window.devic
  const tw=G.townAt&&G.townAt(Math.floor(ptx),Math.floor(pty));const bn={dune:'Dünen',village:G.CAPN,meadow:'Wiesen',forest:'Wald',swamp:'Sumpf',waste:'Ödland',winter:'Frostlande',ash:'Aschland',dark:'Schattenwald',desert:'Wüste',peaks:'Gebirge'}[G.biomeL(Math.floor(ptx),Math.floor(pty))];
  mctx.fillStyle='rgba(0,0,0,.55)';mctx.fillRect(0,82,96,14);mctx.fillStyle='#ffe9b0';mctx.font='bold 9px Georgia';mctx.fillText(G.room?'Innenraum':tw?tw.name:(bn||''),48,92);}
 // ===== Kleines Tutorial für neue Spieler =====
+const draussen=()=>{const P=G.P,a=P.rof&&P.rof.f?P.rof:P.mor&&P.mor.anf;return a&&!a.rein?a:null;};
 const TUT=[
  {t:()=>pcMode?'🚶 Bewege dich mit <b>W A S D</b>. Mit <b>Shift</b> sprintest du.':'🚶 Bewege dich mit dem <b>linken Daumen</b> (Joystick). Mit 🚶/🏃 schaltest du Sprinten fest an.',ok:s=>s.dist>TILE*3},
  {t:()=>pcMode?'🎥 Drehe die Kamera mit gedrückter <b>rechter Maustaste</b>, zoomen mit dem <b>Mausrad</b>. <b>V</b> wechselt die Ansicht.':'🎥 Wische mit dem <b>rechten Daumen</b>, um die Kamera zu drehen.',ok:s=>s.t>7},
- {t:()=>G.P.anf&&G.P.anf.s<2?`⭐ Oben steht, was du als Nächstes tun kannst. Sieh dich um und nimm Dinge mit: ${pcMode?'<b>F</b>':'<b>✋</b>'}.`:G.P.rof?`⭐ Der <b>Kompass</b> oben zeigt dein Ziel. Geh zu <b>Häuptlingin Sirka</b> und sprich mit ihr: ${pcMode?'<b>F</b>':'<b>✋</b>'}.`:`⭐ Der <b>Kompass</b> oben zeigt dein Ziel. Geh zu <b>${G.wtx?G.wtx('Heilerin Mara'):'Heilerin Mara'}</b> und sprich mit ihr: ${pcMode?'<b>F</b>':'<b>✋</b>'}.`,ok:s=>(G.P.anf&&G.P.anf.s<2&&G.P.anf.ast)||(G.SAH?G.P.macc||G.P.ms>0||G.P.main>30:G.MOR?G.P.macc||G.P.ms>0||G.P.main>32:G.P.main>=1)||(ui.dlgNpc&&(ui.dlgNpc.id==='mara'||ui.dlgNpc.id==='sirka'))},
+ {t:()=>G.P.anf&&G.P.anf.s<2||draussen()?`⭐ Oben steht, was du als Nächstes tun kannst. Sieh dich um und nimm Dinge mit: ${pcMode?'<b>F</b>':'<b>✋</b>'}.`:G.P.rof?`⭐ Der <b>Kompass</b> oben zeigt dein Ziel. Geh zu <b>Häuptlingin Sirka</b> und sprich mit ihr: ${pcMode?'<b>F</b>':'<b>✋</b>'}.`:`⭐ Der <b>Kompass</b> oben zeigt dein Ziel. Geh zu <b>${G.wtx?G.wtx('Heilerin Mara'):'Heilerin Mara'}</b> und sprich mit ihr: ${pcMode?'<b>F</b>':'<b>✋</b>'}.`,ok:s=>draussen()?!!draussen().wf:(G.P.anf&&G.P.anf.s<2&&G.P.anf.ast)||(G.SAH?G.P.macc||G.P.ms>0||G.P.main>30:G.MOR?G.P.macc||G.P.ms>0||G.P.main>32:G.P.main>=1)||(ui.dlgNpc&&(ui.dlgNpc.id==='mara'||ui.dlgNpc.id==='sirka'))},
  {t:()=>`🎒 Öffne dein <b>Inventar</b>: ${pcMode?'<b>E</b>':'<b>🎒</b>'}. Ausrüstung legst du über „Anlegen“ an, verschieben per Ziehen.`,ok:()=>invOpen},
  {t:()=>pcMode?'⚔ <b>Linksklick</b> greift an, <b>C</b> weicht aus, <b>Leertaste</b> springt. Ohne Ausdauer schlägst du nur schwach zu.':'⚔ <b>⚔-Knopf</b> greift an, <b>doppelt rechts tippen</b> weicht aus. Ohne Ausdauer schlägst du nur schwach zu.',ok:s=>s.t>14||Object.keys(G.P.kills||{}).length>0},
  {t:()=>`📜 Quests: ${pcMode?'<b>J</b>':'Reiter im Inventar'} · ⭐ Fähigkeiten: ${pcMode?'<b>K</b>':'Reiter im Inventar'} – pro Stufe 1 Punkt. Viel Spaß in Eldmar!`,ok:s=>s.t>10}];
