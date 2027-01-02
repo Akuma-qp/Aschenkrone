@@ -94,7 +94,7 @@ A.tile=(mb,tx,ty,t,room)=>{const X=tx+.5,Z=ty+.5,r=h2(tx,ty,11),b=room&&room.b,r
  case T.FELT:if((tx+ty)%2)p('spielsachen',0,.785);return p('spieltisch');
  case T.DIVAN:{const c=[[.60,.12,.26],[.18,.32,.56],[.60,.44,.16],[.26,.46,.36]][Math.floor(h2(tx-lauf(tx,ty,-1,0,t)%2,ty,11)*4)],k=[.88,.76,.46],l=lauf(tx,ty,-1,0,t);if(l%2)return true;return at(tx+1,ty)===t?f('sofa',.5,0,0,1,c,k):p('sessel',0,0,0,1,c,k);}
  case T.FUR:return p('fell',0,0,0,1,rid==='f1'?[.60,.55,.48]:rid==='w1'||rid==='whall'?[.90,.89,.85]:[.46,.32,.20]);
- case T.CARPET:{const c=WEB[Math.floor(h2(room?room.x0:0,room?room.y0:0,57)*4)],k=[.60,.47,.24];if(at(tx,ty+1)!==t)p('borte_z',0,0,0,1,c,k);if(at(tx,ty-1)!==t)p('borte_z',0,0,0,-1,c,k);if(at(tx+1,ty)!==t)p('borte_x',0,0,0,1,c,k);if(at(tx-1,ty)!==t)p('borte_x',0,0,0,-1,c,k);return p('laeufer',0,0,0,1,c,k);}
+ case T.CARPET:{const c=room&&room.stil&&room.stil.laeufer||WEB[Math.floor(h2(room?room.x0:0,room?room.y0:0,57)*4)],k=[.60,.47,.24];if(at(tx,ty+1)!==t)p('borte_z',0,0,0,1,c,k);if(at(tx,ty-1)!==t)p('borte_z',0,0,0,-1,c,k);if(at(tx+1,ty)!==t)p('borte_x',0,0,0,1,c,k);if(at(tx-1,ty)!==t)p('borte_x',0,0,0,-1,c,k);return p('laeufer',0,0,0,1,c,k);}
  case T.PEW:return p('kirchbank');
  case T.PILLAR:return p('saeule');
  case T.THRONE:return f('throne',0,0,0,1,GOLD,ROT);
