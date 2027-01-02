@@ -313,6 +313,9 @@ const EWEG=(()=>{const W=(x,y)=>4.2*Math.sin(x/21+y/47)+2.2*Math.sin(x/11-y/31+1
  return[[x=>W(x,0)*.8*k((98-Math.abs(x))/22)*k(Math.abs(x)/24),3.3,-100,98],[y=>(6*Math.sin(y/17)+2*Math.sin(y/7))*k((94-y)/20)*k((y-12)/14),3.3,0,96,1],[y=>-4*Math.sin((y+12)/11),3.3,-50,0,1]]
   .concat([[-74],[-62],[-50],[-37],[-24],[24,.55],[43],[56],[68],[80]].map(([y,f])=>[l(y,f),2.1,-100,100]),[[-76,.9],[-49,1.4],[-24,2.6],[25,.7],[52,2.1],[76,3.4]].map(([x,p])=>[q(x,p),1.7,-100,100,1]));})();
 if(STADT)EKUL.forEach((k,i)=>BUILD.push({id:'kul'+i,kind:'house',kulisse:1,x:k[0],y:k[1],w:k[2],h:k[3],hoch:k[4],giebel:k[5],roof:k[6],status:1}));
+// Vom Drachen verbrannt (nur Kulissenhäuser, niemand wohnt dort): r3d.js brandhaus, r2d.js brandHaus2
+// brand = Platz in der Reihenfolge des Wiederaufbaus (G.brandStufe)
+if(STADT)[132,104,12,35,11,1,10,36,9,25].forEach((i,n)=>{BUILD.find(b=>b.id==='kul'+i).brand=n+1;});
 // Häuser des Helden (b.haus, Ablauf in zuhause.js): die Bude vom Fürsten und drei Häuser zum Kaufen
 if(STADT){BUILD.push({id:'bude',kind:'house',kulisse:1,x:-9,y:75,w:4,h:3,roof:'#5a4a36',haus:'bude'});for(const [id,h] of [['kul133','klein'],['h4','mittel'],['kul58','gross']])Object.assign(BUILD.find(b=>b.id===id),{haus:h,sign:'🏠'});}
 BUILD.forEach(b=>{b.x+=VCX;b.y+=VCY;if(b.ox!=null){b.ox+=VCX;b.oy+=VCY;}});
@@ -1924,12 +1927,14 @@ const curStep=()=>MSQ[P.main]?MSQ[P.main][Math.min(P.ms||0,MSQ[P.main].length-1)
 const progIdx=()=>P.main>=30?-1:P.main<3?-1:P.main===3?(P.ms||0):P.main===4?MSQ[3].length+(P.ms||0):P.main<=8?MSQ[3].length+MSQ[4].length+(P.main-5):P.main===9?MSQ[3].length+MSQ[4].length+4+(P.ms||0):999;
 const stepIs=id=>{const st=curStep();return !!st&&st.id===id;};const pastStep=id=>{if(P.mdone&&P.mdone.indexOf(id)>=0)return true;if(P.main>=30){const so=G.SORD||[],si=so.indexOf(id),bm=G.SMAIN||30;return si>=0&&(P.main>bm||(P.ms||0)>si);}const i=MORDER.indexOf(id);return i>=0&&progIdx()>i;};
 G.curStep=curStep;G.pastStep=pastStep;
+// Stand eines verbrannten Hauses: 0 Ruine, 1 Baustelle mit Gerüst, 2 fertig. Wächst mit der Hauptgeschichte, zum Ende des ersten Teils steht alles wieder
+G.brandStufe=b=>{if(!b.brand)return 2;if(!P||P.main<3)return 0;if(P.main>=10)return 2;const p=progIdx(),L=MSQ[3].length+MSQ[4].length+4,f=2+(b.brand-1)*(L-2)/9;return p>=f?2:p>=f-3.5?1:0;};
 const npcName=id=>{const n=npcById(id);return n?n.name:id;};
 const stepGiver=st=>st.giver||'aldric',stepTurn=st=>st.turnin||stepGiver(st);
 const stepXP=st=>Math.round(xpNeed(qd(st.gate))*.45);
 G.finishStepT=st=>finishStep(st);function finishStep(st){const L=P.level;if(st.rep)G.repAdd(st.rep[0],st.rep[1]);gainXP(stepXP(st));P.gold+=Math.round((st.gold||0)*G.D().gold);(st.items?st.items(L):[]).forEach(it=>give(it));G.toast(`+${Math.round((st.gold||0)*G.D().gold)} Gold`,'#ffd54a');if(st.after)st.after();
- qTake(st);P.macc=false;P.mflag=0;P.lgN=0;do{const last=P.ms>=MSQ[P.main].length-1;if(last){P.main=P.main===4?5:P.main+1;P.ms=0;}else P.ms++;}while(P.mdone&&MSQ[P.main]&&P.mdone.indexOf(MSQ[P.main][P.ms].id)>=0);if(P.mdone&&!MSQ[P.main])delete P.mdone;
- if(P.main===10){G.ui&&G.ui.cutscene&&G.ui.cutscene('outro');}else G.toast(`📜 Weiter: ${G.chapter()}`,'#ffd54a',true);G.save();}
+ const steht=()=>BUILD.filter(b=>b.brand&&G.brandStufe(b)===2).length,st0=steht();qTake(st);P.macc=false;P.mflag=0;P.lgN=0;do{const last=P.ms>=MSQ[P.main].length-1;if(last){P.main=P.main===4?5:P.main+1;P.ms=0;}else P.ms++;}while(P.mdone&&MSQ[P.main]&&P.mdone.indexOf(MSQ[P.main][P.ms].id)>=0);if(P.mdone&&!MSQ[P.main])delete P.mdone;
+ if(P.main===10){G.ui&&G.ui.cutscene&&G.ui.cutscene('outro');}else{G.toast(`📜 Weiter: ${G.chapter()}`,'#ffd54a',true);if(steht()>st0)G.toast('🔨 In Eichenhain ist ein verbranntes Haus wieder aufgebaut.','#d8b070');}G.save();}
 // v46: Füller – wer für den nächsten Schritt noch zu schwach ist, bekommt eine passende Nebenquest empfohlen
 function fillHint(rv){const L=P.level;if(L>=rv-1)return '';let best=null,bd=99;for(const k in SQ){const q=SQ[k];if(sqState(k)||q.req&&!q.req())continue;if(q.lv>L+2||q.lv<L-5)continue;const d=Math.abs(q.lv-L);if(d<bd){bd=d;best=q;}}if(!best)return `\n\n(Ehrlich gesagt wirkst du noch etwas unerfahren. Sammle ruhig erst ein wenig Erfahrung in der Gegend.)`;const nn=npcById(best.npc),hx=(nn.hx||nn.x)/TILE,hy=(nn.hy||nn.y)/TILE,tw=TOWNS.find(t=>Math.hypot(t.x-hx,t.y-hy)<t.r+12);return `\n\n(Ehrlich gesagt wirkst du noch etwas unerfahren. ${nn.name}${tw?' in '+tw.name:cV(hx,hy)<RV+15?' in Eichenhain':''} sucht Hilfe: „${best.n}“ – Stufe ${best.lv}. Das wäre eine gute Übung.)`;}
 G.fillHint=fillHint;
