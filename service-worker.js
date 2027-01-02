@@ -13,7 +13,7 @@ const FILES = [
   './icons-art.js',
   './icons.js',
   './einrichtung.js',
-  './core.js', './tagesablauf.js', './stadtleben.js', './fische.js', './seestadt.js', './anfang.js', './zuhause.js', './sammeln.js', './roffelstart.js', './draussen.js', './bewohner.js', './balkon.js', './hilfe.js', './tagebuch.js',
+  './core.js', './tagesablauf.js', './stadtleben.js', './fische.js', './seestadt.js', './anfang.js', './zuhause.js', './sammeln.js', './begegnung.js', './roffelstart.js', './draussen.js', './bewohner.js', './balkon.js', './hilfe.js', './tagebuch.js',
   './dialoge.js',
   './dungeon-themen.js', './drachenhoehle.js', './dungeon.js',
   './angriffe.js', './angriffe2.js', './angriffe3.js', './angriffe4.js', './gegner.js', './angriffe5.js', './angriffe6.js', './kampf.js', './ignarok.js',
