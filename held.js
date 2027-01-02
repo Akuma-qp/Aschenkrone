@@ -232,7 +232,7 @@ function anordnung(){const w=el.clientWidth,h=el.clientHeight;const m=w<h?'m-hoc
 // Kamera je Ansicht: Höhe des Blickpunkts, Nähe, Höhe der Kamera darüber
 const CAM={ganz:[.8,.82,.25],huefte:[.88,1.55,.1],brust:[1.24,1.65,.12],kopf:[1.5,3.3,.05],gesicht:[1.525,4.7,.04],kachel:[1.5,3.6,.05],hals:[1.45,5.2,.05],tier:[1.56,3.0,.05],schweif:[.66,1.35,.15]};
 function zeichne(c,look,v,r,an){const ld=G.lookDraw(look),k=CAM[v],ht=v==='ganz'?1:ld.ht,M=G.R3D&&G.R3D.MD,hoch=ld.km&&M&&M.hoeher?M.hoeher(ld.km,ld.fem)*ld.ht*.95:0,fern=v==='ganz'?1+Math.max(0,hoch)*.5:1;let o;
- if(gear&&c===cv&&G.P){const old=G.P.look;G.P.look=look;try{o=G.playerLook();}finally{G.P.look=old;}}else o=Object.assign({},ld,{body:look.tunic,legs:ld.legsC,cape:unter&&c===cv?null:ld.lcape,lcape:unter&&c===cv?null:ld.lcape,unter:unter&&c===cv?1:0,wkind:'none'},unter&&c===cv?{body:'#cfc6b4',arm:ld.skin,legs:ld.skin,boots:ld.skin,skirt:false}:null);
+ if(gear&&c===cv&&G.P){const old=G.P.look;G.P.look=look;try{o=G.playerLook();}finally{G.P.look=old;}}else o=Object.assign({},ld,{body:look.tunic,legs:ld.legsC,cape:unter&&c===cv?null:ld.lcape,lcape:unter&&c===cv?null:ld.lcape,unter:unter&&c===cv?1:0,wkind:'none'},unter&&c===cv?{body:'#262b3a',arm:ld.skin,legs:ld.skin,boots:ld.skin,skirt:false}:null);
  Object.assign(o,{fx:Math.sin(r),fy:Math.cos(r),moving:false,anim:an,swing:0,scale:1,zoom:k[1]/fern,ty:k[0]*ht+hoch*(v==='ganz'?.5:1)-.62,pvCy:k[2]});
  if(G.R3D.ok&&G.R3D.preview&&G.R3D.preview(c,o))return;G.R2D.preview(c,o,v);}
 function tick(dt){if(!L)return;t+=dt;anordnung();
