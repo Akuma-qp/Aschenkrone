@@ -3671,3 +3671,337 @@ def auf_pfeile():
     ob += [N.egg((.0 + .3 * (i % 3) + .03 * (i // 3 % 2), .16, -.12 + .09 * (i // 3)), (.05, .03, .03), iron()) for i in range(12)] + [reif(.05 + .06 * k, .13 - .015 * k, .035, linen(), 1.15, -.2) for k in range(3)] + [reif(.05 + .06 * k, .11, .035, tri('sehne', (.34, .20, .09)), 1.5, -.12) for k in range(2)]
     ob += [N.egg((1.1 + .14 * i, .04 + .015 * i, .28), (.05, .018, .27), schnee(), (0, .5 - .25 * i, 0)) for i in range(4)]
     show(ob)
+
+
+# ---------------------------------------------------------------- Glutwacht: Zeltstoff, Eisen, Basalt und Asche
+def basalt(k=1.0):
+    return tri('basalt%d' % int(k * 10), (.12 * k, .105 * k, .10 * k), .5, 1.5, scale=5, rough=.9, bump=.7)
+
+
+def zelt(k=1.0):
+    return tri('zeltstoff%d' % int(k * 10), (.40 * k, .34 * k, .22 * k), .75, 1.15, scale=10, rough=1)
+
+
+def schuppe(k=1.0):
+    return tri('schuppe%d' % int(k * 10), (.34 * k, .07 * k, .03 * k), .5, 1.5, scale=7, rough=.4, bump=.6)
+
+
+def gluttuch():
+    return tri('gluttuch', (.40, .07, .03), .75, 1.2, scale=6, rough=1)
+
+
+def striche(x, y, z, n, k=1.0, m=None):
+    """Strichliste: je vier Striche und ein Querstrich"""
+    m = m or linen(); o = []
+    for i in range(n):
+        g, j = divmod(i, 5); q = x + g * .34 * k
+        o.append(box('sr', (q + .055 * k * j, y, z), (.018 * k, .2 * k, .01), m, 0) if j < 4 else box('sq', (q + .085 * k, y, z + .005), (.27 * k, .018 * k, .01), m, 0, (0, 0, .5)))
+    return o
+
+
+@modell
+def feldbett():
+    """Klappbares Feldbett aus Zeltstoff mit Wolldecke und Soldatenkiste am Fußende (zwei Felder lang)"""
+    ob = [grid('li', lambda u, v: ((u - .5) * 1.7, .92 - .12 * math.sin(u * math.pi), (v - .5) * 3.5 - .35), 8, 6, zelt()), pil((0, 1.02, -1.75), (1.3, .3, .6), linen(), 4), pil((0, .97, .15), (1.72, .22, 2.3), cl(1), 7)] + [tube('ho', [(s * .87, .92, -2.15), (s * .87, .92, 1.45)], .06, kiefer()) for s in (-1, 1)]
+    ob += [tube('kr', [(s * .85, .92, z), (-s * .7, 0, z + .03 * s)], .05, kiefer(.8)) for s in (-1, 1) for z in (-1.9, -.35, 1.2)] + [box('bo', (0, .99 + .0, .9), (1.74, .05, .12), cl(2), 0)]
+    ob += [box('ki', (0, .34, 1.85), (1.35, .6, .62), kiefer(.9), .04), box('kd', (0, .68, 1.85), (1.42, .1, .68), kiefer(.75), .03), box('ks', (0, .52, 2.17), (.16, .2, .04), iron(), .01)] + [box('kb', (x, .36, 1.85), (.07, .66, .66), iron(), 0) for x in (-.45, .45)] + [pil((-.3, .8, 1.85), (.5, .14, .42), zelt(1.2), 4)]
+    show(ob)
+
+
+@modell
+def lagetisch():
+    """Lagetisch der Feste: Aschenberge aus Sand, Burgen und Fähnchen, ein kleiner roter Drache (zwei Felder breit)"""
+    m, ob = kiefer(.75), []
+    sand = tri('aschesand', (.30, .26, .22), .6, 1.3, scale=6, rough=1)
+    ob += [box('bo', (0, 1.35, 0), (4.4, .14, 1.9), m, .03)] + [box('rx', (0, 1.52, s * .92), (4.4, .26, .1), m, .03) for s in (-1, 1)] + [box('rz', (s * 2.16, 1.52, 0), (.1, .26, 1.9), m, .03) for s in (-1, 1)] + [box('be', (x, .66, z), (.18, 1.32, .18), m, .03) for x in (-1.95, 1.95) for z in (-.75, .75)] + [box('st', (0, .35, 0), (3.8, .1, .12), m, .02)]
+    ob += [grid('sa', lambda u, v: ((u - .5) * 4.2, 1.50 + .07 * math.sin(u * 9) * math.cos(v * 6) + .55 * math.exp(-((u - .8) ** 2 * 60 + (v - .3) ** 2 * 14)) + .36 * math.exp(-((u - .62) ** 2 * 90 + (v - .55) ** 2 * 20)), (v - .5) * 1.75), 26, 12, sand)]
+    ob += glut((1.26, 1.98, -.35), .09, 5)
+    for x, z, k in ((-1.5, -.3, 1), (-.3, .45, .8)):
+        ob += [box('bg', (x, 1.68, z), (.36 * k, .26 * k, .3 * k), stein('bruch', .9), .01)] + [an(lathe('tu', [(.075 * k, 0), (.075 * k, .42 * k), (.10 * k, .42 * k), (.001, .6 * k)], stein('bruch', .9), 8), (x + a * .18 * k, 1.56, z + b * .15 * k)) for a in (-1, 1) for b in (-1, 1)]
+    for i, (x, z, c) in enumerate(((-1.0, .3, 3), (-.75, -.5, 3), (.2, -.3, 0), (.5, .55, 0), (1.75, .5, 0), (-1.85, .55, 3))):
+        ob += [tube('fs', [(x, 1.5, z), (x, 1.95, z)], .014, iron()), box('ff', (x + .11, 1.88, z), (.2, .13, .01), tuch(c), 0)]
+    d = schuppe(1.2)
+    ob += [tube('dk', [(.95, 1.86, .35), (1.12, 1.90, .28), (1.3, 1.95, .2), (1.42, 2.12, .2)], .055, d), N.egg((1.48, 2.16, .2), (.1, .055, .055), d)] + [prism('fl', [(0, 0), (.32, .22), (.24, 0), (.14, .03)], .015, d, 0) for _ in (0, 1)]
+    ob[-1].location, ob[-2].location = (1.1, 1.96, .36), (1.12, 1.96, .18)
+    ob += laterne((-1.95, 1.64, -.7), .6)
+    show(ob)
+
+
+@modell
+def glutbecken():
+    """Eiserner Feuerkorb auf drei Beinen mit glühenden Kohlen"""
+    i, ob = iron(), []
+    ob += [tube('be', [(.55 * math.cos(a), 0, .55 * math.sin(a)), (.30 * math.cos(a), .9, .30 * math.sin(a)), (.52 * math.cos(a), 1.75, .52 * math.sin(a))], .04, i) for a in (.5, 2.6, 4.7)] + [an(lathe('sc', [(.001, 1.0), (.3, 1.02), (.42, 1.2), (.38, 1.2), (.001, 1.08)], i, 14), (0, 0, 0)), reif(1.45, .47, .03, i), reif(1.72, .52, .035, i), reif(.45, .42, .022, i)] + [tube('st', [(.42 * math.cos(a), 1.15, .42 * math.sin(a)), (.52 * math.cos(a), 1.75, .52 * math.sin(a))], .018, i) for a in [k * .628 for k in range(10)]]
+    ob += glut((0, 1.25, 0), .36, 14) + glut((0, 1.42, 0), .25, 8) + flame((0, 1.5, 0), .75, .26, 2, 3)
+    show(ob)
+
+
+@modell
+def aschekamin():
+    """Kamin aus schwarzem Basalt, glühende Fugen und ein Drachenschädel als Sims"""
+    q, b, g, ob = rnd(21), basalt(), tri('lavafuge', (.95, .22, .02), .7, 1.3, rough=1), []
+    ob += [box('ke', (0, 1.0, -.75), (1.5, 1.9, .1), ruß(), 0), box('so', (0, .1, .05), (2.5, .2, 1.9), basalt(1.3), .05), box('gl', (0, 2.0, -.66), (1.9, 3.6, .2), g, 0)]
+    for r in range(8):
+        y = .42 + r * .47
+        for x in ((-.93, .93) if y < 1.8 else (-.85, -.28, .28, .85) if r % 2 else (-.95, -.48, 0, .48, .95)):
+            w = (.56 if y < 1.8 else .54 if r % 2 else .44)
+            ob.append(box('bl', (x + .01 * q.normal(), y, -.42 + .05 * q.normal()), (w, .435, .8), b, .06, (0, .04 * q.normal(), .02 * q.normal())))
+    k = tri('drachenbein', (.44, .36, .24), .55, 1.25, scale=5, rough=.7)
+    ob += [box('si', (0, 1.93, -.1), (2.5, .16, 1.05), basalt(1.3), .04), N.egg((0, 2.3, .05), (.36, .27, .38), k), N.egg((0, 2.2, .46), (.22, .15, .32), k)] + [N.egg((s * .17, 2.36, .36), (.09, .08, .07), g) for s in (-1, 1)] + [tube('ho', [(s * .24, 2.48, -.05), (s * .52, 2.72, -.2), (s * .62, 3.02, -.2)], .07, k) for s in (-1, 1)] + [tube('za', [(s * (.08 + .05 * j), 2.12, .74 - .12 * j), (s * (.08 + .05 * j), 2.02, .76 - .12 * j)], .025, linen()) for s in (-1, 1) for j in range(3)]
+    ob += glut((0, .24, -.25), .5, 16) + flame((0, .36, -.25), 1.0, .32, 2, 5)
+    show(ob)
+
+
+@modell
+def glutbanner():
+    """Banner der Glutwacht: goldene Flamme über gekreuzten Schwertern, unten angesengt"""
+    ob = [tube('st', [(-.8, 4.3, .1), (.8, 4.3, .1)], .045, iron())] + [N.egg((s * .84, 4.3, .1), (.05, .1, .05), iron()) for s in (-1, 1)]
+    p = prism('tu', [(-.66, 0), (.66, 0), (.66, -2.3), (.45, -2.1), (.28, -2.42), (.05, -2.2), (-.15, -2.5), (-.36, -2.15), (-.52, -2.38), (-.66, -2.2)], .03, gluttuch(), 0); p.location = (0, 4.25, .06); ob.append(p)
+    f = prism('fl', [(-.28, 0), (-.36, .34), (-.2, .62), (-.16, .44), (0, .98), (.12, .6), (.2, .72), (.34, .3), (.26, 0), (0, -.12)], .02, messing(), 0); f.location = (0, 3.0, .09); ob.append(f)
+    g = prism('fi', [(-.12, 0), (-.15, .2), (0, .5), (.14, .18), (.1, 0)], .02, gluttuch(), 0); g.location = (0, 3.02, .11); ob.append(g)
+    ob += [tube('sw', [(-s * .42, 2.25, .09), (s * .42, 2.92, .09)], .025, iron()) for s in (-1, 1)] + [tube('pa', [(-s * .38, 2.44, .1), (-s * .26, 2.26, .1)], .022, messing()) for s in (-1, 1)] + [box('kr', (0, 4.17, .085), (1.3, .05, .01), messing(), 0)]
+    show(ob)
+
+
+@modell
+def schuppenwand():
+    """Trophäe der Feste: abgeworfene Drachenschuppen und eine Kralle auf einer Eisentafel"""
+    q, ob = rnd(4), [box('ta', (0, 3.0, .05), (1.7, 1.9, .07), kiefer(.6), .03)] + [box('eb', (0, 3.0 + s * .92, .08), (1.8, .12, .08), iron(), .01) for s in (-1, 1)]
+    for r in range(4):
+        for c in range(4 - r % 2):
+            p = prism('sc', [(0, -.32), (.2, -.12), (.22, .12), (0, .2), (-.22, .12), (-.2, -.12)], .05, schuppe(.7 + .25 * (c + r) % .8), .015); p.location = (-.54 + .36 * c + .18 * (r % 2), 3.62 - .30 * r, .12 + .03 * (3 - r)); ob.append(p)
+    ob += [tube('kr', [(-.35, 2.42, .15), (0, 2.5, .28), (.3, 2.4, .3), (.45, 2.2, .26)], .085, tri('kralle', (.07, .06, .05), rough=.25)), box('pl', (0, 2.18, .1), (.5, .12, .03), messing(), 0)]
+    show(ob)
+
+
+@modell
+def feldkueche():
+    """Ruriks Gulaschkanone: eiserner Kessel auf Rädern mit Schornstein, Töpfen und Kellen (zwei Felder breit)"""
+    i = iron()
+    ob = [box('ka', (0, .95, -.05), (2.6, .9, 1.2), i, .05), box('ob', (0, 1.44, -.05), (2.8, .1, 1.35), iron(), .03)]
+    ob += [tube('ac', [(-1.0, .5, -.75), (-1.0, .5, .78)], .06, i)] + [o for z in (-.78, .8) for o in [tube('ra', [(-1.0 + .5 * math.cos(a), .5 + .5 * math.sin(a), z) for a in [k * .393 for k in range(17)]], .055, kiefer(.7))] + [tube('sp', [(-1.0, .5, z), (-1.0 + .48 * math.cos(a), .5 + .48 * math.sin(a), z)], .03, kiefer(.8)) for a in [k * .785 for k in range(8)]]] + [tube('fu', [(1.1, .6, z), (1.15, 0, z)], .05, i) for z in (-.5, .5)] + [tube('de', [(1.3, .75, 0), (2.1, .9, 0)], .05, kiefer(.8))]
+    ob += [an(lathe('ke', [(.001, .1), (.52, .1), (.56, .5), (.5, .62), (.44, .6), (.001, .44)], tri('kupfer', (.50, .20, .09), rough=.25), 18), (-.45, 1.42, -.05)), an(lathe('su', [(.001, 1.99), (.43, 1.97)], tri('eintopf', (.36, .17, .05), .5, 1.5, scale=16, rough=.35), 16), (-.45, 0, -.05)), tube('kl', [(-.6, 1.95, .1), (-.1, 2.75, .25)], .03, kern())] + [N.egg((-.45 + .25 * math.cos(a), 2.0, -.05 + .22 * math.sin(a)), (.06, .035, .06), tri('ruebe', (.55, .22, .03))) for a in (.3, 1.7, 3.0, 4.6)]
+    ob += [an(lathe('t2', [(.001, 0), (.26, 0), (.28, .34), (.24, .34), (.001, .2)], i, 14), (.5, 1.5, .2)), an(lathe('de', [(.27, .36), (.1, .46), (.001, .46)], i, 14), (.5, 1.5, .2)), N.egg((.5, 2.0, .2), (.05, .05, .05), messing()), tube('sr', [(.95, 1.45, -.35), (.95, 3.2, -.35)], .14, i), an(lathe('hu', [(.24, 3.3), (.001, 3.5)], i, 12), (.95, 0, -.35))]
+    ob += [box('kt', (.55, .95, .57), (.75, .5, .06), iron(), .02)] + [box('gs', (.55, .85 + .1 * j, .61), (.5, .035, .02), tri('lavafuge', (.95, .22, .02), rough=1), 0) for j in range(3)] + [tube('ga', [(-1.3, 1.36, .66), (.2, 1.36, .66)], .02, i)] + [o for x in (-1.1, -.8, -.5) for o in (tube('lo', [(x, 1.36, .68), (x, .95, .7)], .018, i), N.egg((x, .9, .71), (.08, .09, .04), i))]
+    show(ob)
+
+
+@modell
+def aschenroggen():
+    """Graue Roggengarben aus Aschenerde, eine Handmühle und eine Schale Mehl"""
+    q, h, ob = rnd(8), tri('aschenhalm', (.34, .29, .20), .6, 1.3, scale=14, rough=1), []
+    for gx, gz, n in ((-.55, -.35, 20), (.1, -.5, 18)):
+        for j in range(n):
+            a = q.random() * 6.28; r = .05 + .2 * q.random(); ob += [tube('ha', [(gx + 1.3 * r * math.cos(a), 0, gz + 1.3 * r * math.sin(a)), (gx + .45 * r * math.cos(a), .95, gz + .45 * r * math.sin(a)), (gx + 1.8 * r * math.cos(a), 1.9 + .2 * q.random(), gz + 1.8 * r * math.sin(a))], .018, h)]; e = ob[-1]; ob.append(N.egg((gx + 1.95 * r * math.cos(a), 2.05 + .1 * q.random(), gz + 1.95 * r * math.sin(a)), (.045, .16, .045), h))
+        ob.append(reif(.95, .17, .04, linen(), gx, gz))
+    s = basalt(2.2)
+    ob += [an(lathe('m1', [(.001, 0), (.5, 0), (.52, .25), (.001, .25)], s, 18), (.5, 0, .5)), an(lathe('m2', [(.001, 0), (.44, 0), (.43, .2), (.12, .24), (.001, .2)], basalt(2.8), 18), (.5, .27, .5)), tube('gr', [(.78, .45, .55), (.78, .85, .55)], .035, kern()), N.egg((.5, .30, .5), (.56, .045, .56), linen())]
+    ob += [an(lathe('sa', [(.001, 0), (.22, 0), (.34, .2), (.3, .2), (.001, .12)], kern(), 14), (-.5, 0, .6)), N.egg((-.5, .17, .6), (.27, .09, .27), linen())]
+    show(ob)
+
+
+@modell
+def feldschertisch():
+    """Behandlungstisch des Feldschers: Lederriemen, sauberes Tuch, Werkzeug und eine Waschschale (zwei Felder breit)"""
+    m, l, ob = kiefer(.85), leather('riemen', (.20, .09, .04)), []
+    ob += [box('pl', (0, 1.5, 0), (4.3, .18, 1.5), m, .05), box('tu', (-.35, 1.6, 0), (2.6, .03, 1.56), linen(), 0), pil((-1.35, 1.72, 0), (.6, .24, 1.0), linen(), 4)] + [box('bx', (-.35, 1.28, s * .785), (2.6, .6, .015), linen(), 0) for s in (-1, 1)] + [box('be', (x, .7, z), (.17, 1.4, .17), m, .03) for x in (-1.9, 1.9) for z in (-.55, .55)] + [box('ri', (x, 1.63, 0), (.13, .03, 1.58), l, 0) for x in (-.7, .5)] + [box('sn', (x, 1.65, .35), (.18, .03, .14), messing(), 0) for x in (-.7, .5)]
+    ob += [box('rl', (1.55, 1.61, .25), (.85, .03, .75), l, .01)] + [tube('wz', [(1.25 + .15 * j, 1.65, .0), (1.25 + .15 * j, 1.65, .5 - .06 * (j % 2))], .022, (iron(), messing())[j % 2]) for j in range(5)] + [an(lathe('sc', [(.001, 0), (.15, 0), (.3, .16), (.26, .16), (.001, .07)], messing(), 16), (1.6, 1.6, -.42)), an(lathe('wa', [(.001, .12), (.23, .12)], tri('wasser', (.20, .34, .38), rough=.05), 14), (1.6, 1.6, -.42))]
+    ob += [box('rb', (0, .4, 0), (3.8, .1, 1.1), m, .02)] + [rolle_k((-1.2 + .33 * j, .58, .1), .7, .13, 4, 1.57) if False else tube('vb', [(-1.3 + .33 * j, .58, -.3), (-1.3 + .33 * j, .58, .35)], .13, linen()) for j in range(5)] + [an(lathe('ei', [(.001, 0), (.27, 0), (.33, .5), (.29, .5), (.001, .1)], kiefer(), 14), (1.1, .45, 0))]
+    show(ob)
+
+
+@modell
+def arzneischrank():
+    """Arzneischrank mit grünem Blatt auf der Tür, Glasfläschchen, Salbentiegeln und Brandwundentüchern"""
+    m, ob = tri('weissholz', (.46, .42, .33), .75, 1.1, scale=6, rough=.8), []
+    ob += [box('se', (s * 1.0, 1.9, -.3), (.1, 3.7, .75), m, .03) for s in (-1, 1)] + [box('rw', (0, 1.9, -.65), (2.0, 3.7, .06), m, 0)] + [box('bo', (0, y, -.3), (2.0, .08, .75), m, .01) for y in (.1, 1.5, 2.25, 3.0, 3.72)] + [box('tu', (x, .8, .1), (.96, 1.3, .06), m, .03) for x in (-.49, .49)] + [N.egg((x, .85, .15), (.05, .05, .04), messing()) for x in (-.1, .1)]
+    ob += [N.egg((-.49, .95, .14), (.17, .28, .02), tri('blattgruen', (.10, .28, .08), rough=.9)), N.egg((.49, .95, .14), (.17, .28, .02), tri('blattgruen', (.10, .28, .08), rough=.9))] + [tube('st', [(x, .55, .16), (x, 1.15, .165)], .016, linen()) for x in (-.49, .49)]
+    for j in range(5):
+        ob += phiole((-.72 + .35 * j, 1.55, -.2), j % 3, 1.0)
+        ob += [an(lathe('ti', [(.001, 0), (.13, 0), (.14, .2), (.15, .2), (.15, .26), (.001, .28)], (N.clay(), linen(), kachel(1))[j % 3], 12), (-.72 + .35 * j, 2.29, -.2))]
+    ob += [box('tk', (-.55, 3.1 + .11 * j, -.25), (.7, .1, .5), (linen(), zelt(1.3))[j % 2], .03) for j in range(4)] + [tube('vr', [(.1 + .28 * j, 3.17, -.4), (.1 + .28 * j, 3.17, -.05)], .125, linen()) for j in range(3)] + [tube('v2', [(.24, 3.39, -.4), (.24, 3.39, -.05)], .125, linen())]
+    show(ob)
+
+
+@modell
+def kruecken():
+    """Krücken, Beinschienen und eine aufgestellte Trage, an die Wand gelehnt"""
+    m, ob = kern(), []
+    ob += [tube('tr', [(x, 0, .25), (x, 3.9, -.45)], .055, kiefer()) for x in (-.95, -.05)] + [grid('ts', lambda u, v: (-.95 + .9 * u, .5 + 2.9 * v, .17 - .52 * v - .08 * math.sin(u * math.pi)), 6, 4, zelt(1.15))]
+    for x, h in ((.35, 2.5), (.8, 2.35)):
+        ob += [tube('k1', [(x, 0, .4), (x, .9, .2), (x - .13, h * .6, .05), (x - .13, h, -.1)], .035, m), tube('k2', [(x, .9, .2), (x + .13, h * .6, .05), (x + .13, h, -.1)], .035, m), tube('kg', [(x - .13, h * .62, .04), (x + .13, h * .62, .04)], .035, m), tube('ka', [(x - .24, h, -.1), (x + .24, h, -.1)], .075, leather('polster', (.24, .12, .05)))]
+    ob += [box('sc', (.45 + .2 * j, .05 + .05 * (j % 2), .8), (.13, .05, 1.1), kiefer(1.15), .01, (0, .15 * j, 0)) for j in range(3)] + [tube('bi', [(.35, .15, .65), (.65, .2, .7), (.95, .13, .75)], .05, linen())]
+    show(ob)
+
+
+@modell
+def strichwand():
+    """Dieters Kalender: Strichliste bis zur Ablösung, ein Bild von zu Hause und ein Brief"""
+    k = tri('kreide', (.56, .54, .48), rough=1)
+    ob = [box('ta', (-.25, 3.0, .05), (1.7, 1.5, .07), tri('schiefer', (.10, .11, .11), .7, 1.3, rough=.9), .01)] + [box('rx', (-.25, 3.0 + s * .78, .07), (1.86, .1, .1), kiefer(.8), .02) for s in (-1, 1)] + [box('rz', (-.25 + s * .88, 3.0, .07), (.1, 1.5, .1), kiefer(.8), .02) for s in (-1, 1)]
+    ob += [o for r, n in enumerate((20, 20, 20, 13)) for o in striche(-.95, 3.5 - .32 * r, .1, n, 1.0, k)] + [tube('kr', [(.45, 2.22, .12), (.6, 2.22, .12)], .02, k)]
+    ob += [box('bi', (1.05, 3.4, .06), (.6, .7, .03), linen(), 0, (0, 0, -.06)), box('hi', (1.05, 3.45, .08), (.48, .45, .01), tri('himmelbild', (.28, .40, .46)), 0, (0, 0, -.06)), box('ha', (1.02, 3.35, .09), (.24, .18, .01), tri('hausbild', (.48, .32, .16)), 0), box('wi', (1.04, 3.24, .09), (.48, .08, .01), moos(), 0, (0, 0, -.06)), box('bf', (1.1, 2.65, .06), (.5, .6, .015), linen(), 0, (0, 0, .1))] + [box('zl', (1.1, 2.82 - .09 * j, .07), (.36 - .1 * (j == 4), .02, .01), ruß(), 0, (0, 0, .1)) for j in range(5)]
+    d = prism('da', [(-.17, 0), (.17, 0), (0, .13)], .01, gluttuch(), 0); d.location = (1.02, 3.44, .095); ob.append(d)
+    show(ob)
+
+
+@modell
+def inventarregal():
+    """Gerds Regal: jedes Fach nummeriert, gleich große Kästen, Gläser mit Schrauben nach Größe sortiert"""
+    m, ob = kiefer(.95), [box('se', (s * 1.12, 1.95, -.3), (.1, 3.9, .8), kiefer(.8), .02) for s in (-1, 1)] + [box('rw', (0, 1.95, -.68), (2.2, 3.9, .05), kiefer(.6), 0)]
+    ob += [box('bo', (0, y, -.3), (2.2, .08, .8), m, .01) for y in (.12, 1.02, 1.92, 2.82, 3.85)] + [box('tr', (x, 1.02, -.3), (.05, 1.8, .78), m, 0) for x in (-.37, .37)]
+    for r in range(2):
+        for c in range(3):
+            x, y = -.74 + .74 * c, .55 + .9 * r
+            ob += [box('ka', (x, y, -.22), (.62, .7, .75), kiefer(1.2), .03), box('sc', (x, y + .12, .165), (.34, .2, .015), linen(), 0), N.egg((x, y - .15, .17), (.05, .05, .04), iron())] + [box('nr', (x - .1 + .08 * j, y + .12, .177), (.025, .12, .005), ruß(), 0) for j in range(c + 1)]
+    ob += [o for j in range(5) for o in (an(lathe('gl', [(.001, 0), (.14, 0), (.15, .4), (.11, .46), (.001, .46)], tri('schrauben%d' % (j % 2), ((.22, .21, .20), (.34, .26, .12))[j % 2], .4, 1.7, scale=16 - 2 * j, rough=.3), 12), (-.84 + .42 * j, 1.97, -.2)), an(lathe('de', [(.13, 0), (.13, .08), (.001, .09)], kern(), 12), (-.84 + .42 * j, 2.43, -.2)))]
+    ob += [box('bk', (-.9 + .17 * j, 3.22, -.25), (.14, .72, .5), leather('einband', (.24, .09, .05)), .01) for j in range(6)] + [box('rs', (-.9 + .17 * j, 3.3, .01), (.1, .12, .01), linen(), 0) for j in range(6)] + [an(lathe('he', [(.34, 0), (.33, .16), (.22, .34), (.001, .42)], iron(), 14), (.6, 2.87, -.2))]
+    show(ob)
+
+
+@modell
+def zaehltisch():
+    """Gerds Zähltisch: Rechenrahmen, aufgereihte Nägel, Inventarbuch und Federkiel (zwei Felder breit)"""
+    m, ob = kiefer(.9), [box('pl', (0, 1.52, 0), (4.3, .16, 1.45), kiefer(.9), .04), box('bl', (0, 1.15, -.55), (3.7, .6, .1), kiefer(.8), .02)] + [box('be', (x, .72, z), (.17, 1.44, .17), kiefer(.8), .02) for x in (-1.9, 1.9) for z in (-.52, .52)]
+    ob += [box('ra', (-1.35 + s * .5, 2.0, -.3), (.07, .8, .1), m, .01) for s in (-1, 1)] + [box('rq', (-1.35, y, -.3), (1.07, .07, .1), m, .01) for y in (1.63, 2.38)]
+    for r in range(4):
+        y = 1.78 + .16 * r; ob += [tube('dr', [(-1.83, y, -.3), (-.87, y, -.3)], .01, iron())] + [N.egg((-1.78 + .095 * j + (.3 if j > 3 + r % 3 else 0), y, -.3), (.042, .07, .07), (gluttuch(), messing(), tuch(3), kern())[r]) for j in range(8 - r % 2)]
+    ob += [box('bu', (.1 + s * .33, 1.63, .15), (.64, .07, .9), linen(), .02, (0, 0, -s * .06)) for s in (-1, 1)] + [box('bz', (.1 + s * .33, 1.69, -.15 + .1 * j), (.44, .006, .02), ruß(), 0, (0, 0, -s * .06)) for s in (-1, 1) for j in range(7)] + [tube('na', [(1.05 + .1 * i, 1.63, -.35 + .28 * r), (1.05 + .1 * i, 1.63, -.16 + .28 * r)], .016 + .003 * r, iron()) for r in range(3) for i in range(9)]
+    ob += [an(lathe('ti', [(.001, 0), (.1, 0), (.11, .1), (.05, .16), (.001, .14)], ruß(), 12), (.85, 1.6, -.5)), tube('fe', [(.85, 1.72, -.5), (1.0, 2.2, -.55)], .018, linen()), N.egg((1.0, 2.12, -.55), (.05, .2, .02), linen(), (0, 0, -.3))] + laterne((-1.95, 1.6, .4), .6)
+    show(ob)
+
+
+@modell
+def kistenstapel():
+    """Haargenau gestapelte Proviantkisten mit Strichen und Siegel, obenauf eine Laterne (zwei Felder breit)"""
+    ob = [box('pa', (0, .06, 0), (4.0, .12, 1.4), kiefer(.7), .02)]
+    for i, (x, y) in enumerate(((-1.28, 0), (0, 0), (1.28, 0), (-1.28, 1), (0, 1), (-1.28, 2))):
+        m = kiefer((.95, 1.1, 1.0)[i % 3]); Y = .6 + .97 * y
+        ob += [box('ki', (x, Y, 0), (1.18, .9, 1.2), m, .03)] + [box('lx', (x, Y + s * .38, .62), (1.2, .13, .05), kiefer(.75), .01) for s in (-1, 1)] + [box('lz', (x + s * .52, Y, .62), (.13, .9, .06), kiefer(.75), .01) for s in (-1, 1)] + striche(x - .28, Y, .635, 3 + 2 * i % 7, 1.1, ruß())
+    ob += laterne((0, 2.05, 0), .9) + [pil((1.28, 1.2, 0), (1.05, .35, 1.0), zelt(), 4), tube('se', [(1.0, 1.2, .5), (1.0, 1.42, 0), (1.0, 1.2, -.5)], .025, linen())]
+    show(ob)
+
+
+@modell
+def strohdrache():
+    """Ilses Übungsgegner: ein Drachenwelpe aus Stroh und Sackleinen mit Holzhörnern und einem Pfeil im Po"""
+    s, h, r, ob = tri('stroh', (.50, .36, .13), .7, 1.3, scale=14, rough=1), kiefer(), gluttuch(), []
+    ob += [tube('pf', [(0, 0, 0), (0, 1.2, 0)], .09, h), box('kr', (0, .06, 0), (1.3, .12, .2), h, .02), box('k2', (0, .06, 0), (.2, .12, 1.3), h, .02), N.egg((0, 1.35, 0), (.45, .46, .62), s), tube('ha', [(0, 1.5, .4), (0, 1.95, .65), (0, 2.35, .68)], .2, s), N.egg((0, 2.45, .78), (.28, .25, .32), s), N.egg((0, 2.36, 1.08), (.18, .12, .2), s), tube('sw', [(0, 1.3, -.5), (.2, 1.0, -.95), (.55, .95, -1.1)], .12, s)]
+    ob += [reif(y, .0, .0, linen()) for y in ()] + [tube('bi', [(.46 * math.cos(a), 1.35 + .46 * math.sin(a), z) for a in [k * .5 for k in range(14)]], .025, linen()) for z in (-.2, .2)] + [N.egg((q * .17, 2.55, 1.0), (.07, .08, .04), linen()) for q in (-1, 1)] + [N.egg((q * .17, 2.55, 1.04), (.035, .04, .02), ruß()) for q in (-1, 1)] + [tube('ho', [(q * .14, 2.66, .65), (q * .28, 2.95, .5)], .045, h) for q in (-1, 1)]
+    for q in (-1, 1):
+        ob += [grid('fl', lambda u, v: (q * (.35 + .85 * u), 1.65 + .75 * u - v * (.55 + .2 * math.sin(u * 9)), -.05 - .2 * u), 8, 3, r), tube('fa', [(q * .32, 1.65, -.05), (q * 1.2, 2.42, -.25)], .03, h)]
+    for j in range(5):
+        z = prism('za', [(-.09, 0), (.09, 0), (0, .2)], .03, r, 0); z.location = (0, 1.72 - .03 * j * j, .25 - .2 * j); z.rotation_euler = (0, 0, 1.57); ob.append(z)
+    ob += [tube('pl', [(-.25, 1.5, -.4), (-.5, 1.85, -1.0)], .018, kern()), box('fe', (-.48, 1.82, -.95), (.02, .12, .2), tuch(3), 0, (-.5, .3, 0))]
+    show(ob)
+
+
+@modell
+def drachenplan():
+    """Ilses Plan an der Wand: Welpe von der Seite, Pfeile, Kringel und große Ausrufezeichen"""
+    r, k, ob = tri('rotkreide', (.48, .08, .04), rough=1), ruß(), [box('pa', (0, 3.0, .04), (2.0, 1.6, .03), tri('packpapier', (.46, .36, .22), .8, 1.1, rough=1), 0, (0, 0, .03))]
+    L = lambda P, m=k, d=.018: tube('li', [(x, y, .065) for x, y in P], d, m)
+    ob += [L([(-.7, 2.7), (-.4, 2.85), (-.1, 3.05), (.2, 3.0), (.4, 3.2), (.5, 3.4), (.7, 3.38), (.72, 3.28), (.55, 3.25), (.48, 3.0), (.3, 2.75), (-.1, 2.72), (-.4, 2.72), (-.7, 2.7)]), L([(-.05, 3.05), (-.35, 3.5), (-.25, 3.3), (-.1, 3.4), (.02, 3.25), (.15, 3.35), (.15, 3.02)]), L([(.25, 2.76), (.28, 2.5), (.38, 2.48)]), L([(-.15, 2.74), (-.15, 2.5), (-.05, 2.48)]), L([(.52, 3.42), (.45, 3.58)]), N.egg((.6, 3.34, .07), (.025, .025, .01), k)]
+    ob += [L([(.1 + .16 * math.cos(a), 2.87 + .13 * math.sin(a)) for a in [j * .6 for j in range(12)]], r, .016), L([(-.55, 2.38), (-.02, 2.8)], r), L([(-.12, 2.82), (-.02, 2.8), (-.05, 2.68)], r)] + [o for j in range(3) for o in (L([(-.85 + .13 * j, 3.6), (-.85 + .13 * j, 3.4)], r, .022), N.egg((-.85 + .13 * j, 3.33, .07), (.022, .022, .01), r))] + [N.egg((s * .93, 3.73 + s * .03, .07), (.05, .05, .03), iron()) for s in (-1, 1)] + [tube('do', [(.75, 2.5, .05), (.62, 2.62, .25)], .03, iron()), tube('dg', [(.62, 2.62, .25), (.5, 2.72, .42)], .045, leather('griff', (.2, .09, .04)))]
+    show(ob)
+
+
+@modell
+def marketenderkarren():
+    """Hannes Verkaufswagen mit gestreifter Plane, Würsten, Bändern, Töpfen und Seife (drei Felder breit)"""
+    m, ob = kiefer(), [box('wa', (0, 1.05, 0), (5.8, .5, 1.5), kiefer(.95), .04), box('pl', (0, 1.34, 0), (6.1, .1, 1.75), kiefer(1.15), .03)]
+    for z in (-.85, .87):
+        for x in (-1.9, 1.9):
+            ob += [tube('ra', [(x + .58 * math.cos(a), .6 + .58 * math.sin(a), z) for a in [k * .393 for k in range(17)]], .06, kiefer(.7))] + [tube('sp', [(x, .6, z), (x + .55 * math.cos(a), .6 + .55 * math.sin(a), z)], .035, m) for a in [k * .785 for k in range(8)]] + [N.egg((x, .6, z), (.1, .1, .08), iron())]
+    ob += [tube('pf', [(x, 1.3, z), (x, 3.3 + (.35 if z < 0 else 0), z)], .055, m) for x in (-2.85, 2.85) for z in (-.75, .75)] + [grid('pn', lambda u, v, i=i: (-3.0 + (i + u) * .75, 3.7 - .4 * v - .12 * math.sin(v * math.pi), -.9 + 1.95 * v), 2, 6, gluttuch() if i % 2 else linen()) for i in range(8)]
+    for i in range(8):
+        p = prism('za', [(0, 0), (.75, 0), (.375, -.3)], .02, gluttuch() if i % 2 else linen(), 0); p.location = (-3.0 + .75 * i, 3.3, 1.05); ob.append(p)
+    w = tri('wurst', (.34, .11, .06), .7, 1.3, rough=.4)
+    ob += [tube('st', [(-2.85, 3.2, .7), (2.85, 3.2, .7)], .03, m)] + [tube('wu', [(-2.5 + .3 * j, 3.18, .72), (-2.56 + .3 * j, 2.85, .76), (-2.44 + .3 * j, 2.62, .74)], .06, w) for j in range(5)] + [tube('bd', [(-.6 + .2 * j, 3.2, .72), (-.62 + .2 * j, 2.75, .76), (-.55 + .2 * j, 2.3 - .08 * (j % 3), .74)], .03, (gluttuch(), tuch(3), messing(), moos(), linen())[j % 5]) for j in range(7)] + [o for j in range(3) for o in (tube('tg', [(1.4 + .5 * j, 3.2, .72), (1.4 + .5 * j, 2.95, .72)], .018, iron()), an(lathe('to', [(.001, 0), (.18, .02), (.2, .24), (.17, .24), (.001, .06)], (iron(), tri('kupfer', (.50, .20, .09), rough=.25))[j % 2], 12), (1.4 + .5 * j, 2.7, .72)))]
+    ob += [box('se', (-2.4 + .22 * (j % 4), 1.47 + .14 * (j // 4), .3), (.19, .13, .28), (linen(), tri('seife', (.44, .38, .20), rough=.6))[j % 2], .03) for j in range(8)] + korb((-1.1, 1.38, .15), .38, .32) + [N.egg((-1.1 + .22 * math.cos(j), 1.74, .15 + .2 * math.sin(j)), (.1, .1, .1), tri('apfel', (.46, .07, .04), .8, 1.2, rough=.3)) for j in range(6)] + [o for j in range(4) for o in humpen((.0 + .32 * j, 1.39, .35 - .3 * (j % 2)), .1)] + [box('kk', (1.7, 1.58, .1), (.9, .4, .7), kiefer(.8), .03)] + [tube('ke', [(1.4 + .1 * j, 1.78, .1 + .06 * (j % 3)), (1.4 + .1 * j, 2.05, .1 + .06 * (j % 3))], .035, linen()) for j in range(7)] + muenzen((2.45, 1.4, .45), 5)
+    show(ob)
+
+
+@modell
+def sockenleine():
+    """Wäscheleine der Soldaten mit Hemden, Unterhose und lauter einzelnen Socken (zwei Felder breit)"""
+    Y = lambda x: 3.75 - .22 * math.cos(x / 2.2 * 1.57)
+    ob = [tube('le', [(x, Y(x), .22) for x in [-2.2 + .44 * i for i in range(11)]], .016, linen())] + [tube('ha', [(s * 2.2, 3.75, 0), (s * 2.2, 3.75, .24)], .035, iron()) for s in (-1, 1)]
+    def sock(x, m, s=1):
+        y = Y(x); return [tube('so', [(x, y, .23), (x, y - .42, .23), (x + .04 * s, y - .52, .23), (x + .2 * s, y - .56, .23)], .075, m), box('kl', (x, y + .02, .25), (.04, .16, .06), kern(), 0)]
+    for j, (x, m) in enumerate(((-2.0, tuch(0)), (-1.7, linen()), (-.5, tuch(3)), (-.22, zelt()), (.95, messing() if 0 else tri('senf', (.50, .32, .06), rough=1)), (1.22, tuch(0)), (2.0, linen()))):
+        ob += sock(x, m, (-1) ** j)
+    for x, m in ((-1.1, linen()), (1.6, zelt(1.1))):
+        p = prism('he', [(-.25, 0), (.25, 0), (.42, -.3), (.3, -.38), (.22, -.28), (.24, -.95), (-.24, -.95), (-.22, -.28), (-.3, -.38), (-.42, -.3)], .05, m, .01); p.location = (x, Y(x), .22); ob.append(p)
+    p = prism('uh', [(-.27, 0), (.27, 0), (.3, -.75), (.06, -.75), (0, -.35), (-.06, -.75), (-.3, -.75)], .05, linen(), .01); p.location = (.38, Y(.38), .22); ob.append(p)
+    ob += [N.egg((.38 + .1 * s * (1 + j), Y(.38) - .25 - .16 * j, .26), (.035, .035, .01), gluttuch()) for s in (-1, 1) for j in range(2)]
+    show(ob)
+
+
+@modell
+def feldesse():
+    """Fahrbare Feldesse mit Kurbelgebläse, Haube und glühender Kohle (zwei Felder breit)"""
+    i, ob = iron(), [box('wa', (-.2, 1.0, -.1), (2.6, .3, 1.5), basalt(1.6), .05)]
+    ob += [box('rx', (-.2, 1.2, -.1 + s * .76), (2.7, .24, .08), i, .01) for s in (-1, 1)] + [box('rz', (-.2 + s * 1.32, 1.2, -.1), (.08, .24, 1.6), i, .01) for s in (-1, 1)] + [tube('be', [(-.2 + x, .9, -.1 + z), (-.2 + x * 1.12, 0, -.1 + z * 1.15)], .06, i) for x in (-1.15, 1.15) for z in (-.6, .6)]
+    ob += glut((-.5, 1.2, -.15), .55, 22) + glut((-.5, 1.34, -.2), .3, 9) + flame((-.5, 1.4, -.25), .6, .25, 2, 4) + [box('kl', (.15, 1.35, .15), (1.6, .05, .14), tri('glutstahl', (.95, .30, .05), .8, 1.3, rough=.6), 0, (0, .4, 0)), box('kg', (.75, 1.35, .42), (.5, .07, .07), i, 0, (0, .4, 0))]
+    ob += [an(lathe('hb', [(1.0, 0), (.75, .5), (.2, 1.0), (.18, 2.0)], i, 4), (-.4, 2.2, -.35)), tube('hs', [(-1.3, 1.2, -.8), (-1.15, 2.25, -.8)], .05, i), tube('ht', [(.5, 1.2, -.8), (.35, 2.25, -.8)], .05, i)]
+    ob += [an(turned(lathe('ge', [(.001, -.2), (.5, -.16), (.55, 0), (.5, .16), (.001, .2)], iron(), 18)), (1.75, 1.05, -.1)), tube('ku', [(1.75, 1.05, .1), (1.75, 1.05, .32), (1.98, 1.32, .32), (1.98, 1.32, .55)], .035, i), tube('ro', [(1.6, 1.4, -.1), (1.35, 1.2, -.1), (1.1, 1.05, -.1)], .09, i)] + [tube('gb', [(1.75, .6, -.1), (1.5 + .5 * s, 0, -.1 + .4 * s)], .05, i) for s in (-1, 1)]
+    ob += [N.egg((-1.0 + .22 * j, .1, .75 + .1 * (j % 2)), (.13, .1, .12), ruß()) for j in range(5)]
+    show(ob)
+
+
+@modell
+def plattnerei():
+    """Arbeitsplatz des Plattners: Brustpanzer auf dem Amboss, Hämmer, Beinschienen und Nieten (zwei Felder breit)"""
+    i, ob = tri('blankstahl', (.38, .38, .38), .8, 1.25, scale=5, rough=.22), [box('pl', (.5, 1.5, -.1), (3.2, .2, 1.3), kiefer(.75), .04)] + [box('be', (x, .7, z), (.2, 1.4, .2), kiefer(.7), .03) for x in (-.9, 1.9) for z in (-.55, .35)]
+    ob += [an(lathe('kl', [(.001, .9), (.42, .9), (.45, .5), (.48, 0)], rinde(), 12), (-1.55, 0, .05)), tube('st', [(-1.55, .9, .05), (-1.55, 1.55, .05)], .09, iron()), grid('br', lambda u, v: (-1.55 + (.52 - .16 * v * v + .05 * math.sin(v * 9)) * math.sin((u - .5) * 3.3), 1.05 + 1.2 * v, -.25 + (.5 + .12 * math.sin(v * 2.6)) * math.cos((u - .5) * 3.3)), 14, 8, i), tube('gr', [(-1.55, 1.15, .32), (-1.55, 1.7, .44), (-1.55, 2.2, .28)], .022, messing())] + [N.egg((-1.55 + s * .33, 1.25 + .3 * j, .14), (.03, .03, .03), messing()) for s in (-1, 1) for j in range(4)]
+    ob += [tube('hs', [(-.55 + .42 * j, 1.64, .3), (-.55 + .42 * j, 1.64, -.4)], .035, kern()) for j in range(3)] + [box('hk', (-.55 + .42 * j, 1.69, -.42), (.3, .16, .14), iron(), .03) for j in range(3)] + [an(lathe('hm', [(.33, 0), (.34, .2), (.26, .42), (.001, .54)], i, 16), (1.0, 1.6, -.15)), box('sl', (1.0, 1.72, .18), (.4, .05, .06), ruß(), 0)] + [grid('bs', lambda u, v, x=x: (x + .15 * math.sin((u - .5) * 3), 1.63 + .12 * math.cos((u - .5) * 3), -.5 + .85 * v), 8, 2, i) for x in (1.5, 1.85)]
+    ob += [an(lathe('na', [(.001, 0), (.14, 0), (.18, .12), (.15, .12), (.001, .06)], N.clay(), 12), (.45, 1.6, .25)), box('rg', (.5, .45, -.1), (2.6, .1, .9), kiefer(.8), .02)] + [box('ps', (.1 + .35 * j, .56 + .05 * j, -.1), (.75, .04, .7), i, .01, (0, .2 * j, 0)) for j in range(3)]
+    show(ob)
+
+
+@modell
+def glutfenster():
+    """Schießscharte mit Eisengitter, dahinter glüht der Himmel über den Aschenbergen"""
+    b, ob = basalt(1.5), [box('li', (0, 3.1, .02), (1.3, 1.5, .03), tri('gluthimmel', (.80, .30, .07), .7, 1.25, scale=2, rough=1), 0)]
+    p = prism('be', [(-.65, 0), (.65, 0), (.65, .2), (.3, .55), (.05, .3), (-.25, .7), (-.45, .35), (-.65, .4)], .02, ruß(), 0); p.location = (0, 2.36, .045); ob.append(p)
+    ob += [box('rs', (s * .77, 3.1, .1), (.28, 1.9, .26), b, .05) for s in (-1, 1)] + [box('ro', (0, 3.98, .1), (1.9, .3, .28), b, .05), box('ru', (0, 2.25, .16), (2.0, .26, .42), b, .05)] + [tube('gi', [(x, 2.35, .12), (x, 3.9, .12)], .035, iron()) for x in (-.33, 0, .33)] + [tube('gq', [(-.65, y, .12), (.65, y, .12)], .03, iron()) for y in (2.85, 3.4)] + [N.egg((.55, 2.42, .2), (.25, .05, .12), tri('asche', (.34, .32, .30), rough=1))]
+    show(ob)
+
+
+@modell
+def schildtresen():
+    """Heddas Tresen aus Wagenbrettern, vorn mit verbeulten Schilden beschlagen, drei Felder lang, Platte leer"""
+    ob = [box('ko', (0, 1.15, -.1), (7.0, 2.1, 1.1), kiefer(.7), .03), box('pl', (0, 2.33, 0), (7.4, .2, 1.6), kiefer(1.05), .05)] + [box('br', (-3.1 + .69 * j, 1.15, .47), (.64, 2.05, .07), kiefer((.85, 1.0, .75)[j % 3]), .02) for j in range(10)] + [box('ei', (0, y, .52), (7.05, .1, .04), iron(), 0) for y in (.25, 2.1)]
+    for j, c in enumerate(((.34, .05, .03), (.10, .10, .11), (.44, .30, .07), (.34, .05, .03), (.14, .20, .26))):
+        ob += schild((-2.6 + 1.3 * j, 1.2, .58), .52, c, (0, 0, .4 * j), 1)
+    show(ob)
+
+
+@modell
+def lavagrill():
+    """Steingrill über glühender Schlacke mit Spießen, Rippchen und einer Pfanne (zwei Felder breit)"""
+    q, b, ob = rnd(6), basalt(1.3), []
+    for r in range(3):
+        for x in [-1.8 + .72 * j + .18 * (r % 2) for j in range(6)]:
+            ob.append(box('fr', (min(1.9, x), .22 + .38 * r, .62), (.68, .36, .34), b, .07, (0, .04 * q.normal(), 0)))
+        for z in (-.55, 0):
+            ob += [box('se', (s * 2.0, .22 + .38 * r, z), (.34, .36, .56), b, .07) for s in (-1, 1)]
+    ob += [box('bo', (0, .45, -.1), (3.8, .9, 1.3), ruß(), 0)] + glut((-.95, .92, -.1), .7, 20) + glut((.8, .92, -.1), .7, 20) + flame((.1, .95, -.2), .35, .2, 2, 1) + [tube('ro', [(-2.0 + .25 * j, 1.28, -.75), (-2.0 + .25 * j, 1.28, .72)], .022, iron()) for j in range(17)]
+    f = tri('braten', (.34, .13, .05), .6, 1.4, scale=7, rough=.35)
+    for j in range(4):
+        x = -1.75 + .33 * j; ob += [tube('sp', [(x, 1.36, -.7), (x, 1.36, .95)], .016, kern())] + [N.egg((x, 1.38, -.45 + .2 * k), (.11, .1, .1), (f, tri('paprika', (.50, .10, .03), rough=.4), f, tri('zwiebel', (.48, .38, .22), rough=.5), f)[k]) for k in range(5)]
+    ob += [tube('rp', [(-.2 + .13 * j, 1.35, -.5), (-.2 + .13 * j, 1.46, 0), (-.2 + .13 * j, 1.36, .4)], .05, f) for j in range(6)] + [an(lathe('pf', [(.001, 1.32), (.42, 1.32), (.48, 1.44), (.44, 1.44), (.001, 1.36)], iron(), 16), (1.25, 0, -.1)), tube('ps', [(1.6, 1.42, .15), (2.05, 1.6, .7)], .035, iron())] + [N.egg((1.25 + .2 * math.cos(a), 1.38, -.1 + .2 * math.sin(a)), (.14, .03, .13), linen()) for a in (0, 2.1, 4.2)] + [N.egg((1.25 + .2 * math.cos(a), 1.41, -.1 + .2 * math.sin(a)), (.055, .03, .055), tri('dotter', (.64, .34, .03), rough=.2)) for a in (0, 2.1, 4.2)]
+    show(ob)
+
+
+@modell
+def kommandostuhl():
+    """Faltstuhl des Kommandanten aus Eisen und rotem Leder mit Drachenköpfen an den Lehnen"""
+    l, i, ob = leather('rotleder', (.32, .05, .03)), iron(), []
+    for z in (-.5, .5):
+        ob += [tube('x1', [(s * .8, 0, z), (s * .3, .55, z), (-s * .55, .85, z), (-s * .78, 1.25, z)], .06, i) for s in (-1, 1)]
+    ob += [grid('si', lambda u, v: ((u - .5) * 1.6, 1.22 - .2 * math.sin(u * math.pi), (v - .5) * 1.15), 8, 3, l)] + [tube('qu', [(s * .78, 1.25, -.6), (s * .78, 1.25, .6)], .06, i) for s in (-1, 1)] + [tube('ar', [(s * .8, 1.2, -.55), (s * .82, 1.9, -.5), (s * .82, 1.95, .5)], .06, i) for s in (-1, 1)] + [tube('av', [(s * .8, 1.2, .5), (s * .82, 1.95, .5)], .05, i) for s in (-1, 1)]
+    ob += [o for s in (-1, 1) for o in [N.egg((s * .82, 2.02, .66), (.11, .11, .2), messing()), N.egg((s * .82, 1.97, .86), (.07, .06, .12), messing())] + [tube('hr', [(s * .82 + q * .06, 2.1, .6), (s * .82 + q * .12, 2.25, .42)], .025, messing()) for q in (-1, 1)]]
+    ob += [tube('lp', [(s * .78, 1.25, -.58), (s * .7, 3.0, -.75)], .06, i) for s in (-1, 1)] + [grid('le', lambda u, v: ((u - .5) * 1.46, 1.55 + 1.3 * v, -.62 - .1 * v - .1 * math.sin(u * math.pi)), 8, 4, l), tube('lq', [(-.72, 3.0, -.75), (.72, 3.0, -.75)], .05, i)] + [N.egg((s * .7, 3.08, -.75), (.08, .1, .08), messing()) for s in (-1, 1)]
+    show(ob)
