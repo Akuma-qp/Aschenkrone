@@ -41,7 +41,7 @@ function hoehe(dt){const P=G.P,s=stufe(P);
  luft=false;if(H>s+.001){Hv=Math.min(Hv,0)-27*dt;H+=Hv*dt;if(H<=s){H=s;land(-Hv);}}
  else{if(Hv<-1&&H>=s-.001)land(-Hv);H=s;Hv=0;}}
 function land(v){const P=G.P;Hv=0;if(v<1.5||P.dead)return;K.duckV+=Math.min(3.4,v*.42);staub(P.x,P.y+6,v>6?8:5,30+v*5,bodenfarbe(P.x,P.y));if(v>9)G.addShake(.08);}
-G.phHoch=()=>H;
+G.phHoch=()=>H;G.phSetz=()=>{H=stufe(G.P);Hv=0;luft=false;};// nach einer Treppe: sofort auf der neuen Höhe
 
 // ---------- Haltung der Figur (3D): {vor,quer,duck} in Bogenmaß bzw. Anteil ----------
 G.phHalt=()=>{const P=G.P;if(P.riding||P.climb)return null;const o={vor:K.vor-K.ruck*.24,quer:K.quer,duck:cl(K.duck,-.06,.22)};return Math.abs(o.vor)+Math.abs(o.quer)+Math.abs(o.duck)<.004?null:o;};
