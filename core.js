@@ -4212,7 +4212,7 @@ MSQ[32]=[
    {l:'„Ich warne die Königin.“ (Verrat an Kral)',f:()=>{S0().coup='queen';gunst(20);G.toast('Kral lächelt, als hätte er es geahnt. „Schade. Wirklich schade.“','#e1bee7',true);}},
    {l:'Zustimmen – und heimlich beide Seiten bespielen',f:()=>{S0().coup='both';P.gold+=150;G.toast('+150 Gold · Kral zahlt im Voraus. Die Königin wird später zahlen. So oder so.','#ffd54a',true);}}],
   gold:60,lore:'Kanzler Kral hat dem Spieler eine Verschwörung gegen die Königin angeboten.'},
- {id:'meuchler',cn:6,arc:'Verrat am Hof',stn:'Krals Meuchler',ch:'',gate:'mo13',kind:'kill',giver:'kral',turnin:'aldric',where:'Burghof der Dornenburg',types:HEIDE.concat(UNTOT,['knight','necro','witch']),cnt:'mk3',near:()=>({x:VCX,y:VCY}),rad:150,
+ {id:'meuchler',cn:6,arc:'Verrat am Hof',stn:'Krals Meuchler',ch:'',gate:'mo13',kind:'kill',giver:'kral',turnin:'aldric',where:'Burghof der Dornenburg',types:HEIDE.concat(UNTOT,['knight','necro','witch']),cnt:'mk3',near:()=>({x:VCX,y:VCY}),rad:175,
   give:()=>S0().coup==='kral'?`Bevor wir zuschlagen, müssen die Spitzel der Königin draußen im Moor verschwinden – und die Bestien, die sie nachts als Wächter hält. Erledige ${qd('mk3')} davon.`:`*Kral lächelt kalt.* Wie du willst. Aber dann hast du heute Nacht meine Meuchler im Moor vor dir – und alles, was dort sonst noch kriecht. Überlebe ${qd('mk3')} Kämpfe, dann reden wir beim Fest weiter.`,
   acc:'Ich gehe in das Moor',goal:()=>`Erschlage Feinde im Moor vor Schwarzwall: ${P.lgN||0}/${qd('mk3')}`,to:()=>null,wait:'Das Moor liegt vor den Toren von Schwarzwall.',ret:'Geh zum Rabenfest in die Dornenburg',
   found:'⚔ Die Nacht ist vorbei. Das Rabenfest beginnt – geh zur Dornenburg.',
@@ -4556,14 +4556,14 @@ sud('c_glueck','Glückstrunk','🍀','luck',240,15);sud('c_flink','Fuchssud','�
 // Ausrüstung wächst mit der Spielerstufe bis zur Obergrenze; Bosse und Schmiedin sollen interessant bleiben.
 const CRAFT=[
  // Das erste Werkzeug und die erste Kleidung aus Fundstücken (sammeln.js), überall herstellbar
- {id:'seil',cat:'w',out:'seil',n:1,in:{faser:3}},
- {id:'st_axt',cat:'w',out:'steinaxt',n:1,in:{stock:1,stein:2,seil:1}},
- {id:'st_hacke',cat:'w',out:'steinhacke',n:1,in:{stock:1,stein:3,seil:1}},
- {id:'st_harke',cat:'w',out:'steinharke',n:1,in:{stock:2,stein:1,seil:1}},
- {id:'st_speer',cat:'g',gear:'spear',name:'Steinspeer',dmg:5,rar:0,lv:[1,1],in:{stock:2,stein:1,seil:1}},
- ...[['helm','Faserhaube',4],['chest','Faserweste',8],['legs','Faserrock',6],['boots','Fasersandalen',3]].map(([s,name,n])=>({id:'fa_'+s,cat:'g',gear:s,set:'faser',name,rar:0,lv:[1,1],in:{faser:n,seil:1}})),
- {id:'werkbank',cat:'m',out:'werkbank',n:1,in:{holz:8,stock:4}},
- {id:'schmelzofen',cat:'m',out:'schmelzofen',n:1,in:{stein:16,holz:4}},
+ {id:'seil',cat:'w',out:'seil',n:1,in:{faser:2}},
+ {id:'st_axt',cat:'w',out:'steinaxt',n:1,in:{stock:1,stein:1,seil:1}},
+ {id:'st_hacke',cat:'w',out:'steinhacke',n:1,in:{stock:1,stein:2,seil:1}},
+ {id:'st_harke',cat:'w',out:'steinharke',n:1,in:{stock:1,stein:1,seil:1}},
+ {id:'st_speer',cat:'g',gear:'spear',name:'Steinspeer',dmg:5,rar:0,lv:[1,1],in:{stock:1,stein:1,seil:1}},
+ ...[['helm','Faserhaube',3],['chest','Faserweste',6],['legs','Faserrock',4],['boots','Fasersandalen',2]].map(([s,name,n])=>({id:'fa_'+s,cat:'g',gear:s,set:'faser',name,rar:0,lv:[1,1],in:{faser:n,seil:1}})),
+ {id:'werkbank',cat:'m',out:'werkbank',n:1,in:{holz:5,stock:2}},
+ {id:'schmelzofen',cat:'m',out:'schmelzofen',n:1,in:{stein:10,holz:2}},
  {id:'pfeile',cat:'a',out:'arrow',n:10,in:{holz:1,stock:2}},
  {id:'bolzen',cat:'a',wb:1,out:'bolt',n:8,in:{holz:2,stock:1}},
  {id:'epfeile',cat:'a',wb:1,out:'arrow',n:30,in:{eisenbarren:1,stock:3}},
@@ -4626,12 +4626,19 @@ const CRAFT=[
 const craftVal=r=>Object.keys(r.in).reduce((a,k)=>a+(STACK[k].sell||0)*r.in[k],0);
 const craftItem=r=>{if(r.furn)return mkStack(r.furn,1);if(r.out)return mkStack(r.out,r.n);const o={name:r.name,f:r.f,noTheme:1},l=clamp(P.level,r.lv[0],r.lv[1]);if(r.set)o.set=r.set;else if(WKIND[r.gear])o.kind=r.gear;
  const it=genItem(WKIND[r.gear]?'weapon':r.gear,l,r.rar,o);if(r.dmg)it.dmg=r.dmg;it.cv=craftVal(r);return it;};
+// Was verbraucht wird (use) und was fehlt (miss). Fehlende Zwischenstücke wie Faserseil oder Barren werden gleich mitgemacht, wenn ihre Zutaten da sind (auto)
+const TEIL={};for(const r of CRAFT)if(r.out&&r.n===1&&/^seil$|barren$/.test(r.out))TEIL[r.out]=r;
+const benchDa=r=>!r.wb||!!G.nearBench(r.wb===2?'schmelzofen':'werkbank');
+const craftPlan=G.craftPlan=(r,n)=>{const use={},miss={},auto={},frei=k=>countItem(k)-(use[k]||0),nimm=(k,m)=>{const h=Math.min(m,Math.max(0,frei(k)));if(h)use[k]=(use[k]||0)+h;const f=m-h;if(!f)return;const t=TEIL[k];
+  if(t&&benchDa(t)&&Object.keys(t.in).every(q=>frei(q)>=t.in[q]*f)){auto[k]=(auto[k]||0)+f;for(const q in t.in)use[q]=(use[q]||0)+t.in[q]*f;}else if(t&&!t.wb)for(const q in t.in){const w=t.in[q]*f-Math.max(0,frei(q));if(w>0)miss[q]=(miss[q]||0)+w;}else miss[k]=(miss[k]||0)+f;};
+ // erst die Zutaten, aus denen auch Zwischenstücke entstehen, dann die Zwischenstücke selbst
+ for(const k of Object.keys(r.in).sort((a,b)=>(TEIL[a]?1:0)-(TEIL[b]?1:0)))nimm(k,r.in[k]*(n||1));return{use,miss,auto};};
 // '' = herstellbar, sonst der Grund
-const craftWhy=(r,n)=>r.lv&&P.level<r.lv[0]?`Ab Stufe ${r.lv[0]}`:Object.keys(r.in).some(k=>countItem(k)<r.in[k]*(n||1))?'Dir fehlen Materialien.':r.wb&&!G.nearBench(r.wb===2?'schmelzofen':'werkbank')?r.wb===2?'Dafür brauchst du einen Schmelzofen in der Nähe. In der Schmiede steht einer.':'Dafür brauchst du eine Werkbank in der Nähe.':'';
+const craftWhy=(r,n)=>r.lv&&P.level<r.lv[0]?`Ab Stufe ${r.lv[0]}`:(m=>m.length?'Dir fehlt noch: '+m.map(([k,c])=>c+'× '+STACK[k].name).join(', '):'')(Object.entries(craftPlan(r,n).miss))||(r.wb&&!G.nearBench(r.wb===2?'schmelzofen':'werkbank')?r.wb===2?'Dafür brauchst du einen Schmelzofen in der Nähe. In der Schmiede steht einer.':'Dafür brauchst du eine Werkbank in der Nähe.':'');
 G.CRAFT=CRAFT;G.craftItem=craftItem;G.craftWhy=craftWhy;G.craftUses=id=>CRAFT.filter(r=>r.in[id]);
 G.craft=(id,n)=>{const r=CRAFT.find(q=>q.id===id);n=n||1;if(!r||!P||P.dead)return false;const why=craftWhy(r,n);if(why){G.toast(why,'#ff8a80');return false;}
  // Passt das Ergebnis nicht in den Rucksack, bleibt alles wie vorher und es geht kein Material verloren
- const old=P.inv.map(s=>s&&s.stack?Object.assign({},s):s);for(const k in r.in)removeItem(k,r.in[k]*n);let last=null;
+ const old=P.inv.map(s=>s&&s.stack?Object.assign({},s):s);const use=craftPlan(r,n).use;for(const k in use)removeItem(k,use[k]);let last=null;
  for(let i=0;i<n;i++){const it=craftItem(r);last=r.out?mkStack(r.out,r.n*n):it;if(r.furn){furnAdd(r.furn);continue;}if(!addItem(it)){for(let j=0;j<old.length;j++)P.inv[j]=old[j];G.invDirty=true;G.toast('Kein Platz im Rucksack','#ff8a80');return false;}}
  sfx('hit');G.toast(`🔨 Hergestellt: ${last.name}${last.stack?' ×'+last.count:''}`,RAR[last.rarity||0].c,false,last);return true;};
 for(const k in STACK){const S=STACK[k];if(S.ore&&!/erz$/.test(k))S.desc+=' Zutat fürs Handwerk (Inventar → 🔨 Handwerk).';if(!S.trophy)continue;const u=G.craftUses(k).map(r=>r.name||STACK[r.out||r.furn].name);S.desc+=u.length?` Handwerk: ${u.join(', ')}.`:' Noch ohne Rezept – die Abenteurergilde kauft sie.';}}

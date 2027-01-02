@@ -22,7 +22,9 @@ G.fundAt=(x,y)=>{if(!G.P||x<2||y<2||x>=G.WW-2||y>=G.H-2)return 0;
 G.fundLegen=L=>{const P=G.P;P.fundX=(P.fundX||[]).concat(L.map(([x,y,a])=>[Math.floor(x),Math.floor(y),a]));extra=null;for(const [x,y] of L)G.dirtyTile(Math.floor(x),Math.floor(y));};
 const TIP={1:'🥢 Stöcke liegen unter Bäumen. Mit Steinen und Faserseil wird daraus dein erstes Werkzeug.',2:'🪨 Ein handlicher Stein. Steine liegen oft an Felsen und am Ufer.',3:'🌾 Zähe Fasern. Hohes Gras gibt auch welche, wenn du daraufschlägst. Im Inventar unter 🔨 Handwerk wird daraus Faserseil und Kleidung.'};
 const tipp=a=>{const P=G.P,g=P.fundTip|0;if(!(g&1<<a)){P.fundTip=g|1<<a;G.toast(TIP[a],'#ffe9b0',true);}};
-function nimm(x,y){const a=G.fundAt(x,y);if(!a)return;const P=G.P,[id,,,lo,hi]=ART[a];(P.fund||(P.fund={}))[fk(x,y)]=P.dayT+NEU;G.dirtyTile(x,y);G.give(G.mkStack(id,lo+Math.floor(Math.random()*(hi-lo+1))));G.sfx(a===3?'swish':'step');tipp(a);}
+function nimm(x,y){const a=G.fundAt(x,y);if(!a)return;const P=G.P,[id,,,lo,hi]=ART[a];(P.fund||(P.fund={}))[fk(x,y)]=P.dayT+NEU;G.dirtyTile(x,y);G.give(G.mkStack(id,lo+Math.floor(Math.random()*(hi-lo+1))));G.sfx(a===3?'swish':'step');tipp(a);geht();}
+// Sobald eines der ersten Stücke zum ersten Mal machbar ist, sagt das Spiel es einmal
+function geht(){const P=G.P,F=P.fundKann||(P.fundKann=[]);const L=G.CRAFT.filter(r=>/^(st|fa)_/.test(r.id)&&!F.includes(r.id)&&!G.craftWhy(r));if(!L.length)return;for(const r of L)F.push(r.id);const n=L.slice(0,2).map(r=>G.craftItem(r).name);G.toast(`🔨 Das kannst du jetzt herstellen: ${n.join(', ')}${L.length>2?' und mehr':''} (${matchMedia('(pointer:coarse)').matches?'Rucksack → Handwerk':'Handwerk, Taste '+String((G.settings.keys||{}).craft||'b').toUpperCase()})`,'#c8f0a0',true);}
 // Hohes Gras: core.js meldet jedes geschlagene Büschel hier
 G.grasFaser=(x,y)=>{if(Math.random()<.6){G.dropGround(G.mkStack('faser',1+(Math.random()<.35?1:0)),x,y);tipp(3);}};
 {const _t=G.extraTarget;G.extraTarget=(best,bd)=>{const r=_t(best,bd);if(G.room||r&&r.k!=='soil')return r;const P=G.P,px=Math.floor(P.x/T),py=Math.floor(P.y/T);let d0=46,z=null;
