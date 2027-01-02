@@ -1,5 +1,5 @@
 # Körper in schlichter Unterwäsche für die Ansicht im Editor: modelle/haut_m, haut_f (.bin, _f.webp, _n.webp).
-# Kopf und Hände kommen weiter aus mensch/frau, hier sind Rumpf, Arme, Beine, Füße und die Wäsche: Boxershorts beim Mann, Slip bei der Frau (beides 'hose'), BH für beide ('top', beim Mann nur mit Oberweite).
+# Kopf und Hände kommen weiter aus mensch/frau, hier sind Rumpf, Arme, Beine, Füße und die Wäsche: Boxershorts für beide ('hose'), BH für beide ('top', beim Mann nur mit Oberweite).
 # Unter dem Stoff gibt es keine Haut. Teile: haut, brusthaut (nur beim Mann, wenn kein Oberteil), hose, top
 # Aufruf: python3 unterwaesche.py MODELLORDNER ZIEL   (nach JEDEM Lauf von gesicht2.py: hellt auch den Kragen- und Ärmelschatten auf der Haut von Kopf und Händen auf)
 import sys, json, struct, pickle
@@ -29,9 +29,6 @@ def schnitt(A, T, f):   # Dreiecke an f = 0 abschneiden, f > 0 bleibt. A = alle 
             else: p, q = ecke(t[1], t[2]), ecke(t[0], t[2]); neu += [[t[0], t[1], p], [t[0], p, q]]
     X = np.array(X); T = np.array(neu); ids, inv = np.unique(T, return_inverse=True); return X[ids], inv.reshape(-1, 3)
 def boxer(p): return np.minimum(.160 - p[:, 1], p[:, 1] + .112) * (np.abs(p[:, 0]) < .30) - (np.abs(p[:, 0]) >= .30)
-def slip(p):   # normaler Slip: Bund auf der Hüfte, Beinausschnitt steigt nach außen an, hinten tiefer als vorn
-    x, y, z = np.abs(p[:, 0]), p[:, 1], p[:, 2]; h = 1 - gl(z, -.01, .09); q = np.maximum(x - .030, 0)
-    bein = y + .085 - np.minimum(q * (1.30 - .42 * h), .190 - .02 * h); return np.minimum.reduce([(.152 - y), bein * .72, .215 - x])
 def bh(p):   # BH: zwei Körbchen, Unterbrustband rundum, Träger über die Schultern
     x, y, z = np.abs(p[:, 0]), p[:, 1], p[:, 2]; v = gl(z, .035, .075); h = 1 - v
     band = np.minimum(y - (.374 + .008 * h), (.397 + .016 * h) - y); korb = np.minimum((1 - np.sqrt(((x - .078) / .080) ** 2 + ((y - .446) / np.where(y > .446, .088, .073)) ** 2)) * .08, z - .045)
@@ -120,21 +117,21 @@ def baue(g, Q_, Z):
     Image.fromarray(np.round(Fb.clip(0, 1) * 255).astype('u1')).save(f'{Z}/haut_{g}_f.webp', quality=90, method=6)
     hh = rauschen(256, .8, rng) * .06; gy, gx = np.gradient(hh); nm = np.full((256, 256, 3), 255.); nm[..., :2] = 127.5 + np.stack([-gx, gy], -1) * 127.5 * .5; Image.fromarray(np.round(nm.clip(0, 255)).astype('u1')).save(f'{Z}/haut_{g}_n.webp', quality=88, method=6)
     # Teile
-    A = np.c_[P[o], N[o], U, W[o]]; teile = []; unterhose = boxer if g == 'm' else slip; hos = unterhose(A[:, :3]); innen = .010 if g == 'm' else .012; eng = .014
+    A = np.c_[P[o], N[o], U, W[o]]; teile = []; hos = boxer(A[:, :3]); innen = .010; eng = .014
     def dazu(name, X, t, r_):
         p, nq, uq, wq = X[:, :3], X[:, 3:6], X[:, 6:8], X[:, 8:]; nq = nq / (np.linalg.norm(nq, axis=1, keepdims=True) + 1e-9); teile.append((name, satz(p, nq, tangenten(p, nq, uq, t), uq * [1, .5], wq, r_, s), t))
     X, t = schnitt(A, T, innen - hos); tp = bh(X[:, :3]); Y, tt = schnitt(X, t, eng - tp); dazu('haut', Y, tt, 0)
     if g == 'm': Y, tt = schnitt(X, t, tp - eng); dazu('brusthaut', Y, tt, 0)
-    for name, fn, dick in (('hose', unterhose, .0065 if g == 'm' else .0045), ('top', bh, .0050)):
-        if name == 'hose' and g == 'm':
+    for name, fn, dick in (('hose', boxer, .0065), ('top', bh, .0050)):
+        if name == 'hose':
             p, nn, t = locker(Ps, Ns, Qs, W); hat = np.unique(Qs); hat = hat[W[hat][:, 7:13].sum(1) < .3]; dj, j = cKDTree(Ps[hat]).query(p, k=6); wj = 1 / (dj + .01) ** 2; Wn = (W[hat][j] * wj[..., None]).sum(1); Wn /= Wn.sum(1, keepdims=True); w0 = np.arctan2(p[:, 0], p[:, 2]) / (2 * np.pi)
             X, t = schnitt(np.c_[p, nn, .30 + .25 * np.abs(p[:, 0]) / .3, 1.5 + p[:, 1], Wn], t, fn(p)); X[:, 6:8] = np.c_[.71 + .45 * X[:, 0] + .25 * X[:, 2], 1.805 + X[:, 1]]; dazu(name, X, t, 1); continue
-        X, t = feiner(As, Ts, (lambda X: (X[:, 1] > -.14) & (X[:, 1] < .18) & (np.abs(X[:, 0]) < .23)) if name == 'hose' else (lambda X: (X[:, 1] > .33) & (X[:, 1] < .68) & (np.abs(X[:, 0]) < .19)), 2); X, t = schnitt(X, t, fn(X[:, :3])); ort, inv = np.unique(np.round(X[:, :3] * 2e4).astype(int), axis=0, return_inverse=True); inv = inv.ravel(); nw = len(ort); p = np.zeros((nw, 3)); p[inv] = X[:, :3]; tw = inv[t]; e = np.concatenate([tw[:, [0, 1]], tw[:, [1, 2]], tw[:, [2, 0]]]); es = np.sort(e, 1); u, z = np.unique(es, axis=0, return_counts=True); rand = np.zeros(nw, bool); rand[u[z == 1].ravel()] = True; grad = np.bincount(u.ravel(), minlength=nw)[:, None]
-        n0 = normalen(p, tw); start = p.copy(); stark = lambda p: 0 * p[:, 1]
+        X, t = feiner(As, Ts, lambda X: (X[:, 1] > .33) & (X[:, 1] < .68) & (np.abs(X[:, 0]) < .19), 2); X, t = schnitt(X, t, fn(X[:, :3])); ort, inv = np.unique(np.round(X[:, :3] * 2e4).astype(int), axis=0, return_inverse=True); inv = inv.ravel(); nw = len(ort); p = np.zeros((nw, 3)); p[inv] = X[:, :3]; tw = inv[t]; e = np.concatenate([tw[:, [0, 1]], tw[:, [1, 2]], tw[:, [2, 0]]]); es = np.sort(e, 1); u, z = np.unique(es, axis=0, return_counts=True); rand = np.zeros(nw, bool); rand[u[z == 1].ravel()] = True; grad = np.bincount(u.ravel(), minlength=nw)[:, None]
+        n0 = normalen(p, tw); start = p.copy(); 
         def eben(p, zahl):
             for it in range(zahl): q = np.zeros_like(p); np.add.at(q, u[:, 0], p[u[:, 1]]); np.add.at(q, u[:, 1], p[u[:, 0]]); q = p + (q / np.maximum(grad, 1) - p) * (.45 if it % 2 == 0 else -.46); q[rand] = p[rand]; p = q
             return p
-        p = eben(p, 40 if name == 'hose' else 24)   # Stoff liegt glatt an
+        p = eben(p, 24)   # Stoff liegt glatt an
         n0 = normalen(p, tw); tiefe = ((p - start) * n0).sum(1); p = p + n0 * (np.maximum(0, -tiefe) + dick)[:, None]; nn = normalen(p, tw)
         # Saum: schmaler umgelegter Rand
         X[:, :3], X[:, 3:6] = p[inv], nn[inv]; X[:, 7] += 1; dazu(name, X, t, 1)
