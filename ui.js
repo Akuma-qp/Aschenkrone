@@ -3,7 +3,7 @@
 const G=window.G,$=id=>document.getElementById(id),TILE=G.TILE,RAR=G.RAR;
 const ui=G.ui={dlgNpc:null};
 let state='menu',invOpen=false,invMode='normal',invSel=null,helpOpen=false,pauseOpen=false,setOpen=false,chatNpc=null,discardArm=false;
-G.paused=()=>state!=='game'||G.laedt||(typeof furnOpen!=='undefined'&&(furnOpen||buildOpen))||(typeof mapOpen!=='undefined'&&mapOpen)||(typeof travelOpen!=='undefined'&&travelOpen)||invOpen||helpOpen||pauseOpen||setOpen||!!ui.dlgNpc||!!chatNpc||(G.P&&G.P.dead);
+G.paused=()=>state!=='game'||G.laedt||(typeof furnOpen!=='undefined'&&(furnOpen||buildOpen))||(typeof mapOpen!=='undefined'&&mapOpen)||(typeof travelOpen!=='undefined'&&travelOpen)||invOpen||helpOpen||pauseOpen||setOpen||!!ui.dlgNpc||!!chatNpc||!!(G.fensterOffen&&G.fensterOffen())||(G.P&&G.P.dead);
 const c2d=$('c2d'),ctx=c2d.getContext('2d'),c3d=$('c3d');
 let VW=1,VH=1,DPR=1,use3d=false;
 let RS=1,rsT=0,fpsT=0,fpsN=0;const qPR=()=>{const d=window.devicePixelRatio||1,q=G.settings.quality;let pr={low:Math.min(d,1.5),mid:Math.min(d,2),high:Math.min(d,2.5)}[q]||1;const px=Math.max(1,innerWidth*innerHeight),bud={low:1.3e6,mid:2.6e6,high:3.9e6}[q]||2.6e6;pr=Math.min(pr,Math.sqrt(bud/px));return Math.max(.5,pr)*RS*(+G.settings.rscale||1);};
@@ -852,6 +852,7 @@ function renderKeys(){const el=$('keyBind');if(!el)return;const B=G.settings.key
 window.addEventListener('keydown',e=>{if(!keyCap)return;e.preventDefault();e.stopImmediatePropagation();const k=e.key.toLowerCase();if(k==='escape'){keyCap=null;renderKeys();return;}if(/^[1-9]$/.test(k)){toast('Die Zahlen 1–9 sind für die Hotbar reserviert.','#ffcc80');return;}
  const B=G.settings.keys=Object.assign({},G.settings.keys||{});const old=B[keyCap]||KACT.find(a=>a[0]===keyCap)[2];for(const [id,,def] of KACT)if(id!==keyCap&&(B[id]||def)===k)B[id]=old;B[keyCap]=k;G.saveSettings();keyCap=null;renderKeys();},true);
 let lockLostT=0;
+ui.regrab=()=>regrab();
 function regrab(){try{const a=document.activeElement;if(a&&a!==document.body&&a!==c2d&&(a.offsetWidth===0||!a.getClientRects().length||a.tagName==='BUTTON'))a.blur();}catch(_){}try{window.focus();}catch(_){}
  if(state==='game'&&pcMode&&isFP()&&!G.paused()&&document.pointerLockElement!==c2d&&performance.now()-lockLostT>1100){try{const r=c2d.requestPointerLock();if(r&&r.catch)r.catch(()=>{});}catch(_){}}
  const w=G.settings.win;if(state==='game'&&pcMode&&(w==='full'||w==='borderless')&&!document.fullscreenElement&&regrab.fsWant)applyWin(w,1);}
