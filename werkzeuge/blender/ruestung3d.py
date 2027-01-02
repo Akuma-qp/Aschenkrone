@@ -950,6 +950,128 @@ def modelle(R, N, M, K):
     werkzeug('axt', mit(R.axe), 'axteisen', (0, -.20, 0), .27)
     werkzeug('spitzhacke', lambda: R.group(BB.spitzhacke(), (0, 0, 0), (0, 0, 0), 1), 'hackeneisen', (0, -.26, 0), .30)
 
+    # ================================================================ Erstes Werkzeug aus Stock und Stein (rs_steinzeug), Kleidung aus Fasern (rs_faser)
+    import faser as FA
+    FA.TON.update(halm=.50, fels=.50, rinde=.50, schnur=.52)
+
+    def steinzeug(name, fn, loc, s):
+        T['steinzeug/' + name] = lambda: icon(lambda: R.group(fn()), 'chest', loc, s, type('Lose', (), {'group': staticmethod(R.group)}), (180, 0, 0))
+    steinzeug('axt', FA.steinaxt, (0, -.20, 0), .27)
+    steinzeug('spitzhacke', FA.steinhacke, (0, -.26, 0), .30)
+    steinzeug('hoe', FA.steinharke, (0, -.54, 0), (.33, .50, .36))
+    steinzeug('spear', FA.steinspeer, (0, -.42, 0), .45)
+
+    def franse(f, L, n, m, breite, seed, seg=3, aus=.10, lage=.004, u0=0, u1=1, art='rumpf', streu=.3):
+        """Halme hängen an der Linie f(u) → Punkt nach unten, vom Körper weg"""
+        q, S = np.random.default_rng(seed), []
+        for i in range(n):
+            u = u0 + (u1 - u0) * (i + .5 + q.uniform(-.3, .3)) / n
+            p = V(f(u))
+            d = V((p.x, 0, p.z - .02)).normalized()
+            t_ = V((-d.z, 0, d.x))
+            l, w, ab = L * q.uniform(.84, 1.12), q.normal(0, streu) * .12, lage * q.uniform(.5, 1.7)
+            S.append((lambda t, p=p, d=d, t_=t_, l=l, w=w, ab=ab: p + d * (ab + aus * l * t ** 1.4) + t_ * l * w * t + V((0, -l * t, 0)), -t_ + d * q.uniform(-.2, .2), breite * q.uniform(.75, 1.25), q.random()))
+        return kn(FA.straehnen('franse', S, m, seg, .35), art)[0]
+
+    def faser_chest():
+        o = huelle('weste', FA.halmd(), .010, lambda P, W: arm(W) < .92, 'tunika', ziel=1500, glatt=2, unten=-.02, seiten=(.190, .30))
+        solid(o, .007, 1)
+        kn(o, 'haut')
+        ab = .034 if K.fem else .024
+        vz = lambda x, y: .02 + strahl(rumpf, (x, y, .02), (0, 0, 1)) + ab
+        hz = lambda x, y: .02 - strahl(rumpf, (x, y, .02), (0, 0, -1)) - ab
+        for k, fz in enumerate((vz, hz)):                               # Brust und Schulterblätter
+            for j, (y, b) in enumerate(((.565, .118), (.520, .150))):
+                franse(lambda u, fz=fz, y=y, b=b: (b * (2 * u - 1), y + (.030 if j == 0 else 0) * abs(2 * u - 1) ** 2, fz(b * (2 * u - 1) * .9, y) + (.006 if k else -.006)), .105, 20 if j else 16, FA.halm('h8_brust%d' % j, .95 + .1 * j), .0125, 40 + k * 2 + j, 3, .05, .004)
+        for i, y in enumerate((.455, .365, .275, .185, .105)):          # Lagen wie ein Strohdach
+            _, g = schale('x', FA.schnur(), [y, y + .01], .026 if K.fem else .015, 24)
+            weg(_)
+            franse(lambda u, g=g: g(u, 0), .125 if i < 4 else .15, 46, FA.halm('h8_halm%d' % i, .84 + .07 * (i % 3)), .0125, i, lage=.005)
+        for y, r in ((.462, .0075), (.118, .0095)):
+            _, g = schale('x', FA.schnur(), [y, y + .01], .034 if K.fem else .024 if y > .3 else .030, 24)
+            weg(_)
+            kn(FA.gedreht('kordel', lambda t, g=g: g(t, 0), r, FA.schnur(), 46, 2, 95), 'rumpf')
+        sch = []
+        for i in range(5):
+            y = .440 - i * .058
+            for s in (-1, 1):
+                sch.append(tube('schnur', [(-s * .026, y + .012, vz(-s * .026, y + .012)), (0, y - .006, vz(0, y) + .006), (s * .026, y - .024, vz(s * .026, y - .024))], .0048, FA.schnur()))
+        for s in (-1, 1):
+            sch.append(tube('ende', [(s * .006, .118, vz(0, .12) + .014), (s * .020, .070, vz(0, .08) + .020), (s * .026, .010, vz(0, .02) + .022)], [.007, .006, .004], FA.schnur()))
+        kn(sch, 'rumpf')
+        for s, q in seite.items():                                       # Fransen an der Schulter
+            S = V(J['uarm'][s])
+            li = lambda u, S=S, q=q: tuple(S + V((q * (.004 + .022 * math.sin(u * PI)), .066 - .030 * abs(2 * u - 1) ** 2, .066 - .132 * u)))
+            kn(FA.gedreht('traeger', li, .0085, FA.schnur(), 14, 2, 95), {'clav_' + s: .5, 'uarm_' + s: .5})
+            z, L = np.random.default_rng(30 + q), []
+            for i in range(20):
+                p, a = V(li((i + .5) / 20)), ((i + .5) / 20 - .5) * 2.0
+                d = V((q * math.cos(a), 0, -math.sin(a)))
+                L.append((lambda t, p=p, d=d, l=z.uniform(.085, .115): p + d * (.006 + .062 * math.sin(min(1, t * 1.1) * PI / 2)) + V((0, .006 - l * t ** 1.5, 0)), V((d.z, 0, -d.x)), .0115 * z.uniform(.8, 1.2), z.random()))
+            kn(FA.straehnen('schulter', L, FA.halm('h8_schulter', 1.05), 4, .35), {'clav_' + s: .35, 'uarm_' + s: .65})
+
+    def faser_legs():
+        o, f = rock('rock', FA.halmd(), .135, -.33, .245, .190, .170, 12, .020, 33, 5)
+        kn(franse(lambda u: f(u, .42), .300, 60, FA.halm('h8_halm0', .84), .0150, 3, 4, .10, .004), 'rock')
+        kn(franse(lambda u: f(u, .04), .420, 64, FA.halm('h8_halm1', 1.0), .0150, 4, 6, .24, .010), 'rock')
+        for y, r in ((.140, .0115), (.118, .0095)):
+            _, g = schale('x', FA.schnur(), [y, y + .01], .050 if K.fem else .042, 24, 2.3)
+            weg(_)
+            kn(FA.gedreht('bund', lambda t, g=g: g(t, 0), r, FA.schnur(), 50, 2, 80), 'rumpf')
+        z = g(.22, 0)
+        kn([tube('ende', [(z[0] + s * .004, .128, z[2] + .008), (z[0] + s * .020, .060, z[2] + .030), (z[0] + s * .026, -.020, z[2] + .046)], [.008, .007, .004], FA.schnur()) for s in (-1, 1)], {'pelvis': .7, 'spine': .3})
+
+    def faser_helm():
+        C, S_ = (KOPF[0], KOPF[1] + .020, KOPF[2]), (.116, .108, .142)
+
+        def f(u, v):
+            a = u * TAU
+            r = ip(v, (0, .96), (.3, .93), (.6, .76), (.85, .42), (1, .001))
+            return r * math.cos(a), -.10 + 1.02 * math.sin(v * PI / 2) ** .9, r * math.sin(a)
+        w = lambda p, k=1.0: (C[0] + S_[0] * p[0] * k, C[1] + S_[1] * p[1] + (k - 1) * .05, C[2] + .010 + S_[2] * p[2] * k)
+        ob = [grid('haube', lambda u, v: w(f(u, v)), 20, 8, FA.halmd(), wrapu=True, raw=True)]
+        ob[0]['schale'] = 1
+        q, L = np.random.default_rng(7), []
+        for i in range(58):
+            a = (i + q.uniform(-.3, .3)) / 58
+            L.append((lambda t, a=a, l=q.uniform(.97, 1.04), k=1.03 + .03 * (i % 2): w(f(a, 1 - .985 * min(1, t * l)), k), (math.sin(a * TAU), 0, -math.cos(a * TAU)), .0085, q.random()))
+        ob.append(FA.straehnen('halme', L, FA.halm('h8_halm0'), 7, 1.25))
+        for v, r in ((.10, .0070), (.42, .0055), (.74, .0045)):
+            ob += FA.gedreht('kordel', lambda t, v=v: w(f(t, v), 1.075), r, FA.schnur(), 34, 2, 110)
+        kn(ob, 'head')
+        q, L = np.random.default_rng(8), []
+        for i in range(46):                                              # kurze Fransen am Rand, über dem Gesicht kürzer
+            a = (i + q.uniform(-.3, .3)) / 46 * TAU
+            p, d = V(w(f(a / TAU, .06), 1.05)), V((math.cos(a), 0, math.sin(a)))
+            l = q.uniform(.85, 1.15) * (.008 if d.z > .35 else .030 if d.z > .0 else .062)
+            L.append((lambda t, p=p, d=d, l=l: p + d * (.003 + .10 * l * t) + V((0, -l * t, 0)), (d.z, 0, -d.x), .0095, q.random()))
+        kn(FA.straehnen('franse', L, FA.halm('h8_halm1', 1.05), 2, .4), 'head')
+
+    def faser_boots():
+        d = FA.schnur
+        haut = R.mat('c1_haut', [(0, (.80, .78, .76)), (1, (.92, .90, .88))], scale=3, rough=.6, bump=.05, ao=.6)
+        kn(huelle('fuss', haut, -.004, lambda P, W: np.ones(len(P), bool), 'stiefel', ziel=1000, glatt=3), 'haut')
+        kn(huelle('sohle', FA.halmd(), .011, lambda P, W: P[:, 1] < K.h['boden'] + .028, 'stiefel', ziel=300), 'haut')
+        P = K.teil('stiefel')[0]
+        for s, q in seite.items():
+            F0 = V(J['foot'][s])
+            for z in (F0.z + .050, F0.z + .078, F0.z + .120, F0.z + .148):
+                h = P[(P[:, 0] * q > 0) & (np.abs(P[:, 2] - z) < .013) & (P[:, 1] < -.70)]
+                if len(h) < 4:
+                    continue
+                x0, x1, yt = h[:, 0].min(), h[:, 0].max(), h[:, 1].max()
+                y0 = K.h['boden'] + .014
+                kn(tube('riemen', [((x0 + x1) / 2 + ((x1 - x0) / 2 + .003) * math.cos(a), y0 + (yt + .005 - y0) * math.sin(a) ** .7, z - .012 * math.sin(a)) for a in np.linspace(0, PI, 9)], .0068, d()), 'foot_' + s)
+            for t in (.90, .84, .62, .56):
+                _, h = rohr('x', glied['bein' + s], J['calf'][s], J['foot'][s], t, t + .04, d(), .004, 13, 2, R0=.2)
+                weg(_)
+                kn(FA.gedreht('fessel', lambda u, h=h: h(u, .0), .0062, d(), 16, 2, 110), 'calf_' + s)
+            for e in (-1, 1):                                            # kreuzen sich auf dem Schienbein
+                _, h = rohr('x', glied['bein' + s], J['calf'][s], J['foot'][s], .60, .88, d(), .005, 13, 4, R0=.2)
+                weg(_)
+                kn(tube('kreuz', [h((e * .22 * (1 - 2 * t)) % 1, t) for t in (0, 1 / 3, 2 / 3, 1)], .0055, d()), 'calf_' + s)
+    T.update({'faser/helm': faser_helm, 'faser/chest': faser_chest, 'faser/legs': faser_legs, 'faser/boots': faser_boots})
+
     # ================================================================ Krone
     def krone():
         L, S_ = (0, KOPF[1] + .100, KOPF[2] + .010), (.112, .098, .134)
@@ -1195,7 +1317,8 @@ def bau(wer, out, namen):
 GRIFF = {'waffe_sword': (-.075, .115, .0165), 'waffe_dagger': (-.065, .075, .0155), 'waffe_bow': (-.06, .06, .0165), 'waffe_longbow': (-.06, .06, .0165),
          'gross_greatsword': (-.23, .17, .0175), 'gross_crossbow': (-.09, .05, .022), 'stange_axe': (-.50, .20, .0175), 'stange_halberd': (-.80, .37, .0170),
          'stange_spear': (-.88, .37, .0170), 'stange_scythe': (-1.05, .11, .0170), 'wucht_mace': (-.42, .11, .0170), 'wucht_warhammer': (-.62, .17, .0185), 'wucht_flail': (-.36, .11, .0170),
-         'geraet_staff': (-.14, .17, .0170), 'geraet_rod': (-.12, .22, .0165), 'geraet_hoe': (-.72, .36, .0165), 'geraet_torch': (-.24, .18, .0165)}
+         'geraet_staff': (-.14, .17, .0170), 'geraet_rod': (-.12, .22, .0165), 'geraet_hoe': (-.72, .36, .0165), 'geraet_torch': (-.24, .18, .0165),
+         'steinzeug_axt': (-.34, .19, .0165), 'steinzeug_spitzhacke': (-.48, .22, .0165), 'steinzeug_hoe': (-.84, .40, .0165), 'steinzeug_spear': (-.86, .37, .0165)}
 
 
 def schlank(P, T, y0, y1, r1, rand=.05, rmax=.066):
