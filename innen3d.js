@@ -83,7 +83,7 @@ function hoheDecke(o,tx,ty,t,room,sty){const q=saal(room,tx,ty),X=tx+.5,Z=ty+.5,
   for(let e=0;e<k;e++)M.aus(o,st.w[0],x,2.1+e*hh,z,{r:ry,s:[1+a+b,hh/2.13,1],f:st.wf});
   M.bau(o,'kappe',x-i*.05,2.1,z-j*.05,{s:i?[.12,1,1+a+b]:[1+a+b,1,.12],f:[hell(st.wf[0],.62)]});
   const lauf=i?ty-room.y0-q[1]:tx-room.x0-q[0],lang=i?q[3]-q[1]:q[2]-q[0],mitte=Math.abs((lauf-lang/2)%3)<.51&&lauf>0&&lauf<lang;
-  if(H>4&&mitte){const aus=!G.teilwand(tx+i,ty+j)&&wand(G.tileAt(tx+i,ty+j));if(aus)M.bau(o,'burgfenster',x-i*.06,2.5+(H-3.4)*.45,z-j*.06,{r:ry,s:Math.min(1.7,(H-2.5)/2),f:[hell(st.wf[0],.9),[.9,1.15,1.5],[.9,1.15,1.5]]});else if(H>5)M.bau(o,'banner',x-i*.06,H-1.0,z-j*.06,{r:ry,s:1.15,f:[lauf%2?[.46,.06,.08]:[.10,.17,.36],[.30,.20,.12],[.85,.64,.22]]});}}
+  if(H>4&&mitte){const aus=!G.teilwand(tx+i,ty+j)&&wand(G.tileAt(tx+i,ty+j));if(aus)M.bau(o,'burgfenster',x-i*.06,2.5+(H-3.4)*.45,z-j*.06,{r:ry,s:Math.min(1.7,(H-2.5)/2),f:[hell(st.wf[0],.9),[.9,1.15,1.5],[.9,1.15,1.5]]});else if(H>5)M.bau(o,'banner',x-i*.06,H-1.0,z-j*.06,{r:ry,s:1.15,f:[(room.tuch||[[.10,.17,.36],[.46,.06,.08]])[lauf%2],[.30,.20,.12],[.85,.64,.22]]});}}
  if(t===T.PILLAR)M.bau(o,'saeule',X,2.1,Z,{s:[2,(H-2.1)/2.25,2],f:[[.62,.60,.57]]});
  const hz=[.30,.21,.145];if(q[5]==='h'){M.bau(o,'dielen'+(tx&1),mx,H,mz,{s:[bx,-1,bz],f:[hell(hz,1.05),hell(hz,.9),hell(hz,1.2)]});if(!((ty-room.y0-q[1])%2))M.bau(o,'deckenbalken',mx,H-.14,Z,{r:PI/2,s:[1.5,1.5,bx],f:[hell(hz,1.25)]});}
  else{M.bau(o,'steinboden',mx,H,mz,{s:[bx,-1,bz],f:[hell(st.wf[0],.8)]});if((ty-room.y0-q[1])%3===0)M.bau(o,'kappe',mx,H-.16,Z,{s:[bx,1,.34],f:[hell(st.wf[0],.62)]});}}
